@@ -11,7 +11,7 @@ import {
     SheetClose,
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { navItems } from "@/data/navItems";
+import { navItems } from "@/data/data";
 
 export const Navbar = () => {
     const isMobile = useIsMobile();
@@ -30,14 +30,14 @@ export const Navbar = () => {
     };
 
     return (
-        <header className="relative z-20 bg-white/95 backdrop-blur supports-backdrop-filter:bg-white/90">
-            <div className="mx-auto flex w-full max-w-[1728px] items-start justify-center px-4 pt-4 pb-0 sm:px-6 lg:px-8 lg:pt-5">
+        <header className="sticky top-0 z-50 pointer-events-none">
+            <div className="mx-auto flex w-full max-w-[1728px] items-start justify-center px-4 pt-4 pb-0 sm:px-6 lg:px-8 lg:pt-5 pointer-events-auto">
 
                 {/* Desktop Nav */}
                 {!isMobile && (
                     <nav
                         aria-label="Primary"
-                        className="inline-flex items-center justify-center gap-6 overflow-hidden rounded-[80px] border border-solid border-[#e7e6e6] bg-white px-1 py-1"
+                        className="sticky top-4 z-50 inline-flex items-center justify-center gap-6 overflow-hidden rounded-[80px] border border-solid border-[#e7e6e6] bg-white/95 backdrop-blur px-1 py-1"
                     >
                         <div className="inline-flex items-center justify-center gap-[24.01px]">
                             <Image
@@ -47,6 +47,7 @@ export const Navbar = () => {
                                 height={48}
                                 className="rounded-full bg-[#282906]"
                                 priority
+                                onClick={() => router.push('/')}
                             />
                             {navItems.map((item) => (
                                 <Button
@@ -54,7 +55,7 @@ export const Navbar = () => {
                                     variant="ghost"
                                     data-testid={`nav-link-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
                                     onClick={() => handleNavClick(item.href)}
-                                    className="h-auto rounded-[40px] px-4 py-2.5 font-sans text-base font-medium leading-[22px] tracking-normal text-[#292907] hover:bg-transparent hover:text-[#292907]"
+                                    className="h-auto rounded-[40px] px-4 py-2.5 font-sans text-base font-medium leading-5.5 tracking-normal text-[#292907] hover:bg-transparent hover:text-[#292907]"
                                 >
                                     {item.label}
                                 </Button>
@@ -62,7 +63,7 @@ export const Navbar = () => {
                             <Button
                                 data-testid="nav-login"
                                 onClick={() => router.push("/login")}
-                                className="h-auto rounded-[40px] bg-[#282906] py-3.5 pl-5 pr-[68px] font-sans text-base font-medium leading-[22px] text-white hover:bg-[#282906]/90"
+                                className="h-auto rounded-[40px] bg-[#282906] py-3.5 pl-5 pr-17 font-sans text-base font-medium leading-5.5 text-white hover:bg-[#282906]/90 cursor-pointer"
                             >
                                 LOGIN
                             </Button>
@@ -78,8 +79,9 @@ export const Navbar = () => {
                             alt="Logo"
                             width={48}
                             height={48}
-                            className="rounded-full bg-[#282906]"
+                            className="rounded-full bg-[#282906] cursor-pointer"
                             priority
+                            onClick={() => router.push('/')}
                         />
                         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                             <SheetTrigger
@@ -87,7 +89,7 @@ export const Navbar = () => {
                             >
                                 <Menu className="h-6 w-6" />
                             </SheetTrigger>
-                            <SheetContent side="right" className="w-[280px]">
+                            <SheetContent side="right" className="w-70">
                                 <nav className="mt-8 flex flex-col gap-4">
                                     {navItems.map((item) => (
                                         <SheetClose
@@ -106,7 +108,7 @@ export const Navbar = () => {
                                     <SheetClose
                                         render={
                                             <Button
-                                                className="mt-4 rounded-[40px] bg-[#282906] text-white hover:bg-[#282906]/90"
+                                                className="mt-4 rounded-[40px] bg-[#282906] text-white hover:bg-[#282906]/90 cursor-pointer"
                                                 onClick={() => router.push("/login")}
                                             />
                                         }
