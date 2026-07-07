@@ -11,7 +11,6 @@ export const Hero = () => {
 
   return (
     <section className="relative w-full overflow-hidden mt-6">
-      {/* Subtle grid pattern background behind text */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[480px] md:h-[320px] lg:h-[450px] z-0 flex items-start justify-center overflow-hidden">
         <Image
           src="/assets/bg--mask-group-1.png"
@@ -53,16 +52,21 @@ export const Hero = () => {
               type="button"
               data-testid="hero-cta"
               onClick={handleExplore}
-              className="group h-12 gap-4 rounded-[40px] bg-[#282906] pl-6 pr-1 py-1 font-sans text-sm font-medium leading-5 tracking-[0.04em] text-[#faf8f2] hover:bg-[#282906]/90 active:scale-[0.98] transition-all"
+              className="group relative flex h-[52px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
             >
-              EXPLORE OUR COURSES
-              <Image
-                src="/icons/icon-14.svg"
-                alt="right-arrow"
-                width={40}
-                height={40}
-                className="transition-transform duration-300 ease-out group-hover:translate-x-1"
+              <span
+                className="pointer-events-none absolute inset-y-[5px] right-[6px] w-[40px] rounded-full bg-[#FCFAF5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)]"
               />
+              <span className="relative z-10">EXPLORE OUR COURSES</span>
+              <div className="relative z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
+                <Image
+                  src="/icons/icon-14.svg"
+                  alt="Arrow Right"
+                  width={40}
+                  height={40}
+                  className="block"
+                />
+              </div>
             </Button>
           </div>
 

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { navItems } from "@/data/data";
+import Link from "next/link";
 
 export const Navbar = () => {
     const isMobile = useIsMobile();
@@ -40,15 +41,16 @@ export const Navbar = () => {
                         className="sticky top-4 z-50 inline-flex items-center justify-center gap-6 overflow-hidden rounded-[80px] border border-solid border-[#e7e6e6] bg-white/95 backdrop-blur px-1 py-1"
                     >
                         <div className="inline-flex items-center justify-center gap-[24.01px]">
-                            <Image
-                                src="/assets/logo.png"
-                                alt="Logo"
-                                width={48}
-                                height={48}
-                                className="rounded-full bg-[#282906]"
-                                priority
-                                onClick={() => router.push('/')}
-                            />
+                            <Link href="/">
+                                <Image
+                                    src="/assets/logo.png"
+                                    alt="Logo"
+                                    width={48}
+                                    height={48}
+                                    className="rounded-full bg-[#282906]"
+                                    priority
+                                />
+                            </Link>
                             {navItems.map((item) => (
                                 <Button
                                     key={item.label}
@@ -63,9 +65,22 @@ export const Navbar = () => {
                             <Button
                                 data-testid="nav-login"
                                 onClick={() => router.push("/login")}
-                                className="h-auto rounded-[40px] bg-[#282906] py-3.5 pl-5 pr-17 font-sans text-base font-medium leading-5.5 text-white hover:bg-[#282906]/90 cursor-pointer"
+                                className="group relative flex h-[52px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
                             >
-                                LOGIN
+
+                                <span
+                                    className="pointer-events-none absolute inset-y-[5px] right-[6px] w-[40px] rounded-full bg-[#FCFAF5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)]"
+                                />
+                                <span className="relative z-10">LOG IN</span>
+                                <div className="relative z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
+                                    <Image
+                                        src="/icons/icon-14.svg"
+                                        alt="Arrow Right"
+                                        width={40}
+                                        height={40}
+                                        className="block"
+                                    />
+                                </div>
                             </Button>
                         </div>
                     </nav>
