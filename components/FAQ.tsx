@@ -37,7 +37,7 @@ export const FAQ = () => {
                                 aria-expanded={openIndex === index}
                                 aria-controls={`faq-answer-${index}`}
                             >
-                                <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[#d4d0c8] text-[#292907] transition-transform duration-300">
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d4d0c8] text-[#292907] transition-transform duration-300">
                                     {openIndex === index ? (
                                         <Minus className="h-3.5 w-3.5" strokeWidth={2} />
                                     ) : (
