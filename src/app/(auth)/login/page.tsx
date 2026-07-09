@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginFormSchema, type LoginFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
+import { GoogleLogin } from "@react-oauth/google";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -46,11 +47,19 @@ export default function LoginPage() {
         }
     };
 
-    const handleGoogleLogin = () => {
+    const handleGoogleSuccess = async (credentialResponse: any) => {
+        if (!credentialResponse.credential) return;
         setIsGoogleLoading(true);
-        // TODO: connect Google OAuth
-        console.log("Google login");
-        setTimeout(() => setIsGoogleLoading(false), 2000); // mock loading
+        try {
+            await useAuthStore.getState().loginWithGoogle(credentialResponse.credential);
+            toast.success("Google login successful");
+            router.push("/dashboard");
+        } catch (error: any) {
+            const msg = error?.response?.data?.error || error?.message || "Google login failed";
+            toast.error(msg);
+        } finally {
+            setIsGoogleLoading(false);
+        }
     };
 
     return (
@@ -58,7 +67,7 @@ export default function LoginPage() {
             <AuthBackground />
             <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:h-[638px] relative z-10">
                 {/* Left Side — Form */}
-                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                     {/* Logo */}
                     <header className="mb-[18px] flex items-start justify-between">
                         <Link href="/">
@@ -151,7 +160,7 @@ export default function LoginPage() {
                                             <Button
                                                 type="submit"
                                                 disabled={isLoading}
-                                                className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50"
+                                                className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
                                             >
                                                 {localLoading ? <Spinner className="mr-2" /> : "LOG IN"}
                                             </Button>
@@ -160,20 +169,13 @@ export default function LoginPage() {
                                                 OR
                                             </div>
 
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                disabled={isLoading}
-                                                onClick={handleGoogleLogin}
-                                                className="h-auto min-h-[53px] w-full rounded-[42px] border border-[#babab4] bg-white px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-white disabled:opacity-50"
-                                            >
-                                                {isGoogleLoading ? (
-                                                    <Spinner className="mr-2" />
-                                                ) : (
-                                                    <Image src="/icons/google.svg" alt="Google" width={20} height={20} className="mr-2 shrink-0" />
-                                                )}
-                                                CONTINUE WITH GOOGLE
-                                            </Button>
+                                            <div className="w-full flex justify-center mt-2">
+                                                <GoogleLogin
+                                                    onSuccess={handleGoogleSuccess}
+                                                    onError={() => toast.error("Google login failed")}
+                                                    width="100%"
+                                                />
+                                            </div>
                                         </div>
                                     </form>
 
@@ -204,7 +206,7 @@ export default function LoginPage() {
                         className="object-cover"
                         priority
                     />
-                    <button
+                    <Button
                         type="button"
                         aria-label="Close"
                         onClick={() => router.push("/")}
@@ -216,7 +218,7 @@ export default function LoginPage() {
                             width={20}
                             height={20}
                         />
-                    </button>
+                    </Button>
                 </aside>
             </section>
         </main>

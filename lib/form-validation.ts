@@ -26,3 +26,12 @@ export const signupFormSchema = z.object({
 });
 
 export type SignupFormSchema = z.infer<typeof signupFormSchema>;
+
+export const contactFormSchema = z.object({
+  fullName: z.string().min(2, 'Full Name must be at least 2 characters'),
+  email: z.string().min(1, 'Email is required').email('Invalid email address'),
+  subject: z.string().min(2, 'Subject is required'),
+  message: z.string().min(10, 'Message must be at least 10 characters'),
+});
+
+export type ContactFormSchema = z.infer<typeof contactFormSchema>;

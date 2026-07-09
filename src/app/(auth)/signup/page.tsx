@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signupFormSchema, type SignupFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
+import { GoogleLogin } from "@react-oauth/google";
 
 export default function SignUpPage() {
     const router = useRouter();
@@ -57,11 +58,19 @@ export default function SignUpPage() {
         }
     };
 
-    const handleGoogleSignUp = () => {
+    const handleGoogleSuccess = async (credentialResponse: any) => {
+        if (!credentialResponse.credential) return;
         setIsGoogleLoading(true);
-        // TODO: connect Google OAuth
-        console.log("Google sign up");
-        setTimeout(() => setIsGoogleLoading(false), 2000); // mock loading
+        try {
+            await useAuthStore.getState().loginWithGoogle(credentialResponse.credential);
+            toast.success("Google signup successful");
+            router.push("/dashboard");
+        } catch (error: any) {
+            const msg = error?.response?.data?.error || error?.message || "Google signup failed";
+            toast.error(msg);
+        } finally {
+            setIsGoogleLoading(false);
+        }
     };
 
     return (
@@ -114,7 +123,7 @@ export default function SignUpPage() {
                                                     id="fullName"
                                                     type="text"
                                                     autoComplete="name"
-                                                    placeholder="Enter your full name"
+                                                    placeholder="John Doe"
                                                     disabled={isLoading}
                                                     className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
                                                     {...register("fullName")}
@@ -136,7 +145,7 @@ export default function SignUpPage() {
                                                     id="email"
                                                     type="email"
                                                     autoComplete="email"
-                                                    placeholder="Enter your email"
+                                                    placeholder="John@example.com"
                                                     disabled={isLoading}
                                                     className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
                                                     {...register("email")}
@@ -158,7 +167,7 @@ export default function SignUpPage() {
                                                     id="password"
                                                     type="password"
                                                     autoComplete="new-password"
-                                                    placeholder="Create a password"
+                                                    placeholder="*******"
                                                     disabled={isLoading}
                                                     className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
                                                     {...register("password")}
@@ -180,7 +189,7 @@ export default function SignUpPage() {
                                                     id="confirmPassword"
                                                     type="password"
                                                     autoComplete="new-password"
-                                                    placeholder="Confirm your password"
+                                                    placeholder="*******"
                                                     disabled={isLoading}
                                                     className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
                                                     {...register("confirmPassword")}
@@ -237,20 +246,13 @@ export default function SignUpPage() {
                                                 OR
                                             </div>
 
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                disabled={isLoading}
-                                                onClick={handleGoogleSignUp}
-                                                className="h-auto min-h-[53px] w-full rounded-[42px] border border-[#babab4] bg-white px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-white disabled:opacity-50 cursor-pointer"
-                                            >
-                                                {isGoogleLoading ? (
-                                                    <Spinner className="mr-2" />
-                                                ) : (
-                                                    <Image src="/icons/google.svg" alt="Google" width={20} height={20} className="mr-2 shrink-0" />
-                                                )}
-                                                CONTINUE WITH GOOGLE
-                                            </Button>
+                                            <div className="w-full flex justify-center mt-2">
+                                                <GoogleLogin
+                                                    onSuccess={handleGoogleSuccess}
+                                                    onError={() => toast.error("Google signup failed")}
+                                                    width="100%"
+                                                />
+                                            </div>
                                         </div>
                                     </form>
 

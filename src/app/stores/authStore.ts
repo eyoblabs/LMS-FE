@@ -5,6 +5,14 @@ import { devtools } from 'zustand/middleware'
 import axiosInstance from '@/lib/axios'
 import type { User } from './types'
 
+const normalizeUser = (payload: any): User => ({
+  id: String(payload?.id ?? payload?.user_id ?? ''),
+  name: payload?.first_name || payload?.name || payload?.email || 'User',
+  email: payload?.email,
+  role: payload?.role,
+  isEmailVerified: payload?.is_email_verified,
+})
+
 
 interface AuthState {
   user: User | null
@@ -54,7 +62,8 @@ export const useAuthStore = create<AuthState>()(
           return
         }
 
-        const user: User = res.data.user
+        const payload = res.data?.user ?? res.data
+        const user: User = normalizeUser(payload)
         set({ user, isAuthenticated: true, isLoading: false })
       } catch {
         set({ user: null, isAuthenticated: false, isLoading: false })
@@ -64,10 +73,15 @@ export const useAuthStore = create<AuthState>()(
     register: async ({ name, email, password }) => {
       set({ isLoading: true, error: null, success: null })
       try {
-        await axiosInstance.post('/api/auth/register', {
+        await axiosInstance.post('/api/auth/signup', {
           name,
           email,
           password,
+          password_confirm: password,
+          first_name: name.split(' ')[0] || '',
+          last_name: name.split(' ').slice(1).join(' ') || '',
+          role: 'student',
+          language_preference: 'am',
         })
 
         set({
@@ -86,8 +100,9 @@ export const useAuthStore = create<AuthState>()(
     login: async ({ email, password }) => {
       set({ isLoading: true, error: null, success: null })
       try {
-        await axiosInstance.post('/api/auth/login', { email, password })
-        await get().fetchCurrentUser()
+        const res = await axiosInstance.post('/api/auth/login', { email, password })
+        const user = normalizeUser(res.data?.user ?? {})
+        set({ user, isAuthenticated: true, isLoading: false })
       } catch (err: any) {
         set({ error: err?.response?.data?.error ?? 'Login failed' })
         throw err
@@ -99,7 +114,7 @@ export const useAuthStore = create<AuthState>()(
     loginWithGoogle: async (idToken: string) => {
       set({ isLoading: true, error: null, success: null })
       try {
-        await axiosInstance.post('/api/auth/social/google', { idToken })
+        await axiosInstance.post('/api/auth/google', { idToken })
         await get().fetchCurrentUser()
       } catch (err: any) {
         set({ error: err?.response?.data?.error ?? 'Google login failed' })
@@ -111,7 +126,7 @@ export const useAuthStore = create<AuthState>()(
 
     logout: async () => {
       try {
-        await axiosInstance.post('/api/auth/logout', {})
+        await axiosInstance.post('/api/auth/logout', { refresh: '' })
       } finally {
         set({
           user: null,

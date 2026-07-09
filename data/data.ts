@@ -1,10 +1,10 @@
 import { Award, BookOpenCheck, GraduationCap, UserPlus } from "lucide-react";
 
 export const navItems = [
-  { label: "ABOUT US", href: "#about" },
-  { label: "PROGRAMS", href: "#programs" },
-  { label: "COURSES", href: "#courses" },
-  { label: "CONTACT US", href: "#contact" },
+  { label: "ABOUT US", href: "/#about" },
+  { label: "PROGRAMS", href: "/#programs" },
+  { label: "COURSES", href: "/#courses" },
+  { label: "CONTACT US", href: "/contact" },
 ];
 
 export const Aboutfeatures = [
@@ -192,3 +192,193 @@ export const faqs = [
       "Some introductory courses are available for free. Full programmes and certification tracks may require a modest fee to cover teaching resources and administrative costs. Scholarships may be available for eligible students.",
   },
 ];
+
+export const contactFields = [
+  {
+    id: "fullName",
+    label: "Full Name",
+    type: "text",
+    placeholder: "Dawit Tesfaye",
+  },
+  {
+    id: "email",
+    label: "Email",
+    type: "email",
+    placeholder: "Davemak4621@gmail.com",
+  },
+];
+
+export const contactInfo = [
+  {
+    title: "Email us",
+    value: "Supportgubaye@gmail.com",
+  },
+  {
+    title: "Visit us",
+    value: "Debre birhan, debre berihan",
+  },
+];
+const colors = ["#06b6d4", "#3b82f6", "#6366f1"];
+export const globeArcs = [
+  // Washington D.C., USA
+  {
+    order: 1,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 38.8951,
+    endLng: -77.0364,
+    arcAlt: 0.5,
+    color: colors[0], // Cyan
+  },
+  // London, UK
+  {
+    order: 2,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 51.5074,
+    endLng: -0.1278,
+    arcAlt: 0.3,
+    color: colors[1], // Blue
+  },
+  // Jerusalem, Israel
+  {
+    order: 3,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 31.7683,
+    endLng: 35.2137,
+    arcAlt: 0.1,
+    color: colors[2], // Indigo
+  },
+  // Toronto, Canada
+  {
+    order: 4,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 43.651,
+    endLng: -79.347,
+    arcAlt: 0.5,
+    color: colors[0],
+  },
+  // Melbourne, Australia
+  {
+    order: 5,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: -37.8136,
+    endLng: 144.9631,
+    arcAlt: 0.6,
+    color: colors[1],
+  },
+  // Stockholm, Sweden
+  {
+    order: 6,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 59.3293,
+    endLng: 18.0686,
+    arcAlt: 0.4,
+    color: colors[2],
+  },
+  // Rome, Italy
+  {
+    order: 7,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 41.9028,
+    endLng: 12.4964,
+    arcAlt: 0.2,
+    color: colors[0],
+  },
+  // Johannesburg, South Africa
+  {
+    order: 8,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: -26.2041,
+    endLng: 28.0473,
+    arcAlt: 0.2,
+    color: colors[1],
+  },
+  // Nairobi, Kenya
+  {
+    order: 9,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: -1.2921,
+    endLng: 36.8219,
+    arcAlt: 0.1,
+    color: colors[2],
+  },
+  // Cairo, Egypt
+  {
+    order: 10,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 30.0444,
+    endLng: 31.2357,
+    arcAlt: 0.2,
+    color: colors[0],
+  },
+  // Accra, Ghana
+  {
+    order: 11,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 5.6037,
+    endLng: -0.1870,
+    arcAlt: 0.3,
+    color: colors[1],
+  },
+  // Lagos, Nigeria
+  {
+    order: 12,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 6.5244,
+    endLng: 3.3792,
+    arcAlt: 0.3,
+    color: colors[2],
+  },
+  // New Delhi, India
+  {
+    order: 13,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 28.6139,
+    endLng: 77.2090,
+    arcAlt: 0.4,
+    color: colors[0],
+  },
+  // Beijing, China
+  {
+    order: 14,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 39.9042,
+    endLng: 116.4074,
+    arcAlt: 0.5,
+    color: colors[1],
+  },
+  // Dubai, UAE
+  {
+    order: 15,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 25.2048,
+    endLng: 55.2708,
+    arcAlt: 0.2,
+    color: colors[2],
+  },
+  // Manila, Philippines
+  {
+    order: 16,
+    startLat: 9.0222,
+    startLng: 38.7468,
+    endLat: 14.5995,
+    endLng: 120.9842,
+    arcAlt: 0.6,
+    color: colors[0],
+  }
+];
+
