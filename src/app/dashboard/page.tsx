@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/app/stores/authStore'
 import { Progress } from '@/components/ui/progress'
 import Link from 'next/link'
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts'
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 
 interface CourseProgress {
   id: string
@@ -113,6 +115,63 @@ export default function DashboardPage() {
             </div>
             <div className="p-3 bg-green-500/10 rounded-lg">
               <TrendingUp className="h-5 w-5 text-green-500" />
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Learning Progress Chart */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="p-6 border border-border">
+          <h3 className="text-lg font-semibold mb-4">Learning Progress by Course</h3>
+          <div className="flex items-center justify-center h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={courses}
+                  dataKey="progress"
+                  nameKey="title"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={80}
+                  label={({ title, progress }) => `${title.substring(0, 15)}... ${progress}%`}
+                >
+                  {courses.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={['#d9a441', '#3b82f6', '#10b981'][index % 3]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        <Card className="p-6 border border-border">
+          <h3 className="text-lg font-semibold mb-4">Weekly Activity</h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">Study Time This Week</p>
+                <p className="text-2xl font-bold">2h 15m</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-foreground/60">vs last week</p>
+                <p className="text-sm font-semibold text-green-600">+45 min</p>
+              </div>
+            </div>
+            <div className="pt-4 border-t border-border space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span>Monday</span>
+                <span className="font-semibold">35 min</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span>Wednesday</span>
+                <span className="font-semibold">50 min</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span>Friday</span>
+                <span className="font-semibold">50 min</span>
+              </div>
             </div>
           </div>
         </Card>

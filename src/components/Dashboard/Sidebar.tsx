@@ -30,6 +30,11 @@ const sidebarItems = [
   {
     title: 'My Courses',
     icon: BookOpen,
+    href: '/dashboard/my-courses',
+  },
+  {
+    title: 'Browse Courses',
+    icon: BookOpen,
     href: '/dashboard/courses',
   },
   {
