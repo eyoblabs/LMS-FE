@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/Navbar";
-import { ModernHero } from "@/components/ModernHero";
+import { ModernHero } from "../../components/ModernHero";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { ShortCourses } from "@/components/ShortCourse";
 import { LongCourses } from "@/components/LongCourses";
