@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/Navbar";
-import { Hero } from "@/components/Hero";
+import { ModernHero } from "@/components/ModernHero";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { ShortCourses } from "@/components/ShortCourse";
 import { LongCourses } from "@/components/LongCourses";
@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <Navbar />
       <main className="flex-1">
-        <Hero />
+        <ModernHero />
         <WhyChooseUs />
         <ShortCourses />
         <LongCourses />

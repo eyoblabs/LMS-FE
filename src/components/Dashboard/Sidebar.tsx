@@ -16,6 +16,9 @@ import {
   ChevronDown,
   User,
   Bell,
+  CreditCard,
+  Users,
+  BarChart3,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/app/stores/authStore'
@@ -46,6 +49,26 @@ const sidebarItems = [
     title: 'Forums',
     icon: MessageSquare,
     href: '/dashboard/forums',
+  },
+  {
+    title: 'Student Dashboard',
+    icon: LayoutDashboard,
+    href: '/dashboard/student',
+  },
+  {
+    title: 'Teacher Dashboard',
+    icon: Users,
+    href: '/dashboard/teacher',
+  },
+  {
+    title: 'Admin Panel',
+    icon: BarChart3,
+    href: '/dashboard/admin',
+  },
+  {
+    title: 'Payments',
+    icon: CreditCard,
+    href: '/dashboard/payments',
   },
 ]
 
