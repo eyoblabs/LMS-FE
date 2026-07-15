@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import { OnboardingFlow } from '@/components/Onboarding/OnboardingFlow'
+import { OnboardingFlow } from '../../../components/Onboarding/OnboardingFlow'
 
 export default function OnboardingPage() {
   const router = useRouter()
