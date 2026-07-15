@@ -10,6 +10,7 @@ import { BeginJourney } from "@/components/BeginJourney";
 import { Footer } from "@/components/Footer";
 
 
+
 export default function Page() {
   return (
     <>
@@ -23,6 +24,7 @@ export default function Page() {
         <HowItWorks />
         <FAQ />
         <BeginJourney />
+
       </main>
       <Footer />
     </>

@@ -35,3 +35,43 @@ export const contactFormSchema = z.object({
 });
 
 export type ContactFormSchema = z.infer<typeof contactFormSchema>;
+
+export const verifyEmailFormSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Invalid email address'),
+  otp: z
+    .string()
+    .min(6, 'Code must be 6 digits')
+    .max(6, 'Code must be 6 digits')
+    .regex(/^\d{6}$/, 'Code must be 6 digits'),
+});
+
+export type VerifyEmailFormSchema = z.infer<typeof verifyEmailFormSchema>;
+
+export const forgotPasswordFormSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Invalid email address'),
+});
+
+export type ForgotPasswordFormSchema = z.infer<typeof forgotPasswordFormSchema>;
+
+export const resetPasswordFormSchema = z
+  .object({
+    email: z.string().min(1, 'Email is required').email('Invalid email address'),
+    otp: z
+      .string()
+      .min(6, 'Code must be 6 digits')
+      .max(6, 'Code must be 6 digits')
+      .regex(/^\d{6}$/, 'Code must be 6 digits'),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .regex(/[A-Z]/, 'Password must contain at least 1 uppercase letter')
+      .regex(/[0-9]/, 'Password must contain at least 1 number')
+      .regex(/[^A-Za-z0-9]/, 'Password must contain at least 1 special character'),
+    confirmPassword: z.string().min(1, 'Confirm Password is required'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  });
+
+export type ResetPasswordFormSchema = z.infer<typeof resetPasswordFormSchema>;

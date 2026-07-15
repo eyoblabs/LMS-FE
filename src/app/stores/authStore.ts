@@ -3,15 +3,22 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import axiosInstance from '@/lib/axios'
-import type { User } from './types'
+import type { User } from '../types/types'
 
-const normalizeUser = (payload: any): User => ({
-  id: String(payload?.id ?? payload?.user_id ?? ''),
-  name: payload?.first_name || payload?.name || payload?.email || 'User',
-  email: payload?.email,
-  role: payload?.role,
-  isEmailVerified: payload?.is_email_verified,
-})
+const normalizeUser = (payload: any): User => {
+  const profile = payload?.user ?? payload
+  return {
+    id: String(profile?.id ?? profile?.user_id ?? payload?.id ?? ''),
+    name: [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || profile?.name || profile?.email || 'User',
+    email: profile?.email ?? payload?.email,
+    role: profile?.role ?? profile?.user_role ?? profile?.user_type,
+    isEmailVerified: profile?.is_email_verified ?? profile?.is_email_verified,
+    interests: profile?.interests || [],
+    learningGoal: profile?.learning_goal || '',
+    dailyTarget: profile?.daily_target || 30,
+    isOnboardingComplete: profile?.is_onboarding_complete ?? false,
+  }
+}
 
 
 interface AuthState {
@@ -34,7 +41,17 @@ interface AuthState {
   clearError: () => void
   verifyOtp: (email: string, otp: string) => Promise<void>
   resendOtp: (email: string, name: string) => Promise<void>
+  requestPasswordReset: (email: string) => Promise<void>
+  confirmPasswordReset: (data: { email: string; otp: string; password: string; confirmPassword: string }) => Promise<void>
   startCountdown: (seconds: number) => void
+  updateProfile: (data: { 
+    first_name?: string; 
+    last_name?: string;
+    interests?: string[];
+    learning_goal?: string;
+    daily_target?: number;
+    is_onboarding_complete?: boolean;
+  }) => Promise<void>
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -73,13 +90,16 @@ export const useAuthStore = create<AuthState>()(
     register: async ({ name, email, password }) => {
       set({ isLoading: true, error: null, success: null })
       try {
+        const nameParts = name.trim().split(' ');
+        const firstName = nameParts[0] || '';
+        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+
         await axiosInstance.post('/api/auth/signup', {
-          name,
           email,
+          first_name: firstName,
+          last_name: lastName,
           password,
           password_confirm: password,
-          first_name: name.split(' ')[0] || '',
-          last_name: name.split(' ').slice(1).join(' ') || '',
           role: 'student',
           language_preference: 'am',
         })
@@ -100,9 +120,8 @@ export const useAuthStore = create<AuthState>()(
     login: async ({ email, password }) => {
       set({ isLoading: true, error: null, success: null })
       try {
-        const res = await axiosInstance.post('/api/auth/login', { email, password })
-        const user = normalizeUser(res.data?.user ?? {})
-        set({ user, isAuthenticated: true, isLoading: false })
+        await axiosInstance.post('/api/auth/login', { email, password })
+        await get().fetchCurrentUser()
       } catch (err: any) {
         set({ error: err?.response?.data?.error ?? 'Login failed' })
         throw err
@@ -181,6 +200,37 @@ export const useAuthStore = create<AuthState>()(
       }
     },
 
+    requestPasswordReset: async (email: string) => {
+      set({ isLoading: true, error: null, success: null })
+      try {
+        await axiosInstance.post('/api/auth/forgot-password', { email })
+        set({ success: 'If the email exists, a reset code has been sent.' })
+      } catch (err: any) {
+        set({ error: err?.response?.data?.error ?? 'Failed to send reset code' })
+        throw err
+      } finally {
+        set({ isLoading: false })
+      }
+    },
+
+    confirmPasswordReset: async ({ email, otp, password, confirmPassword }) => {
+      set({ isLoading: true, error: null, success: null })
+      try {
+        await axiosInstance.post('/api/auth/reset-password', {
+          email,
+          otp_code: otp,
+          new_password: password,
+          new_password_confirm: confirmPassword,
+        })
+        set({ success: 'Password reset successfully!' })
+      } catch (err: any) {
+        set({ error: err?.response?.data?.error ?? 'Password reset failed' })
+        throw err
+      } finally {
+        set({ isLoading: false })
+      }
+    },
+
     startCountdown: (seconds: number) => {
       set({ otpCountdown: seconds })
       const interval = setInterval(() => {
@@ -192,6 +242,30 @@ export const useAuthStore = create<AuthState>()(
           return { otpCountdown: state.otpCountdown - 1 }
         })
       }, 1000)
+    },
+
+    updateProfile: async (data: { 
+      first_name?: string; 
+      last_name?: string;
+      interests?: string[];
+      learning_goal?: string;
+      daily_target?: number;
+      is_onboarding_complete?: boolean;
+    }) => {
+      set({ isLoading: true, error: null, success: null })
+      try {
+        const res = await axiosInstance.patch('/api/auth/profile', data)
+        const updatedUser = normalizeUser(res.data?.user ?? res.data)
+        set((state) => ({
+          user: { ...state.user, ...updatedUser },
+          success: 'Profile updated successfully!',
+        }))
+      } catch (err: any) {
+        set({ error: err?.response?.data?.error ?? 'Failed to update profile' })
+        throw err
+      } finally {
+        set({ isLoading: false })
+      }
     },
   })),
 )

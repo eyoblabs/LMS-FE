@@ -5,19 +5,25 @@ export const POST = async (req: NextRequest) => {
   try {
     const body = await req.json();
 
-    const res = await serverAxiosInstance.post(`/auth/email/resend-otp/`, body, {
+    const res = await serverAxiosInstance.post(`/auth/email/resend/`, body, {
       validateStatus: () => true,
     });
 
     if (res.status < 200 || res.status >= 300) {
       return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'Failed to resend OTP' },
-        { status: res.status }
+        {
+          error:
+            res.data?.error?.message ||
+            res.data?.detail ||
+            res.data?.message ||
+            'Failed to resend OTP',
+        },
+        { status: res.status },
       );
     }
 
     return NextResponse.json({ success: true, ...res.data });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Resend OTP API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

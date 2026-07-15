@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Menu, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,18 +13,57 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import { navItems } from "@/data/data";
 import Link from "next/link";
+import { useAuthStore } from "../app/stores/authStore";
 
 export const Navbar = () => {
     const isMobile = useIsMobile();
     const router = useRouter();
+    const pathname = usePathname();
     const [sheetOpen, setSheetOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState("");
+    const { isAuthenticated, fetchCurrentUser } = useAuthStore();
+
+    useEffect(() => {
+        fetchCurrentUser();
+    }, [fetchCurrentUser]);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const sections = navItems
+                .map(item => item.href.startsWith("/#") ? item.href.substring(2) : null)
+                .filter(Boolean);
+
+            let current = "";
+            for (const section of sections) {
+                const el = document.getElementById(section!);
+                if (el) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top <= 200 && rect.bottom >= 200) {
+                        current = `/#${section}`;
+                    }
+                }
+            }
+
+            if (pathname !== "/") {
+                current = pathname;
+            } else if (!current && window.scrollY < 100) {
+                current = "/#about"; // Default to about at the very top
+            }
+
+            if (current) setActiveSection(current);
+        };
+
+        window.addEventListener("scroll", handleScroll);
+        handleScroll();
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, [pathname]);
 
     const handleNavClick = (href: string) => {
-        if (href.startsWith("#")) {
-            const el = document.querySelector(href);
-            if (el) {
-                el.scrollIntoView({ behavior: "smooth" });
-            }
+        setActiveSection(href);
+        if (href.startsWith("/#")) {
+            const el = document.getElementById(href.substring(2));
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+            else router.push(href);
         } else {
             router.push(href);
         }
@@ -51,27 +90,31 @@ export const Navbar = () => {
                                     priority
                                 />
                             </Link>
-                            {navItems.map((item) => (
-                                <Button
-                                    key={item.label}
-                                    variant="ghost"
-                                    data-testid={`nav-link-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
-                                    onClick={() => handleNavClick(item.href)}
-                                    className="h-auto rounded-[40px] px-4 py-2.5 font-sans text-base font-medium leading-5.5 tracking-normal text-[#292907] hover:bg-transparent hover:text-[#292907]"
-                                >
-                                    {item.label}
-                                </Button>
-                            ))}
+                            {navItems.map((item) => {
+                                const isActive = activeSection === item.href || (item.href === "/#about" && activeSection === "" && pathname === "/");
+                                return (
+                                    <Button
+                                        key={item.label}
+                                        variant="ghost"
+                                        data-testid={`nav-link-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
+                                        onClick={() => handleNavClick(item.href)}
+                                        className={`h-auto rounded-[40px] px-4 py-2.5 font-sans text-base font-medium leading-5.5 tracking-normal hover:bg-transparent ${isActive ? 'text-[#d9a441]' : 'text-[#292907] hover:text-[#d9a441]'
+                                            }`}
+                                    >
+                                        {item.label}
+                                    </Button>
+                                );
+                            })}
                             <Button
                                 data-testid="nav-login"
-                                onClick={() => router.push("/login")}
+                                onClick={() => router.push(isAuthenticated ? "/dashboard" : "/login")}
                                 className="group relative flex h-[52px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
                             >
 
                                 <span
                                     className="pointer-events-none absolute inset-y-[5px] right-[6px] w-[40px] rounded-full bg-[#FCFAF5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)]"
                                 />
-                                <span className="relative z-10">LOG IN</span>
+                                <span className="relative z-10">{isAuthenticated ? "DASHBOARD" : "LOG IN"}</span>
                                 <div className="relative z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
                                     <Image
                                         src="/icons/icon-14.svg"
@@ -106,29 +149,32 @@ export const Navbar = () => {
                             </SheetTrigger>
                             <SheetContent side="right" className="w-70">
                                 <nav className="mt-8 flex flex-col gap-4">
-                                    {navItems.map((item) => (
-                                        <SheetClose
-                                            key={item.label}
-                                            render={
-                                                <Button
-                                                    variant="ghost"
-                                                    className="justify-start text-base"
-                                                    onClick={() => handleNavClick(item.href)}
-                                                />
-                                            }
-                                        >
-                                            {item.label}
-                                        </SheetClose>
-                                    ))}
+                                    {navItems.map((item) => {
+                                        const isActive = activeSection === item.href || (item.href === "/#about" && activeSection === "" && pathname === "/");
+                                        return (
+                                            <SheetClose
+                                                key={item.label}
+                                                render={
+                                                    <Button
+                                                        variant="ghost"
+                                                        className={`justify-start text-base ${isActive ? 'text-[#d9a441]' : 'text-[#292907]'}`}
+                                                        onClick={() => handleNavClick(item.href)}
+                                                    />
+                                                }
+                                            >
+                                                {item.label}
+                                            </SheetClose>
+                                        );
+                                    })}
                                     <SheetClose
                                         render={
                                             <Button
                                                 className="mt-4 rounded-[40px] bg-[#282906] text-white hover:bg-[#282906]/90 cursor-pointer"
-                                                onClick={() => router.push("/login")}
+                                                onClick={() => router.push(isAuthenticated ? "/dashboard" : "/login")}
                                             />
                                         }
                                     >
-                                        LOGIN
+                                        {isAuthenticated ? "DASHBOARD" : "LOGIN"}
                                     </SheetClose>
                                 </nav>
                             </SheetContent>

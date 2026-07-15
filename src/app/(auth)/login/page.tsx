@@ -19,7 +19,13 @@ export default function LoginPage() {
     const { login, isLoading: globalLoading } = useAuthStore();
     const [localLoading, setLocalLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const isLoading = globalLoading || localLoading || isGoogleLoading;
+
+    const redirectToPostAuthRoute = (currentUser = useAuthStore.getState().user) => {
+        const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
+        router.push(onboardingComplete ? "/dashboard" : "/onboarding");
+    };
 
     const {
         register,
@@ -37,8 +43,9 @@ export default function LoginPage() {
         setLocalLoading(true);
         try {
             await login(data);
+            await useAuthStore.getState().fetchCurrentUser();
             toast.success("Login successful");
-            router.push("/dashboard");
+            redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: any) {
             const msg = error?.response?.data?.error || error?.message || "Login failed";
             toast.error(msg);
@@ -52,8 +59,9 @@ export default function LoginPage() {
         setIsGoogleLoading(true);
         try {
             await useAuthStore.getState().loginWithGoogle(credentialResponse.credential);
+            await useAuthStore.getState().fetchCurrentUser();
             toast.success("Google login successful");
-            router.push("/dashboard");
+            redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: any) {
             const msg = error?.response?.data?.error || error?.message || "Google login failed";
             toast.error(msg);
@@ -67,9 +75,9 @@ export default function LoginPage() {
             <AuthBackground />
             <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:h-[638px] relative z-10">
                 {/* Left Side — Form */}
-                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
+                <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-[18px] md:pb-6 md:pt-4">
                     {/* Logo */}
-                    <header className="mb-[18px] flex items-start justify-between">
+                    <header className="mb-3 flex items-start justify-between">
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
@@ -131,15 +139,29 @@ export default function LoginPage() {
                                                     <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
                                                         Password
                                                     </span>
-                                                    <input
-                                                        id="password"
-                                                        type="password"
-                                                        autoComplete="current-password"
-                                                        placeholder="Enter your password"
-                                                        disabled={isLoading}
-                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                        {...register("password")}
-                                                    />
+                                                    <div className="flex items-center gap-2">
+                                                        <input
+                                                            id="password"
+                                                            type={showPassword ? "text" : "password"}
+                                                            autoComplete="current-password"
+                                                            placeholder="Enter your password"
+                                                            disabled={isLoading}
+                                                            className="h-auto flex-1 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            {...register("password")}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowPassword(!showPassword)}
+                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors"
+                                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                                        >
+                                                            {showPassword ? (
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                                            ) : (
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                            )}
+                                                        </button>
+                                                    </div>
                                                 </label>
                                                 {errors.password && (
                                                     <p className="px-1 text-xs text-red-500">{errors.password.message}</p>
@@ -148,8 +170,8 @@ export default function LoginPage() {
 
                                             {/* Forgot Password */}
                                             <Link
-                                                href="#"
-                                                className="font-manrope text-[14.9px] font-medium leading-[21.3px] tracking-[-0.17px] text-[#520801] self-start"
+                                                href="/forgot-password"
+                                                className="font-manrope text-[14.9px] font-medium leading-[21.3px] tracking-[-0.17px] text-[#d9a441] self-start hover:underline"
                                             >
                                                 forget password ?
                                             </Link>
@@ -160,7 +182,7 @@ export default function LoginPage() {
                                             <Button
                                                 type="submit"
                                                 disabled={isLoading}
-                                                className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
+                                                className="h-auto min-h-[44px] w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
                                             >
                                                 {localLoading ? <Spinner className="mr-2" /> : "LOG IN"}
                                             </Button>
@@ -169,12 +191,32 @@ export default function LoginPage() {
                                                 OR
                                             </div>
 
-                                            <div className="w-full flex justify-center mt-2">
-                                                <GoogleLogin
-                                                    onSuccess={handleGoogleSuccess}
-                                                    onError={() => toast.error("Google login failed")}
-                                                    width="100%"
-                                                />
+                                            <div className="mt-1 w-full">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const googleButton = document.querySelector<HTMLElement>(".google-signin-button")
+                                                        googleButton?.click()
+                                                    }}
+                                                    disabled={isLoading}
+                                                    className="flex h-auto min-h-[44px] w-full items-center justify-center gap-3 rounded-[42px] border border-[#d0d0c7] bg-white px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] shadow-sm transition-colors hover:bg-[#f8f7f2] disabled:opacity-50 cursor-pointer"
+                                                >
+                                                    <Image
+                                                        src="/icons/google.svg"
+                                                        alt="Google"
+                                                        width={20}
+                                                        height={20}
+                                                        className="h-5 w-5"
+                                                    />
+                                                    <span>Continue with Google</span>
+                                                </button>
+                                                <div className="hidden">
+                                                    <GoogleLogin
+                                                        onSuccess={handleGoogleSuccess}
+                                                        onError={() => toast.error("Google login failed")}
+                                                        width="200"
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
                                     </form>

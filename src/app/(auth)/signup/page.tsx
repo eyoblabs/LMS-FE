@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AuthBackground } from "@/components/AuthBackground";
-import { useAuthStore } from "../../stores/authStore";
+import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +19,8 @@ export default function SignUpPage() {
     const { register: registerUser, isLoading: globalLoading } = useAuthStore();
     const [localLoading, setLocalLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const isLoading = globalLoading || localLoading || isGoogleLoading;
 
     const {
@@ -28,6 +30,8 @@ export default function SignUpPage() {
         formState: { errors },
     } = useForm<SignupFormSchema>({
         resolver: zodResolver(signupFormSchema),
+        mode: "onChange",
+        reValidateMode: "onChange",
         defaultValues: {
             fullName: "",
             email: "",
@@ -38,6 +42,8 @@ export default function SignUpPage() {
     });
 
     const passwordValue = watch("password") || "";
+    const confirmPasswordValue = watch("confirmPassword") || "";
+    const showPasswordMismatch = confirmPasswordValue.length > 0 && passwordValue !== confirmPasswordValue;
     const hasUppercase = /[A-Z]/.test(passwordValue);
     const hasNumber = /[0-9]/.test(passwordValue);
     const hasSpecial = /[^A-Za-z0-9]/.test(passwordValue);
@@ -48,8 +54,7 @@ export default function SignUpPage() {
         try {
             await registerUser({ name: data.fullName, email: data.email, password: data.password });
             toast.success("Registration successful! Please check your email.");
-            // router.push("/verify-email"); // redirect to verification page if needed
-            router.push("/dashboard");
+            router.push(`/verify-email?email=${encodeURIComponent(data.email)}`);
         } catch (error: any) {
             const msg = error?.response?.data?.error || error?.message || "Registration failed";
             toast.error(msg);
@@ -63,8 +68,11 @@ export default function SignUpPage() {
         setIsGoogleLoading(true);
         try {
             await useAuthStore.getState().loginWithGoogle(credentialResponse.credential);
+            await useAuthStore.getState().fetchCurrentUser();
             toast.success("Google signup successful");
-            router.push("/dashboard");
+            const currentUser = useAuthStore.getState().user;
+            const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
+            router.push(onboardingComplete ? "/dashboard" : "/onboarding");
         } catch (error: any) {
             const msg = error?.response?.data?.error || error?.message || "Google signup failed";
             toast.error(msg);
@@ -78,9 +86,9 @@ export default function SignUpPage() {
             <AuthBackground />
             <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:h-[638px] relative z-10">
                 {/* Left Side — Form */}
-                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
+                <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-[18px] md:pb-6 md:pt-4">
                     {/* Logo */}
-                    <header className="mb-[18px] flex items-start justify-between">
+                    <header className="mb-3 flex items-start justify-between">
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
@@ -96,7 +104,7 @@ export default function SignUpPage() {
                     {/* Form Content */}
                     <div className="flex flex-1 items-start">
                         <div className="w-full max-w-[432px]">
-                            <div className="flex flex-col gap-6">
+                            <div className="flex flex-col gap-3">
                                 {/* Heading */}
                                 <header className="flex flex-col">
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
@@ -108,96 +116,134 @@ export default function SignUpPage() {
                                 </header>
 
                                 {/* Form */}
-                                <div className="flex flex-col gap-[17px]">
-                                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-                                        <div className="grid grid-cols-2 gap-4">
+                                <div className="flex flex-col gap-3">
+                                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+                                        <div className="grid grid-cols-2 gap-3">
                                             {/* Full Name Field */}
-                                            <label
-                                                htmlFor="fullName"
-                                                className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
-                                            >
-                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    Full Name
-                                                </span>
-                                                <input
-                                                    id="fullName"
-                                                    type="text"
-                                                    autoComplete="name"
-                                                    placeholder="John Doe"
-                                                    disabled={isLoading}
-                                                    className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                    {...register("fullName")}
-                                                />
-                                            </label>
-                                            {errors.fullName && (
-                                                <p className="px-1 text-[10px] text-red-500">{errors.fullName.message}</p>
-                                            )}
+                                            <div className="flex flex-col gap-1">
+                                                <label
+                                                    htmlFor="fullName"
+                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                >
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                        Full Name
+                                                    </span>
+                                                    <input
+                                                        id="fullName"
+                                                        type="text"
+                                                        autoComplete="name"
+                                                        placeholder="John Doe"
+                                                        disabled={isLoading}
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        {...register("fullName")}
+                                                    />
+                                                </label>
+                                                {errors.fullName && (
+                                                    <p className="px-1 text-[10px] text-red-500">{errors.fullName.message}</p>
+                                                )}
+                                            </div>
 
                                             {/* Email Field */}
-                                            <label
-                                                htmlFor="email"
-                                                className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
-                                            >
-                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    Email
-                                                </span>
-                                                <input
-                                                    id="email"
-                                                    type="email"
-                                                    autoComplete="email"
-                                                    placeholder="John@example.com"
-                                                    disabled={isLoading}
-                                                    className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                    {...register("email")}
-                                                />
-                                            </label>
-                                            {errors.email && (
-                                                <p className="px-1 text-[10px] text-red-500">{errors.email.message}</p>
-                                            )}
+                                            <div className="flex flex-col gap-1">
+                                                <label
+                                                    htmlFor="email"
+                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                >
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                        Email
+                                                    </span>
+                                                    <input
+                                                        id="email"
+                                                        type="email"
+                                                        autoComplete="email"
+                                                        placeholder="John@example.com"
+                                                        disabled={isLoading}
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        {...register("email")}
+                                                    />
+                                                </label>
+                                                {errors.email && (
+                                                    <p className="px-1 text-[10px] text-red-500">{errors.email.message}</p>
+                                                )}
+                                            </div>
 
                                             {/* Password Field */}
-                                            <label
-                                                htmlFor="password"
-                                                className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
-                                            >
-                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    Password
-                                                </span>
-                                                <input
-                                                    id="password"
-                                                    type="password"
-                                                    autoComplete="new-password"
-                                                    placeholder="*******"
-                                                    disabled={isLoading}
-                                                    className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                    {...register("password")}
-                                                />
-                                            </label>
-                                            {errors.password && (
-                                                <p className="px-1 text-[10px] text-red-500">{errors.password.message}</p>
-                                            )}
+                                            <div className="flex flex-col gap-1">
+                                                <label
+                                                    htmlFor="password"
+                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                >
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                        Password
+                                                    </span>
+                                                    <div className="flex items-center gap-2">
+                                                        <input
+                                                            id="password"
+                                                            type={showPassword ? "text" : "password"}
+                                                            autoComplete="new-password"
+                                                            placeholder="*******"
+                                                            disabled={isLoading}
+                                                            className="h-auto flex-1 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            {...register("password")}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowPassword(!showPassword)}
+                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors"
+                                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                                        >
+                                                            {showPassword ? (
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                                            ) : (
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                </label>
+                                                {errors.password && (
+                                                    <p className="px-1 text-[10px] text-red-500">{errors.password.message}</p>
+                                                )}
+                                            </div>
 
                                             {/* Confirm Password Field */}
-                                            <label
-                                                htmlFor="confirmPassword"
-                                                className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
-                                            >
-                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    Confirm Password
-                                                </span>
-                                                <input
-                                                    id="confirmPassword"
-                                                    type="password"
-                                                    autoComplete="new-password"
-                                                    placeholder="*******"
-                                                    disabled={isLoading}
-                                                    className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                    {...register("confirmPassword")}
-                                                />
-                                            </label>
-                                            {errors.confirmPassword && (
-                                                <p className="px-1 text-[10px] text-red-500">{errors.confirmPassword.message}</p>
-                                            )}
+                                            <div className="flex flex-col gap-1">
+                                                <label
+                                                    htmlFor="confirmPassword"
+                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                >
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                        Confirm Password
+                                                    </span>
+                                                    <div className="flex items-center gap-2">
+                                                        <input
+                                                            id="confirmPassword"
+                                                            type={showConfirmPassword ? "text" : "password"}
+                                                            autoComplete="new-password"
+                                                            placeholder="*******"
+                                                            disabled={isLoading}
+                                                            className="h-auto flex-1 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            {...register("confirmPassword")}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors"
+                                                            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                                        >
+                                                            {showConfirmPassword ? (
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                                            ) : (
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                </label>
+                                                {errors.confirmPassword ? (
+                                                    <p className="px-1 text-[10px] text-red-500">{errors.confirmPassword.message}</p>
+                                                ) : showPasswordMismatch ? (
+                                                    <p className="px-1 text-[10px] text-red-500">Passwords do not match</p>
+                                                ) : null}
+                                            </div>
                                         </div>
 
                                         {/* Password Criteria */}
@@ -237,7 +283,7 @@ export default function SignUpPage() {
                                             <Button
                                                 type="submit"
                                                 disabled={isLoading}
-                                                className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
+                                                className="h-auto min-h-[44px] w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
                                             >
                                                 {localLoading ? <Spinner className="mr-2" /> : "CREATE ACCOUNT"}
                                             </Button>
@@ -246,12 +292,32 @@ export default function SignUpPage() {
                                                 OR
                                             </div>
 
-                                            <div className="w-full flex justify-center mt-2">
-                                                <GoogleLogin
-                                                    onSuccess={handleGoogleSuccess}
-                                                    onError={() => toast.error("Google signup failed")}
-                                                    width="100%"
-                                                />
+                                            <div className="mt-1 w-full">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const googleButton = document.querySelector<HTMLElement>(".google-signin-button")
+                                                        googleButton?.click()
+                                                    }}
+                                                    disabled={isLoading}
+                                                    className="flex h-auto min-h-[44px] w-full items-center justify-center gap-3 rounded-[42px] border border-[#d0d0c7] bg-white px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] shadow-sm transition-colors hover:bg-[#f8f7f2] disabled:opacity-50 cursor-pointer"
+                                                >
+                                                    <Image
+                                                        src="/icons/google.svg"
+                                                        alt="Google"
+                                                        width={20}
+                                                        height={20}
+                                                        className="h-5 w-5"
+                                                    />
+                                                    <span>Continue with Google</span>
+                                                </button>
+                                                <div className="hidden">
+                                                    <GoogleLogin
+                                                        onSuccess={handleGoogleSuccess}
+                                                        onError={() => toast.error("Google signup failed")}
+                                                        width="200"
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
                                     </form>

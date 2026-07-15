@@ -7,7 +7,7 @@ export const POST = async (req: NextRequest) => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
-    
+
     // Call backend to invalidate token if applicable
     if (token) {
       await serverAxiosInstance.post(`/auth/logout/`, {}, {
@@ -19,7 +19,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const response = NextResponse.json({ success: true });
-    
+
     // Clear cookies
     response.cookies.delete(ENV.jwtCookieName);
     response.cookies.delete(ENV.refreshTokenCookieName);

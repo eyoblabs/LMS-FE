@@ -4,4 +4,8 @@ export interface User {
   email?: string;
   role?: string;
   isEmailVerified?: boolean;
+  interests?: string[];
+  learningGoal?: string;
+  dailyTarget?: number;
+  isOnboardingComplete?: boolean;
 }

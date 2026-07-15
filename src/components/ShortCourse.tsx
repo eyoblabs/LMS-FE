@@ -1,10 +1,14 @@
+"use client";
+
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { shortCourses } from "@/data/data";
+import { useRouter } from "next/navigation";
 
 
 export const ShortCourses = () => {
+  const router = useRouter();
   return (
     <section id="courses" className="w-full bg-[#FCFAF5] pb-[114px] pt-[10px]">
       <div className="mx-auto flex w-full max-w-[1283px] flex-col items-center gap-14 px-4 sm:px-6 lg:px-8">
@@ -65,6 +69,7 @@ export const ShortCourses = () => {
                       <div className="px-4">
                         <Button
                           variant="outline"
+                          onClick={() => router.push("/courses/1")}
                           data-testid={`button-view-course-${index}`}
                           className="group relative flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#babab4] bg-transparent pl-4 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-[#292907] transition-all duration-300 hover:border-[#7f7a6f]"
                         >

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { setAuthCookies } from '@/lib/auth-cookies';
 import serverAxiosInstance from '@/lib/server-axios';
 
 export const POST = async (req: NextRequest) => {
@@ -16,13 +17,27 @@ export const POST = async (req: NextRequest) => {
 
     if (res.status < 200 || res.status >= 300) {
       return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'OTP Verification failed', ...res.data },
-        { status: res.status }
+        {
+          error:
+            res.data?.error?.message ||
+            res.data?.detail ||
+            res.data?.message ||
+            'OTP Verification failed',
+          ...res.data,
+        },
+        { status: res.status },
       );
     }
 
-    return NextResponse.json({ success: true, ...res.data });
-  } catch (error: any) {
+    const { access, refresh } = res.data;
+    const response = NextResponse.json({ success: true, ...res.data });
+
+    if (access && refresh) {
+      setAuthCookies(response, access, refresh);
+    }
+
+    return response;
+  } catch (error: unknown) {
     console.error('Verify OTP API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

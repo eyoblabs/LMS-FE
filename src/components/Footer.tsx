@@ -120,17 +120,17 @@ export const Footer = () => {
                     {/* Footer Bottom */}
                     <div className="flex flex-col sm:flex-row items-center justify-between py-6 border-t border-white/40 gap-4">
                         <p className="font-manrope text-[13px] text-[#c4c4b5]">
-                        ©2026 Gubaye bet All rights reserved.
-                    </p>
-                    <Image
-                        src="/icons/all-social--link.svg"
-                        alt="Social Links"
-                        width={92}
-                        height={24}
-                        className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity"
-                    />
+                            ©2026 Gubaye bet All rights reserved.
+                        </p>
+                        <Image
+                            src="/icons/all-social--link.svg"
+                            alt="Social Links"
+                            width={92}
+                            height={24}
+                            className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity"
+                        />
+                    </div>
                 </div>
-            </div>
             </div>
         </footer>
     );

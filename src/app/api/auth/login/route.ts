@@ -7,7 +7,7 @@ export const POST = async (req: NextRequest) => {
     const body = await req.json();
 
     const res = await serverAxiosInstance.post(`/auth/login/`, body, {
-      validateStatus: () => true, 
+      validateStatus: () => true,
     });
 
     if (res.status < 200 || res.status >= 300) {
@@ -22,7 +22,7 @@ export const POST = async (req: NextRequest) => {
     const { access, refresh } = data;
 
     const response = NextResponse.json({ success: true, ...data });
-    
+
     if (access && refresh) {
       response.cookies.set({
         name: ENV.jwtCookieName,

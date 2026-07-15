@@ -3,7 +3,7 @@ import { Award, BookOpenCheck, GraduationCap, UserPlus } from "lucide-react";
 export const navItems = [
   { label: "ABOUT US", href: "/#about" },
   { label: "PROGRAMS", href: "/#programs" },
-  { label: "COURSES", href: "/#courses" },
+  { label: "COURSES", href: "/courses" },
   { label: "CONTACT US", href: "/contact" },
 ];
 
@@ -74,6 +74,98 @@ export const shortCourses = [
     rating: "5.0",
     title: "Ge'ez Language",
     price: "Free",
+  },
+];
+
+export const courseTabs = [
+  { id: "all", label: "ALL COURSES" },
+  { id: "theology", label: "THEOLOGY" },
+  { id: "language", label: "LANGUAGE" },
+  { id: "liturgy", label: "LITURGY" },
+  { id: "history", label: "HISTORY" },
+];
+
+export const allCourses = [
+  {
+    image: "/assets/image-10.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Mariology (ነገረ ማርያም)",
+    price: "Free",
+    category: "theology",
+  },
+  {
+    image: "/assets/image-11.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Church Sacraments",
+    price: "$ 1550",
+    category: "theology",
+  },
+  {
+    image: "/assets/image-12.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Christology (ነገረ ክርስቶስ)",
+    price: "Free",
+    category: "theology",
+  },
+  {
+    image: "/assets/image-13.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Christology (ነገረ ክርስቶስ)",
+    price: "Free",
+    category: "theology",
+  },
+  {
+    image: "/assets/image-14.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Pre-Marriage Education",
+    price: "$ 1550",
+    category: "history",
+  },
+  {
+    image: "/assets/image-15.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Ge'ez Language",
+    price: "Free",
+    category: "language",
+  },
+  {
+    image: "/assets/image-15.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Ge'ez Language",
+    price: "Free",
+    category: "language",
+  },
+  {
+    image: "/assets/image-12.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Christology (ነገረ ክርስቶስ)",
+    price: "Free",
+    category: "theology",
+  },
+  {
+    image: "/assets/image-14.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Pre-Marriage Education",
+    price: "$ 1550",
+    category: "history",
   },
 ];
 
@@ -382,3 +474,102 @@ export const globeArcs = [
   }
 ];
 
+export const relatedCourses = [
+  {
+    image: "/assets/image-12.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Christology (ነገረ ክርስቶስ)",
+    price: "Free",
+  },
+  {
+    image: "/assets/image-13.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Christology (ነገረ ክርስቶስ)",
+    price: "Free",
+  },
+  {
+    image: "/assets/image-15.png",
+    duration: "10 hours 20 min",
+    lessons: "21 Lessons",
+    rating: "5.0",
+    title: "Ge'ez Language",
+    price: "Free",
+  },
+];
+
+export const modules = [
+  {
+    id: "module-1",
+    title: "Module 1: The Life of Mary",
+    details: [
+      "Early life and family background",
+      "Key events in Mary's life",
+      "Mary in the New Testament",
+      "Theological significance of Mary in Christianity",
+    ],
+  },
+  {
+    id: "module-2",
+    title: "Module 2: Marian Devotions and Practices",
+    details: [
+      "History of Marian veneration",
+      "Major Marian feasts and fasts",
+      "The Rosary and other devotions",
+      "Liturgical prayers dedicated to Mary",
+    ],
+  },
+  {
+    id: "module-3",
+    title: "Module 3: Mary in Different Cultures",
+    details: [
+      "Marian apparitions and their impact",
+      "Cultural expressions of Marian devotion",
+      "Mary in Orthodox icon painting",
+      "Global shrines and pilgrimages",
+    ],
+  },
+  {
+    id: "module-4",
+    title: "Module 4: Theological Perspectives on Mary",
+    details: [
+      "Theotokos: The Mother of God",
+      "The Immaculate Conception debate",
+      "The Assumption / Dormition of Mary",
+      "Mary as the New Eve",
+    ],
+  },
+  {
+    id: "module-5",
+    title: "Module 5: Mary in Art and Literature",
+    details: [
+      "Symbolism in Marian artwork",
+      "Poetry and hymns in the early Church",
+      "Renaissance depictions of the Virgin",
+      "Modern representations in media",
+    ],
+  },
+  {
+    id: "module-6",
+    title: "Module 6: Contemporary Issues in Mariology",
+    details: [
+      "Ecumenical dialogues concerning Mary",
+      "Feminist theology and Mariology",
+      "Mary's role in interfaith relations",
+      "Future directions in Marian studies",
+    ],
+  },
+];
+
+
+export const courseInformation = [
+  { label: "Duration:", value: "6 hours" },
+  { label: "Lessons:", value: "20 Lessons" },
+  { label: "Level:", value: "Beginner to Intermediate" },
+  { label: "Language:", value: "Amharic" },
+  { label: "File:", value: "20 files" },
+  { label: "Last Update:", value: "May 10, 2025" },
+];
