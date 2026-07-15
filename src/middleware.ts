@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { ENV } from '@/lib/env';
+import { ENV } from "@/lib/env";
 
 // Add the routes you want to protect here
 const protectedRoutes = ['/dashboard', '/profile', '/settings'];
