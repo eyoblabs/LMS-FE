@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeClosedIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthBackground } from "@/components/AuthBackground";
 import { useAuthStore } from "@/stores/authStore";
@@ -13,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginFormSchema, type LoginFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
 import { GoogleLogin } from "@react-oauth/google";
+import { extractErrorMessage } from "@/lib/utils";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -23,8 +25,25 @@ export default function LoginPage() {
     const isLoading = globalLoading || localLoading || isGoogleLoading;
 
     const redirectToPostAuthRoute = (currentUser = useAuthStore.getState().user) => {
+        // Route based on user role
+        const roleRoutes: Record<string, string> = {
+            student: '/dashboard/student',
+            teacher: '/dashboard/teacher',
+            admin: '/dashboard/admin',
+        };
+
+        const userRole = currentUser?.role?.toLowerCase() || 'student';
+        const dashboardPath = roleRoutes[userRole] || '/dashboard/student';
+
+        // Check if onboarding is complete
         const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
-        router.push(onboardingComplete ? "/dashboard" : "/onboarding");
+        
+        // If onboarding not complete, go to onboarding first
+        if (!onboardingComplete) {
+            router.push('/onboarding');
+        } else {
+            router.push(dashboardPath);
+        }
     };
 
     const {
@@ -47,7 +66,7 @@ export default function LoginPage() {
             toast.success("Login successful");
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: any) {
-            const msg = error?.response?.data?.error || error?.message || "Login failed";
+            const msg = extractErrorMessage(error, "Login failed");
             toast.error(msg);
         } finally {
             setLocalLoading(false);
@@ -63,7 +82,7 @@ export default function LoginPage() {
             toast.success("Google login successful");
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: any) {
-            const msg = error?.response?.data?.error || error?.message || "Google login failed";
+            const msg = extractErrorMessage(error, "Google login failed");
             toast.error(msg);
         } finally {
             setIsGoogleLoading(false);
@@ -73,7 +92,7 @@ export default function LoginPage() {
     return (
         <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:h-[638px] relative z-10">
+            <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
                 {/* Left Side — Form */}
                 <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-[18px] md:pb-6 md:pt-4">
                     {/* Logo */}
@@ -123,7 +142,7 @@ export default function LoginPage() {
                                                         autoComplete="email"
                                                         placeholder="Enter your email"
                                                         disabled={isLoading}
-                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
                                                         {...register("email")}
                                                     />
                                                 </label>
@@ -146,19 +165,19 @@ export default function LoginPage() {
                                                             autoComplete="current-password"
                                                             placeholder="Enter your password"
                                                             disabled={isLoading}
-                                                            className="h-auto flex-1 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
                                                             {...register("password")}
                                                         />
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowPassword(!showPassword)}
-                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors"
+                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
                                                             aria-label={showPassword ? "Hide password" : "Show password"}
                                                         >
                                                             {showPassword ? (
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                                                <Eye className="w-5 h-5" />
                                                             ) : (
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                                <EyeClosedIcon className="w-5 h-5" />
                                                             )}
                                                         </button>
                                                     </div>
@@ -191,32 +210,15 @@ export default function LoginPage() {
                                                 OR
                                             </div>
 
-                                            <div className="mt-1 w-full">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        const googleButton = document.querySelector<HTMLElement>(".google-signin-button")
-                                                        googleButton?.click()
-                                                    }}
-                                                    disabled={isLoading}
-                                                    className="flex h-auto min-h-[44px] w-full items-center justify-center gap-3 rounded-[42px] border border-[#d0d0c7] bg-white px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] shadow-sm transition-colors hover:bg-[#f8f7f2] disabled:opacity-50 cursor-pointer"
-                                                >
-                                                    <Image
-                                                        src="/icons/google.svg"
-                                                        alt="Google"
-                                                        width={20}
-                                                        height={20}
-                                                        className="h-5 w-5"
-                                                    />
-                                                    <span>Continue with Google</span>
-                                                </button>
-                                                <div className="hidden">
-                                                    <GoogleLogin
-                                                        onSuccess={handleGoogleSuccess}
-                                                        onError={() => toast.error("Google login failed")}
-                                                        width="200"
-                                                    />
-                                                </div>
+                                            <div className="mt-1 w-full flex justify-center">
+                                                <GoogleLogin
+                                                    onSuccess={handleGoogleSuccess}
+                                                    onError={() => toast.error("Google login failed")}
+                                                    theme="outline"
+                                                    size="large"
+                                                    shape="pill"
+                                                    text="continue_with"
+                                                />
                                             </div>
                                         </div>
                                     </form>

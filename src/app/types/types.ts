@@ -5,7 +5,7 @@ export interface User {
   role?: string;
   isEmailVerified?: boolean;
   interests?: string[];
-  learningGoal?: string;
+  learningGoals?: string[];
   dailyTarget?: number;
   isOnboardingComplete?: boolean;
 }

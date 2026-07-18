@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Bricolage_Grotesque, Manrope, Pacifico } from "next/font/google";
 import "./globals.css";
 import GoogleProvider from "@/components/GoogleProvider";
+import { AuthProvider } from "@/components/AuthProvider";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,7 +51,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <GoogleProvider>
-          {children}
+          <AuthProvider>
+            {children}
+            <Toaster position="top-right" />
+          </AuthProvider>
         </GoogleProvider>
       </body>
     </html>

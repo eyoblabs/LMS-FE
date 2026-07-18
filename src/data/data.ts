@@ -573,3 +573,26 @@ export const courseInformation = [
   { label: "File:", value: "20 files" },
   { label: "Last Update:", value: "May 10, 2025" },
 ];
+
+export const goalOptions = [
+  { id: 'deepen', label: 'Deepen My Faith', desc: 'Personal spiritual growth' },
+  { id: 'educate', label: 'Get Educated', desc: 'Comprehensive knowledge' },
+  { id: 'teach', label: 'Become A Teacher', desc: 'Teaching certification' },
+  { id: 'casual', label: 'Casual Learner', desc: 'Learn at my own pace' },
+]
+
+export const role = [
+  { role: 'student' as const, title: 'Student', desc: 'Learn and grow', icon: '/icons/icon-1.svg' },
+  { role: 'teacher' as const, title: 'Teacher', desc: 'Share knowledge', icon: '/icons/icon-2.svg' },
+  { role: 'admin' as const, title: 'Administrator', desc: 'Manage platform', icon: '/icons/icon-3.svg' },
+]
+
+export const interestOptions = [
+  { id: 'scripture', label: 'Scripture Studies', icon: '/assets/scripture.png' },
+  { id: 'liturgy', label: 'Liturgy', icon: '/assets/liturgy.png' },
+  { id: 'history', label: 'Church History', icon: '/assets/history.png' },
+  { id: 'theology', label: 'Theology', icon: '/assets/theology.png' },
+  { id: 'languages', label: 'Languages', icon: '/assets/languages.png' },
+  { id: 'traditions', label: 'Traditions', icon: '/assets/traditions.png' },
+]
+

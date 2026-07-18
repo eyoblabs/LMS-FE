@@ -14,7 +14,7 @@ const normalizeUser = (payload: any): User => {
     role: profile?.role ?? profile?.user_role ?? profile?.user_type,
     isEmailVerified: profile?.is_email_verified ?? profile?.is_email_verified,
     interests: profile?.interests || [],
-    learningGoal: profile?.learning_goal || '',
+    learningGoals: profile?.learning_goals || [],
     dailyTarget: profile?.daily_target || 30,
     isOnboardingComplete: profile?.is_onboarding_complete ?? false,
   }
@@ -48,9 +48,10 @@ interface AuthState {
     first_name?: string; 
     last_name?: string;
     interests?: string[];
-    learning_goal?: string;
+    learning_goals?: string[];
     daily_target?: number;
     is_onboarding_complete?: boolean;
+    role?: string;
   }) => Promise<void>
 }
 
@@ -248,9 +249,10 @@ export const useAuthStore = create<AuthState>()(
       first_name?: string; 
       last_name?: string;
       interests?: string[];
-      learning_goal?: string;
+      learning_goals?: string[];
       daily_target?: number;
       is_onboarding_complete?: boolean;
+      role?: string;
     }) => {
       set({ isLoading: true, error: null, success: null })
       try {

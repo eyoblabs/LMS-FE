@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { ENV } from '@/lib/env';
 
 // Add the routes you want to protect here
-const protectedRoutes = ['/dashboard', '/profile', '/settings'];
+const protectedRoutes = ['/dashboard', '/profile', '/settings', '/onboarding'];
 // Add auth routes that logged-in users shouldn't access
 const authRoutes = ['/login', '/signup', '/register'];
 

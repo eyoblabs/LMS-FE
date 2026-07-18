@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/spinner'
 import Confetti from 'react-confetti'
 import { useWindowSize } from 'react-use'
 import type { User as AppUser } from '@/app/types/types'
+import { interestOptions, goalOptions } from '@/data/data'
 
 type OnboardingStep = 'role' | 'profile' | 'interests' | 'goals' | 'complete'
 
@@ -21,32 +22,17 @@ interface UserProfile {
   firstName: string
   lastName: string
   interests: string[]
-  learningGoal: string
+  learningGoals: string[]
   dailyTarget: number
 }
 
-const interestOptions = [
-  { id: 'scripture', label: 'Scripture Studies', icon: '/icons/write.svg' },
-  { id: 'liturgy', label: 'Liturgy', icon: '/icons/star.svg' },
-  { id: 'history', label: 'Church History', icon: '/icons/clock.svg' },
-  { id: 'theology', label: 'Theology', icon: '/icons/content.svg' },
-  { id: 'languages', label: 'Languages', icon: '/icons/language.svg' },
-  { id: 'traditions', label: 'Traditions', icon: '/icons/file.svg' },
-]
-
-const goalOptions = [
-  { id: 'deepen', label: 'Deepen My Faith', desc: 'Personal spiritual growth' },
-  { id: 'educate', label: 'Get Educated', desc: 'Comprehensive knowledge' },
-  { id: 'teach', label: 'Become A Teacher', desc: 'Teaching certification' },
-  { id: 'casual', label: 'Casual Learner', desc: 'Learn at my own pace' },
-]
 
 const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
   role: (user?.role as UserProfile['role']) || 'student',
   firstName: user?.name?.split(' ')[0] || '',
   lastName: user?.name?.split(' ').slice(1).join(' ') || '',
   interests: user?.interests || [],
-  learningGoal: user?.learningGoal || '',
+  learningGoals: user?.learningGoals || [],
   dailyTarget: user?.dailyTarget || 30,
 })
 
@@ -59,17 +45,52 @@ export default function OnboardingPage() {
   const [profile, setProfile] = useState<UserProfile>(() => buildProfileFromUser(user))
 
   const [isLoading, setIsLoading] = useState(false)
+  const [isHydrated, setIsHydrated] = useState(false)
+
+  // Initialize from session storage after mount to avoid hydration mismatch
+  useEffect(() => {
+    const savedStep = sessionStorage.getItem('onboarding_step') as OnboardingStep
+    const savedProfile = sessionStorage.getItem('onboarding_profile')
+    
+    if (savedStep) {
+      setStep(savedStep)
+    }
+    if (savedProfile) {
+      try {
+        const parsed = JSON.parse(savedProfile)
+        setProfile({
+          ...buildProfileFromUser(user),
+          ...parsed,
+          learningGoals: parsed.learningGoals || [],
+          interests: parsed.interests || []
+        })
+      } catch (e) {
+        // Ignore parse errors
+      }
+    }
+    setIsHydrated(true)
+  }, [])
+
+  // Persist state changes
+  useEffect(() => {
+    if (isHydrated) {
+      sessionStorage.setItem('onboarding_step', step)
+      sessionStorage.setItem('onboarding_profile', JSON.stringify(profile))
+    }
+  }, [step, profile, isHydrated])
 
   useEffect(() => {
     if (user?.isOnboardingComplete) {
+      sessionStorage.removeItem('onboarding_step')
+      sessionStorage.removeItem('onboarding_profile')
       router.replace('/dashboard')
       return
     }
 
-    if (user?.name) {
+    if (user?.name && !isHydrated) {
       setProfile(buildProfileFromUser(user))
     }
-  }, [router, user])
+  }, [router, user, isHydrated])
 
   const handleRoleSelect = (role: 'student' | 'teacher' | 'admin') => {
     setProfile({ ...profile, role })
@@ -91,6 +112,15 @@ export default function OnboardingPage() {
     }))
   }
 
+  const toggleLearningGoal = (goalId: string) => {
+    setProfile(prev => ({
+      ...prev,
+      learningGoals: prev.learningGoals.includes(goalId)
+        ? prev.learningGoals.filter(g => g !== goalId)
+        : [...prev.learningGoals, goalId]
+    }))
+  }
+
   const handleComplete = async () => {
     setIsLoading(true)
     try {
@@ -99,12 +129,15 @@ export default function OnboardingPage() {
         first_name: profile.firstName,
         last_name: profile.lastName,
         interests: profile.interests,
-        learning_goal: profile.learningGoal,
+        learning_goals: profile.learningGoals,
         daily_target: profile.dailyTarget,
         is_onboarding_complete: true,
+        role: profile.role ?? undefined,
       })
       // All data is now saved to the backend database
       toast.success('Onboarding complete!')
+      sessionStorage.removeItem('onboarding_step')
+      sessionStorage.removeItem('onboarding_profile')
       router.push('/dashboard')
     } catch (error) {
       toast.error('Failed to complete onboarding. Please try again.')
@@ -149,11 +182,10 @@ export default function OnboardingPage() {
               <p className="text-lg font-manrope text-[#575757]">What's your role?</p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 gap-6 max-w-lg mx-auto">
               {[
-                { role: 'student' as const, title: 'Student', desc: 'Learn and grow', icon: '/icons/icon-1.svg' },
-                { role: 'teacher' as const, title: 'Teacher', desc: 'Share knowledge', icon: '/icons/icon-2.svg' },
-                { role: 'admin' as const, title: 'Administrator', desc: 'Manage platform', icon: '/icons/icon-3.svg' },
+                { role: 'student' as const, title: 'Student', desc: 'Learn and grow', icon: '/assets/student.png' },
+                { role: 'teacher' as const, title: 'Teacher', desc: 'Share knowledge', icon: '/assets/teacher (2).png' },
               ].map(({ role, title, desc, icon }) => (
                 <Card
                   key={role}
@@ -229,8 +261,8 @@ export default function OnboardingPage() {
           <div className="space-y-6 animate-in fade-in duration-300">
             <div className="text-center space-y-2 mb-8">
               <BookOpen className="w-12 h-12 mx-auto text-[#d9a441]" />
-              <h1 className="text-3xl font-bricolage font-bold text-[#292907]">What Interests You?</h1>
-              <p className="font-manrope text-[#575757]">Select at least one interest</p>
+              <h1 className="text-3xl font-bricolage font-bold text-[#292907]">{profile.role === 'teacher' ? 'What Subjects Will You Teach?' : 'What Interests You?'}</h1>
+              <p className="font-manrope text-[#575757]">{profile.role === 'teacher' ? 'Select at least one subject' : 'Select at least one interest'}</p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
@@ -266,7 +298,7 @@ export default function OnboardingPage() {
                 Back
               </Button>
               <Button
-                onClick={() => setStep('goals')}
+                onClick={() => setStep(profile.role === 'teacher' ? 'complete' : 'goals')}
                 disabled={profile.interests.length === 0}
                 className="flex-1 rounded-[42px] h-12 bg-[#d9a441] text-[#292907] font-manrope font-bold hover:bg-[#d9a441]/90"
               >
@@ -286,22 +318,22 @@ export default function OnboardingPage() {
               <p className="font-manrope text-[#575757]">Select your primary learning objective</p>
             </div>
 
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {goalOptions.map(({ id, label, desc }) => (
                 <Card
                   key={id}
-                  className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:scale-105 bg-white ${profile.learningGoal === id
+                  className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:-translate-y-1 bg-white ${profile.learningGoals.includes(id)
                     ? 'border-[#d9a441] bg-[#faf8f2]'
                     : 'border-[#e9e9e9] hover:border-[#d9a441]/50'
                     }`}
-                  onClick={() => setProfile({ ...profile, learningGoal: id })}
+                  onClick={() => toggleLearningGoal(id)}
                 >
                   <div className="flex items-center gap-3">
                     <div className="flex-1">
                       <p className="font-manrope font-medium text-[#292907]">{label}</p>
                       <p className="text-sm text-[#575757] font-manrope">{desc}</p>
                     </div>
-                    {profile.learningGoal === id && (
+                    {profile.learningGoals.includes(id) && (
                       <Image src="/icons/checkmark.svg" alt="Selected" width={20} height={20} />
                     )}
                   </div>
@@ -310,7 +342,7 @@ export default function OnboardingPage() {
             </div>
 
             {/* Daily Target */}
-            <Card className="p-6 border-[#e9e9e9] bg-white shadow-sm space-y-4 mt-8">
+            <Card className="p-6 border-[#e9e9e9] bg-white shadow-sm space-y-4 mt-6">
               <div className="flex items-center gap-2 text-[#292907]">
                 <Zap className="w-5 h-5 text-[#d9a441]" />
                 <h3 className="font-semibold font-manrope">Daily Learning Target</h3>
@@ -321,12 +353,22 @@ export default function OnboardingPage() {
                     type="range"
                     min="15"
                     max="120"
-                    step="15"
+                    step="5"
                     value={profile.dailyTarget}
-                    onChange={e => setProfile({ ...profile, dailyTarget: parseInt(e.target.value) })}
+                    onChange={e => setProfile({ ...profile, dailyTarget: parseInt(e.target.value) || 0 })}
                     className="flex-1 h-2 bg-[#e9e9e9] rounded-lg appearance-none cursor-pointer accent-[#d9a441]"
                   />
-                  <span className="text-lg font-bold font-bricolage text-[#d9a441] min-w-fit">{profile.dailyTarget} min</span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="5"
+                      max="300"
+                      value={profile.dailyTarget}
+                      onChange={e => setProfile({ ...profile, dailyTarget: parseInt(e.target.value) || 0 })}
+                      className="w-16 h-10 px-2 text-lg font-bold font-bricolage text-[#d9a441] text-right bg-transparent border-b-2 border-[#babab4] focus:border-[#d9a441] focus:outline-none"
+                    />
+                    <span className="text-lg font-bold font-bricolage text-[#d9a441]">min</span>
+                  </div>
                 </div>
                 <p className="text-sm font-manrope text-[#575757]">How much time can you dedicate daily?</p>
               </div>
@@ -343,7 +385,7 @@ export default function OnboardingPage() {
               </Button>
               <Button
                 onClick={() => setStep('complete')}
-                disabled={!profile.learningGoal}
+                disabled={profile.learningGoals.length === 0 || profile.dailyTarget <= 0}
                 className="flex-1 rounded-[42px] h-12 bg-[#d9a441] text-[#292907] font-manrope font-bold hover:bg-[#d9a441]/90"
               >
                 Finish Setup
@@ -364,7 +406,9 @@ export default function OnboardingPage() {
                 </div>
                 <h1 className="text-4xl font-bricolage font-bold text-[#292907]">You're All Set!</h1>
                 <p className="text-lg font-manrope text-[#575757] max-w-md mx-auto">
-                  Your profile is ready. Let's start your learning journey with personalized recommendations just for you.
+                  Your profile is ready. {profile.role === 'teacher' 
+                    ? "Your account is now pending admin approval. We will notify you once you can start teaching." 
+                    : "Let's start your learning journey with personalized recommendations just for you."}
                 </p>
               </div>
 
@@ -381,12 +425,15 @@ export default function OnboardingPage() {
                       <p className="font-semibold text-[#292907]">{profile.firstName} {profile.lastName}</p>
                     </div>
                     <div className="p-3 rounded-lg bg-[#f5f5f0] border border-[#e9e9e9]">
-                      <p className="text-xs font-manrope text-[#575757] mb-1">Interests</p>
+                      <p className="text-xs font-manrope text-[#575757] mb-1">{profile.role === 'teacher' ? 'Subjects' : 'Interests'}</p>
                       <p className="font-semibold text-[#292907]">{profile.interests.length} selected</p>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#f5f5f0] border border-[#e9e9e9]">
-                      <p className="text-xs font-manrope text-[#575757] mb-1">Daily Target</p>
-                    </div>
+                    {profile.role !== 'teacher' && (
+                      <div className="p-3 rounded-lg bg-[#f5f5f0] border border-[#e9e9e9]">
+                        <p className="text-xs font-manrope text-[#575757] mb-1">Daily Target</p>
+                        <p className="font-semibold text-[#292907]">{profile.dailyTarget} min</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </Card>
