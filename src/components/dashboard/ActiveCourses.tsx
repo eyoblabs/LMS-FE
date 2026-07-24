@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { activeCoursesData } from "@/data/data";
+
+export function ActiveCourses() {
+  return (
+    <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-sm">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bricolage text-lg font-bold">Active Courses</h2>
+        <Link href="/courses" className="text-xs font-semibold text-brand-gold hover:underline">
+          Continue Course
+        </Link>
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {activeCoursesData.map((course, i) => (
+          <div key={i} className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm hover:border-brand-gold hover:shadow-md transition-all cursor-pointer">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[10px] font-bold tracking-wider text-foreground uppercase">
+                {course.code}
+              </span>
+              <span className="text-[10px] font-bold text-brand-gold transition-transform group-hover:scale-110">
+                {course.progress}%
+              </span>
+            </div>
+            
+            <h3 className="text-sm font-semibold text-foreground leading-tight mb-5 group-hover:text-brand-gold transition-colors">
+              {course.title}
+            </h3>
+            
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div 
+                className="h-full rounded-full transition-all duration-1000 ease-out"
+                style={{ width: `${course.progress}%`, backgroundColor: course.color }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

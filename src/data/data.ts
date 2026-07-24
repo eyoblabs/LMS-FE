@@ -596,3 +596,149 @@ export const interestOptions = [
   { id: 'traditions', label: 'Traditions', icon: '/assets/traditions.png' },
 ]
 
+export const sidebarNavItems = [
+  { name: "Dashboard", href: "/dashboard", icon: "/icons/element-3.svg" },
+  { name: "My Programs", href: "/dashboard/programs", icon: "/icons/book-saved.svg" },
+  { name: "My Courses", href: "/dashboard/courses", icon: "/icons/video.svg" },
+  { name: "Assignments", href: "/dashboard/assignments", icon: "/icons/note.svg" },
+  { name: "Live Classes", href: "/dashboard/live", icon: "/icons/play-circle.svg" },
+  { name: "Community", href: "/dashboard/community", icon: "/icons/people.svg" },
+];
+
+export const statCardsData = [
+  {
+    title: "Active Programs",
+    value: "02",
+    icon: "/icons/icon-1.svg",
+    chartData: [
+      { name: "Active", value: 2, color: "#D9A441" },
+      { name: "Empty", value: 3, color: "#F0E4CD" }
+    ]
+  },
+  {
+    title: "Active Courses",
+    value: "04",
+    icon: "/icons/icon-2.svg",
+    chartData: [
+      { name: "Active", value: 4, color: "#3B82F6" },
+      { name: "Empty", value: 2, color: "#DBEAFE" }
+    ]
+  },
+  {
+    title: "Assignments Due",
+    value: "03",
+    icon: "/icons/icon-3.svg",
+    chartData: [
+      { name: "Due", value: 3, color: "#EF4444" },
+      { name: "Done", value: 7, color: "#FEE2E2" }
+    ]
+  },
+  {
+    title: "Live Classes",
+    value: "01",
+    icon: "/icons/icon-4.svg",
+    chartData: [
+      { name: "Live", value: 1, color: "#8B5CF6" },
+      { name: "Empty", value: 1, color: "#EDE9FE" }
+    ]
+  },
+  {
+    title: "Attendance",
+    value: "92%",
+    icon: "/icons/icon-5.svg",
+    chartData: [
+      { name: "Present", value: 92, color: "#10B981" },
+      { name: "Absent", value: 8, color: "#D1FAE5" }
+    ]
+  },
+  {
+    title: "Overall GOA",
+    value: "3.85",
+    icon: "/icons/icon-6.svg",
+    chartData: [
+      { name: "Score", value: 3.85, color: "#06B6D4" },
+      { name: "Remaining", value: 0.15, color: "#CFFAFE" }
+    ]
+  },
+];
+
+export const activeProgramsData = [
+  { title: "(Qene Bet)", subtitle: "THEOLOGICAL POETRY AND HYMNS", icon: "/icons/book-saved.svg" },
+  { title: "(Zema Bet)", subtitle: "ECCLESIASTICAL CHANT STUDIES", icon: "/icons/book-saved.svg" },
+];
+
+export const activeCoursesData = [
+  { code: "THEOLOGY 101", title: "Introduction to Tewahedo Dogma", progress: 65, color: "#D9A441" },
+  { code: "HISTORY 204", title: "Early Ethiopian Church History", progress: 40, color: "#D9A441" },
+  { code: "GE'EZ 101", title: "Advanced Ge'ez Grammar I", progress: 88, color: "#D9A441" },
+  { code: "LITURGICS", title: "The Rituals of the Holy Eucharist", progress: 12, color: "#D9A441" },
+];
+
+export const upcomingClassesData = [
+  {
+    month: "OCT",
+    day: "24",
+    title: "Qene Composition Masterclass",
+    time: "2:00 PM - 3:30 PM",
+    speaker: "Prof. Dr. Melake Berhan",
+    btnText: "Join Now",
+  },
+  {
+    month: "OCT",
+    day: "25",
+    title: "Biblical Archeology Seminar",
+    time: "10:00 AM - 11:30 AM",
+    speaker: "Guest Speaker",
+    btnText: "Join Tomorrow",
+  },
+  {
+    month: "OCT",
+    day: "27",
+    title: "Zema Notation Workshop",
+    time: "4:00 PM - 5:30 PM",
+    speaker: "Lige Tebabt",
+    btnText: "Join Sunday",
+  },
+];
+
+export const recentAssignmentsData = [
+  {
+    title: "Ge'ez Grammar Conjugation",
+    time: "Due in 4 hours",
+    status: "URGENT",
+    statusColor: "text-red-600 bg-red-600/10",
+  },
+  {
+    title: "History Essay: Aksumite Era",
+    time: "Due Oct 25",
+    status: "TO DO",
+    statusColor: "text-brand-gold bg-brand-gold/10",
+  },
+  {
+    title: "Theological Terminology Quiz",
+    time: "Submitted Oct 22",
+    status: "SUBMITTED",
+    statusColor: "text-green-600 bg-green-600/10",
+  },
+];
+
+export const recentNotificationsData = [
+  {
+    id: 1,
+    title: "New Grade Posted",
+    description: "Introduction to Dogma - Exam 1",
+    time: "20m ago",
+  },
+  {
+    id: 2,
+    title: "New Grade Posted",
+    description: "Introduction to Dogma - Exam 1",
+    time: "20m ago",
+  },
+  {
+    id: 3,
+    title: "New Grade Posted",
+    description: "Introduction to Dogma - Exam 1",
+    time: "20m ago",
+  },
+];

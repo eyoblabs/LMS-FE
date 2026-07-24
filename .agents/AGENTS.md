@@ -1,4 +1,4 @@
-# Project Architecture & Guidelines
+<!-- # Project Architecture & Guidelines
 
 These rules apply to all agent interactions within this workspace to ensure clean, consistent, and maintainable code.
 
@@ -425,4 +425,4 @@ When implementing Figma designs for this LMS project:
 9. ✅ Add proper accessibility attributes and ARIA labels
 10. ✅ Validate against Figma screenshot before completion
 
-These rules ensure every Figma implementation integrates seamlessly with the existing codebase while maintaining consistency, accessibility, and performance.
+These rules ensure every Figma implementation integrates seamlessly with the existing codebase while maintaining consistency, accessibility, and performance. -->

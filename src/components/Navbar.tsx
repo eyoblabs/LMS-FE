@@ -9,6 +9,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { navItems } from "@/data/data";
 import Link from "next/link";
 import { useAuthStore } from "../app/stores/authStore";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { LangToggle } from "@/components/LangToggle";
 
 export const Navbar = () => {
     const isMobile = useIsMobile();
@@ -100,6 +102,12 @@ export const Navbar = () => {
                                     </Button>
                                 );
                             })}
+                            
+                            <div className="flex items-center gap-1 border-l border-border pl-2 ml-2">
+                                <LangToggle />
+                                <ThemeToggle />
+                            </div>
+
                             <Button
                                 data-testid="nav-login"
                                 onClick={() => router.push(isAuthenticated ? "/dashboard" : "/login")}
@@ -161,6 +169,12 @@ export const Navbar = () => {
                                             </SheetClose>
                                         );
                                     })}
+                                    
+                                    <div className="flex items-center gap-4 mt-2 mb-2">
+                                        <LangToggle />
+                                        <ThemeToggle />
+                                    </div>
+
                                     <SheetClose
                                         render={
                                             <Button
