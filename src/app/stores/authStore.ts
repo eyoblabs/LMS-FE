@@ -44,8 +44,8 @@ interface AuthState {
   requestPasswordReset: (email: string) => Promise<void>
   confirmPasswordReset: (data: { email: string; otp: string; password: string; confirmPassword: string }) => Promise<void>
   startCountdown: (seconds: number) => void
-  updateProfile: (data: { 
-    first_name?: string; 
+  updateProfile: (data: {
+    first_name?: string;
     last_name?: string;
     interests?: string[];
     learning_goals?: string[];
@@ -245,8 +245,8 @@ export const useAuthStore = create<AuthState>()(
       }, 1000)
     },
 
-    updateProfile: async (data: { 
-      first_name?: string; 
+    updateProfile: async (data: {
+      first_name?: string;
       last_name?: string;
       interests?: string[];
       learning_goals?: string[];

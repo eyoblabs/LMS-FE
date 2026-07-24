@@ -4,12 +4,7 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { Menu, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-    Sheet,
-    SheetContent,
-    SheetTrigger,
-    SheetClose,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetClose, } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { navItems } from "@/data/data";
 import Link from "next/link";

@@ -290,13 +290,13 @@ export const contactFields = [
     id: "fullName",
     label: "Full Name",
     type: "text",
-    placeholder: "Dawit Tesfaye",
+    placeholder: "Your Name",
   },
   {
     id: "email",
     label: "Email",
     type: "email",
-    placeholder: "Davemak4621@gmail.com",
+    placeholder: "youremail@gmail.com",
   },
 ];
 
@@ -566,12 +566,12 @@ export const modules = [
 
 
 export const courseInformation = [
-  { label: "Duration:", value: "6 hours" },
-  { label: "Lessons:", value: "20 Lessons" },
-  { label: "Level:", value: "Beginner to Intermediate" },
-  { label: "Language:", value: "Amharic" },
-  { label: "File:", value: "20 files" },
-  { label: "Last Update:", value: "May 10, 2025" },
+  { label: "Duration:", value: "6 hours", icon: "/icons/play-circle.svg" },
+  { label: "Lessons:", value: "20 Lessons", icon: "/icons/write.svg" },
+  { label: "Level:", value: "Beginner", icon: "/icons/level.svg" },
+  { label: "Language:", value: "Amharic", icon: "/icons/language.svg" },
+  { label: "File:", value: "20 files", icon: "/icons/file.svg" },
+  { label: "Last Update:", value: "May 10, 2025", icon: "/icons/clock.svg" },
 ];
 
 export const goalOptions = [

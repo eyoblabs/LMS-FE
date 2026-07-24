@@ -37,7 +37,7 @@ export default function LoginPage() {
 
         // Check if onboarding is complete
         const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
-        
+
         // If onboarding not complete, go to onboarding first
         if (!onboardingComplete) {
             router.push('/onboarding');
@@ -250,7 +250,7 @@ export default function LoginPage() {
                         className="object-cover"
                         priority
                     />
-                    <Button
+                    <button
                         type="button"
                         aria-label="Close"
                         onClick={() => router.push("/")}
@@ -262,7 +262,7 @@ export default function LoginPage() {
                             width={20}
                             height={20}
                         />
-                    </Button>
+                    </button>
                 </aside>
             </section>
         </main>

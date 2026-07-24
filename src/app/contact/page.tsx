@@ -2,10 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 
-export const metadata = {
-  title: "Contact Us - Orthodox LMS",
-  description: "Get in touch with us for any inquiries about the Orthodox Learning Management System.",
-};
+
 
 export default function ContactPage() {
   return (

@@ -7,12 +7,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuthStore } from "@/stores/authStore";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, } from "@/components/ui/accordion";
 import { ArrowUp } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -59,7 +54,7 @@ export default function CourseDetailsPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="flex w-full items-center justify-center bg-[#faf8f2] px-4 py-16 md:px-6 lg:py-24">
+      <section className="flex w-full items-center justify-center bg-[#faf8f2] px-4 py-16 md:px-6 lg:py-24 mt-4">
         <div className="grid w-full max-w-[1186px] grid-cols-1 items-stretch gap-10 md:grid-cols-[1fr_minmax(0,495px)] lg:gap-16">
           {/* Course Image */}
           <Card className="relative h-[300px] w-full overflow-hidden rounded-2xl border-[3px] border-solid border-[#d9a441] bg-transparent shadow-none sm:h-[400px] md:h-[487px]">
@@ -115,9 +110,9 @@ export default function CourseDetailsPage() {
                     </p>
                   </div>
                 </div>
-                <p className="font-bricolage text-[28px] font-bold leading-10 text-[#292907] md:text-[32px]">
+                {/* <p className="font-bricolage text-[28px] font-bold leading-10 text-[#292907] md:text-[32px]">
                   $ 700 Birr
-                </p>
+                </p> */}
               </div>
               <Button
                 onClick={handleEnroll}
@@ -188,7 +183,7 @@ export default function CourseDetailsPage() {
 
             {/* Review */}
             <section className="flex flex-col gap-6">
-              <h2 className="font-bricolage text-2xl font-semibold text-[#292907]">
+              <h2 className="font-italic text-2xl font-semibold text-[#292907]">
                 Student Review of This Course
               </h2>
               <Card className="w-full rounded-2xl border border-[#babab4] bg-white shadow-none">
@@ -224,17 +219,18 @@ export default function CourseDetailsPage() {
                   </h3>
                   <div className="flex flex-col gap-4">
                     {courseInformation.map((
-                      { label, value }: { label: string, value: string }
+                      { label, value, icon }
                     ) => (
 
                       <div
                         key={label}
                         className="flex items-center justify-between border-b border-dashed border-[#babab4] pb-2"
                       >
+                        <Image src={icon} alt={label} width={24} height={24} className="flex flex-col" />
                         <span className="font-sans text-base text-[#575757]">
                           {label}
                         </span>
-                        <span className="font-sans text-base font-medium text-[#292907]">
+                        <span className="font-sans text-base font-medium text-[#292907] ">
                           {value}
                         </span>
                       </div>

@@ -187,7 +187,7 @@ export function ContactForm() {
             {contactInfo.map(({ title, value }, index) => (
               <article
                 key={title}
-                className={`flex flex-col items-start gap-1 pb-4 ${index < contactInfo.length - 1
+                className={`flex flex-col items-start gap-2 pl-3 pb-4 ${index < contactInfo.length - 1
                   ? "border-b border-[#eae6e6]"
                   : ""
                   }`}
