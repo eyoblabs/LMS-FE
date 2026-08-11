@@ -1,10 +1,20 @@
-import { TopNav } from "@/components/dashboard/TopNav";
+"use client";
+
+import { usePathname } from "next/navigation";
+import { TopNav } from "@/components/dashboard/student";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const isTeacherPortal = pathname?.startsWith("/dashboard/teacher");
+
+  if (isTeacherPortal) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen w-full bg-background transition-colors duration-300 text-foreground">
       <div className="sticky top-0 z-50">

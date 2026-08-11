@@ -44,8 +44,8 @@ export function AcademicProgress() {
               />
               <Bar 
                 dataKey="score" 
-                radius={[0, 4, 4, 0]} 
-                background={{ fill: 'var(--muted)', radius: [0, 4, 4, 0] }}
+                radius={[0, 4, 4, 0] as [number, number, number, number]} 
+                background={{ fill: 'var(--muted)' }}
               />
             </BarChart>
           </ResponsiveContainer>

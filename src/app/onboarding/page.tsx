@@ -39,7 +39,7 @@ const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
 export default function OnboardingPage() {
   const router = useRouter()
   const { width, height } = useWindowSize()
-  const { updateProfile, user } = useAuthStore()
+  const { updateProfile, fetchCurrentUser, user } = useAuthStore()
   const [step, setStep] = useState<OnboardingStep>('role')
 
   const [profile, setProfile] = useState<UserProfile>(() => buildProfileFromUser(user))
@@ -51,7 +51,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     const savedStep = sessionStorage.getItem('onboarding_step') as OnboardingStep
     const savedProfile = sessionStorage.getItem('onboarding_profile')
-    
+
     if (savedStep) {
       setStep(savedStep)
     }
@@ -83,7 +83,12 @@ export default function OnboardingPage() {
     if (user?.isOnboardingComplete) {
       sessionStorage.removeItem('onboarding_step')
       sessionStorage.removeItem('onboarding_profile')
-      router.replace('/dashboard')
+      // Respect role when redirecting away from onboarding
+      if (user.role === 'teacher') {
+        router.replace('/dashboard/teacher')
+      } else {
+        router.replace('/dashboard')
+      }
       return
     }
 
@@ -124,22 +129,52 @@ export default function OnboardingPage() {
   const handleComplete = async () => {
     setIsLoading(true)
     try {
-      // 1. Update first/last name in backend
-      await updateProfile({
+      const payload = {
         first_name: profile.firstName,
         last_name: profile.lastName,
         interests: profile.interests,
         learning_goals: profile.learningGoals,
         daily_target: profile.dailyTarget,
         is_onboarding_complete: true,
-        role: profile.role ?? undefined,
-      })
-      // All data is now saved to the backend database
+        role: profile.role || 'student', // Don't send undefined
+      }
+      console.log('[Onboarding] Sending updateProfile with:', payload)
+      await updateProfile(payload)
+      
+      // Re-fetch so Zustand store has the latest server state
+      console.log('[Onboarding] updateProfile done, fetching current user...')
+      await fetchCurrentUser()
+      
+      // Wait a tick to ensure Zustand state is fully propagated
+      await new Promise(resolve => setTimeout(resolve, 200))
+      
+      const freshUser = useAuthStore.getState().user
+      console.log('[Onboarding] Fresh user after fetch:', freshUser)
+      console.log('[Onboarding] isOnboardingComplete:', freshUser?.isOnboardingComplete)
+      
+      // Debug: Let's check what fetchCurrentUser actually got
+      const { user: authUser } = useAuthStore.getState()
+      console.log('[Onboarding] Raw authStore user:', authUser)
+      console.log('[Onboarding] User ID:', authUser?.id)
+      
+      if (!freshUser?.isOnboardingComplete) {
+        console.error('[Onboarding] ERROR: isOnboardingComplete is still false after update')
+        console.log('[Onboarding] Full freshUser object:', JSON.stringify(freshUser, null, 2))
+        throw new Error('Onboarding completion failed - flag not set on server')
+      }
+      
       toast.success('Onboarding complete!')
       sessionStorage.removeItem('onboarding_step')
       sessionStorage.removeItem('onboarding_profile')
-      router.push('/dashboard')
+      
+      const targetRole = freshUser?.role || profile.role
+      if (targetRole === 'teacher') {
+        router.push('/dashboard/teacher')
+      } else {
+        router.push('/dashboard')
+      }
     } catch (error) {
+      console.error('[Onboarding] handleComplete error:', error)
       toast.error('Failed to complete onboarding. Please try again.')
     } finally {
       setIsLoading(false)
@@ -401,13 +436,13 @@ export default function OnboardingPage() {
             <Confetti width={width} height={height} numberOfPieces={300} recycle={false} />
             <div className="space-y-8 animate-in fade-in duration-500 text-center relative z-20">
               <div className="space-y-4">
-                <div className="w-20 h-20 mx-auto rounded-full bg-[#faf8f2] flex items-center justify-center animate-bounce border-2 border-[#d9a441]">
+                <div className="w-20 h-20 mx-auto rounded-full bg-[#faf8f2] flex items-center justify-center animate-bounce border-2 border-[#1ad82a]">
                   <Image src="/icons/checkmark.svg" alt="Complete" width={40} height={40} />
                 </div>
                 <h1 className="text-4xl font-bricolage font-bold text-[#292907]">You're All Set!</h1>
                 <p className="text-lg font-manrope text-[#575757] max-w-md mx-auto">
-                  Your profile is ready. {profile.role === 'teacher' 
-                    ? "Your account is now pending admin approval. We will notify you once you can start teaching." 
+                  Your profile is ready. {profile.role === 'teacher'
+                    ? "Your account is now pending admin approval. We will notify you once you can start teaching."
                     : "Let's start your learning journey with personalized recommendations just for you."}
                 </p>
               </div>

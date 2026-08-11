@@ -1,12 +1,39 @@
-import { SummaryCharts } from "@/components/dashboard/SummaryCharts";
-import { ActivePrograms } from "@/components/dashboard/ActivePrograms";
-import { ActiveCourses } from "@/components/dashboard/ActiveCourses";
-import { UpcomingLiveClasses } from "@/components/dashboard/UpcomingLiveClasses";
-import { RecentAssignments } from "@/components/dashboard/RecentAssignments";
-import { AcademicProgress } from "@/components/dashboard/AcademicProgress";
-import { AttendanceWidget } from "@/components/dashboard/AttendanceWidget";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/authStore";
+import {
+  SummaryCharts,
+  ActivePrograms,
+  ActiveCourses,
+  UpcomingLiveClasses,
+  RecentAssignments,
+  AcademicProgress,
+  AttendanceWidget,
+} from "@/components/dashboard/student";
 
 export default function DashboardPage() {
+  const { user } = useAuthStore();
+  const router = useRouter();
+
+  // Redirect teachers and admins to their portals
+  useEffect(() => {
+    if (user?.role === "teacher") {
+      router.replace("/dashboard/teacher");
+    } else if (user?.role === "admin") {
+      router.replace("/dashboard/admin");
+    }
+  }, [user, router]);
+
+  // If teacher or admin, render loading state while redirecting
+  if (user?.role === "teacher" || user?.role === "admin") {
+    return (
+      <div className="flex h-[80vh] w-full items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-6 pb-10">
       {/* Sticky Summary Charts Area */}

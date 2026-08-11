@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Search, Calendar, Bell, Globe } from "lucide-react";
+import { Search, Calendar, Bell } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -42,7 +42,7 @@ export function TopNav() {
   return (
     <header className="flex h-[120px] items-center justify-between bg-background px-6 md:px-8 relative z-50 shrink-0 border-b border-border transition-colors duration-300">
       <div className="flex items-center gap-8">
-        {/* Brand Logo since Sidebar is gone */}
+        {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2 mr-4">
           <Image src="/icons/logo.svg" alt="logo" width={15} height={15} className="h-8 w-8 text-foreground" />
           <h1 className="font-bricolage text-2xl font-bold tracking-tight text-foreground hidden sm:block">
@@ -135,7 +135,6 @@ export function TopNav() {
                 </div>
 
                 <nav className="flex flex-col">
-                  {/* Imported Sidebar Items */}
                   {sidebarNavItems.map((item) => (
                     <Link key={item.name} href={item.href} className="px-5 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 transition-colors flex items-center gap-3">
                       <Image src={item.icon} alt="" width={18} height={18} className="opacity-70" />

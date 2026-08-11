@@ -25,7 +25,6 @@ export function SummaryCharts() {
   };
 
   // Chart 3: Performance (Attendance & GOA)
-  // We'll use a RadialBarChart for Attendance (92%) and GOA (96% relative to 4.0)
   const performanceData = [
     { name: "GOA", value: 96, fill: "#06B6D4" }, // 3.85 / 4.0 = 96%
     { name: "Attendance", value: 92, fill: "#10B981" },
@@ -37,7 +36,7 @@ export function SummaryCharts() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      
+
       {/* Chart 1: Learning Activity */}
       <div className="flex flex-col justify-between p-2">
         <div>
@@ -104,12 +103,12 @@ export function SummaryCharts() {
         <div className="h-[120px] w-full mt-4">
           <ChartContainer config={performanceConfig} className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <RadialBarChart 
-                cx="50%" 
-                cy="50%" 
-                innerRadius="40%" 
-                outerRadius="100%" 
-                barSize={10} 
+              <RadialBarChart
+                cx="50%"
+                cy="50%"
+                innerRadius="40%"
+                outerRadius="100%"
+                barSize={10}
                 data={performanceData}
                 startAngle={90}
                 endAngle={-270}

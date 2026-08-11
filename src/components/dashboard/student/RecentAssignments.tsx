@@ -12,7 +12,7 @@ export function RecentAssignments() {
           <div key={i} className="group flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm border border-transparent hover:border-brand-gold/30 hover:shadow-md transition-all cursor-pointer">
             <div className="flex items-center gap-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border group-hover:border-brand-gold/50 transition-colors">
-                {/* Dynamically assign icons based on status, since we moved data to data.ts without importing lucide-react there */}
+                {/* Dynamically assign icons based on status */}
                 {assignment.status === "URGENT" && <AlertCircle className="h-5 w-5 text-red-500 group-hover:scale-110 transition-transform" strokeWidth={1.5} />}
                 {assignment.status === "TO DO" && <ClipboardList className="h-5 w-5 text-brand-gold group-hover:scale-110 transition-transform" strokeWidth={1.5} />}
                 {assignment.status === "SUBMITTED" && <CheckCircle2 className="h-5 w-5 text-green-600 group-hover:scale-110 transition-transform" strokeWidth={1.5} />}

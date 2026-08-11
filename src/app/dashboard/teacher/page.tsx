@@ -1,9 +1,36 @@
-import React from 'react'
+"use client";
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/authStore";
+import TeacherPortalShell from "./TeacherPortalShell";
+
+export default function TeacherPage() {
+  const { user, isLoading } = useAuthStore();
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isLoading && mounted) {
+      if (!user) {
+        router.push("/login");
+      } else if (user.role !== "teacher" && user.role !== "admin") {
+        router.push("/dashboard");
+      }
+    }
+  }, [user, isLoading, router, mounted]);
+
+  if (!mounted || isLoading || !user || (user.role !== "teacher" && user.role !== "admin")) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  return <TeacherPortalShell />;
 }
-
-export default page
