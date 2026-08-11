@@ -27,13 +27,13 @@ export default function LoginPage() {
     const redirectToPostAuthRoute = (currentUser = useAuthStore.getState().user) => {
         // Route based on user role
         const roleRoutes: Record<string, string> = {
-            student: '/dashboard/student',
+            student: '/dashboard',
             teacher: '/dashboard/teacher',
             admin: '/dashboard/admin',
         };
 
         const userRole = currentUser?.role?.toLowerCase() || 'student';
-        const dashboardPath = roleRoutes[userRole] || '/dashboard/student';
+        const dashboardPath = roleRoutes[userRole] || '/dashboard';
 
         // Check if onboarding is complete
         const onboardingComplete = currentUser?.isOnboardingComplete ?? false;

@@ -7,7 +7,7 @@ const protectedRoutes = ['/dashboard', '/profile', '/settings', '/onboarding'];
 // Add auth routes that logged-in users shouldn't access
 const authRoutes = ['/login', '/signup', '/register'];
 
-export const middleware = (request: NextRequest) => {
+export const proxy = (request: NextRequest) => {
   const token = request.cookies.get(ENV.jwtCookieName)?.value;
   const { pathname } = request.nextUrl;
 

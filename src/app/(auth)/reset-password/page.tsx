@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 
-export default function ResetPasswordPage() {
+function ResetPasswordContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const emailFromParams = searchParams.get("email") ?? "";
@@ -97,9 +98,7 @@ export default function ResetPasswordPage() {
         <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
             <AuthBackground />
             <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:h-[638px] relative z-10">
-                {/* Left Side — Form */}
-                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
-                    {/* Logo */}
+                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px]">
                     <header className="mb-[18px] flex items-start justify-between">
                         <Link href="/">
                             <Image
@@ -113,11 +112,9 @@ export default function ResetPasswordPage() {
                         </Link>
                     </header>
 
-                    {/* Form Content */}
                     <div className="flex flex-1 items-start">
                         <div className="w-full max-w-[432px]">
                             <div className="flex flex-col gap-6">
-                                {/* Heading */}
                                 <header className="flex flex-col gap-2">
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
                                         Reset your password
@@ -127,15 +124,10 @@ export default function ResetPasswordPage() {
                                     </p>
                                 </header>
 
-                                {/* Form */}
                                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                                    {/* Email (hidden if pre-filled) */}
                                     {!emailFromParams && (
                                         <div className="flex flex-col gap-1">
-                                            <label
-                                                htmlFor="reset-email"
-                                                className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]"
-                                            >
+                                            <label htmlFor="reset-email" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
                                                 <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
                                                     Email
                                                 </span>
@@ -154,11 +146,8 @@ export default function ResetPasswordPage() {
                                         </div>
                                     )}
 
-                                    {/* OTP Inputs */}
                                     <div className="flex flex-col gap-3">
-                                        <span className="font-manrope text-sm font-medium text-[#292907]">
-                                            Reset Code
-                                        </span>
+                                        <span className="font-manrope text-sm font-medium text-[#292907]">Reset Code</span>
                                         <div className="flex items-center justify-between gap-2" onPaste={handlePaste}>
                                             {otp.map((digit, index) => (
                                                 <input
@@ -179,12 +168,8 @@ export default function ResetPasswordPage() {
                                         {errors.otp && <p className="px-1 text-xs text-red-500">{errors.otp}</p>}
                                     </div>
 
-                                    {/* New Password */}
                                     <div className="flex flex-col gap-1">
-                                        <label
-                                            htmlFor="new-password"
-                                            className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]"
-                                        >
+                                        <label htmlFor="new-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
                                             <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
                                                 New Password
                                             </span>
@@ -202,12 +187,8 @@ export default function ResetPasswordPage() {
                                         {errors.password && <p className="px-1 text-xs text-red-500">{errors.password}</p>}
                                     </div>
 
-                                    {/* Confirm Password */}
                                     <div className="flex flex-col gap-1">
-                                        <label
-                                            htmlFor="confirm-password"
-                                            className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]"
-                                        >
+                                        <label htmlFor="confirm-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
                                             <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
                                                 Confirm New Password
                                             </span>
@@ -229,15 +210,13 @@ export default function ResetPasswordPage() {
                                         ) : null}
                                     </div>
 
-                                    {/* Password Criteria */}
                                     <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a]">
-                                        <span className={`transition-colors ${hasUppercase ? 'text-green-600' : ''}`}>• At least 1 uppercase letter</span>
-                                        <span className={`transition-colors ${hasNumber ? 'text-green-600' : ''}`}>• At least 1 number</span>
-                                        <span className={`transition-colors ${hasSpecial ? 'text-green-600' : ''}`}>• At least 1 special character</span>
-                                        <span className={`transition-colors ${hasMinLength ? 'text-green-600' : ''}`}>• Minimum 8 characters</span>
+                                        <span className={hasUppercase ? 'text-green-600' : ''}>• At least 1 uppercase letter</span>
+                                        <span className={hasNumber ? 'text-green-600' : ''}>• At least 1 number</span>
+                                        <span className={hasSpecial ? 'text-green-600' : ''}>• At least 1 special character</span>
+                                        <span className={hasMinLength ? 'text-green-600' : ''}>• Minimum 8 characters</span>
                                     </div>
 
-                                    {/* Submit Button */}
                                     <Button
                                         type="submit"
                                         disabled={isLoading}
@@ -247,7 +226,6 @@ export default function ResetPasswordPage() {
                                     </Button>
                                 </form>
 
-                                {/* Back to login link */}
                                 <div className="inline-flex flex-wrap items-center gap-1">
                                     <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907]">
                                         Remember your password?
@@ -265,5 +243,13 @@ export default function ResetPasswordPage() {
                 </div>
             </section>
         </main>
+    );
+}
+
+export default function ResetPasswordPage() {
+    return (
+        <Suspense fallback={<div className="flex h-screen items-center justify-center">Loading...</div>}>
+            <ResetPasswordContent />
+        </Suspense>
     );
 }

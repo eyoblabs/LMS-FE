@@ -70,6 +70,8 @@ function transformBody(pathname: string, body: string | null) {
 async function proxyAuthRequest(request: Request, method: string) {
   const url = new URL(request.url);
   const pathname = url.pathname;
+  console.log(`[CatchAllRoute.${method}] Catch-all route called for: ${pathname}`);
+  
   const targetPath = getTargetPath(pathname);
   const cookieStore = await cookies();
   const accessToken = cookieStore.get('auth_access_token')?.value;

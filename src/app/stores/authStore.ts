@@ -7,16 +7,22 @@ import type { User } from '../types/types'
 
 const normalizeUser = (payload: any): User => {
   const profile = payload?.user ?? payload
+  console.log('[normalizeUser] Input payload:', profile)
+  
+  // Check both snake_case (backend) and camelCase (proxy response)
+  const isOnboardingComplete = profile?.isOnboardingComplete ?? profile?.is_onboarding_complete ?? false
+  console.log('[normalizeUser] isOnboardingComplete:', isOnboardingComplete)
+  
   return {
     id: String(profile?.id ?? profile?.user_id ?? payload?.id ?? ''),
-    name: [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || profile?.name || profile?.email || 'User',
+    name: [profile?.first_name, profile?.lastName, profile?.last_name].filter(Boolean).join(' ') || profile?.name || profile?.email || 'User',
     email: profile?.email ?? payload?.email,
     role: profile?.role ?? profile?.user_role ?? profile?.user_type,
-    isEmailVerified: profile?.is_email_verified ?? profile?.is_email_verified,
+    isEmailVerified: profile?.isEmailVerified ?? profile?.is_email_verified,
     interests: profile?.interests || [],
-    learningGoals: profile?.learning_goals || [],
-    dailyTarget: profile?.daily_target || 30,
-    isOnboardingComplete: profile?.is_onboarding_complete ?? false,
+    learningGoals: (profile?.learningGoals ?? profile?.learning_goals) || [],
+    dailyTarget: (profile?.dailyTarget ?? profile?.daily_target) || 30,
+    isOnboardingComplete,
   }
 }
 
@@ -71,19 +77,30 @@ export const useAuthStore = create<AuthState>()(
     fetchCurrentUser: async () => {
       set({ isLoading: true })
       try {
+        console.log('[AuthStore] fetchCurrentUser: Starting fetch...')
         const res = await axiosInstance.get('/api/auth/profile', {
           validateStatus: (status) => status === 200 || status === 401
         })
 
+        console.log('[AuthStore] fetchCurrentUser: Response status:', res.status)
+        console.log('[AuthStore] fetchCurrentUser: Raw response:', res.data)
+
         if (res.status === 401) {
+          console.log('[AuthStore] fetchCurrentUser: Unauthorized (401)')
           set({ user: null, isAuthenticated: false, isLoading: false })
           return
         }
 
         const payload = res.data?.user ?? res.data
+        console.log('[AuthStore] fetchCurrentUser: Payload to normalize:', payload)
         const user: User = normalizeUser(payload)
+        console.log('[AuthStore] fetchCurrentUser: Normalized user:', user)
+        console.log('[AuthStore] fetchCurrentUser: Normalized isOnboardingComplete:', user.isOnboardingComplete)
+        
         set({ user, isAuthenticated: true, isLoading: false })
-      } catch {
+        console.log('[AuthStore] fetchCurrentUser: State updated')
+      } catch (error) {
+        console.error('[AuthStore] fetchCurrentUser: Error:', error)
         set({ user: null, isAuthenticated: false, isLoading: false })
       }
     },
@@ -256,8 +273,13 @@ export const useAuthStore = create<AuthState>()(
     }) => {
       set({ isLoading: true, error: null, success: null })
       try {
+        console.log('[AuthStore] About to PATCH /api/auth/profile with data:', JSON.stringify(data, null, 2))
         const res = await axiosInstance.patch('/api/auth/profile', data)
+        console.log('[AuthStore] PATCH /api/auth/profile raw response:', res.data)
+        console.log('[AuthStore] Full response object:', JSON.stringify(res.data, null, 2))
         const updatedUser = normalizeUser(res.data?.user ?? res.data)
+        console.log('[AuthStore] Normalized user from PATCH:', updatedUser)
+        console.log('[AuthStore] Is onboarding complete in response?', updatedUser.isOnboardingComplete)
         set((state) => ({
           user: { ...state.user, ...updatedUser },
           success: 'Profile updated successfully!',

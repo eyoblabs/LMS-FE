@@ -4,6 +4,7 @@ import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
 
 export const GET = async (req: NextRequest) => {
+
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
@@ -12,12 +13,14 @@ export const GET = async (req: NextRequest) => {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const res = await serverAxiosInstance.get(`/auth/users/me/`, {
+    // Use the same /auth/profile/ endpoint as PATCH for consistency
+    const res = await serverAxiosInstance.get(`/auth/profile/`, {
       headers: {
         'Authorization': `Bearer ${token}`
       },
       validateStatus: () => true,
     });
+
 
     if (res.status === 401) {
       // Token might be expired, clear cookies
@@ -34,7 +37,9 @@ export const GET = async (req: NextRequest) => {
       );
     }
 
-    return NextResponse.json({ success: true, user: res.data });
+    const responseData = { success: true, user: res.data };
+
+    return NextResponse.json(responseData);
   } catch (error: any) {
     console.error('Profile API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -42,6 +47,7 @@ export const GET = async (req: NextRequest) => {
 };
 
 export const PATCH = async (req: NextRequest) => {
+
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
@@ -59,6 +65,8 @@ export const PATCH = async (req: NextRequest) => {
       validateStatus: () => true,
     });
 
+
+
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       response.cookies.delete(ENV.jwtCookieName);
@@ -73,7 +81,9 @@ export const PATCH = async (req: NextRequest) => {
       );
     }
 
-    return NextResponse.json({ success: true, user: res.data });
+    const responseData = { success: true, user: res.data };
+
+    return NextResponse.json(responseData);
   } catch (error: any) {
     console.error('Profile Update API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
