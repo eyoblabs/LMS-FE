@@ -122,13 +122,53 @@ export const Footer = () => {
                         <p className="font-manrope text-[13px] text-[#c4c4b5]">
                             ©2026 Gubaye bet All rights reserved.
                         </p>
-                        <Image
-                            src="/icons/all-social--link.svg"
-                            alt="Social Links"
-                            width={92}
-                            height={24}
-                            className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity"
-                        />
+                        {/* Social Links */}
+                        <div className="flex items-center gap-3">
+                            <a
+                                href="https://t.me/gubayie"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Telegram"
+                                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#c4c4b5] hover:text-white hover:bg-[#26A5E4] transition-all duration-300"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .54-1.42.53-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.75 3.99-1.74 6.66-2.88 8.01-3.44 3.81-1.59 4.6-1.87 5.12-1.88.11 0 .37.03.54.18.14.12.18.28.2.45-.02.07-.02.16-.04.29z" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://www.youtube.com/@birhanzetabor"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="YouTube"
+                                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#c4c4b5] hover:text-white hover:bg-[#FF0000] transition-all duration-300"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://web.facebook.com/Theotokos.dt"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Facebook"
+                                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#c4c4b5] hover:text-white hover:bg-[#1877F2] transition-all duration-300"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://tiktok.com/@ztabor60"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="TikTok"
+                                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#c4c4b5] hover:text-white hover:bg-[#2c2325] transition-all duration-300"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.96-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.29-2.61.76-5.32 2.76-7.03 1.72-1.49 4.03-2.22 6.27-1.96.01 1.41.01 2.82 0 4.23-1.01-.13-2.05.08-2.91.64-1.14.71-1.81 2.04-1.74 3.37.04 1.25.75 2.42 1.83 3.01.99.55 2.19.61 3.2.19 1.13-.44 1.97-1.47 2.17-2.67.09-.64.08-1.3.08-1.95V.02z" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

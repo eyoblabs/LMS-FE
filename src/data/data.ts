@@ -742,3 +742,178 @@ export const recentNotificationsData = [
     time: "20m ago",
   },
 ];
+
+/* ===================== TEACHER PORTAL DATA ===================== */
+
+export type TeacherView =
+  | "dashboard"
+  | "courses"
+  | "assignments"
+  | "quizzes"
+  | "students"
+  | "live-classes"
+  | "analytics"
+  | "reports"
+  | "notifications"
+  | "profile";
+
+export type TeacherModal =
+  | ""
+  | "create"
+  | "submit"
+  | "reschedule"
+  | "lesson"
+  | "success"
+  | "permission"
+  | "offline"
+  | "error";
+
+export const teacherNavItems: { id: TeacherView; label: string; icon: string }[] = [
+  { id: "dashboard", label: "Overview", icon: "⌂" },
+  { id: "courses", label: "My courses", icon: "▤" },
+  { id: "students", label: "Students", icon: "♙" },
+  { id: "live-classes", label: "Live classes", icon: "◉" },
+  { id: "analytics", label: "Analytics", icon: "◔" },
+  { id: "reports", label: "Reports", icon: "▧" },
+];
+
+export const teacherCourses = [
+  {
+    title: "The Book of Psalms",
+    type: "Long-term program",
+    status: "Under review",
+    learners: "68",
+    completion: "82%",
+  },
+  {
+    title: "Foundations of Ethiopian Liturgy",
+    type: "Short course",
+    status: "Published",
+    learners: "124",
+    completion: "91%",
+  },
+  {
+    title: "The Life of Saint Yared",
+    type: "Short course",
+    status: "Draft",
+    learners: "—",
+    completion: "—",
+  },
+];
+
+export const teacherKpis = [
+  { label: "Active learners", value: "661", delta: "8.2% this month", icon: "♙", variant: "forest" as const },
+  { label: "Course completion", value: "74%", delta: "3.1% this month", icon: "◔", variant: "gold" as const },
+  { label: "Pending reviews", value: "12", delta: "4 due today", icon: "◈", variant: "amber" as const },
+  { label: "Live classes", value: "03", delta: "Next in 2h 15m", icon: "◉", variant: "forest" as const },
+];
+
+export const teacherLiveClasses = [
+  {
+    time: "10:00",
+    period: "AM · 90 MIN",
+    status: "UPCOMING",
+    title: "ቅኔ ቤት — Qene Composition, Module 4",
+    subtitle: "42 enrolled · Room opens in 2 hours",
+    attendees: ["DT", "YA", "+40"],
+    primary: true,
+  },
+  {
+    time: "02:00",
+    period: "PM · 60 MIN",
+    status: "",
+    title: "Ge'ez Language — Conversation Practice",
+    subtitle: "128 enrolled · Scheduled",
+    attendees: [],
+    primary: false,
+  },
+];
+
+export const teacherStudentProgress = {
+  percentage: 74,
+  onTrack: 489,
+  needSupport: 114,
+  atRisk: 58,
+};
+
+export const teacherRecentActivity = [
+  {
+    initials: "AA",
+    text: "Abel Alemayehu submitted an audio reflection",
+    time: "12 min ago",
+  },
+  {
+    initials: "MM",
+    text: "Meron Mekuria completed Module 3",
+    time: "38 min ago",
+  },
+  {
+    initials: "GK",
+    text: "Gemgami team requested 1 revision",
+    time: "1 hr ago",
+  },
+];
+
+export const teacherAnalyticsKpis = [
+  { label: "Completion rate", value: "74%", delta: "3.1% this month", iconBg: "#e5eadb", iconColor: "#405d33" },
+  { label: "Average watch time", value: "41m", delta: "6m this month", iconBg: "#f7e7c1", iconColor: "#b78329" },
+  { label: "Engagement index", value: "8.2", delta: "0.3 this month", iconBg: "#e7edf0", iconColor: "#557483" },
+  { label: "Drop-off rate", value: "12.4%", delta: "1.8% improvement", iconBg: "#faedcd", iconColor: "#b67513" },
+];
+
+export const teacherEngagementData = [55, 62, 58, 70, 66, 80, 74];
+
+export const teacherCourseCompletion = [
+  { name: "Qene Composition", value: 82 },
+  { name: "Ge\u2019ez Language L1", value: 68 },
+  { name: "Mariology Short Course", value: 54 },
+];
+
+export const teacherLessonDropoff = [
+  { lesson: "Lesson 07", dropoff: "30% drop-off" },
+  { lesson: "Lesson 06", dropoff: "24% drop-off" },
+  { lesson: "Lesson 05", dropoff: "18% drop-off" },
+  { lesson: "Lesson 04", dropoff: "11% drop-off" },
+];
+
+export const teacherFeaturePages: Record<string, [string, string]> = {
+  students: ["Student management", "Monitor learning with a clear view of every student."],
+  "live-classes": ["Live classes", "Plan, approve, and run your upcoming sessions."],
+  analytics: ["Learning analytics", "See what's working across your learning experience."],
+  reports: ["Reports", "Export practical records for your teaching team."],
+  notifications: ["Notifications", "Keep everyone informed at the right moment."],
+  profile: ["Teacher profile", "Manage your teaching identity, availability, and permissions."],
+};
+
+export const teacherModalContent: Record<string, [string, string, string]> = {
+  success: ["Changes saved", "Your announcement is ready to be sent to 192 learners.", "Done"],
+  permission: ["Permission required", "Only an administrator can update organization-level teacher permissions.", "Request access"],
+  offline: ["You're working offline", "Your changes will be saved locally and synced when you're back online.", "Continue offline"],
+  error: ["We couldn't load this item", "Check your connection and try again. Your work is safe.", "Try again"],
+};
+
+export const teacherCourseFilters = ["All courses", "Published", "Under review", "Drafts", "Archived"];
+export const teacherCourseFilterCounts: Record<string, number> = {
+  "All courses": 8,
+  Published: 3,
+  "Under review": 2,
+  Drafts: 2,
+  Archived: 1,
+};
+
+export const teacherBuilderTabs = [
+  "Basic information",
+  "Pricing & access",
+  "Curriculum",
+  "Evaluation",
+  "SEO & discovery",
+];
+
+export const teacherLessonTypes = [
+  { name: "Video lesson", icon: "▶" },
+  { name: "Audio lesson", icon: "♫" },
+  { name: "Reading / manuscript", icon: "▤" },
+  { name: "Assignment", icon: "✎" },
+  { name: "Quiz", icon: "?" },
+  { name: "Live session", icon: "◉" },
+];

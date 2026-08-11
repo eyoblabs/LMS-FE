@@ -58,6 +58,22 @@
   }
 }
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("https://static.figma.com/font/BricolageGrotesque_opsz_wdth_wght__1") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("https://static.figma.com/font/Manrope_wght__1") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -91,6 +107,29 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Teacher Portal Illuminated Manuscript Design Tokens */
+  --parchment-50: #fbfaf5;
+  --parchment-100: #f0f1e7;
+  --parchment-200: #e3e4d9;
+  --ink-900: #292907;
+  --ink-700: #465045;
+  --ink-500: #737669;
+  --ink-300: #a6a89d;
+  --gold-600: #b78329;
+  --gold-500: #d9a441;
+  --gold-100: #f7e7c1;
+  --maroon-700: #293f25;
+  --maroon-600: #304b30;
+  --maroon-100: #e2ead7;
+  --forest-700: #1d2b20;
+  --forest-600: #30402c;
+  --forest-100: #e5eadb;
+  --azure-700: #4c6c43;
+  --azure-600: #66845c;
+  --azure-100: #e9f0e4;
+  --surface-0: #f8f7f0;
+  --surface-1: #fffefa;
 }
 
 .dark {
@@ -210,4 +249,1687 @@
 }
 .animation-delay-2000 {
   animation-delay: 2s;
+}
+
+/* Fade-in animation for content appearing after skeleton shimmer */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s ease-out both;
+}
+
+/* ── Fast-moving shimmer skeleton ── */
+@keyframes shimmer-sweep {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #E5E9D9 25%,
+    #F2F4EB 37%,
+    #FAFBF6 50%,
+    #F2F4EB 63%,
+    #E5E9D9 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.2s ease-in-out infinite;
+}
+
+.shimmer-medium {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #D8DECA 25%,
+    #EEF1E5 37%,
+    #F8F9F2 50%,
+    #EEF1E5 63%,
+    #D8DECA 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.2s ease-in-out infinite;
+}
+
+.shimmer-strong {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #C5CEAF 25%,
+    #DDE4CE 37%,
+    #EEF2E3 50%,
+    #DDE4CE 63%,
+    #C5CEAF 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.2s ease-in-out infinite;
+}
+
+/* ===================================================================
+   TEACHER PORTAL — Layout & Component Styles
+   Scoped under .portal-shell to avoid leaking into student dashboard
+   =================================================================== */
+
+/* Shell Layout */
+.portal-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--surface-0, #f8f7f0);
+  color: var(--ink-900, #292907);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+/* ── Sidebar ── */
+.portal-shell .side {
+  width: 248px;
+  background: var(--forest-700, #1d2b20);
+  color: #f5f3e9;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+}
+
+.portal-shell .brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0 8px 31px;
+}
+
+.portal-shell .brand small,
+.portal-shell .teacher-mini small {
+  display: block;
+  color: #b6c1ac;
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+.portal-shell .brand-mark {
+  color: var(--gold-500, #d9a441);
+  font-size: 26px;
+}
+
+/* Nav Items */
+.portal-shell .nav {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #d8ddd1;
+  padding: 11px 10px;
+  margin: 2px 0;
+  border-radius: 8px;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.portal-shell .nav:hover,
+.portal-shell .nav.active {
+  background: #3a4b37;
+  color: #fff;
+}
+
+.portal-shell .nav i {
+  font-style: normal;
+  color: #aebd9e;
+  width: 16px;
+  text-align: center;
+  font-size: 16px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+/* ── Specific Nav Icon Animations ── */
+.portal-shell .nav i svg {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+  transform-origin: center center;
+}
+
+.portal-shell .nav:hover i {
+  color: #fff;
+}
+
+.portal-shell .nav.active i {
+  color: #fff;
+}
+
+/* Gear Rotate on Settings hover */
+.portal-shell .nav:hover .nav-icon-settings svg {
+  transform: rotate(180deg) scale(1.15);
+}
+
+/* Bell Wiggle on Notifications hover */
+@keyframes bellRing {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(22deg); }
+  40% { transform: rotate(-22deg); }
+  60% { transform: rotate(14deg); }
+  80% { transform: rotate(-14deg); }
+  100% { transform: rotate(0); }
+}
+
+.portal-shell .nav:hover .nav-icon-notifications svg {
+  animation: bellRing 0.6s ease-in-out;
+}
+
+/* Grid Tilt on Dashboard hover */
+.portal-shell .nav:hover .nav-icon-dashboard svg {
+  transform: rotate(-12deg) scale(1.18);
+}
+
+/* Book Tilt on Courses hover */
+.portal-shell .nav:hover .nav-icon-courses svg {
+  transform: rotate(-15deg) translateY(-2px) scale(1.15);
+}
+
+/* Camera Pulse on Live Classes hover */
+.portal-shell .nav:hover .nav-icon-live svg {
+  transform: scale(1.28);
+}
+
+/* Document Float on Assignments & Reports hover */
+.portal-shell .nav:hover .nav-icon-assignments svg,
+.portal-shell .nav:hover .nav-icon-reports svg {
+  transform: translateY(-3px) scale(1.12);
+}
+
+/* Help Wobble on Quizzes hover */
+.portal-shell .nav:hover .nav-icon-quizzes svg {
+  transform: rotate(18deg) scale(1.2);
+}
+
+/* Users Bump on Students & Profile hover */
+.portal-shell .nav:hover .nav-icon-students svg,
+.portal-shell .nav:hover .nav-icon-profile svg {
+  transform: scale(1.18) translateX(2px);
+}
+
+/* Bar Chart Grow on Analytics hover */
+.portal-shell .nav:hover .nav-icon-analytics svg {
+  transform: scaleY(1.25) translateY(-2px);
+}
+
+.portal-shell .nav em {
+  margin-left: auto;
+  background: var(--gold-500, #d9a441);
+  color: #322a12;
+  border-radius: 20px;
+  padding: 1px 6px;
+  font: 700 10px var(--font-sans);
+  font-style: normal;
+}
+
+/* Sidebar Footer */
+.portal-shell .side-bottom {
+  margin-top: auto;
+}
+
+.portal-shell .teacher-mini {
+  border-top: 1px solid #3a473b;
+  margin-top: 15px;
+  padding: 16px 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+}
+
+.portal-shell .teacher-mini > span {
+  margin-left: auto;
+}
+
+.portal-shell .avatar,
+.portal-shell .initials {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold-500, #d9a441);
+  color: #352b10;
+  font-weight: 700;
+  font-size: 10px;
+}
+
+/* ── Main Content Area ── */
+.portal-shell .main {
+  /* margin-left and width are controlled by the TeacherPortalShell component
+     via inline styles to react to sidebar collapse/mobile states */
+  min-height: 100vh;
+}
+
+/* ── Topbar ── */
+.portal-shell .topbar {
+  height: 68px;
+  border-bottom: 1px solid var(--parchment-200, #e8e6dc);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+  background: var(--parchment-50, #fbfaf5);
+}
+
+.portal-shell .crumb {
+  color: var(--ink-500, #737669);
+  font-size: 12px;
+}
+
+.portal-shell .crumb span {
+  margin: 0 8px;
+  color: #b4b2a9;
+}
+
+.portal-shell .crumb b {
+  color: var(--ink-900, #292907);
+}
+
+.portal-shell .top-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.portal-shell .icon-btn,
+.portal-shell .help,
+.portal-shell .filter,
+.portal-shell .text-btn,
+.portal-shell .row-menu {
+  border: 0;
+  background: transparent;
+  color: #4e5347;
+  cursor: pointer;
+}
+
+.portal-shell .icon-btn {
+  height: 35px;
+  width: 35px;
+  border-radius: 50%;
+  font-size: 19px;
+  position: relative;
+}
+
+.portal-shell .notification sup {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  background: var(--gold-500, #d9a441);
+  border-radius: 50%;
+  font-size: 8px;
+  padding: 2px;
+}
+
+.portal-shell .help {
+  border-left: 1px solid var(--parchment-200, #e8e6dc);
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+/* ── Notification Banner ── */
+.portal-shell .review-banner {
+  margin: 24px 40px 0;
+  background: #e6ead7;
+  border: 1px solid #d6dcbf;
+  border-radius: 10px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portal-shell .banner-dot {
+  background: #556b3a;
+  color: white;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+}
+
+.portal-shell .review-banner b {
+  font-size: 12px;
+}
+
+.portal-shell .review-banner p {
+  margin: 2px 0 0;
+  color: #66705d;
+  font-size: 11px;
+}
+
+.portal-shell .review-banner > button:not(.close) {
+  margin-left: auto;
+  border: 0;
+  color: #40572d;
+  background: transparent;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.portal-shell .close,
+.portal-shell .modal-close {
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  color: #6e7567;
+  cursor: pointer;
+}
+
+/* ── Content Area ── */
+.portal-shell .content {
+  padding: 40px;
+  max-width: 1500px;
+}
+
+/* ── Page Header ── */
+.portal-shell .page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 30px;
+}
+
+.portal-shell .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #66705b;
+  font-weight: 700;
+}
+
+.portal-shell .page-head h1,
+.portal-shell .builder-head h1 {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -1.1px;
+  margin: 6px 0;
+}
+
+.portal-shell .page-head h1 span {
+  color: var(--gold-500, #d9a441);
+  font-size: 23px;
+}
+
+.portal-shell .page-head p,
+.portal-shell .builder-head p {
+  color: #77796e;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ── Buttons ── */
+.portal-shell .primary {
+  background: var(--forest-600, #30402c);
+  border: 1px solid var(--forest-600, #30402c);
+  color: #fff;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 2px 0 #1d2b1e;
+  cursor: pointer;
+}
+
+.portal-shell .primary:hover {
+  background: #42563a;
+}
+
+.portal-shell .secondary,
+.portal-shell .soft-btn {
+  border: 1px solid #d8d8cc;
+  background: var(--parchment-50, #fbfaf5);
+  color: #38452e;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ── KPI Cards ── */
+.portal-shell .kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.portal-shell .kpi,
+.portal-shell .panel {
+  background: var(--surface-1, #fffefa);
+  border: 1px solid var(--parchment-200, #e8e6dc);
+  border-radius: 10px;
+}
+
+.portal-shell .kpi {
+  padding: 18px;
+  position: relative;
+}
+
+.portal-shell .kpi-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  background: var(--forest-100, #e5eadb);
+  color: #435b32;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.portal-shell .kpi-icon.amber {
+  background: #f5e5bf;
+  color: #9b6813;
+}
+
+.portal-shell .kpi > span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-500, #737669);
+  margin-top: 12px;
+}
+
+.portal-shell .kpi > b {
+  display: block;
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 26px;
+  margin: 2px 0;
+}
+
+.portal-shell .kpi small {
+  font-size: 10px;
+}
+
+.portal-shell .positive {
+  color: #4a813d;
+}
+
+.portal-shell .warning {
+  color: #b67513;
+}
+
+/* ── Dashboard Grid ── */
+.portal-shell .dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 0.95fr;
+  gap: 16px;
+}
+
+/* ── Panels ── */
+.portal-shell .panel {
+  padding: 20px;
+}
+
+.portal-shell .panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 19px;
+}
+
+.portal-shell .panel-title h2,
+.portal-shell .feature-side h2 {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0;
+}
+
+.portal-shell .panel-title button {
+  border: 0;
+  background: transparent;
+  color: #52683b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Live Class Cards ── */
+.portal-shell .class-card {
+  border: 1px solid #e3e5d8;
+  border-radius: 9px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: linear-gradient(100deg, #fcfdf7, #f5f7ec);
+}
+
+.portal-shell .time {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.portal-shell .time small {
+  display: block;
+  color: #7e8176;
+  font-size: 10px;
+  margin-top: 7px;
+}
+
+.portal-shell .class-info {
+  flex: 1;
+}
+
+.portal-shell .tag {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  border-radius: 10px;
+  padding: 3px 6px;
+  font-weight: 800;
+}
+
+.portal-shell .tag.green {
+  background: #dfead1;
+  color: #436530;
+}
+
+.portal-shell .class-info h3 {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 6px 0 3px;
+}
+
+.portal-shell .class-info p,
+.portal-shell .class-row p {
+  margin: 0;
+  color: #77796e;
+  font-size: 10px;
+}
+
+.portal-shell .attendees {
+  display: flex;
+  margin-top: 10px;
+}
+
+.portal-shell .attendees span {
+  width: 21px;
+  height: 21px;
+  background: #859878;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  font-size: 8px;
+  display: grid;
+  place-items: center;
+  margin-right: -4px;
+}
+
+.portal-shell .attendees span:nth-child(2) {
+  background: #c0906a;
+}
+
+.portal-shell .attendees span:last-child {
+  background: var(--gold-500, #d9a441);
+  color: #574110;
+}
+
+.portal-shell .join {
+  background: var(--forest-600, #30402c);
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.portal-shell .class-row {
+  padding: 17px 3px 0;
+  display: flex;
+  gap: 17px;
+  align-items: center;
+}
+
+.portal-shell .class-row > div {
+  flex: 1;
+}
+
+.portal-shell .class-row b {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.portal-shell .text-btn {
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Student Progress Ring ── */
+.portal-shell .progress {
+  position: relative;
+}
+
+.portal-shell .ring {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: conic-gradient(#708c50 0 84%, #e8eadf 0);
+  padding: 9px;
+  margin: 8px auto;
+  position: relative;
+}
+
+.portal-shell .ring::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--surface-1, #fffefa);
+}
+
+.portal-shell .ring div {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.portal-shell .ring b {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 25px;
+}
+
+.portal-shell .ring span {
+  font-size: 9px;
+  color: #6e7468;
+}
+
+.portal-shell .progress-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  border-top: 1px solid var(--parchment-200, #e8e6dc);
+  margin-top: 14px;
+}
+
+.portal-shell .progress-list p {
+  font-size: 10px;
+  color: var(--ink-500, #737669);
+}
+
+.portal-shell .progress-list b {
+  display: block;
+  color: var(--ink-900, #292907);
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+.portal-shell .soft-btn {
+  width: 100%;
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+/* ── Activity Feed ── */
+.portal-shell .activity-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #efeee7;
+}
+
+.portal-shell .activity-row:last-child {
+  border: 0;
+}
+
+.portal-shell .activity-row p {
+  font-size: 11px;
+  margin: 0 0 3px;
+}
+
+.portal-shell .activity-row small {
+  font-size: 9px;
+  color: #898b80;
+}
+
+.portal-shell .activity-row button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ── Review Score ── */
+.portal-shell .review-score {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.portal-shell .review-score > span {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 36px;
+  color: #d19a38;
+}
+
+.portal-shell .review-score p {
+  font-size: 11px;
+  color: var(--ink-500, #737669);
+  flex: 1;
+}
+
+.portal-shell .compact {
+  font-size: 10px;
+  padding: 8px;
+}
+
+.portal-shell .mini-bars {
+  height: 48px;
+  display: flex;
+  align-items: end;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.portal-shell .mini-bars i {
+  flex: 1;
+  background: #dfe7d4;
+  border-radius: 3px 3px 0 0;
+  font-style: normal;
+}
+
+.portal-shell .mini-bars i:nth-child(2n) {
+  height: 76%;
+}
+
+.portal-shell .mini-bars i:nth-child(3n) {
+  height: 95%;
+  background: #90a473;
+}
+
+/* ── Course Toolbar & Table ── */
+.portal-shell .course-toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.portal-shell .tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.portal-shell .tabs button {
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: #6b6d64;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.portal-shell .tabs .selected {
+  background: #e6eadb;
+  color: #35462c;
+  font-weight: 700;
+}
+
+.portal-shell .tabs span {
+  margin-left: 5px;
+  font-size: 9px;
+}
+
+.portal-shell .filter {
+  border: 1px solid var(--parchment-200, #e8e6dc);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-left: 5px;
+  font-size: 11px;
+}
+
+.portal-shell .course-table {
+  padding: 0;
+  overflow: hidden;
+}
+
+.portal-shell .course-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 11px;
+}
+
+.portal-shell .course-table th {
+  text-align: left;
+  color: #77796e;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  background: #faf9f3;
+  padding: 13px 16px;
+}
+
+.portal-shell .course-table td {
+  padding: 13px 16px;
+  border-top: 1px solid #efeee7;
+  color: #6b6d63;
+}
+
+.portal-shell .course-table td:first-child {
+  color: var(--ink-900, #292907);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.portal-shell .course-thumb {
+  height: 35px;
+  width: 45px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #31472a, #d6a23e);
+  color: #ffecc0;
+  display: grid;
+  place-items: center;
+}
+
+.portal-shell .status {
+  padding: 4px 7px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.portal-shell .status.published {
+  background: #e0ecd7;
+  color: #477337;
+}
+
+.portal-shell .status.underreview {
+  background: #f6e9c6;
+  color: #916818;
+}
+
+.portal-shell .status.draft {
+  background: #ebeae4;
+  color: #6c6c64;
+}
+
+.portal-shell .row-menu {
+  font-size: 18px;
+}
+
+/* ── Empty State ── */
+.portal-shell .empty-inline {
+  margin-top: 16px;
+  background: #eef1e5;
+  border: 1px dashed #c9d1b9;
+  border-radius: 9px;
+  padding: 18px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+
+.portal-shell .empty-inline > span {
+  font-size: 25px;
+  color: #77905e;
+}
+
+.portal-shell .empty-inline div {
+  flex: 1;
+}
+
+.portal-shell .empty-inline b {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.portal-shell .empty-inline p {
+  font-size: 10px;
+  color: var(--ink-500, #737669);
+  margin: 3px 0;
+}
+
+/* ── Feature Grid (Analytics, Reports) ── */
+.portal-shell .feature-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 0.8fr;
+  gap: 16px;
+}
+
+.portal-shell .chart {
+  height: 240px;
+  background: linear-gradient(180deg, #fafbf6, #f5f6ee);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-shell .chart-label b {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 31px;
+}
+
+.portal-shell .chart-label span {
+  display: block;
+  color: #7a7d71;
+  font-size: 11px;
+}
+
+.portal-shell .chart-bars {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.portal-shell .chart-bars i {
+  flex: 1;
+  background: #91a876;
+  border-radius: 3px 3px 0 0;
+  font-style: normal;
+}
+
+.portal-shell .chart-bars i:nth-child(3n) {
+  background: #d5a74b;
+}
+
+.portal-shell .data-table b {
+  display: block;
+  margin: 18px 0 8px;
+}
+
+.portal-shell .data-table p {
+  margin: 0;
+  padding: 11px 0;
+  border-top: 1px solid var(--parchment-200, #e8e6dc);
+  display: grid;
+  grid-template-columns: 1fr 1fr 120px;
+  font-size: 11px;
+}
+
+.portal-shell .data-table p span:last-child {
+  color: #77796e;
+}
+
+.portal-shell .feature-side button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--parchment-200, #e8e6dc);
+  padding: 14px 0;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #4f633c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Modals & Overlays ── */
+.portal-shell .overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 27, 17, 0.48);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.portal-shell .modal {
+  background: var(--surface-1, #fffefa);
+  border-radius: 12px;
+  box-shadow: 0 25px 70px rgba(20, 30, 17, 0.28);
+  position: relative;
+}
+
+.portal-shell .modal-close {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+}
+
+.portal-shell .choose {
+  width: 680px;
+  padding: 38px;
+}
+
+.portal-shell .modal h2 {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 27px;
+  letter-spacing: -0.8px;
+  margin: 7px 0;
+}
+
+.portal-shell .modal > p {
+  color: #70736a;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.portal-shell .publish-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.portal-shell .publish-options button {
+  background: var(--parchment-50, #fbfbf5);
+  border: 1px solid #e2e4d9;
+  border-radius: 9px;
+  text-align: left;
+  padding: 20px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.portal-shell .publish-options button:hover {
+  border-color: #809b61;
+  transform: translateY(-2px);
+}
+
+.portal-shell .publish-options span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: #e6ecd9;
+  border-radius: 7px;
+  color: #4f6b37;
+  font-size: 18px;
+}
+
+.portal-shell .publish-options b {
+  display: block;
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 18px;
+}
+
+.portal-shell .publish-options p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #73766d;
+}
+
+.portal-shell .publish-options i {
+  font-size: 11px;
+  color: #536e3c;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* ── Wizard (Assisted Publishing) ── */
+.portal-shell .wizard {
+  width: 500px;
+  padding: 32px;
+}
+
+.portal-shell .wizard-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #768070;
+  letter-spacing: 0.08em;
+}
+
+.portal-shell .wizard-top b {
+  color: #69725f;
+}
+
+.portal-shell .stepper {
+  display: flex;
+  gap: 6px;
+  margin: 17px 0;
+}
+
+.portal-shell .stepper i {
+  height: 4px;
+  flex: 1;
+  background: #e5e5dc;
+  border-radius: 4px;
+  font-style: normal;
+}
+
+.portal-shell .stepper i.done {
+  background: #79965c;
+}
+
+.portal-shell .wizard label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 14px 0;
+}
+
+.portal-shell .wizard input,
+.portal-shell .wizard textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dcded2;
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-900, #292907);
+}
+
+.portal-shell .wizard textarea {
+  height: 75px;
+  resize: none;
+}
+
+.portal-shell .upload {
+  border: 1.5px dashed #a8b497;
+  background: #f6f8ef;
+  border-radius: 8px;
+  height: 150px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 6px;
+  color: #67834b;
+  font-size: 25px;
+}
+
+.portal-shell .upload b {
+  font-size: 12px;
+  color: #425537;
+}
+
+.portal-shell .upload small {
+  font-size: 10px;
+  color: #7c8076;
+}
+
+.portal-shell .modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* ── State Modals (success, error, offline, permission) ── */
+.portal-shell .state {
+  width: 390px;
+  text-align: center;
+  padding: 38px;
+}
+
+.portal-shell .state-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  font-size: 24px;
+  background: #e4ecd8;
+  color: #567440;
+}
+
+.portal-shell .state-icon.error {
+  background: #fae4dd;
+  color: #ad5036;
+}
+
+.portal-shell .state-icon.offline {
+  background: #eae9df;
+  color: #747369;
+}
+
+.portal-shell .state-icon.permission {
+  background: #f4e6c4;
+  color: #ab771e;
+}
+
+/* ── Course Builder ── */
+.portal-shell .builder {
+  position: fixed;
+  inset: 0;
+  background: var(--parchment-50, #fbfaf5);
+  z-index: 25;
+}
+
+.portal-shell .builder > header {
+  height: 65px;
+  background: var(--surface-1, #fffefa);
+  border-bottom: 1px solid var(--parchment-200, #e8e6dc);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 28px;
+}
+
+.portal-shell .builder-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.portal-shell .builder-title button {
+  border: 0;
+  background: transparent;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.portal-shell .builder-title small {
+  display: block;
+  color: #6b7266;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.portal-shell .builder-title b {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.portal-shell .draft-badge {
+  font-size: 9px;
+  background: #efefe8;
+  color: #73766b;
+  border-radius: 10px;
+  padding: 4px 7px;
+}
+
+.portal-shell .builder > header > div:last-child {
+  display: flex;
+  gap: 10px;
+}
+
+.portal-shell .builder-body {
+  display: flex;
+  height: calc(100vh - 65px);
+}
+
+.portal-shell .builder-body > aside {
+  width: 236px;
+  background: #f4f4ec;
+  border-right: 1px solid var(--parchment-200, #e8e6dc);
+  padding: 28px 14px;
+}
+
+.portal-shell .builder-body > aside > b {
+  display: block;
+  color: #777a70;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 0 10px 10px;
+}
+
+.portal-shell .builder-nav {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px;
+  text-align: left;
+  color: #5d6157;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.portal-shell .builder-nav span {
+  margin-right: 9px;
+}
+
+.portal-shell .builder-nav i {
+  float: right;
+  color: #5f8744;
+  font-style: normal;
+}
+
+.portal-shell .builder-nav.selected {
+  background: #e4ead8;
+  color: #354b2d;
+  font-weight: 700;
+}
+
+.portal-shell .builder-body aside hr {
+  border: 0;
+  border-top: 1px solid #deded5;
+  margin: 18px 9px;
+}
+
+.portal-shell .builder-content {
+  padding: 38px 52px;
+  max-width: 800px;
+  flex: 1;
+  overflow: auto;
+}
+
+.portal-shell .builder-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 26px;
+}
+
+/* ── Modules & Lessons ── */
+.portal-shell .module {
+  border: 1px solid #e0e2d7;
+  border-radius: 9px;
+  background: var(--surface-1, #fffefa);
+  margin-bottom: 14px;
+}
+
+.portal-shell .module-head {
+  padding: 15px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.portal-shell .module-head > span {
+  color: #b1b4a8;
+}
+
+.portal-shell .module-head b {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.portal-shell .module-head small {
+  margin-left: auto;
+  color: #82857a;
+  font-size: 10px;
+}
+
+.portal-shell .module-head button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.portal-shell .lesson {
+  padding: 13px 15px 13px 22px;
+  border-top: 1px solid #efeee7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portal-shell .lesson > span:first-child {
+  color: #c0c2b7;
+}
+
+.portal-shell .lesson i {
+  font-style: normal;
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+  background: #e7ebdc;
+  display: grid;
+  place-items: center;
+  color: #57743f;
+  font-size: 11px;
+}
+
+.portal-shell .lesson div {
+  flex: 1;
+}
+
+.portal-shell .lesson b {
+  font-size: 11px;
+}
+
+.portal-shell .lesson p {
+  font-size: 10px;
+  margin: 2px 0;
+  color: #7b7e73;
+}
+
+.portal-shell .lesson button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.portal-shell .lock {
+  color: #a2a49b;
+}
+
+.portal-shell .add-inline {
+  display: block;
+  width: calc(100% - 30px);
+  margin: 8px 15px 14px;
+  border: 1px dashed #cad2bb;
+  background: #f9faf5;
+  color: #5c7743;
+  padding: 9px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.portal-shell .collapsed {
+  opacity: 0.72;
+}
+
+/* ── Lesson Type Drawer ── */
+.portal-shell .drawer {
+  width: 380px;
+  background: var(--surface-1, #fffefa);
+  border-left: 1px solid var(--parchment-200, #e8e6dc);
+  padding: 32px 20px;
+  box-shadow: -10px 0 30px rgba(30, 37, 23, 0.08);
+  position: relative;
+}
+
+.portal-shell .drawer h2 {
+  font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
+  font-weight: 700;
+  font-size: 21px;
+  margin: 7px 0 20px;
+}
+
+.portal-shell .lesson-type {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--parchment-200, #e8e6dc);
+  background: transparent;
+  padding: 13px 3px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portal-shell .lesson-type span {
+  width: 27px;
+  height: 27px;
+  border-radius: 5px;
+  background: var(--forest-100, #e6eadb);
+  color: #557341;
+  display: grid;
+  place-items: center;
+}
+
+.portal-shell .lesson-type b {
+  font-size: 12px;
+}
+
+.portal-shell .lesson-type i {
+  margin-left: auto;
+  font-style: normal;
+  color: #788374;
+}
+
+/* ── Responsive Breakpoints ── */
+@media (max-width: 1050px) {
+  .portal-shell .side {
+    width: 72px;
+    padding: 20px 10px;
+  }
+
+  .portal-shell .brand span:last-child,
+  .portal-shell .nav:not(.active) {
+    font-size: 0;
+  }
+
+  .portal-shell .brand {
+    padding-left: 9px;
+  }
+
+  .portal-shell .side .nav {
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .portal-shell .side .nav i {
+    font-size: 18px;
+  }
+
+  .portal-shell .side-bottom .nav {
+    display: none;
+  }
+
+  .portal-shell .teacher-mini div:not(.avatar),
+  .portal-shell .teacher-mini > span {
+    display: none;
+  }
+
+  .portal-shell .main {
+    margin-left: 72px;
+    width: calc(100% - 72px);
+  }
+
+  .portal-shell .dashboard-grid,
+  .portal-shell .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-shell .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .portal-shell .content {
+    padding: 24px 16px;
+  }
+
+  .portal-shell .topbar {
+    padding: 0 16px;
+  }
+
+  .portal-shell .review-banner {
+    margin: 16px;
+  }
+
+  .portal-shell .review-banner p,
+  .portal-shell .help span {
+    display: none;
+  }
+
+  .portal-shell .page-head {
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .portal-shell .page-head h1 {
+    font-size: 27px;
+  }
+
+  .portal-shell .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .portal-shell .course-toolbar {
+    display: block;
+  }
+
+  .portal-shell .tabs {
+    overflow: auto;
+    margin-bottom: 10px;
+  }
+
+  .portal-shell .course-table {
+    overflow: auto;
+  }
+
+  .portal-shell .course-table table {
+    min-width: 700px;
+  }
+
+  .portal-shell .choose {
+    width: min(100%, 680px);
+  }
+
+  .portal-shell .publish-options {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-shell .builder-body > aside {
+    display: none;
+  }
+
+  .portal-shell .builder-content {
+    padding: 28px 18px;
+  }
+
+  .portal-shell .drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(100%, 380px);
+  }
+
+  .portal-shell .builder-head {
+    gap: 15px;
+  }
+
+  .portal-shell .builder > header {
+    padding: 0 15px;
+  }
+
+  .portal-shell .builder-title b {
+    font-size: 12px;
+  }
+}
+
+/* Mobile responsive overrides for teacher portal shell */
+@media (max-width: 768px) {
+  .portal-shell .side {
+    position: fixed;
+    z-index: 50;
+    height: 100vh;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .portal-shell .main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
 }

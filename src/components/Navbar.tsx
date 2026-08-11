@@ -18,7 +18,14 @@ export const Navbar = () => {
     const pathname = usePathname();
     const [sheetOpen, setSheetOpen] = useState(false);
     const [activeSection, setActiveSection] = useState("");
-    const { isAuthenticated, fetchCurrentUser } = useAuthStore();
+    const { isAuthenticated, fetchCurrentUser, user } = useAuthStore();
+
+    const getDashboardTarget = () => {
+        if (!isAuthenticated) return "/login";
+        if (user?.role === "teacher") return "/dashboard/teacher";
+        if (user?.role === "admin") return "/dashboard/admin";
+        return "/dashboard";
+    };
 
     useEffect(() => {
         fetchCurrentUser();
@@ -110,7 +117,7 @@ export const Navbar = () => {
 
                             <Button
                                 data-testid="nav-login"
-                                onClick={() => router.push(isAuthenticated ? "/dashboard" : "/login")}
+                                onClick={() => router.push(getDashboardTarget())}
                                 className="group relative flex h-[52px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
                             >
 
@@ -179,7 +186,7 @@ export const Navbar = () => {
                                         render={
                                             <Button
                                                 className="mt-4 rounded-[40px] bg-[#282906] text-white hover:bg-[#282906]/90 cursor-pointer"
-                                                onClick={() => router.push(isAuthenticated ? "/dashboard" : "/login")}
+                                                onClick={() => router.push(getDashboardTarget())}
                                             />
                                         }
                                     >
