@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/stores/authStore";
+import { useRoleGuard } from "@/hooks/useRoleGuard";
 import {
   SummaryCharts,
   ActivePrograms,
@@ -12,32 +10,22 @@ import {
   AcademicProgress,
   AttendanceWidget,
 } from "@/components/dashboard/student";
+import BrandSplash from "@/components/ui/brand-splash";
+
+const STUDENT_DASHBOARD_ROLES = ["student", "committee", "admission"] as const;
 
 export default function DashboardPage() {
-  const { user } = useAuthStore();
-  const router = useRouter();
+  const { ready, allowed } = useRoleGuard(STUDENT_DASHBOARD_ROLES);
 
-  // Redirect teachers and admins to their portals
-  useEffect(() => {
-    if (user?.role === "teacher") {
-      router.replace("/dashboard/teacher");
-    } else if (user?.role === "admin") {
-      router.replace("/dashboard/admin");
-    }
-  }, [user, router]);
-
-  // If teacher or admin, render loading state while redirecting
-  if (user?.role === "teacher" || user?.role === "admin") {
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
+  // Prevents a teacher/admin or unauthenticated user from flashing student content.
+  if (!ready || !allowed) {
+    return <BrandSplash className="min-h-[80vh]" />;
   }
+
   return (
     <div className="flex flex-col gap-6 pb-10">
       {/* Sticky Summary Charts Area */}
-      <div className="sticky top-[120px] z-40 -mx-6 px-6 -mt-6 pt-6 md:-mx-8 md:px-8 md:-mt-6 md:pt-6 bg-background pb-2 border-b border-border mb-6 shadow-sm transition-colors duration-300">
+      <div className="sticky top-30 z-40 -mx-6 px-6 -mt-6 pt-6 md:-mx-8 md:px-8 md:-mt-6 md:pt-6 bg-background pb-2 border-b border-border mb-6 shadow-sm transition-colors duration-300">
         <SummaryCharts />
       </div>
       <div className="flex flex-col lg:flex-row gap-6">

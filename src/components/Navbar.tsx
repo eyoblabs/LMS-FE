@@ -2,15 +2,16 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { Menu, ArrowRight } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose, } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { navItems } from "@/data/data";
 import Link from "next/link";
-import { useAuthStore } from "../app/stores/authStore";
+import { useAuthStore } from "@/stores/authStore";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LangToggle } from "@/components/LangToggle";
+import { getHomePathForRole } from "@/lib/auth/roleRouting";
 
 export const Navbar = () => {
     const isMobile = useIsMobile();
@@ -22,9 +23,7 @@ export const Navbar = () => {
 
     const getDashboardTarget = () => {
         if (!isAuthenticated) return "/login";
-        if (user?.role === "teacher") return "/dashboard/teacher";
-        if (user?.role === "admin") return "/dashboard/admin";
-        return "/dashboard";
+        return getHomePathForRole(user?.role);
     };
 
     useEffect(() => {
@@ -109,7 +108,7 @@ export const Navbar = () => {
                                     </Button>
                                 );
                             })}
-                            
+
                             <div className="flex items-center gap-1 border-l border-border pl-2 ml-2">
                                 <LangToggle />
                                 <ThemeToggle />
@@ -118,7 +117,7 @@ export const Navbar = () => {
                             <Button
                                 data-testid="nav-login"
                                 onClick={() => router.push(getDashboardTarget())}
-                                className="group relative flex h-[52px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
+                                className="group relative flex h-13 cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
                             >
 
                                 <span
@@ -176,7 +175,7 @@ export const Navbar = () => {
                                             </SheetClose>
                                         );
                                     })}
-                                    
+
                                     <div className="flex items-center gap-4 mt-2 mb-2">
                                         <LangToggle />
                                         <ThemeToggle />

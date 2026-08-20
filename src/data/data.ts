@@ -755,7 +755,14 @@ export type TeacherView =
   | "analytics"
   | "reports"
   | "notifications"
-  | "profile";
+  | "profile"
+  | "progress-insights"
+  | "cohorts"
+  | "certificates"
+  | "moderation"
+  | "audio-feedback"
+  | "fees"
+  | "counseling";
 
 export type TeacherModal =
   | ""
@@ -766,7 +773,11 @@ export type TeacherModal =
   | "success"
   | "permission"
   | "offline"
-  | "error";
+  | "error"
+  | "new-course"
+  | "schedule-live"
+  | "new-assignment"
+  | "new-quiz";
 
 export const teacherNavItems: { id: TeacherView; label: string; icon: string }[] = [
   { id: "dashboard", label: "Overview", icon: "⌂" },

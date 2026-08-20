@@ -51,9 +51,10 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --animate-gradient: gradient 8s linear infinite;
+
   @keyframes gradient {
-  to {
-    background-position: var(--bg-size, 300%) 0;
+    to {
+      background-position: var(--bg-size, 300%) 0;
     }
   }
 }
@@ -170,18 +171,23 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
 }
 
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-8px);
   }
@@ -192,14 +198,17 @@
     transform: translate(0, 0) rotate(0deg) scale(0.8);
     opacity: 0;
   }
+
   20% {
     opacity: 0.8;
     transform: translate(20px, -40px) rotate(45deg) scale(1);
   }
+
   80% {
     opacity: 0.8;
     transform: translate(80px, -160px) rotate(135deg) scale(1);
   }
+
   100% {
     transform: translate(100px, -200px) rotate(180deg) scale(0.8);
     opacity: 0;
@@ -210,6 +219,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -219,16 +229,20 @@
   from {
     transform: rotate(360deg);
   }
+
   to {
     transform: rotate(0deg);
   }
 }
 
 @keyframes ray-fade {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.2;
     transform: scale(0.95);
   }
+
   50% {
     opacity: 0.5;
     transform: scale(1.05);
@@ -238,61 +252,203 @@
 .animate-drift {
   animation: drift 15s linear infinite;
 }
+
 .animate-rotate-slow {
   animation: rotate-slow 120s linear infinite;
 }
+
 .animate-rotate-slow-reverse {
   animation: rotate-slow-reverse 150s linear infinite;
 }
+
 .animate-ray-fade {
   animation: ray-fade 6s ease-in-out infinite;
 }
+
 .animation-delay-2000 {
   animation-delay: 2s;
 }
 
+@keyframes logo-breathe {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.animate-logo-breathe {
+  animation: logo-breathe 2.2s ease-in-out infinite;
+}
+
 /* Fade-in animation for content appearing after skeleton shimmer */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fadeIn {
   animation: fadeIn 0.4s ease-out both;
 }
 
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.3s ease-out both;
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scaleUp {
+  animation: scaleUp 0.25s ease-out both;
+}
+
 /* ── Fast-moving shimmer skeleton ── */
 @keyframes shimmer-sweep {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
+
+/* .header-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg,
+      #E5E9D9 25%,
+      #F2F4EB 37%,
+      #FAFBF6 50%,
+      #F2F4EB 63%,
+      #E5E9D9 75%);
+  background-size: 200% 100%;
+  animation: shimmer-sweep 2.2s  ease-in-out infinite;
+} */
 
 .shimmer {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    #E5E9D9 25%,
-    #F2F4EB 37%,
-    #FAFBF6 50%,
-    #F2F4EB 63%,
-    #E5E9D9 75%
-  );
+  background: linear-gradient(90deg,
+      #E5E9D9 25%,
+      #F2F4EB 37%,
+      #FAFBF6 50%,
+      #F2F4EB 63%,
+      #E5E9D9 75%);
   background-size: 200% 100%;
   animation: shimmer-sweep 1.2s ease-in-out infinite;
 }
 
+/* Colorful sheen sweep for the AI launcher on hover */
+@keyframes shimmer-sweep-fast {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ai-chat-launcher .ai-btn-shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(120deg,
+      transparent 15%,
+      rgba(255, 255, 255, 0.65) 38%,
+      rgba(255, 224, 138, 0.95) 50%,
+      rgba(255, 255, 255, 0.65) 62%,
+      transparent 85%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.ai-chat-launcher:hover .ai-btn-shimmer,
+.ai-chat-launcher:focus-visible .ai-btn-shimmer {
+  opacity: 1;
+  animation: shimmer-sweep-fast 0.9s linear infinite;
+}
+
+/* Robot face blink on hover */
+.ai-chat-launcher .robot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.15s ease;
+}
+
+.ai-chat-launcher:hover .robot-eye {
+  animation: ai-blink 1.9s ease-in-out infinite;
+}
+
+@keyframes ai-blink {
+
+  0%,
+  80%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  85% {
+    transform: scaleY(0.08);
+  }
+
+  90% {
+    transform: scaleY(1);
+  }
+
+  94% {
+    transform: scaleY(0.08);
+  }
+
+  98% {
+    transform: scaleY(1);
+  }
+}
+
+
+
 .shimmer-medium {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    #D8DECA 25%,
-    #EEF1E5 37%,
-    #F8F9F2 50%,
-    #EEF1E5 63%,
-    #D8DECA 75%
-  );
+  background: linear-gradient(90deg,
+      #D8DECA 25%,
+      #EEF1E5 37%,
+      #F8F9F2 50%,
+      #EEF1E5 63%,
+      #D8DECA 75%);
   background-size: 200% 100%;
   animation: shimmer-sweep 1.2s ease-in-out infinite;
 }
@@ -300,14 +456,12 @@
 .shimmer-strong {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    #C5CEAF 25%,
-    #DDE4CE 37%,
-    #EEF2E3 50%,
-    #DDE4CE 63%,
-    #C5CEAF 75%
-  );
+  background: linear-gradient(90deg,
+      #C5CEAF 25%,
+      #DDE4CE 37%,
+      #EEF2E3 50%,
+      #DDE4CE 63%,
+      #C5CEAF 75%);
   background-size: 200% 100%;
   animation: shimmer-sweep 1.2s ease-in-out infinite;
 }
@@ -330,12 +484,13 @@
 /* ── Sidebar ── */
 .portal-shell .side {
   width: 248px;
-  background: var(--forest-700, #1d2b20);
-  color: #f5f3e9;
+  background: #ffffff !important;
+  color: #292907;
   display: flex;
   flex-direction: column;
   position: fixed;
   inset: 0 auto 0 0;
+  border-right: 1px solid #E8E6DC;
 }
 
 .portal-shell .brand {
@@ -350,7 +505,7 @@
 .portal-shell .brand small,
 .portal-shell .teacher-mini small {
   display: block;
-  color: #b6c1ac;
+  color: #77796E;
   font-size: 10px;
   margin-top: 2px;
 }
@@ -365,28 +520,36 @@
   width: 100%;
   border: 0;
   background: transparent;
-  color: #d8ddd1;
-  padding: 11px 10px;
-  margin: 2px 0;
-  border-radius: 8px;
+  color: #38452E;
+  padding: 10px 12px;
+  margin: 3px 0;
+  border-radius: 12px;
   text-align: left;
   display: flex;
   gap: 12px;
   align-items: center;
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.portal-shell .nav:hover,
+.portal-shell .nav:hover {
+  background: #FAF9F3;
+  color: #292907;
+}
+
 .portal-shell .nav.active {
-  background: #3a4b37;
-  color: #fff;
+  background: #283C25;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .portal-shell .nav i {
   font-style: normal;
-  color: #aebd9e;
-  width: 16px;
+  color: #5A6B52;
+  width: 18px;
   text-align: center;
   font-size: 16px;
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
@@ -399,73 +562,17 @@
 }
 
 .portal-shell .nav:hover i {
-  color: #fff;
+  color: #292907;
 }
 
 .portal-shell .nav.active i {
-  color: #fff;
-}
-
-/* Gear Rotate on Settings hover */
-.portal-shell .nav:hover .nav-icon-settings svg {
-  transform: rotate(180deg) scale(1.15);
-}
-
-/* Bell Wiggle on Notifications hover */
-@keyframes bellRing {
-  0% { transform: rotate(0); }
-  20% { transform: rotate(22deg); }
-  40% { transform: rotate(-22deg); }
-  60% { transform: rotate(14deg); }
-  80% { transform: rotate(-14deg); }
-  100% { transform: rotate(0); }
-}
-
-.portal-shell .nav:hover .nav-icon-notifications svg {
-  animation: bellRing 0.6s ease-in-out;
-}
-
-/* Grid Tilt on Dashboard hover */
-.portal-shell .nav:hover .nav-icon-dashboard svg {
-  transform: rotate(-12deg) scale(1.18);
-}
-
-/* Book Tilt on Courses hover */
-.portal-shell .nav:hover .nav-icon-courses svg {
-  transform: rotate(-15deg) translateY(-2px) scale(1.15);
-}
-
-/* Camera Pulse on Live Classes hover */
-.portal-shell .nav:hover .nav-icon-live svg {
-  transform: scale(1.28);
-}
-
-/* Document Float on Assignments & Reports hover */
-.portal-shell .nav:hover .nav-icon-assignments svg,
-.portal-shell .nav:hover .nav-icon-reports svg {
-  transform: translateY(-3px) scale(1.12);
-}
-
-/* Help Wobble on Quizzes hover */
-.portal-shell .nav:hover .nav-icon-quizzes svg {
-  transform: rotate(18deg) scale(1.2);
-}
-
-/* Users Bump on Students & Profile hover */
-.portal-shell .nav:hover .nav-icon-students svg,
-.portal-shell .nav:hover .nav-icon-profile svg {
-  transform: scale(1.18) translateX(2px);
-}
-
-/* Bar Chart Grow on Analytics hover */
-.portal-shell .nav:hover .nav-icon-analytics svg {
-  transform: scaleY(1.25) translateY(-2px);
+  color: #ffffff;
 }
 
 .portal-shell .nav em {
   margin-left: auto;
-  background: var(--gold-500, #d9a441);
-  color: #322a12;
+  background: #C84B31;
+  color: #ffffff;
   border-radius: 20px;
   padding: 1px 6px;
   font: 700 10px var(--font-sans);
@@ -478,7 +585,7 @@
 }
 
 .portal-shell .teacher-mini {
-  border-top: 1px solid #3a473b;
+  border-top: 1px solid #EFEEE7;
   margin-top: 15px;
   padding: 16px 8px 0;
   display: flex;
@@ -487,7 +594,7 @@
   font-size: 11px;
 }
 
-.portal-shell .teacher-mini > span {
+.portal-shell .teacher-mini>span {
   margin-left: auto;
 }
 
@@ -609,7 +716,7 @@
   font-size: 11px;
 }
 
-.portal-shell .review-banner > button:not(.close) {
+.portal-shell .review-banner>button:not(.close) {
   margin-left: auto;
   border: 0;
   color: #40572d;
@@ -735,14 +842,14 @@
   color: #9b6813;
 }
 
-.portal-shell .kpi > span {
+.portal-shell .kpi>span {
   display: block;
   font-size: 11px;
   color: var(--ink-500, #737669);
   margin-top: 12px;
 }
 
-.portal-shell .kpi > b {
+.portal-shell .kpi>b {
   display: block;
   font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
   font-weight: 700;
@@ -899,7 +1006,7 @@
   align-items: center;
 }
 
-.portal-shell .class-row > div {
+.portal-shell .class-row>div {
   flex: 1;
 }
 
@@ -1021,7 +1128,7 @@
   align-items: center;
 }
 
-.portal-shell .review-score > span {
+.portal-shell .review-score>span {
   font-family: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
   font-weight: 700;
   font-size: 36px;
@@ -1185,7 +1292,7 @@
   align-items: center;
 }
 
-.portal-shell .empty-inline > span {
+.portal-shell .empty-inline>span {
   font-size: 25px;
   color: #77905e;
 }
@@ -1323,7 +1430,7 @@
   margin: 7px 0;
 }
 
-.portal-shell .modal > p {
+.portal-shell .modal>p {
   color: #70736a;
   font-size: 12px;
   line-height: 1.6;
@@ -1510,14 +1617,17 @@
 }
 
 /* ── Course Builder ── */
+/* Must sit above the fixed portal sidebar (z-30) as a true full-screen
+   overlay. Set explicitly here so it never depends on the Tailwind
+   z-[500] utility being generated (scoped specificity wins either way). */
 .portal-shell .builder {
   position: fixed;
   inset: 0;
   background: var(--parchment-50, #fbfaf5);
-  z-index: 25;
+  z-index: 500;
 }
 
-.portal-shell .builder > header {
+.portal-shell .builder>header {
   height: 65px;
   background: var(--surface-1, #fffefa);
   border-bottom: 1px solid var(--parchment-200, #e8e6dc);
@@ -1561,7 +1671,7 @@
   padding: 4px 7px;
 }
 
-.portal-shell .builder > header > div:last-child {
+.portal-shell .builder>header>div:last-child {
   display: flex;
   gap: 10px;
 }
@@ -1571,14 +1681,14 @@
   height: calc(100vh - 65px);
 }
 
-.portal-shell .builder-body > aside {
+.portal-shell .builder-body>aside {
   width: 236px;
   background: #f4f4ec;
   border-right: 1px solid var(--parchment-200, #e8e6dc);
   padding: 28px 14px;
 }
 
-.portal-shell .builder-body > aside > b {
+.portal-shell .builder-body>aside>b {
   display: block;
   color: #777a70;
   font-size: 9px;
@@ -1649,7 +1759,7 @@
   align-items: center;
 }
 
-.portal-shell .module-head > span {
+.portal-shell .module-head>span {
   color: #b1b4a8;
 }
 
@@ -1679,7 +1789,7 @@
   gap: 10px;
 }
 
-.portal-shell .lesson > span:first-child {
+.portal-shell .lesson>span:first-child {
   color: #c0c2b7;
 }
 
@@ -1788,7 +1898,9 @@
 }
 
 /* ── Responsive Breakpoints ── */
-@media (max-width: 1050px) {
+/* Tablet widths (768-1050px): collapse the sidebar into an icon-only rail.
+   Below 768px the sidebar becomes a full-width off-canvas drawer instead. */
+@media (min-width: 768px) and (max-width: 1050px) {
   .portal-shell .side {
     width: 72px;
     padding: 20px 10px;
@@ -1817,7 +1929,7 @@
   }
 
   .portal-shell .teacher-mini div:not(.avatar),
-  .portal-shell .teacher-mini > span {
+  .portal-shell .teacher-mini>span {
     display: none;
   }
 
@@ -1892,7 +2004,7 @@
     grid-template-columns: 1fr;
   }
 
-  .portal-shell .builder-body > aside {
+  .portal-shell .builder-body>aside {
     display: none;
   }
 
@@ -1910,7 +2022,7 @@
     gap: 15px;
   }
 
-  .portal-shell .builder > header {
+  .portal-shell .builder>header {
     padding: 0 15px;
   }
 
@@ -1920,16 +2032,188 @@
 }
 
 /* Mobile responsive overrides for teacher portal shell */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .portal-shell .side {
-    position: fixed;
-    z-index: 50;
-    height: 100vh;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+    position: fixed !important;
+    z-index: 50 !important;
+    height: 100vh !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 280px !important;
+    max-width: 85vw !important;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.5) !important;
   }
 
   .portal-shell .main {
     margin-left: 0 !important;
     width: 100% !important;
+  }
+}
+
+/* Mobile sidebar backdrop — full viewport blur */
+.mobile-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(41, 41, 7, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 40;
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* Frosted-glass modal backdrop: warm tint + blur covering entire viewport */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(41, 41, 7, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TEACHER PORTAL — GLASSMORPHISM & BLUR EFFECTS (Merged)
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --blur-sm: blur(8px);
+  --blur-md: blur(12px);
+  --blur-lg: blur(20px);
+  --blur-xl: blur(30px);
+  --glass-opacity-light: 0.75;
+  --glass-opacity-medium: 0.65;
+  --glass-opacity-deep: 0.55;
+  --glass-light: rgba(255, 254, 250, 0.75);
+  --glass-medium: rgba(240, 241, 239, 0.65);
+  --glass-deep: rgba(248, 247, 240, 0.55);
+}
+
+.portal-shell .kpi {
+  background: var(--glass-light);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portal-shell .kpi:hover {
+  background: var(--glass-medium);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  border-color: rgba(217, 164, 65, 0.3);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+.portal-shell .panel {
+  background: var(--glass-light);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px rgba(20, 30, 17, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  transition: all 0.35s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-shell .course-table {
+  background: var(--glass-light);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px rgba(20, 30, 17, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.35s ease-out;
+}
+
+.portal-shell .course-table th {
+  background: rgba(250, 249, 243, 0.5);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.portal-shell .feature-main,
+.portal-shell .feature-side {
+  background: var(--glass-light);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(20, 30, 17, 0.08);
+  transition: all 0.35s ease-out;
+}
+
+.portal-shell .chart {
+  background: linear-gradient(180deg, rgba(250, 251, 246, 0.7), rgba(245, 246, 238, 0.5));
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.portal-shell .empty-inline {
+  background: linear-gradient(135deg, rgba(238, 241, 229, 0.6), rgba(230, 234, 219, 0.5));
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px dashed rgba(201, 209, 185, 0.5);
+  box-shadow: inset 0 2px 8px rgba(119, 144, 94, 0.06);
+  transition: all 0.3s ease-out;
+}
+
+.portal-shell .overlay {
+  background: rgba(20, 27, 17, 0.35);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  animation: overlayFadeIn 0.25s ease-out;
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: var(--blur-sm);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: var(--blur-md);
+  }
+}
+
+.portal-shell .modal {
+  background: var(--glass-light);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 25px 70px rgba(20, 30, 17, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: modalSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@supports not (backdrop-filter: blur(10px)) {
+  .portal-shell .kpi,
+  .portal-shell .panel,
+  .portal-shell .course-table,
+  .portal-shell .feature-main,
+  .portal-shell .feature-side,
+  .portal-shell .empty-inline,
+  .portal-shell .modal,
+  .portal-shell .topbar {
+    background: rgba(255, 254, 250, 0.95) !important;
+    border-color: rgba(232, 230, 220, 0.5) !important;
   }
 }

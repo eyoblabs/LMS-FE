@@ -2,17 +2,22 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/authStore";
+import { getHomePathForRole } from "@/lib/auth/roleRouting";
+import BrandSplash from "@/components/ui/brand-splash";
 
 export default function StudentPage() {
+  const { user, isLoading } = useAuthStore();
   const router = useRouter();
 
   useEffect(() => {
-    router.replace("/dashboard");
-  }, [router]);
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    router.replace(getHomePathForRole(user.role));
+  }, [user, isLoading, router]);
 
-  return (
-    <div className="flex h-screen w-full items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-    </div>
-  );
+  return <BrandSplash className="h-screen" />;
 }

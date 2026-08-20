@@ -1,7 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { TopNav } from "@/components/dashboard/student";
+import BrandSplash from "@/components/ui/brand-splash";
+
+const STUDENT_SHELL_ROLES = ["student", "committee", "admission"] as const;
 
 export default function DashboardLayout({
   children,
@@ -11,8 +15,17 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const isTeacherPortal = pathname?.startsWith("/dashboard/teacher");
 
+  // Guard runs unconditionally (rules of hooks) but only gates the student shell.
+  const { ready, allowed } = useRoleGuard(STUDENT_SHELL_ROLES);
+
+  // Teacher portal renders its own shell; the page-level guard handles access.
   if (isTeacherPortal) {
     return <>{children}</>;
+  }
+
+  // Never flash the student chrome for a role that's about to be bounced.
+  if (!ready || !allowed) {
+    return <BrandSplash />;
   }
 
   return (
