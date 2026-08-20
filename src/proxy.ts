@@ -1,27 +1,58 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ENV } from '@/lib/env';
+import {
+  getHomePathForRole,
+  isRoleAllowedForPath,
+  type AppRole,
+} from '@/lib/auth/roleRouting';
 
 // Add the routes you want to protect here
-const protectedRoutes = ['/dashboard', '/profile', '/settings', '/onboarding'];
+const protectedRoutes = ['/dashboard', '/profile', '/settings', '/onboarding', '/teacher'];
 // Add auth routes that logged-in users shouldn't access
-const authRoutes = ['/login', '/signup', '/register'];
+const authRoutes = ['/login', '/signup', '/register', '/forgot-password', '/reset-password', '/verify-email'];
+
+function decodeJwtPayload(token: string): { role?: AppRole } | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const json = atob(padded);
+    return JSON.parse(json) as { role?: AppRole };
+  } catch {
+    return null;
+  }
+}
 
 export const proxy = (request: NextRequest) => {
   const token = request.cookies.get(ENV.jwtCookieName)?.value;
   const { pathname } = request.nextUrl;
+  const claims = token ? decodeJwtPayload(token) : null;
+  const role = claims?.role;
 
-  // 1. If user is logged in and tries to access login/signup pages, redirect to dashboard
+  // 1. If user is logged in and tries to access login/signup pages, redirect to their home
   if (token && authRoutes.some(route => pathname.startsWith(route))) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return NextResponse.redirect(new URL(getHomePathForRole(role), request.url));
   }
 
-  // 2. If user is NOT logged in and tries to access a protected route, redirect to login
+  // 2. Server-side role enforcement: bounce users to their own portal if they try
+  //    to hit a dashboard path they're not allowed to render. Only enforced when
+  //    the token actually carries a role claim (tokens minted before this feature
+  //    lack one) — otherwise the client-side guard handles it and we avoid loops.
+  if (token && role && !isRoleAllowedForPath(role, pathname)) {
+    const home = getHomePathForRole(role);
+    if (!pathname.startsWith(home)) {
+      return NextResponse.redirect(new URL(home, request.url));
+    }
+  }
+
+  // 3. If user is NOT logged in and tries to access a protected route, redirect to login
+  //    carrying the original URL so we can return them there after login.
   if (!token && protectedRoutes.some(route => pathname.startsWith(route))) {
-    const response = NextResponse.redirect(new URL('/login', request.url));
-    // Optionally save the original URL so they can be redirected back after login
-    response.cookies.set('callbackUrl', pathname);
-    return response;
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('next', pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
   // Allow the request to proceed

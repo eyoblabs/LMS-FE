@@ -3,20 +3,43 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import axiosInstance from '@/lib/axios'
-import type { User } from '../types/types'
+import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils'
+import type { User } from '@/types/types'
 
-const normalizeUser = (payload: any): User => {
-  const profile = payload?.user ?? payload
-  console.log('[normalizeUser] Input payload:', profile)
-  
+/** Shape of the user payload returned by the backend / profile proxy. */
+interface ApiUserPayload {
+  id?: string
+  user_id?: string
+  first_name?: string
+  last_name?: string
+  lastName?: string
+  name?: string
+  email?: string
+  role?: string
+  user_role?: string
+  user_type?: string
+  is_email_verified?: boolean
+  isEmailVerified?: boolean
+  is_onboarding_complete?: boolean
+  isOnboardingComplete?: boolean
+  interests?: string[]
+  learning_goals?: string[]
+  learningGoals?: string[]
+  daily_target?: number
+  dailyTarget?: number
+  user?: ApiUserPayload
+}
+
+const normalizeUser = (payload: unknown): User => {
+  const profile = (payload as ApiUserPayload | undefined)?.user ?? (payload as ApiUserPayload | undefined)
+
   // Check both snake_case (backend) and camelCase (proxy response)
   const isOnboardingComplete = profile?.isOnboardingComplete ?? profile?.is_onboarding_complete ?? false
-  console.log('[normalizeUser] isOnboardingComplete:', isOnboardingComplete)
-  
+
   return {
-    id: String(profile?.id ?? profile?.user_id ?? payload?.id ?? ''),
+    id: String(profile?.id ?? profile?.user_id ?? ''),
     name: [profile?.first_name, profile?.lastName, profile?.last_name].filter(Boolean).join(' ') || profile?.name || profile?.email || 'User',
-    email: profile?.email ?? payload?.email,
+    email: profile?.email,
     role: profile?.role ?? profile?.user_role ?? profile?.user_type,
     isEmailVerified: profile?.isEmailVerified ?? profile?.is_email_verified,
     interests: profile?.interests || [],
@@ -31,6 +54,8 @@ interface AuthState {
   user: User | null
   isAuthenticated: boolean
   isLoading: boolean
+  /** True once the initial profile fetch has resolved (success, 401, or error). */
+  initialized: boolean
   error?: string | null
   success?: string | null
 
@@ -39,16 +64,25 @@ interface AuthState {
   otpCountdown: number
 
   // Auth actions
-  register: (data: { name: string; email: string; password: string }) => Promise<void>
+  register: (data: { name: string; email: string; phone?: string; password: string }) => Promise<void>
   login: (data: { email: string; password: string }) => Promise<void>
   loginWithGoogle: (idToken: string) => Promise<void>
+  sendPhoneOtp: (phone: string, password?: string) => Promise<void>
+  verifyPhoneOtp: (phone: string, otp: string) => Promise<void>
   logout: () => Promise<void>
   fetchCurrentUser: () => Promise<void>
   clearError: () => void
   verifyOtp: (email: string, otp: string) => Promise<void>
   resendOtp: (email: string, name: string) => Promise<void>
   requestPasswordReset: (email: string) => Promise<void>
-  confirmPasswordReset: (data: { email: string; otp: string; password: string; confirmPassword: string }) => Promise<void>
+  verifyPasswordResetOtp: (data: { email: string; otp: string }) => Promise<{ resetToken: string }>
+  confirmPasswordReset: (data: {
+    resetToken?: string
+    email?: string
+    otp?: string
+    password: string
+    confirmPassword: string
+  }) => Promise<void>
   startCountdown: (seconds: number) => void
   updateProfile: (data: {
     first_name?: string;
@@ -66,6 +100,7 @@ export const useAuthStore = create<AuthState>()(
     user: null,
     isAuthenticated: false,
     isLoading: false,
+    initialized: false,
     error: null,
     success: null,
 
@@ -77,35 +112,25 @@ export const useAuthStore = create<AuthState>()(
     fetchCurrentUser: async () => {
       set({ isLoading: true })
       try {
-        console.log('[AuthStore] fetchCurrentUser: Starting fetch...')
         const res = await axiosInstance.get('/api/auth/profile', {
           validateStatus: (status) => status === 200 || status === 401
         })
 
-        console.log('[AuthStore] fetchCurrentUser: Response status:', res.status)
-        console.log('[AuthStore] fetchCurrentUser: Raw response:', res.data)
-
         if (res.status === 401) {
-          console.log('[AuthStore] fetchCurrentUser: Unauthorized (401)')
-          set({ user: null, isAuthenticated: false, isLoading: false })
+          set({ user: null, isAuthenticated: false, isLoading: false, initialized: true })
           return
         }
 
         const payload = res.data?.user ?? res.data
-        console.log('[AuthStore] fetchCurrentUser: Payload to normalize:', payload)
         const user: User = normalizeUser(payload)
-        console.log('[AuthStore] fetchCurrentUser: Normalized user:', user)
-        console.log('[AuthStore] fetchCurrentUser: Normalized isOnboardingComplete:', user.isOnboardingComplete)
-        
-        set({ user, isAuthenticated: true, isLoading: false })
-        console.log('[AuthStore] fetchCurrentUser: State updated')
-      } catch (error) {
-        console.error('[AuthStore] fetchCurrentUser: Error:', error)
-        set({ user: null, isAuthenticated: false, isLoading: false })
+
+        set({ user, isAuthenticated: true, isLoading: false, initialized: true })
+      } catch {
+        set({ user: null, isAuthenticated: false, isLoading: false, initialized: true })
       }
     },
 
-    register: async ({ name, email, password }) => {
+    register: async ({ name, email, phone, password }) => {
       set({ isLoading: true, error: null, success: null })
       try {
         const nameParts = name.trim().split(' ');
@@ -114,6 +139,7 @@ export const useAuthStore = create<AuthState>()(
 
         await axiosInstance.post('/api/auth/signup', {
           email,
+          phone,
           first_name: firstName,
           last_name: lastName,
           password,
@@ -127,8 +153,8 @@ export const useAuthStore = create<AuthState>()(
           otpStatus: 'idle',
         })
         get().startCountdown(60)
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Registration failed' })
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Registration failed') })
         throw err
       } finally {
         set({ isLoading: false })
@@ -140,8 +166,8 @@ export const useAuthStore = create<AuthState>()(
       try {
         await axiosInstance.post('/api/auth/login', { email, password })
         await get().fetchCurrentUser()
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Login failed' })
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Login failed') })
         throw err
       } finally {
         set({ isLoading: false })
@@ -153,8 +179,37 @@ export const useAuthStore = create<AuthState>()(
       try {
         await axiosInstance.post('/api/auth/google', { idToken })
         await get().fetchCurrentUser()
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Google login failed' })
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Google login failed') })
+        throw err
+      } finally {
+        set({ isLoading: false })
+      }
+    },
+
+    sendPhoneOtp: async (phone: string, password?: string) => {
+      set({ isLoading: true, error: null, success: null })
+      try {
+        const normalizedPhone = normalizeEthiopianPhone(phone)
+        await axiosInstance.post('/api/auth/phone/send', { phone: normalizedPhone, password: password || '' })
+        set({ success: 'OTP sent successfully.' })
+        get().startCountdown(60)
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Failed to send OTP') })
+        throw err
+      } finally {
+        set({ isLoading: false })
+      }
+    },
+
+    verifyPhoneOtp: async (phone: string, otp: string) => {
+      set({ isLoading: true, error: null, success: null })
+      try {
+        const normalizedPhone = normalizeEthiopianPhone(phone)
+        await axiosInstance.post('/api/auth/phone/verify', { phone: normalizedPhone, otp_code: otp })
+        await get().fetchCurrentUser()
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'OTP verification failed') })
         throw err
       } finally {
         set({ isLoading: false })
@@ -196,10 +251,10 @@ export const useAuthStore = create<AuthState>()(
             error: res.data.error ?? 'Invalid OTP code',
           })
         }
-      } catch (err: any) {
+      } catch (err) {
         set({
           otpStatus: 'failed',
-          error: err?.response?.data?.error ?? 'OTP verification failed',
+          error: extractErrorMessage(err, 'OTP verification failed'),
         })
       } finally {
         set({ isLoading: false })
@@ -211,8 +266,8 @@ export const useAuthStore = create<AuthState>()(
       try {
         await axiosInstance.post('/api/auth/resend-otp', { email, name })
         set({ success: 'OTP resent successfully. Check your email.' })
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Failed to resend OTP' })
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Failed to resend OTP') })
       } finally {
         set({ isLoading: false })
       }
@@ -223,27 +278,48 @@ export const useAuthStore = create<AuthState>()(
       try {
         await axiosInstance.post('/api/auth/forgot-password', { email })
         set({ success: 'If the email exists, a reset code has been sent.' })
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Failed to send reset code' })
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Failed to send reset code') })
         throw err
       } finally {
         set({ isLoading: false })
       }
     },
 
-    confirmPasswordReset: async ({ email, otp, password, confirmPassword }) => {
+    verifyPasswordResetOtp: async ({ email, otp }) => {
+      set({ isLoading: true, error: null, success: null })
+      try {
+        const res = await axiosInstance.post('/api/auth/reset-password/verify', { email, otp })
+        const resetToken = res.data?.resetToken ?? res.data?.reset_token
+        if (!resetToken) {
+          throw new Error('No reset token returned')
+        }
+        set({ success: 'Code verified. Set a new password.' })
+        return { resetToken }
+      } catch (err) {
+        const msg = extractErrorMessage(err, 'Invalid or expired code.')
+        set({ error: msg })
+        throw new Error(msg)
+      } finally {
+        set({ isLoading: false })
+      }
+    },
+
+    confirmPasswordReset: async ({ resetToken, email, otp, password, confirmPassword }) => {
       set({ isLoading: true, error: null, success: null })
       try {
         await axiosInstance.post('/api/auth/reset-password', {
+          reset_token: resetToken,
           email,
           otp_code: otp,
           new_password: password,
           new_password_confirm: confirmPassword,
         })
         set({ success: 'Password reset successfully!' })
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Password reset failed' })
-        throw err
+      } catch (err) {
+        const msg = extractErrorMessage(err, 'Password reset failed')
+        set({ error: msg })
+        throw new Error(msg)
       } finally {
         set({ isLoading: false })
       }
@@ -273,19 +349,14 @@ export const useAuthStore = create<AuthState>()(
     }) => {
       set({ isLoading: true, error: null, success: null })
       try {
-        console.log('[AuthStore] About to PATCH /api/auth/profile with data:', JSON.stringify(data, null, 2))
         const res = await axiosInstance.patch('/api/auth/profile', data)
-        console.log('[AuthStore] PATCH /api/auth/profile raw response:', res.data)
-        console.log('[AuthStore] Full response object:', JSON.stringify(res.data, null, 2))
         const updatedUser = normalizeUser(res.data?.user ?? res.data)
-        console.log('[AuthStore] Normalized user from PATCH:', updatedUser)
-        console.log('[AuthStore] Is onboarding complete in response?', updatedUser.isOnboardingComplete)
         set((state) => ({
           user: { ...state.user, ...updatedUser },
           success: 'Profile updated successfully!',
         }))
-      } catch (err: any) {
-        set({ error: err?.response?.data?.error ?? 'Failed to update profile' })
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Failed to update profile') })
         throw err
       } finally {
         set({ isLoading: false })
