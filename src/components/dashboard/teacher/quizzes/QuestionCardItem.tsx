@@ -1,0 +1,140 @@
+"use client";
+
+import React from "react";
+import { Trash2, X, Mic } from "lucide-react";
+import { QuizQuestion } from "./types";
+
+interface QuestionCardItemProps {
+  question: QuizQuestion;
+  index: number;
+  totalQuestions: number;
+  onRemove: () => void;
+  onUpdatePrompt: (text: string) => void;
+  onAddOption: () => void;
+  onRemoveOption: (optIdx: number) => void;
+  onUpdateOptionText: (optIdx: number, text: string) => void;
+  onSelectCorrectOption: (optIdx: number) => void;
+}
+
+export function QuestionCardItem({
+  question,
+  index,
+  totalQuestions,
+  onRemove,
+  onUpdatePrompt,
+  onAddOption,
+  onRemoveOption,
+  onUpdateOptionText,
+  onSelectCorrectOption,
+}: QuestionCardItemProps) {
+  return (
+    <div className="bg-[#FAFAF6] border border-[#E8E6DC] rounded-2xl p-5 relative shadow-xs space-y-3">
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs font-bold text-[#38452E]">
+          Question {index + 1}
+        </span>
+        {totalQuestions > 1 && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="text-gray-400 hover:text-red-600 transition-colors p-1 cursor-pointer"
+            title="Remove question"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Question Input Prompt */}
+      <input
+        type="text"
+        value={question.prompt}
+        onChange={(e) => onUpdatePrompt(e.target.value)}
+        placeholder="What are the eight classical types of Qene?"
+        className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] placeholder-[#A1A397]"
+      />
+
+      {/* Multiple Choice Options */}
+      {question.type === "Multiple Choice" && (
+        <div className="space-y-2 pt-1">
+          {question.options.map((opt, optIdx) => (
+            <div key={opt.id} className="flex items-center gap-2.5">
+              <input
+                type="radio"
+                name={`correct-opt-${question.id}`}
+                checked={opt.isCorrect}
+                onChange={() => onSelectCorrectOption(optIdx)}
+                className="w-4 h-4 accent-[#30402C] cursor-pointer"
+              />
+              <input
+                type="text"
+                value={opt.text}
+                onChange={(e) => onUpdateOptionText(optIdx, e.target.value)}
+                placeholder={`Option ${optIdx + 1}`}
+                className="w-full px-3.5 py-2 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C]"
+              />
+              {question.options.length > 2 && (
+                <button
+                  type="button"
+                  onClick={() => onRemoveOption(optIdx)}
+                  className="text-gray-400 hover:text-red-600 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={onAddOption}
+            className="text-xs font-bold text-[#30402C] hover:text-[#42563A] pt-1 block cursor-pointer"
+          >
+            + Add option
+          </button>
+        </div>
+      )}
+
+      {/* True/False Options */}
+      {question.type === "True/False" && (
+        <div className="flex gap-4 pt-1">
+          {question.options.map((opt, optIdx) => (
+            <label key={opt.id} className="flex items-center gap-2 text-xs font-bold text-[#38452E] cursor-pointer">
+              <input
+                type="radio"
+                name={`tf-${question.id}`}
+                checked={opt.isCorrect}
+                onChange={() => onSelectCorrectOption(optIdx)}
+                className="w-4 h-4 accent-[#30402C]"
+              />
+              {opt.text}
+            </label>
+          ))}
+        </div>
+      )}
+
+      {/* Essay / Short Answer */}
+      {(question.type === "Essay" || question.type === "Short Answer") && (
+        <div className="pt-1">
+          <textarea
+            rows={2}
+            placeholder="Optional sample answer or grading rubric notes..."
+            className="w-full px-3 py-2 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] resize-none"
+          />
+        </div>
+      )}
+
+      {/* Audio / Oral Exam */}
+      {(question.type === "Audio Question" || question.type === "Oral Examination") && (
+        <div className="border border-dashed border-[#A8B497] bg-[#F6F8EF] rounded-xl p-4 text-center pt-2">
+          <Mic className="w-6 h-6 text-[#567440] mx-auto mb-1" />
+          <span className="text-xs font-bold text-[#30402C] block">
+            Audio recording & oral evaluation prompt enabled
+          </span>
+          <small className="text-[10px] text-[#76786D]">
+            Students will respond with direct voice recordings during the exam.
+          </small>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TeacherModal, teacherModalContent } from "@/data/data";
+import { ModalPortal } from "@/components/ui/modal";
 
 interface TeacherModalsProps {
   modal: TeacherModal;
@@ -12,19 +13,19 @@ interface TeacherModalsProps {
   onWizardNext: () => void;
 }
 
-export function TeacherModals({
+export const TeacherModals = ({
   modal,
   wizardStep,
   onClose,
   onSelectSelfService,
   onSelectAssisted,
   onWizardNext,
-}: TeacherModalsProps) {
+}: TeacherModalsProps) => {
   if (!modal) return null;
 
   if (modal === "create") {
     return (
-      <div className="fixed inset-0 bg-black/50 z-[120] flex items-center justify-center p-4">
+      <ModalPortal onClose={onClose}>
         <div className="bg-white rounded-2xl p-8 max-w-2xl w-full relative shadow-2xl">
           <button type="button" className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 text-xl font-bold" onClick={onClose}>×</button>
           <span className="text-xs font-bold text-[#66705B] uppercase block">CREATE A COURSE</span>
@@ -45,13 +46,13 @@ export function TeacherModals({
             </button>
           </div>
         </div>
-      </div>
+      </ModalPortal>
     );
   }
 
   if (modal === "submit") {
     return (
-      <div className="fixed inset-0 bg-black/50 z-[120] flex items-center justify-center p-4">
+      <ModalPortal onClose={onClose}>
         <div className="bg-white rounded-2xl p-8 max-w-lg w-full relative shadow-2xl">
           <button type="button" className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 text-xl font-bold cursor-pointer" onClick={onClose}>×</button>
           <div className="flex justify-between text-xs text-[#768070] mb-2 font-semibold">
@@ -77,14 +78,14 @@ export function TeacherModals({
             <button type="button" className="px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-lg cursor-pointer" onClick={onWizardNext}>{wizardStep === 2 ? "Submit for review" : "Continue"} →</button>
           </div>
         </div>
-      </div>
+      </ModalPortal>
     );
   }
 
   /* RESCHEDULE LIVE CLASS MODAL MATCHING FIGMA SCREENSHOT 1 */
   if (modal === "reschedule") {
     return (
-      <div className="fixed inset-0 bg-black/50 z-[120] flex items-center justify-center p-4 animate-fadeIn">
+      <ModalPortal onClose={onClose}>
         <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full relative shadow-2xl space-y-6">
           <div className="flex justify-between items-center pb-4 border-b border-[#E8E6DC]">
             <h2 className="text-xl font-bold font-bricolage text-[#292907]">Reschedule Live Class</h2>
@@ -148,7 +149,7 @@ export function TeacherModals({
             </button>
           </div>
         </div>
-      </div>
+      </ModalPortal>
     );
   }
 
@@ -158,7 +159,7 @@ export function TeacherModals({
   const icons: Record<string, string> = { success: "✓", error: "!", offline: "◌", permission: "⌁" };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-[120] flex items-center justify-center p-4">
+    <ModalPortal onClose={onClose}>
       <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
         <div className="w-12 h-12 rounded-full bg-[#E4ECD8] text-[#567440] font-bold text-2xl flex items-center justify-center mx-auto mb-4">{icons[modal]}</div>
         <h2 className="text-xl font-bold font-bricolage text-[#292907] mb-2">{content[0]}</h2>
@@ -168,6 +169,6 @@ export function TeacherModals({
           <button type="button" className="px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-lg" onClick={onClose}>{content[2]}</button>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

@@ -1,0 +1,223 @@
+"use client";
+
+import React, { useState } from "react";
+import { X, Loader2 } from "lucide-react";
+import { ModalPortal } from "@/components/ui/modal";
+import { Course } from "@/types/teacher";
+import { QuestionType, QuizQuestion } from "./types";
+import { QuestionTypeTabs } from "./QuestionTypeTabs";
+import { QuestionCardItem } from "./QuestionCardItem";
+import { QuizBuilderTopFields } from "./QuizBuilderTopFields";
+import { QuizSchedulingFields } from "./QuizSchedulingFields";
+
+interface QuizBuilderModalProps {
+  courses: Course[];
+  selectedCourseLessons: { id: string; title: string }[];
+  onClose: () => void;
+  onSave: (publish: boolean, payload: {
+    courseId: string;
+    lessonId: string;
+    title: string;
+    timeLimit: string;
+    questions: QuizQuestion[];
+  }) => Promise<void>;
+}
+
+export function QuizBuilderModal({
+  courses,
+  selectedCourseLessons,
+  onClose,
+  onSave,
+}: QuizBuilderModalProps) {
+  const [courseId, setCourseId] = useState("");
+  const [lessonId, setLessonId] = useState("");
+  const [quizTitle, setQuizTitle] = useState("Qene Meter Quiz");
+  const [timeLimit, setTimeLimit] = useState("20");
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [scheduleTime, setScheduleTime] = useState("");
+
+  const [selectedQuestionType, setSelectedQuestionType] = useState<QuestionType>("Multiple Choice");
+  const [questions, setQuestions] = useState<QuizQuestion[]>([
+    {
+      id: "q-1",
+      type: "Multiple Choice",
+      prompt: "What are the eight classical types of Qene?",
+      options: [
+        { id: "opt-1", text: "ግጥም, ስብከት, ዜማ...", isCorrect: true },
+        { id: "opt-2", text: "Only four types exist", isCorrect: false },
+        { id: "opt-3", text: "It varies by region only", isCorrect: false },
+      ],
+    },
+  ]);
+
+  const [saving, setSaving] = useState(false);
+
+  const addQuestion = () => {
+    const newId = `q-${crypto.randomUUID()}`;
+    const newQ: QuizQuestion = {
+      id: newId,
+      type: selectedQuestionType,
+      prompt: "",
+      options:
+        selectedQuestionType === "Multiple Choice"
+          ? [
+              { id: `opt-${crypto.randomUUID()}-1`, text: "Option 1", isCorrect: true },
+              { id: `opt-${crypto.randomUUID()}-2`, text: "Option 2", isCorrect: false },
+            ]
+          : selectedQuestionType === "True/False"
+          ? [
+              { id: `opt-${crypto.randomUUID()}-t`, text: "True", isCorrect: true },
+              { id: `opt-${crypto.randomUUID()}-f`, text: "False", isCorrect: false },
+            ]
+          : [],
+    };
+    setQuestions([...questions, newQ]);
+  };
+
+  const removeQuestion = (qIndex: number) => {
+    if (questions.length === 1) return;
+    setQuestions(questions.filter((_, idx) => idx !== qIndex));
+  };
+
+  const updateQuestionPrompt = (qIndex: number, text: string) => {
+    const updated = [...questions];
+    updated[qIndex].prompt = text;
+    setQuestions(updated);
+  };
+
+  const addOption = (qIndex: number) => {
+    const updated = [...questions];
+    updated[qIndex].options.push({
+      id: `opt-${crypto.randomUUID()}`,
+      text: "",
+      isCorrect: false,
+    });
+    setQuestions(updated);
+  };
+
+  const removeOption = (qIndex: number, optIndex: number) => {
+    const updated = [...questions];
+    if (updated[qIndex].options.length <= 2) return;
+    updated[qIndex].options = updated[qIndex].options.filter((_, idx) => idx !== optIndex);
+    setQuestions(updated);
+  };
+
+  const updateOptionText = (qIndex: number, optIndex: number, text: string) => {
+    const updated = [...questions];
+    updated[qIndex].options[optIndex].text = text;
+    setQuestions(updated);
+  };
+
+  const selectCorrectOption = (qIndex: number, optIndex: number) => {
+    const updated = [...questions];
+    updated[qIndex].options.forEach((opt, idx) => {
+      opt.isCorrect = idx === optIndex;
+    });
+    setQuestions(updated);
+  };
+
+  const handleSave = async (publish: boolean) => {
+    setSaving(true);
+    await onSave(publish, {
+      courseId,
+      lessonId,
+      title: quizTitle,
+      timeLimit,
+      questions,
+    });
+    setSaving(false);
+  };
+
+  return (
+    <ModalPortal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl border border-[#E0E2D7] w-full max-w-4xl overflow-hidden animate-scaleUp max-h-[90vh] flex flex-col">
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-[#EFEEE7] flex items-center justify-between bg-[#FAFAF6] shrink-0">
+          <h2 className="text-lg font-bold font-bricolage text-[#292907]">Quiz Builder</h2>
+          <button
+            type="button"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] hover:bg-black/5 transition-colors cursor-pointer"
+            onClick={onClose}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-[#FCFCFA]">
+          <QuizBuilderTopFields
+            courses={courses}
+            selectedCourseLessons={selectedCourseLessons}
+            courseId={courseId}
+            setCourseId={setCourseId}
+            lessonId={lessonId}
+            setLessonId={setLessonId}
+            quizTitle={quizTitle}
+            setQuizTitle={setQuizTitle}
+            timeLimit={timeLimit}
+            setTimeLimit={setTimeLimit}
+          />
+
+          <QuestionTypeTabs
+            selectedType={selectedQuestionType}
+            onSelectType={setSelectedQuestionType}
+          />
+
+          {/* Dynamic Questions List */}
+          <div className="space-y-4">
+            {questions.map((q, qIdx) => (
+              <QuestionCardItem
+                key={q.id}
+                question={q}
+                index={qIdx}
+                totalQuestions={questions.length}
+                onRemove={() => removeQuestion(qIdx)}
+                onUpdatePrompt={(text) => updateQuestionPrompt(qIdx, text)}
+                onAddOption={() => addOption(qIdx)}
+                onRemoveOption={(optIdx) => removeOption(qIdx, optIdx)}
+                onUpdateOptionText={(optIdx, text) => updateOptionText(qIdx, optIdx, text)}
+                onSelectCorrectOption={(optIdx) => selectCorrectOption(qIdx, optIdx)}
+              />
+            ))}
+
+            <button
+              type="button"
+              onClick={addQuestion}
+              className="text-xs font-bold text-[#30402C] hover:text-[#42563A] transition-colors flex items-center gap-1 cursor-pointer pt-1"
+            >
+              + Add another question
+            </button>
+          </div>
+
+          <QuizSchedulingFields
+            scheduleDate={scheduleDate}
+            setScheduleDate={setScheduleDate}
+            scheduleTime={scheduleTime}
+            setScheduleTime={setScheduleTime}
+          />
+        </div>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-4 bg-[#FAFAF6] border-t border-[#EFEEE7] flex items-center justify-end gap-3 shrink-0">
+          <button
+            type="button"
+            className="px-5 py-2.5 border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+            disabled={saving}
+            onClick={() => handleSave(false)}
+          >
+            Save as Draft
+          </button>
+          <button
+            type="button"
+            className="px-5 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs cursor-pointer"
+            disabled={saving || !quizTitle.trim()}
+            onClick={() => handleSave(true)}
+          >
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+            {saving ? "Publishing..." : "Publish Quiz"}
+          </button>
+        </div>
+      </div>
+    </ModalPortal>
+  );
+}

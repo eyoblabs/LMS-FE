@@ -1,27 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Filter, Download } from "lucide-react";
+import { useTeacherStudentsStore } from "@/stores/teacher";
+import { StudentDetailPanel, StudentRow } from "./students/StudentDetailPanel";
+import { StudentTableHeader } from "./students/StudentTableHeader";
+import { StudentTableRow } from "./students/StudentTableRow";
 
-interface StudentRow {
-  id: string;
-  name: string;
-  initials: string;
-  avatarBg: string;
-  course: string;
-  progress: number;
-  attendance: string;
-  grade: string;
-  lastActivity: string;
-  category: "All" | "Qene Composition" | "Ge'ez Language L1" | "At Risk";
-}
+const AVATAR_COLORS = [
+  "bg-[#293728] text-white",
+  "bg-[#2E4A43] text-white",
+  "bg-[#5B6239] text-white",
+  "bg-[#8A5F32] text-white",
+  "bg-[#3E5A34] text-white",
+];
 
-const studentsData: StudentRow[] = [
+const fallbackStudents: StudentRow[] = [
   {
     id: "st-1",
     name: "Yonas Tesfaye",
     initials: "YT",
-    avatarBg: "bg-[#293728] text-white",
+    avatarBg: AVATAR_COLORS[0],
     course: "Qene Composition",
     progress: 82,
     attendance: "96%",
@@ -33,8 +32,8 @@ const studentsData: StudentRow[] = [
     id: "st-2",
     name: "Selamawit Fikru",
     initials: "SF",
-    avatarBg: "bg-[#2E4A43] text-white",
-    course: "Ge’ez Language L1",
+    avatarBg: AVATAR_COLORS[1],
+    course: "Ge'ez Language L1",
     progress: 64,
     attendance: "88%",
     grade: "B+",
@@ -45,7 +44,7 @@ const studentsData: StudentRow[] = [
     id: "st-3",
     name: "Bereket Assefa",
     initials: "BA",
-    avatarBg: "bg-[#5B6239] text-white",
+    avatarBg: AVATAR_COLORS[2],
     course: "Qene Composition",
     progress: 45,
     attendance: "70%",
@@ -57,8 +56,8 @@ const studentsData: StudentRow[] = [
     id: "st-4",
     name: "Hiwot Girma",
     initials: "HG",
-    avatarBg: "bg-[#8A5F32] text-white",
-    course: "Ge’ez Language L1",
+    avatarBg: AVATAR_COLORS[3],
+    course: "Ge'ez Language L1",
     progress: 97,
     attendance: "100%",
     grade: "A",
@@ -69,7 +68,7 @@ const studentsData: StudentRow[] = [
     id: "st-5",
     name: "Dawit Alemayehu",
     initials: "DA",
-    avatarBg: "bg-[#4D554D] text-white",
+    avatarBg: AVATAR_COLORS[4],
     course: "Qene Composition",
     progress: 28,
     attendance: "55%",
@@ -79,41 +78,73 @@ const studentsData: StudentRow[] = [
   },
 ];
 
-export function TeacherStudentManagementView() {
-  const [activeTab, setActiveTab] = useState<
-    "All" | "Qene Composition" | "Ge'ez Language L1" | "At Risk"
-  >("All");
+type TabKey = "All" | "Qene Composition" | "Ge'ez Language L1" | "At Risk";
 
+export function TeacherStudentManagementView() {
+  const [activeTab, setActiveTab] = useState<TabKey>("All");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [viewingStudent, setViewingStudent] = useState<StudentRow | null>(null);
+  const { students: apiStudents, isLoading, fetchStudents } = useTeacherStudentsStore();
+
+  useEffect(() => {
+    fetchStudents();
+  }, [fetchStudents]);
+
+  const studentsData: StudentRow[] =
+    apiStudents && apiStudents.length > 0
+      ? apiStudents.map((s, i) => ({
+          id: s.id,
+          name: `${s.firstName} ${s.lastName}`.trim() || s.email,
+          initials: `${s.firstName?.[0] || "S"}${s.lastName?.[0] || "T"}`.toUpperCase(),
+          avatarBg: AVATAR_COLORS[i % AVATAR_COLORS.length],
+          course: "Enrolled Course",
+          progress: s.progress || 0,
+          attendance: "100%",
+          grade: "A",
+          lastActivity: s.lastActive
+            ? new Date(s.lastActive).toLocaleDateString()
+            : "Recently",
+          category: "All",
+        }))
+      : fallbackStudents;
+
+  const tabCounts = {
+    All: studentsData.length,
+    "Qene Composition": studentsData.filter((s) => s.category === "Qene Composition").length,
+    "Ge'ez Language L1": studentsData.filter((s) => s.category === "Ge'ez Language L1").length,
+    "At Risk": studentsData.filter((s) => s.category === "At Risk").length,
+  };
+
+  const filtered =
+    activeTab === "All"
+      ? studentsData
+      : studentsData.filter((s) => s.category === activeTab);
 
   const toggleSelectAll = () => {
-    if (selectedIds.length === studentsData.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(studentsData.map((s) => s.id));
-    }
+    setSelectedIds(
+      selectedIds.length === filtered.length ? [] : filtered.map((s) => s.id)
+    );
   };
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  const filteredStudents = studentsData.filter((s) => {
-    if (activeTab === "All") return true;
-    if (activeTab === "Qene Composition") return s.course === "Qene Composition";
-    if (activeTab === "Ge'ez Language L1") return s.course === "Ge’ez Language L1";
-    if (activeTab === "At Risk") return s.category === "At Risk";
-    return true;
-  });
+  const tabs: { label: string; key: TabKey }[] = [
+    { label: `All Students (${tabCounts.All})`, key: "All" },
+    { label: `Qene Composition (${tabCounts["Qene Composition"]})`, key: "Qene Composition" },
+    { label: `Ge'ez Language L1 (${tabCounts["Ge'ez Language L1"]})`, key: "Ge'ez Language L1" },
+    { label: `At Risk (${tabCounts["At Risk"]})`, key: "At Risk" },
+  ];
 
   return (
-    <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
-      {/* HEADER SECTION MATCHING FIGMA SCREENSHOT 4 */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+    <div className="content p-4 sm:p-6 space-y-6 w-full animate-fadeIn">
+      {/* Header */}
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight italic">
             Student Management
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
@@ -138,104 +169,61 @@ export function TeacherStudentManagementView() {
         </div>
       </section>
 
-      {/* TABS */}
-      <div className="border-b border-[#E8E6DC] flex gap-6 text-xs font-semibold">
-        {[
-          { label: "All Students (661)", key: "All" },
-          { label: "Qene Composition (214)", key: "Qene Composition" },
-          { label: "Ge’ez Language L1 (389)", key: "Ge'ez Language L1" },
-          { label: "At Risk (23)", key: "At Risk" },
-        ].map((tab) => (
+      {/* Tabs */}
+      <div className="border-b border-[#E8E6DC] flex gap-4 sm:gap-6 text-xs font-semibold overflow-x-auto">
+        {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
-            className={`pb-3 transition-colors cursor-pointer ${
+            className={`pb-3 whitespace-nowrap transition-colors cursor-pointer ${
               activeTab === tab.key
                 ? "border-b-2 border-[#30402C] text-[#292907] font-bold"
                 : "text-[#77796E] hover:text-[#292907]"
             }`}
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
           </button>
         ))}
       </div>
 
-      {/* TABLE MATCHING FIGMA SCREENSHOT 4 */}
-      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-x-auto">
+      {isLoading && (
+        <div className="flex justify-center items-center py-6">
+          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="bg-white border border-[#E8E6DC] rounded-2xl overflow-x-auto shadow-xs">
         <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="border-b border-[#E8E6DC] bg-[#FAF9F3] text-[10px] font-bold text-[#77796E] uppercase tracking-wider">
-              <th className="py-3 px-4 w-10">
-                <input
-                  type="checkbox"
-                  checked={selectedIds.length === studentsData.length}
-                  onChange={toggleSelectAll}
-                  className="rounded border-gray-300 accent-[#30402C] cursor-pointer"
-                />
-              </th>
-              <th className="py-3 px-4">STUDENT</th>
-              <th className="py-3 px-4">COURSE</th>
-              <th className="py-3 px-4">PROGRESS</th>
-              <th className="py-3 px-4">ATTENDANCE</th>
-              <th className="py-3 px-4">GRADE</th>
-              <th className="py-3 px-4">LAST ACTIVITY</th>
-              <th className="py-3 px-4 text-right">ACTION</th>
-            </tr>
-          </thead>
+          <StudentTableHeader
+            allSelected={
+              selectedIds.length === filtered.length && filtered.length > 0
+            }
+            onToggleSelectAll={toggleSelectAll}
+          />
           <tbody className="divide-y divide-[#EFEEE7]">
-            {filteredStudents.map((row) => (
-              <tr key={row.id} className="hover:bg-[#FAFBF5] transition-colors">
-                <td className="py-3.5 px-4">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.includes(row.id)}
-                    onChange={() => toggleSelect(row.id)}
-                    className="rounded border-gray-300 accent-[#30402C] cursor-pointer"
-                  />
-                </td>
-                <td className="py-3.5 px-4 font-semibold text-[#292907]">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`w-7 h-7 rounded-full ${row.avatarBg} text-[10px] font-bold flex items-center justify-center shrink-0`}
-                    >
-                      {row.initials}
-                    </span>
-                    <span>{row.name}</span>
-                  </div>
-                </td>
-                <td className="py-3.5 px-4 text-[#606356] font-medium">{row.course}</td>
-                <td className="py-3.5 px-4 w-44">
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 bg-[#EBEAE4] h-2 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          row.progress < 40 ? "bg-[#C53B34]" : "bg-[#D9A441]"
-                        }`}
-                        style={{ width: `${row.progress}%` }}
-                      />
-                    </div>
-                    <span className="text-[11px] text-[#77796E] font-medium w-8 text-right">
-                      {row.progress}%
-                    </span>
-                  </div>
-                </td>
-                <td className="py-3.5 px-4 text-[#292907] font-semibold">{row.attendance}</td>
-                <td className="py-3.5 px-4 font-bold text-[#292907]">{row.grade}</td>
-                <td className="py-3.5 px-4 text-[#77796E]">{row.lastActivity}</td>
-                <td className="py-3.5 px-4 text-right">
-                  <button
-                    type="button"
-                    className="px-4 py-1.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-md hover:bg-gray-50 transition-colors cursor-pointer"
-                  >
-                    View
-                  </button>
-                </td>
-              </tr>
+            {filtered.map((row) => (
+              <StudentTableRow
+                key={row.id}
+                row={row}
+                isSelected={selectedIds.includes(row.id)}
+                isViewing={viewingStudent?.id === row.id}
+                onToggleSelect={toggleSelect}
+                onViewStudent={setViewingStudent}
+              />
             ))}
           </tbody>
         </table>
       </div>
+
+      {/* Right Side Detail Drawer */}
+      {viewingStudent && (
+        <StudentDetailPanel
+          student={viewingStudent}
+          onClose={() => setViewingStudent(null)}
+        />
+      )}
     </div>
   );
 }

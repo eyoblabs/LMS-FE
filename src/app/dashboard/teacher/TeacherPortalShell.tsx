@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { TeacherView, TeacherModal, teacherFeaturePages } from "@/data/data";
+import { TeacherView } from "@/data/data";
+import { useTeacherUIStore } from "@/stores/teacher";
 import {
   TeacherSidebar,
   TeacherTopbar,
@@ -19,19 +20,28 @@ import {
   TeacherModals,
   TeacherDashboardSkeleton,
   TeacherSectionSkeleton,
+  TeacherProgressInsightsView,
+  TeacherCohortsView,
+  TeacherCertificatesView,
+  TeacherModerationView,
+  TeacherAudioFeedbackView,
+  TeacherFeesView,
+  TeacherCounselingView,
+  AiChatWidget,
 } from "@/components/dashboard/teacher";
-import { useAuthStore } from "@/app/stores/authStore";
+import { useAuthStore } from "@/stores/authStore";
 
+
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 export default function TeacherPortalShell() {
-  const [view, setView] = useState<TeacherView>("dashboard");
-  const [modal, setModal] = useState<TeacherModal>("");
+  const { currentView: view, currentModal: modal, setView, setModal, isSidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useTeacherUIStore();
+  const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [notice, setNotice] = useState(true);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
   const [wizardStep, setWizardStep] = useState(0);
   const [darkMode, setDarkMode] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -39,35 +49,72 @@ export default function TeacherPortalShell() {
   const { isLoading: isAuthLoading } = useAuthStore();
 
   // Track viewport width reactively for sidebar margin
+  const wasMobile = useRef(false);
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      // On mobile the sidebar behaves as an off-canvas drawer that starts closed.
+      // Only force it closed when transitioning INTO mobile, so the user's open
+      // drawer isn't yanked shut on every resize within mobile widths.
+      if (mobile && !wasMobile.current) {
+        setSidebarCollapsed(true);
+      }
+      wasMobile.current = mobile;
+    };
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+  }, [setSidebarCollapsed]);
 
   useEffect(() => {
-    // Show shimmer skeleton on initial load for about 1.8s.
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialView = urlParams.get("view") as TeacherView | null;
+      if (initialView && initialView !== view) {
+        setView(initialView);
+      }
+    } catch {
+      // Fallback
+    }
+    // Show shimmer skeleton on initial load for about 1.2s.
     loadingTimer.current = setTimeout(() => {
       setIsDashboardLoading(false);
       loadingTimer.current = null;
-    }, 1800);
+    }, 1200);
     return () => {
       if (loadingTimer.current) clearTimeout(loadingTimer.current);
       loadingTimer.current = null;
     };
-  }, []);
+  }, [setView, view]);
 
   const handleSelectView = (nextView: TeacherView) => {
     if (nextView === view && !isDashboardLoading) return;
 
     if (loadingTimer.current) clearTimeout(loadingTimer.current);
     setView(nextView);
+
+    try {
+      const url = new URL(window.location.href);
+      if (nextView === "dashboard") {
+        url.searchParams.delete("view");
+      } else {
+        url.searchParams.set("view", nextView);
+      }
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      // Fallback
+    }
+
     setIsDashboardLoading(true);
+    // On mobile, auto-close the sidebar overlay after navigating
+    if (isMobile) {
+      setSidebarCollapsed(true);
+    }
     loadingTimer.current = setTimeout(() => {
       setIsDashboardLoading(false);
       loadingTimer.current = null;
-    }, 550);
+    }, 450);
   };
 
   const handleWizardNext = () => {
@@ -80,34 +127,45 @@ export default function TeacherPortalShell() {
   };
 
   // Compute sidebar margin for main content
-  const sidebarWidth = isMobile ? 0 : isCollapsed ? 72 : 248;
+  const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
+  const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
 
   return (
     <div className={`portal-shell ${darkMode ? "portal-dark" : ""}`}>
-      {/* DESKTOP & MOBILE SIDEBAR */}
-      <div className={`${isMobileOpen ? "block" : "hidden md:block"}`}>
-        <TeacherSidebar
-          currentView={view}
-          onSelectView={(v) => {
-            handleSelectView(v);
-            setIsMobileOpen(false);
-          }}
-          isCollapsed={isCollapsed}
-          onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
-        />
-      </div>
+      {/* DESKTOP SIDEBAR */}
+      {!isMobile && (
+        <div className="z-30">
+          <TeacherSidebar
+            currentView={view}
+            onSelectView={(v) => {
+              handleSelectView(v);
+            }}
+            isCollapsed={isSidebarCollapsed}
+            onToggleCollapse={() => toggleSidebar()}
+            onHoverChange={setIsSidebarHovered}
+          />
+        </div>
+      )}
 
-      {/* MOBILE BACKDROP OVERLAY */}
-      {isMobileOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-20 md:hidden"
-          onClick={() => setIsMobileOpen(false)}
-        />
+      {/* MOBILE SHEET SIDEBAR */}
+      {isMobile && (
+        <Sheet open={!isSidebarCollapsed} onOpenChange={(open) => setSidebarCollapsed(!open)}>
+          <SheetContent side="left" className="w-[300px] max-w-[85vw] p-0 bg-[#1d2b20] text-white border-r-0 shadow-2xl">
+            <TeacherSidebar
+              currentView={view}
+              onSelectView={(v) => {
+                handleSelectView(v);
+                setSidebarCollapsed(true);
+              }}
+              isMobile={true}
+            />
+          </SheetContent>
+        </Sheet>
       )}
 
       {/* MAIN CONTENT AREA */}
       <main
-        className="main transition-all duration-300 min-h-screen"
+        className="main transition-all duration-300 min-h-screen relative z-10"
         style={{
           marginLeft: `${sidebarWidth}px`,
           width: `calc(100% - ${sidebarWidth}px)`,
@@ -119,7 +177,7 @@ export default function TeacherPortalShell() {
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode((d) => !d)}
           onSelectView={handleSelectView}
-          onToggleMobileSidebar={() => setIsMobileOpen((prev) => !prev)}
+          onToggleMobileSidebar={() => toggleSidebar()}
         />
 
         {/* REVIEW NOTIFICATION BANNER */}
@@ -166,7 +224,13 @@ export default function TeacherPortalShell() {
             )}
 
             {view === "courses" && (
-              <TeacherCoursesView onOpenModal={setModal} onOpenBuilder={() => setBuilderOpen(true)} />
+              <TeacherCoursesView
+                onOpenModal={setModal}
+                onOpenBuilder={(courseId) => {
+                  setBuilderCourseId(courseId);
+                  setBuilderOpen(true);
+                }}
+              />
             )}
 
             {view === "analytics" && <TeacherAnalyticsView />}
@@ -194,6 +258,20 @@ export default function TeacherPortalShell() {
             {view === "students" && <TeacherStudentManagementView />}
 
             {view === "profile" && <TeacherSettingsView />}
+
+            {view === "progress-insights" && <TeacherProgressInsightsView />}
+
+            {view === "cohorts" && <TeacherCohortsView />}
+
+            {view === "certificates" && <TeacherCertificatesView />}
+
+            {view === "moderation" && <TeacherModerationView />}
+
+            {view === "audio-feedback" && <TeacherAudioFeedbackView />}
+
+            {view === "fees" && <TeacherFeesView />}
+
+            {view === "counseling" && <TeacherCounselingView />}
           </div>
         )}
       </main>
@@ -220,13 +298,22 @@ export default function TeacherPortalShell() {
       {/* COURSE BUILDER OVERLAY */}
       {builderOpen && (
         <TeacherCourseBuilder
-          onClose={() => setBuilderOpen(false)}
+          key={builderCourseId || "new"}
+          courseId={builderCourseId}
+          onClose={() => {
+            setBuilderOpen(false);
+            setBuilderCourseId(undefined);
+          }}
           onSubmitForReview={() => {
             setBuilderOpen(false);
+            setBuilderCourseId(undefined);
             setModal("submit");
           }}
         />
       )}
+
+      {/* FLOATING AI CHATBOT */}
+      <AiChatWidget />
     </div>
   );
 }

@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { TeacherModal } from "@/data/data";
+import { useTeacherLiveClassesStore, useTeacherCoursesStore } from "@/stores/teacher";
+import { TeacherJoinToken } from "@/lib/api/teacherApi";
+import { LiveClass } from "@/types/teacher";
+import { ScheduleLiveClassModal } from "./live-classes/ScheduleLiveClassModal";
+import { JoinInfoModal } from "./live-classes/JoinInfoModal";
 
 interface TeacherLiveClassesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -22,108 +27,109 @@ interface LiveClassCard {
   }[];
 }
 
-const initialClasses: LiveClassCard[] = [
-  {
-    id: "lc-1",
-    title: "ቅኔ ቤት — Module 4, Guided Composition",
-    timeText: "Today, 10:00 – 11:30 AM · 42 enrolled",
-    badgeText: "• Starts in 2h",
-    badgeType: "startsIn",
-    category: "Upcoming",
-    actions: [
-      { label: "Start Session", variant: "primary" },
-      { label: "Reschedule", variant: "outline" },
-      { label: "More", variant: "text" },
-    ],
-  },
-  {
-    id: "lc-2",
-    title: "Ge’ez Language L1 — Conversation Practice",
-    timeText: "Today, 2:00 – 3:00 PM · 128 enrolled",
-    badgeText: "Scheduled",
-    badgeType: "scheduled",
-    category: "Upcoming",
-    actions: [
-      { label: "Details", variant: "outline" },
-      { label: "Reschedule", variant: "outline" },
-    ],
-  },
-  {
-    id: "lc-3",
-    title: "Qene Bet — Module 5, Peer Recitation",
-    timeText: "Aug 2, 9:00 – 10:00 AM · Awaiting Gemgami approval",
-    badgeText: "Pending approval",
-    badgeType: "pending",
-    category: "Pending Approval",
-    actions: [{ label: "Edit request", variant: "outline" }],
-  },
-  {
-    id: "lc-4",
-    title: "Qene Bet — Module 3, Composition Basics",
-    timeText: "Jul 28, 10:00 – 11:30 AM · 39/42 attended",
-    badgeText: "Completed",
-    badgeType: "completed",
-    category: "Completed",
-    actions: [
-      { label: "View recording", variant: "outline" },
-      { label: "Attendance report", variant: "outline" },
-    ],
-  },
-];
+const statusBadgeStyles: Record<string, string> = {
+  startsIn: "bg-[#E0ECD7] text-[#477337]",
+  scheduled: "bg-[#EBEAE4] text-[#6C6C64]",
+  pending: "bg-[#F5ECCB] text-[#856519]",
+  completed: "bg-[#EBEAE4] text-[#6C6C64]",
+};
 
 export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewProps) {
-  const [activeTab, setActiveTab] = useState<
-    "Upcoming" | "Pending Approval" | "Completed" | "Cancelled"
-  >("Upcoming");
+  const [activeTab, setActiveTab] = useState<"Upcoming" | "Pending Approval" | "Completed" | "Cancelled">("Upcoming");
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [joinInfo, setJoinInfo] = useState<TeacherJoinToken | null>(null);
+  const [creating, setCreating] = useState(false);
 
-  const badgeStyles: Record<LiveClassCard["badgeType"], string> = {
-    startsIn: "bg-[#E0ECD7] text-[#477337]",
-    scheduled: "bg-[#EBEAE4] text-[#6C6C64]",
-    pending: "bg-[#F6E9C6] text-[#916818]",
-    completed: "bg-[#E0ECD7] text-[#477337]",
+  const {
+    liveClasses: apiSessions,
+    isLoading,
+    fetchLiveClasses,
+    createLiveClass,
+    fetchJoinToken,
+  } = useTeacherLiveClassesStore();
+  const { courses, fetchCourses } = useTeacherCoursesStore();
+
+  useEffect(() => {
+    fetchLiveClasses();
+    fetchCourses();
+  }, [fetchLiveClasses, fetchCourses]);
+
+  const cardsToDisplay: LiveClassCard[] =
+    apiSessions && apiSessions.length > 0
+      ? apiSessions.map((s: LiveClass) => ({
+          id: s.id,
+          title: s.title,
+          timeText: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : "TBD",
+          badgeText: s.status,
+          badgeType: s.status === "Scheduled" ? "scheduled" : "completed",
+          category: "Upcoming" as const,
+          actions: [
+            {
+              label: "Join Session",
+              variant: "primary" as const,
+              onClick: async () => {
+                const info = await fetchJoinToken(s.id);
+                if (info) setJoinInfo(info);
+              },
+            },
+          ],
+        }))
+      : [];
+
+  const filteredCards = cardsToDisplay.filter((card) => card.category === activeTab);
+
+  const handleCreateSubmit = async (data: { courseId: string; title: string; scheduledAt: string }) => {
+    setCreating(true);
+    const created = await createLiveClass({
+      course: data.courseId,
+      title: data.title,
+      scheduled_at: data.scheduledAt ? new Date(data.scheduledAt).toISOString() : new Date().toISOString(),
+    });
+    setCreating(false);
+    if (created) {
+      setScheduleOpen(false);
+    }
   };
 
-  // Tab filtering
-  const filteredClasses = initialClasses.filter((c) => {
-    if (activeTab === "Upcoming") return c.category === "Upcoming";
-    if (activeTab === "Pending Approval") return c.category === "Pending Approval";
-    if (activeTab === "Completed") return c.category === "Completed";
-    if (activeTab === "Cancelled") return c.category === "Cancelled";
-    return true;
-  });
-
-  // Display grid items (show all 4 or filtered)
-  const displayItems = activeTab === "Upcoming" ? initialClasses : filteredClasses;
+  const openRoom = () => {
+    if (!joinInfo) return;
+    const isProd = typeof window !== "undefined" && window.location.hostname !== "localhost";
+    const serverUrl =
+      joinInfo.url ||
+      (isProd ? "https://livekit.gubaye.org" : "http://localhost:7880");
+    const target = `${serverUrl}?token=${encodeURIComponent(joinInfo.token)}`;
+    window.open(target, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
-      {/* HEADER SECTION MATCHING FIGMA SCREENSHOT 1 */}
+      {/* Header */}
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             Live Classes
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Schedule, manage, and review your virtual classroom sessions.
+            Schedule, manage, and review live teaching sessions for your courses.
           </p>
         </div>
         <button
           type="button"
-          className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] transition-colors cursor-pointer"
-          onClick={() => onOpenModal?.("success")}
+          className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
+          onClick={() => setScheduleOpen(true)}
         >
           <Plus className="w-4 h-4" />
           Schedule Live Class
         </button>
       </section>
 
-      {/* NAVIGATION TABS */}
-      <div className="border-b border-[#E8E6DC] flex gap-6 text-xs font-semibold">
+      {/* Tabs */}
+      <div className="border-b border-[#E8E6DC] flex gap-4 sm:gap-6 text-xs font-semibold overflow-x-auto">
         {(["Upcoming", "Pending Approval", "Completed", "Cancelled"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
-            className={`pb-3 transition-colors cursor-pointer ${
+            className={`pb-3 whitespace-nowrap transition-colors cursor-pointer ${
               activeTab === tab
                 ? "border-b-2 border-[#30402C] text-[#292907] font-bold"
                 : "text-[#77796E] hover:text-[#292907]"
@@ -135,85 +141,67 @@ export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewPr
         ))}
       </div>
 
-      {/* CARDS GRID (2x2) */}
+      {isLoading && (
+        <div className="flex justify-center items-center py-6">
+          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
+        </div>
+      )}
+
+      {/* Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {displayItems.length > 0 ? (
-          displayItems.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white border border-[#E8E6DC] rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[#D6DCBF] transition-all"
-            >
-              <div>
-                <div className="flex justify-between items-start gap-2 mb-2">
-                  <h3 className="font-bold text-sm font-bricolage text-[#292907] leading-snug">
-                    {item.title}
-                  </h3>
-                  <span
-                    className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
-                      badgeStyles[item.badgeType]
-                    }`}
-                  >
-                    {item.badgeText}
-                  </span>
-                </div>
-                <p className="text-xs text-[#77796E]">{item.timeText}</p>
+        {filteredCards.map((card) => (
+          <div
+            key={card.id}
+            className="bg-white border border-[#E8E6DC] rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-[#D6DCBF] transition-all shadow-xs"
+          >
+            <div>
+              <div className="flex justify-between items-start gap-2 mb-2">
+                <h3 className="font-bold text-sm font-bricolage text-[#292907] leading-snug">
+                  {card.title}
+                </h3>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                    statusBadgeStyles[card.badgeType]
+                  }`}
+                >
+                  {card.badgeText}
+                </span>
               </div>
-
-              {/* ACTION BUTTONS */}
-              <div className="flex items-center gap-2 pt-1">
-                {item.actions.map((act, idx) => {
-                  const handleClick = () => {
-                    if (act.label === "Reschedule") {
-                      onOpenModal?.("reschedule");
-                    } else if (act.onClick) {
-                      act.onClick();
-                    }
-                  };
-
-                  if (act.variant === "primary") {
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={handleClick}
-                        className="px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] transition-colors cursor-pointer"
-                      >
-                        {act.label}
-                      </button>
-                    );
-                  }
-                  if (act.variant === "outline") {
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={handleClick}
-                        className="px-4 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-                      >
-                        {act.label}
-                      </button>
-                    );
-                  }
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={handleClick}
-                      className="px-2 py-2 text-xs font-bold text-[#77796E] hover:text-[#292907] transition-colors cursor-pointer"
-                    >
-                      {act.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="text-xs text-[#77796E] font-medium">{card.timeText}</p>
             </div>
-          ))
-        ) : (
-          <div className="col-span-full py-12 text-center text-xs text-[#77796E] bg-white border border-[#E8E6DC] rounded-xl">
-            No {activeTab.toLowerCase()} sessions found.
+            <div className="flex justify-end items-center gap-2 pt-3 border-t border-[#F2F1EA]">
+              {card.actions.map((act) => (
+                <button
+                  key={act.label}
+                  type="button"
+                  onClick={act.onClick}
+                  className="px-4 py-2 bg-[#30402C] text-white text-xs font-bold rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer"
+                >
+                  {act.label}
+                </button>
+              ))}
+            </div>
           </div>
-        )}
+        ))}
       </div>
+
+      {/* Modals */}
+      {scheduleOpen && (
+        <ScheduleLiveClassModal
+          courses={courses}
+          creating={creating}
+          onClose={() => setScheduleOpen(false)}
+          onSubmit={handleCreateSubmit}
+        />
+      )}
+
+      {joinInfo && (
+        <JoinInfoModal
+          joinInfo={joinInfo}
+          onClose={() => setJoinInfo(null)}
+          onOpenRoom={openRoom}
+        />
+      )}
     </div>
   );
 }

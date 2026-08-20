@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Users, TrendingUp, ClipboardList, BookOpen, Check } from "lucide-react";
 import { TeacherModal } from "@/data/data";
+import { useTeacherReportsStore } from "@/stores/teacher";
 
 interface TeacherReportsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -45,6 +46,11 @@ const reportsData: ReportCard[] = [
 export function TeacherReportsView({ onOpenModal }: TeacherReportsViewProps) {
   const [generatingId, setGeneratingId] = useState<string | null>(null);
   const [generatedIds, setGeneratedIds] = useState<string[]>([]);
+  const { fetchReports } = useTeacherReportsStore();
+
+  useEffect(() => {
+    fetchReports();
+  }, [fetchReports]);
 
   const handleGenerate = (id: string) => {
     setGeneratingId(id);
@@ -56,65 +62,58 @@ export function TeacherReportsView({ onOpenModal }: TeacherReportsViewProps) {
 
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
-      {/* HEADER SECTION MATCHING FIGMA SCREENSHOT 5 */}
+      {/* HEADER SECTION */}
       <section className="mb-2">
         <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
           Reports
         </h1>
         <p className="text-xs text-[#77796E] mt-1">
-          Generate and export detailed reports for attendance, progress, assignments, and course performance.
+          Generate and export detailed performance, attendance, and analytics reports.
         </p>
       </section>
 
-      {/* 4 CARDS GRID (1 ROW ON DESKTOP) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* REPORT CARDS GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {reportsData.map((rep) => {
+          const isDone = generatedIds.includes(rep.id);
           const isGenerating = generatingId === rep.id;
-          const isGenerated = generatedIds.includes(rep.id);
 
           return (
             <div
               key={rep.id}
-              className="bg-white border border-[#E8E6DC] rounded-xl p-5 flex flex-col justify-between space-y-6 hover:border-[#D6DCBF] transition-all"
+              className="bg-white border border-[#E8E6DC] rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[#D6DCBF] transition-all"
             >
-              <div className="space-y-3">
-                <div className="w-8 h-8 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] flex items-center justify-center">
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] flex items-center justify-center shrink-0">
                   {rep.icon}
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm font-bricolage text-[#292907] leading-snug">
-                    {rep.title}
-                  </h3>
-                  <p className="text-xs text-[#77796E] mt-1 leading-relaxed">
-                    {rep.description}
-                  </p>
+                  <h3 className="font-bold text-sm font-bricolage text-[#292907]">{rep.title}</h3>
+                  <p className="text-xs text-[#77796E] mt-0.5">{rep.description}</p>
                 </div>
               </div>
-
-              <button
-                type="button"
-                disabled={isGenerating}
-                className={`w-full py-2.5 px-4 border rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                  isGenerated
-                    ? "bg-[#E0ECD7] border-[#B8D3A5] text-[#477337]"
-                    : "bg-[#FBFAF5] border-[#D8D8CC] text-[#38452E] hover:bg-white hover:border-[#30402C]"
-                }`}
-                onClick={() => handleGenerate(rep.id)}
-              >
-                {isGenerating ? (
-                  <>
-                    <span className="w-3.5 h-3.5 border-2 border-[#30402C] border-t-transparent rounded-full animate-spin" />
-                    Generating...
-                  </>
-                ) : isGenerated ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    Report Ready (Download)
-                  </>
-                ) : (
-                  "Generate"
-                )}
-              </button>
+              <div className="flex justify-end pt-2 border-t border-[#F2F1EA]">
+                <button
+                  type="button"
+                  disabled={isGenerating}
+                  onClick={() => handleGenerate(rep.id)}
+                  className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+                    isDone
+                      ? "bg-[#E0ECD7] text-[#477337]"
+                      : "bg-[#30402C] text-white hover:bg-[#42563A]"
+                  }`}
+                >
+                  {isGenerating ? (
+                    <span>Generating...</span>
+                  ) : isDone ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" /> Download CSV
+                    </>
+                  ) : (
+                    "Generate Report"
+                  )}
+                </button>
+              </div>
             </div>
           );
         })}

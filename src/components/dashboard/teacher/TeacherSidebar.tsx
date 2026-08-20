@@ -1,8 +1,6 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   BookOpen,
@@ -14,18 +12,28 @@ import {
   FileSpreadsheet,
   Bell,
   Settings,
-  MoreVertical,
-  PanelLeftClose,
-  PanelLeftOpen,
+  LineChart,
+  CalendarRange,
+  Award,
+  Wallet,
+  ShieldCheck,
+  Mic,
+  MessageSquare,
 } from "lucide-react";
 import { TeacherView } from "@/data/data";
-import { useAuthStore } from "@/app/stores/authStore";
+import { useAuthStore } from "@/stores/authStore";
+import { useTeacherSettingsStore } from "@/stores/teacher";
+import { SidebarBrandHeader } from "./sidebar/SidebarBrandHeader";
+import { SidebarNavButton } from "./sidebar/SidebarNavButton";
+import { SidebarFooterProfile } from "./sidebar/SidebarFooterProfile";
 
 interface TeacherSidebarProps {
   currentView: TeacherView;
   onSelectView: (view: TeacherView) => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  onHoverChange?: (isHovered: boolean) => void;
+  isMobile?: boolean;
 }
 
 export function TeacherSidebar({
@@ -33,305 +41,165 @@ export function TeacherSidebar({
   onSelectView,
   isCollapsed = false,
   onToggleCollapse,
+  onHoverChange,
+  isMobile = false,
 }: TeacherSidebarProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const effectiveCollapsed = isCollapsed && !isHovered;
   const { user } = useAuthStore();
   const teacherName = user?.name || "Dawit Tesfaye";
+  const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
 
-  // Initials generator
-  const initials = teacherName
-    .split(" ")
-    .map((n) => n[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase() || "DT";
+  useEffect(() => {
+    fetchUnreadCount();
+  }, [fetchUnreadCount]);
+
+  const initials =
+    teacherName
+      .split(" ")
+      .map((n) => n[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "DT";
+
+  const renderNav = (vKey: TeacherView, iconEl: React.ReactNode, lbl: string, bdg?: number) => (
+    <SidebarNavButton
+      key={vKey}
+      vKey={vKey}
+      iconEl={iconEl}
+      lbl={lbl}
+      badge={bdg}
+      currentView={currentView}
+      effectiveCollapsed={effectiveCollapsed}
+      onSelectView={onSelectView}
+    />
+  );
 
   return (
     <aside
-      className={`side transition-all duration-300 z-30 ${
-        isCollapsed ? "sidebar-collapsed" : ""
-      } ${
-        isCollapsed ? "w-[72px] px-2" : "w-[248px] px-4"
+      onMouseEnter={() => {
+        if (isCollapsed && !isMobile) {
+          setIsHovered(true);
+          onHoverChange?.(true);
+        }
+      }}
+      onMouseLeave={() => {
+        if (!isMobile) {
+          setIsHovered(false);
+          onHoverChange?.(false);
+        }
+      }}
+      className={`side transition-transform duration-300 ease-in-out bg-white border-r border-[#E8E6DC] flex flex-col ${
+        isMobile
+          ? `fixed inset-y-0 left-0 z-50 w-70 max-w-[85vw] shadow-2xl ${
+              isCollapsed ? "-translate-x-full" : "translate-x-0"
+            }`
+          : `z-30 ${
+              effectiveCollapsed
+                ? "sidebar-collapsed -translate-x-full md:translate-x-0"
+                : "translate-x-0 shadow-2xl md:shadow-none"
+            } ${effectiveCollapsed ? "w-18 px-2" : "w-62 px-3"}`
       }`}
-      style={{ width: isCollapsed ? 72 : 248 }}
+      style={{ width: isMobile ? undefined : effectiveCollapsed ? 72 : 248 }}
     >
-      {/* BRAND & LOGO HEADER WITH LINK TO HOME */}
-      <div
-        className={`brand flex items-center border-b border-[#3A473B] ${
-          isCollapsed ? "justify-center py-4 px-0" : "justify-between px-2 py-4"
-        }`}
-      >
-        <Link
-          href="/"
-          className="flex items-center gap-3 overflow-hidden group hover:opacity-90 transition-opacity"
-          title="Go to LMS Home"
-        >
-          <div className="relative w-8 h-8 rounded-full bg-[#282906] flex-shrink-0 flex items-center justify-center border border-[#D9A441]/40 overflow-hidden shadow-sm">
-            <Image
-              src="/assets/logo.png"
-              alt="Gubae LMS Logo"
-              width={32}
-              height={32}
-              className="object-cover"
-              onError={(e) => {
-                // Fallback to text icon if image fails
-                (e.target as HTMLElement).style.display = "none";
-              }}
-            />
-            <span className="text-[#FFFEFA] font-bold text-sm">✣</span>
-          </div>
+      {/* Brand Header */}
+      <SidebarBrandHeader
+        effectiveCollapsed={effectiveCollapsed}
+        isMobile={isMobile}
+        onToggleCollapse={onToggleCollapse}
+      />
 
-          {!isCollapsed && (
-            <div className="brand-text overflow-hidden whitespace-nowrap">
-              <b className="font-bricolage text-sm text-[#F5F3E9] block leading-tight tracking-tight">
-                Gubae LMS
-              </b>
-              <span className="text-[11px] text-[#A9B89E] block leading-tight font-medium truncate max-w-[130px]">
-                {teacherName}
-              </span>
-            </div>
-          )}
-        </Link>
-
-        {/* SIDEBAR OPEN/CLOSE TOGGLE BUTTON */}
-        {onToggleCollapse && (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className={`p-1.5 rounded-lg text-[#A9B89E] hover:text-white hover:bg-[#314032] transition-colors ${
-              isCollapsed ? "mt-2" : "ml-auto"
-            }`}
-            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {isCollapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" />
-            )}
-          </button>
-        )}
-      </div>
-
-      {/* NAVIGATION SECTIONS */}
-      <div className="nav-container flex-1 overflow-y-auto py-4 space-y-4">
-        {/* OVERVIEW SECTION */}
+      {/* Navigation Groups */}
+      <div className="nav-container flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3 space-y-4">
+        {/* OVERVIEW */}
         <div>
-          {!isCollapsed && (
-            <div className="nav-section text-[10px] font-bold tracking-wider text-[#8FA385] px-3 mb-1 uppercase">
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
               OVERVIEW
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onSelectView("dashboard")}
-            title={isCollapsed ? "Dashboard" : undefined}
-            className={`nav ${currentView === "dashboard" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-dashboard">
-              <LayoutDashboard className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">Dashboard</span>}
-          </button>
+          {renderNav("dashboard", <LayoutDashboard className="w-4 h-4" />, "Dashboard")}
         </div>
 
-        {/* COURSES SECTION */}
+        {/* COURSES */}
         <div>
-          {!isCollapsed && (
-            <div className="nav-section text-[10px] font-bold tracking-wider text-[#8FA385] px-3 mb-1 uppercase">
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
               COURSES
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onSelectView("courses")}
-            title={isCollapsed ? "My Courses" : undefined}
-            className={`nav ${currentView === "courses" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-courses">
-              <BookOpen className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">My Courses</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectView("live-classes")}
-            title={isCollapsed ? "Live Classes (2)" : undefined}
-            className={`nav ${currentView === "live-classes" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-live">
-              <Video className="w-4 h-4" />
-            </i>
-            {!isCollapsed && (
-              <>
-                <span className="lbl-text font-medium">Live Classes</span>
-                <em className="nav-badge">2</em>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectView("assignments")}
-            title={isCollapsed ? "Assignments (7)" : undefined}
-            className={`nav ${currentView === "assignments" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-assignments">
-              <FileText className="w-4 h-4" />
-            </i>
-            {!isCollapsed && (
-              <>
-                <span className="lbl-text font-medium">Assignments</span>
-                <em className="nav-badge">7</em>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectView("quizzes")}
-            title={isCollapsed ? "Quizzes" : undefined}
-            className={`nav ${currentView === "quizzes" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-quizzes">
-              <HelpCircle className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">Quizzes</span>}
-          </button>
+          {renderNav("courses", <BookOpen className="w-4 h-4" />, "My Courses")}
+          {renderNav("live-classes", <Video className="w-4 h-4" />, "Live Classes", 2)}
+          {renderNav("assignments", <FileText className="w-4 h-4" />, "Assignments", 7)}
+          {renderNav("quizzes", <HelpCircle className="w-4 h-4" />, "Quizzes")}
         </div>
 
-        {/* STUDENTS SECTION */}
+        {/* TRACKING & DELIVERY */}
         <div>
-          {!isCollapsed && (
-            <div className="nav-section text-[10px] font-bold tracking-wider text-[#8FA385] px-3 mb-1 uppercase">
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+              TRACKING & DELIVERY
+            </div>
+          )}
+          {renderNav("progress-insights", <LineChart className="w-4 h-4" />, "Progress Insights")}
+          {renderNav("cohorts", <CalendarRange className="w-4 h-4" />, "Cohorts")}
+          {renderNav("certificates", <Award className="w-4 h-4" />, "Certificates")}
+          {renderNav("fees", <Wallet className="w-4 h-4" />, "Course Fees")}
+        </div>
+
+        {/* STUDENTS */}
+        <div>
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
               STUDENTS
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onSelectView("students")}
-            title={isCollapsed ? "Student Management" : undefined}
-            className={`nav ${currentView === "students" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-students">
-              <Users className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">Student Management</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectView("analytics")}
-            title={isCollapsed ? "Learning Analytics" : undefined}
-            className={`nav ${currentView === "analytics" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-analytics">
-              <BarChart3 className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">Learning Analytics</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectView("reports")}
-            title={isCollapsed ? "Reports" : undefined}
-            className={`nav ${currentView === "reports" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-reports">
-              <FileSpreadsheet className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">Reports</span>}
-          </button>
+          {renderNav("students", <Users className="w-4 h-4" />, "Student Management")}
+          {renderNav("analytics", <BarChart3 className="w-4 h-4" />, "Learning Analytics")}
+          {renderNav("reports", <FileSpreadsheet className="w-4 h-4" />, "Reports")}
         </div>
 
-        {/* COMMUNICATION SECTION */}
+        {/* COMMUNICATION */}
         <div>
-          {!isCollapsed && (
-            <div className="nav-section text-[10px] font-bold tracking-wider text-[#8FA385] px-3 mb-1 uppercase">
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
               COMMUNICATION
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onSelectView("notifications")}
-            title={isCollapsed ? "Notifications (5)" : undefined}
-            className={`nav ${currentView === "notifications" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-notifications">
-              <Bell className="w-4 h-4" />
-            </i>
-            {!isCollapsed && (
-              <>
-                <span className="lbl-text font-medium">Notifications</span>
-                <em className="nav-badge">5</em>
-              </>
-            )}
-          </button>
+          {renderNav("notifications", <Bell className="w-4 h-4" />, "Notifications", unreadCount || 5)}
+          {renderNav("counseling", <MessageSquare className="w-4 h-4" />, "Counseling")}
         </div>
 
-        {/* ACCOUNT SECTION */}
+        {/* QUALITY */}
         <div>
-          {!isCollapsed && (
-            <div className="nav-section text-[10px] font-bold tracking-wider text-[#8FA385] px-3 mb-1 uppercase">
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+              QUALITY
+            </div>
+          )}
+          {renderNav("audio-feedback", <Mic className="w-4 h-4" />, "Audio Feedback")}
+          {renderNav("moderation", <ShieldCheck className="w-4 h-4" />, "Moderation")}
+        </div>
+
+        {/* ACCOUNT */}
+        <div>
+          {!effectiveCollapsed && (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
               ACCOUNT
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onSelectView("profile")}
-            title={isCollapsed ? "Settings & Profile" : undefined}
-            className={`nav ${currentView === "profile" ? "active" : ""} ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <i className="nav-icon-settings">
-              <Settings className="w-4 h-4" />
-            </i>
-            {!isCollapsed && <span className="lbl-text font-medium">Settings & Profile</span>}
-          </button>
+          {renderNav("profile", <Settings className="w-4 h-4" />, "Settings & Profile")}
         </div>
       </div>
 
-      {/* FOOTER MINI PROFILE */}
-      <div className="side-bottom py-3 border-t border-[#3A473B]">
-        <div
-          className={`teacher-mini flex items-center ${
-            isCollapsed ? "justify-center" : "gap-3 px-2"
-          }`}
-        >
-          <div
-            className="avatar w-8 h-8 rounded-full bg-[#D9A441] text-[#352B10] font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm"
-            title={isCollapsed ? teacherName : undefined}
-          >
-            {initials}
-          </div>
-          {!isCollapsed && (
-            <>
-              <div className="overflow-hidden whitespace-nowrap">
-                <b className="text-xs text-[#F5F3E9] block font-bold truncate max-w-[120px]">
-                  {teacherName}
-                </b>
-                <small className="text-[10px] text-[#A9B89E] block">Teacher</small>
-              </div>
-              <MoreVertical className="w-4 h-4 text-[#A9B89E] ml-auto cursor-pointer hover:text-white" />
-            </>
-          )}
-        </div>
-      </div>
+      {/* Footer Profile */}
+      <SidebarFooterProfile
+        teacherName={teacherName}
+        initials={initials}
+        effectiveCollapsed={effectiveCollapsed}
+        onToggleCollapse={onToggleCollapse}
+      />
     </aside>
   );
 }

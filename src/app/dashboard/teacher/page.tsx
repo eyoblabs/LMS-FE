@@ -1,36 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/stores/authStore";
-import TeacherPortalShell from "./TeacherPortalShell";
+import { TeacherDashboardOverview } from "@/components/dashboard/teacher/TeacherDashboardOverview";
+import { useTeacherUIStore } from "@/stores/teacher";
+import { TeacherView } from "@/data/data";
 
-export default function TeacherPage() {
-  const { user, isLoading } = useAuthStore();
+export default function TeacherOverviewPage() {
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  const { setModal } = useTeacherUIStore();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const handleSelectView = (view: TeacherView) => {
+    const viewRouteMap: Record<TeacherView, string> = {
+      dashboard: "/dashboard/teacher",
+      courses: "/dashboard/teacher/courses",
+      "live-classes": "/dashboard/teacher/live-classes",
+      assignments: "/dashboard/teacher/assignments",
+      quizzes: "/dashboard/teacher/quizzes",
+      "progress-insights": "/dashboard/teacher/progress-insights",
+      cohorts: "/dashboard/teacher/cohorts",
+      certificates: "/dashboard/teacher/certificates",
+      fees: "/dashboard/teacher/fees",
+      students: "/dashboard/teacher/students",
+      analytics: "/dashboard/teacher/analytics",
+      reports: "/dashboard/teacher/reports",
+      notifications: "/dashboard/teacher/notifications",
+      counseling: "/dashboard/teacher/counseling",
+      "audio-feedback": "/dashboard/teacher/audio-feedback",
+      moderation: "/dashboard/teacher/moderation",
+      profile: "/dashboard/teacher/settings",
+    };
+    router.push(viewRouteMap[view] || "/dashboard/teacher");
+  };
 
-  useEffect(() => {
-    if (!isLoading && mounted) {
-      if (!user) {
-        router.push("/login");
-      } else if (user.role !== "teacher" && user.role !== "admin") {
-        router.push("/dashboard");
-      }
-    }
-  }, [user, isLoading, router, mounted]);
-
-  if (!mounted || isLoading || !user || (user.role !== "teacher" && user.role !== "admin")) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
-  return <TeacherPortalShell />;
+  return (
+    <TeacherDashboardOverview
+      onSelectView={handleSelectView}
+      onOpenModal={setModal}
+    />
+  );
 }

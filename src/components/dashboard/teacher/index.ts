@@ -1,5 +1,6 @@
 export { TeacherSidebar } from "./TeacherSidebar";
 export { TeacherTopbar } from "./TeacherTopbar";
+export { TeacherGlobalSearch } from "./TeacherGlobalSearch";
 export { TeacherKpiGrid } from "./TeacherKpiGrid";
 export { TeacherSchedulePanel } from "./TeacherSchedulePanel";
 export { TeacherStudentProgressCard } from "./TeacherStudentProgressCard";
@@ -17,3 +18,11 @@ export { TeacherStudentManagementView } from "./TeacherStudentManagementView";
 export { TeacherCourseBuilder } from "./TeacherCourseBuilder";
 export { TeacherModals } from "./TeacherModals";
 export { TeacherDashboardSkeleton, TeacherSectionSkeleton } from "./TeacherDashboardSkeleton";
+export { TeacherProgressInsightsView } from "./TeacherProgressInsightsView";
+export { TeacherCohortsView } from "./TeacherCohortsView";
+export { TeacherCertificatesView } from "./TeacherCertificatesView";
+export { TeacherModerationView } from "./TeacherModerationView";
+export { TeacherAudioFeedbackView } from "./TeacherAudioFeedbackView";
+export { TeacherFeesView } from "./TeacherFeesView";
+export { TeacherCounselingView } from "./TeacherCounselingView";
+export { AiChatWidget } from "./AiChatWidget";

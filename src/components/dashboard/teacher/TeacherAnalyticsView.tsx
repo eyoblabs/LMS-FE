@@ -1,15 +1,16 @@
 "use client";
 
-import React from "react";
+import { useEffect } from "react";
 import { BarChart3 } from "lucide-react";
 import {
-  teacherAnalyticsKpis,
+  teacherAnalyticsKpis as fallbackKpis,
   teacherEngagementData,
   teacherCourseCompletion,
   teacherLessonDropoff,
 } from "@/data/data";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { ChartContainer, ChartConfig } from "@/components/ui/chart";
+import { useTeacherAnalyticsStore } from "@/stores/teacher";
 
 const engagementChartConfig: ChartConfig = {
   engagement: {
@@ -23,7 +24,22 @@ const engagementChartData = teacherEngagementData.map((val, idx) => ({
   engagement: val,
 }));
 
-export function TeacherAnalyticsView() {
+export const TeacherAnalyticsView = () => {
+  const { analytics, isLoading, fetchAnalytics } = useTeacherAnalyticsStore();
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, [fetchAnalytics]);
+
+  const kpisToDisplay = analytics
+    ? [
+      { label: "Active Courses", value: analytics.activeCourses.toString(), delta: "+1 this mo.", iconBg: "#EEF1E5", iconColor: "#477337" },
+      { label: "Total Students", value: analytics.totalStudents.toString(), delta: "+12% growth", iconBg: "#F6E9C6", iconColor: "#916818" },
+      { label: "Average Rating", value: `${analytics.averageRating} / 5`, delta: "Stable", iconBg: "#E3E7F4", iconColor: "#2F4A96" },
+      { label: "Est. Revenue (ETB)", value: `${analytics.totalRevenue}`, delta: "+5%", iconBg: "#EBEAE4", iconColor: "#6C6C64" },
+    ]
+    : fallbackKpis;
+
   return (
     <div className="content p-6">
       {/* HEADER */}
@@ -45,9 +61,15 @@ export function TeacherAnalyticsView() {
         </button>
       </section>
 
+      {isLoading && (
+        <div className="flex justify-center items-center py-6">
+          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent"></div>
+        </div>
+      )}
+
       {/* 4 KPI STAT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {teacherAnalyticsKpis.map((kpi, idx) => (
+        {kpisToDisplay.map((kpi, idx) => (
           <div className="card kpi bg-white border border-[#E8E6DC] rounded-xl p-5" key={idx}>
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center mb-4"
@@ -107,7 +129,7 @@ export function TeacherAnalyticsView() {
                   <span>{c.value}%</span>
                 </div>
                 <div className="w-full h-2 bg-[#E8EADC] rounded-full overflow-hidden">
-                  <div className="h-full bg-[#D9A441]" style={{ width: `${c.value}%` }} />
+                  <div className="h-full bg-brand-gold" style={{ width: `${c.value}%` }} />
                 </div>
               </div>
             ))}
@@ -131,12 +153,12 @@ export function TeacherAnalyticsView() {
           </button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {teacherLessonDropoff.map((item, idx) => (
+          {teacherLessonDropoff.map(({ dropoff, lesson }, idx) => (
             <div className="p-3 border border-[#E8E6DC] rounded-lg bg-[#FBFBF5]" key={idx}>
               <b className="font-bricolage text-base font-bold text-[#BF6A50] block">
-                {item.dropoff}
+                {dropoff}
               </b>
-              <span className="text-[10px] text-[#737669] block mt-1">{item.lesson}</span>
+              <span className="text-[10px] text-[#737669] block mt-1">{lesson}</span>
             </div>
           ))}
         </div>

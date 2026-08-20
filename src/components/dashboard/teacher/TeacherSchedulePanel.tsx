@@ -1,14 +1,23 @@
 "use client";
 
-import React from "react";
-import { MoreVertical } from "lucide-react";
+import React, { useEffect } from "react";
+import { AvatarGroup } from "@/components/ui/avatar";
 import { teacherRecentActivity, TeacherView } from "@/data/data";
+import { useTeacherLiveClassesStore } from "@/stores/teacher";
 
 interface TeacherSchedulePanelProps {
   onSelectView: (view: TeacherView) => void;
 }
 
-export function TeacherSchedulePanel({ onSelectView }: TeacherSchedulePanelProps) {
+export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps) => {
+  const { liveClasses, fetchLiveClasses } = useTeacherLiveClassesStore();
+
+  useEffect(() => {
+    fetchLiveClasses();
+  }, [fetchLiveClasses]);
+
+  const firstClass = liveClasses && liveClasses.length > 0 ? liveClasses[0] : null;
+
   return (
     <div className="card live-panel bg-white border border-[#E8E6DC] rounded-xl p-5">
       {/* HEADER */}
@@ -29,85 +38,63 @@ export function TeacherSchedulePanel({ onSelectView }: TeacherSchedulePanelProps
       </div>
 
       {/* SESSION 1: HIGHLIGHTED (UPCOMING) */}
-      <div className="live-session bg-gradient-to-r from-[#FDFDF7] to-[#F5F7EC] border border-[#E3E5D8] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-3">
-        <div className="session-time min-w-[60px]">
-          <b className="font-bricolage text-xl text-[#292907] block leading-none">10:00</b>
-          <span className="text-[9px] text-[#7B8175] font-semibold mt-1 block uppercase">AM · 90 MIN</span>
+      <div className="live-session bg-linear-to-r from-[#FDFDF7] to-[#F5F7EC] border border-[#E3E5D8] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-3">
+        <div className="session-time min-w-15">
+          <b className="font-bricolage text-xl text-[#292907] block leading-none">
+            {firstClass ? new Date(firstClass.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "10:00"}
+          </b>
+          <span className="text-[9px] text-[#7B8175] font-semibold mt-1 block uppercase">
+            {firstClass ? `${firstClass.durationMinutes} MIN` : "AM · 90 MIN"}
+          </span>
         </div>
-        <div className="session-rule hidden sm:block w-0.5 h-12 bg-[#D9A441] rounded" />
+        <div className="session-rule hidden sm:block w-0.5 h-12 bg-brand-gold rounded" />
         <div className="session-content flex-1">
           <span className="status-chip text-[9px] font-extrabold bg-[#E0ECD7] text-[#477337] px-2 py-0.5 rounded-full tracking-wider uppercase">
-            UPCOMING
+            {firstClass ? firstClass.status.toUpperCase() : "UPCOMING"}
           </span>
           <b className="font-bricolage text-sm text-[#292907] block mt-1">
-            ቅኔ ቤት — Qene Composition, Module 4
+            {firstClass ? firstClass.title : "ቅኔ ቤት — Qene Composition, Module 4"}
           </b>
           <p className="text-xs text-[#737669] mt-0.5">
-            42 enrolled · Room opens in 2 hours
+            42 enrolled · Room open for virtual session
           </p>
           <div className="session-people flex mt-2">
-            <i className="w-5 h-5 rounded-full bg-[#687F5D] text-white text-[8px] font-bold not-italic flex items-center justify-center border-2 border-white -mr-1">
-              DT
-            </i>
-            <i className="w-5 h-5 rounded-full bg-[#BD8E62] text-white text-[8px] font-bold not-italic flex items-center justify-center border-2 border-white -mr-1">
-              YA
-            </i>
-            <i className="w-5 h-5 rounded-full bg-[#D9A441] text-[#4C3E16] text-[8px] font-bold not-italic flex items-center justify-center border-2 border-white">
-              +40
-            </i>
+            <AvatarGroup
+              avatars={firstClass?.attendees?.map((a) => ({
+                src: a.avatarUrl,
+                alt: a.initials,
+                fallback: a.initials,
+              })) ?? [
+                { fallback: "DT" },
+                { fallback: "YA" },
+                { fallback: "+40" },
+              ]}
+            />
           </div>
         </div>
         <button
           type="button"
-          className="px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] transition-colors self-stretch sm:self-center"
+          className="cta px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] transition-colors self-end sm:self-center"
+          onClick={() => onSelectView("live-classes")}
         >
-          Open room →
-        </button>
-      </div>
-
-      {/* SESSION 2: COMPACT */}
-      <div className="live-session compact bg-white border border-[#E3E5D8] rounded-xl p-4 flex items-center gap-4">
-        <div className="session-time min-w-[60px]">
-          <b className="font-bricolage text-xl text-[#292907] block leading-none">02:00</b>
-          <span className="text-[9px] text-[#7B8175] font-semibold mt-1 block uppercase">PM · 60 MIN</span>
-        </div>
-        <div className="session-rule hidden sm:block w-0.5 h-12 bg-gray-200 rounded" />
-        <div className="session-content flex-1">
-          <b className="font-bricolage text-sm text-[#292907] block">
-            Ge’ez Language — Conversation Practice
-          </b>
-          <p className="text-xs text-[#737669] mt-0.5">128 enrolled · Scheduled</p>
-        </div>
-        <button
-          type="button"
-          className="px-4 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          Details
+          Join Room
         </button>
       </div>
 
       {/* RECENT ACTIVITY */}
-      <div className="panel-heading activity-heading mt-6 pt-4 border-t border-[#EFEEE7] flex justify-between items-center">
-        <h3 className="text-base font-bold font-bricolage text-[#292907]">Recent activity</h3>
-        <button type="button" className="text-xs font-bold text-[#52683B] hover:underline">
-          View all →
-        </button>
-      </div>
-      <div className="activity-modern divide-y divide-[#EFEEE7]">
-        {teacherRecentActivity.map((act, idx) => (
-          <div className="activity-row flex items-center gap-3 py-3" key={idx}>
-            <span className="initials w-8 h-8 rounded-full bg-[#D9A441] text-[#352B10] font-bold text-xs flex items-center justify-center shrink-0">
-              {act.initials}
-            </span>
-            <div className="flex-1">
-              <p className="text-xs text-[#292907] font-medium">{act.text}</p>
-              <small className="text-[10px] text-[#898B80]">{act.time}</small>
+      <div className="mt-6 pt-4 border-t border-[#EFEEE7]">
+        <div className="flex justify-between items-center mb-3">
+          <h4 className="font-bold text-xs uppercase tracking-wider text-[#66705B]">Recent Activity</h4>
+          <span className="text-[10px] text-gray-400 font-semibold">Realtime feed</span>
+        </div>
+        <div className="space-y-3">
+          {teacherRecentActivity.map((act, i) => (
+            <div key={i} className="flex justify-between items-center text-xs">
+              <span className="text-[#292907] font-medium">{act.text}</span>
+              <span className="text-[10px] text-gray-400">{act.time}</span>
             </div>
-            <button type="button" className="text-gray-400 hover:text-gray-600">
-              <MoreVertical className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
