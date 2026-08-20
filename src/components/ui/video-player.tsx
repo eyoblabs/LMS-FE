@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useRef, useState, useCallback } from "react";
+import Hls from "hls.js";
+
+interface VideoPlayerProps {
+  src: string;
+  fallbackSrc?: string;
+  poster?: string;
+  className?: string;
+}
+
+export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoPlayerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const hlsRef = useRef<Hls | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [useFallback, setUseFallback] = useState(false);
+  const [prevSrc, setPrevSrc] = useState(src);
+
+  if (prevSrc !== src) {
+    setPrevSrc(src);
+    setUseFallback(false);
+  }
+
+  const activeSrc = useFallback && fallbackSrc ? fallbackSrc : src;
+  const isHls = activeSrc.includes(".m3u8") || activeSrc.includes("/hls/");
+
+  const destroy = useCallback(() => {
+    if (hlsRef.current) {
+      hlsRef.current.destroy();
+      hlsRef.current = null;
+    }
+  }, []);
+
+  const handleFallback = useCallback(() => {
+    if (fallbackSrc && !useFallback) {
+      destroy();
+      setError(null);
+      setLoading(true);
+      setUseFallback(true);
+      return true;
+    }
+    return false;
+  }, [fallbackSrc, useFallback, destroy]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !activeSrc) return;
+
+    destroy();
+    setError(null);
+    setLoading(true);
+
+    if (isHls && Hls.isSupported()) {
+      const queryParams = activeSrc.includes("?") ? activeSrc.substring(activeSrc.indexOf("?")) : "";
+      const hls = new Hls({
+        startFragPrefetch: true,
+        maxBufferLength: 30,
+        xhrSetup: (xhr, url) => {
+          if (queryParams && !url.includes("?")) {
+            xhr.open("GET", url + queryParams, true);
+          }
+        },
+      });
+      hlsRef.current = hls;
+
+      hls.loadSource(activeSrc);
+      hls.attachMedia(video);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        setLoading(false);
+        video.play().catch(() => {});
+      });
+
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) {
+          const switched = handleFallback();
+          if (!switched) {
+            setError("Failed to load video stream");
+            setLoading(false);
+          }
+        }
+      });
+    } else if (isHls && video.canPlayType("application/vnd.apple.mpegurl")) {
+      // Safari native HLS
+      video.src = activeSrc;
+      video.addEventListener("loadedmetadata", () => {
+        setLoading(false);
+        video.play().catch(() => {});
+      });
+      video.addEventListener("error", () => {
+        if (!handleFallback()) {
+          setError("Failed to load video stream");
+          setLoading(false);
+        }
+      });
+    } else {
+      // Direct MP4 / other
+      video.src = activeSrc;
+      video.addEventListener("loadeddata", () => setLoading(false));
+      video.addEventListener("error", () => {
+        if (!handleFallback()) {
+          setError("Failed to load video");
+          setLoading(false);
+        }
+      });
+    }
+
+    return destroy;
+  }, [activeSrc, isHls, destroy, handleFallback]);
+
+  return (
+    <div className={`relative bg-black rounded-lg overflow-hidden ${className}`}>
+      {loading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#292907]/80 z-10">
+          <div className="flex flex-col items-center gap-2">
+            <div className="w-8 h-8 border-2 border-[#D9A441] border-t-transparent rounded-full animate-spin" />
+            <span className="text-xs text-[#D9A441] font-bold">Loading video...</span>
+          </div>
+        </div>
+      )}
+      {error && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#292907]/80 z-10">
+          <span className="text-xs text-red-400">{error}</span>
+        </div>
+      )}
+      <video
+        ref={videoRef}
+        poster={poster}
+        controls
+        playsInline
+        className="w-full aspect-video"
+      />
+    </div>
+  );
+}
