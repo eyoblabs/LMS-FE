@@ -30,16 +30,16 @@
         "./src/components/*"
       ],
       "@/hooks/*": [
-        "./src/app/hooks/*"
+        "./src/hooks/*"
       ],
       "@/lib/*": [
         "./src/lib/*"
       ],
       "@/stores/*": [
-        "./src/app/stores/*"
+        "./src/stores/*"
       ],
       "@/types/*": [
-        "./src/app/types/*"
+        "./src/types/*"
       ]
     }
   },
