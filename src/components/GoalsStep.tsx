@@ -1,0 +1,112 @@
+"use client";
+
+import React from "react";
+import Image from "next/image";
+import { Target, Zap, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { goalOptions } from "@/data/data";
+
+interface GoalsStepProps {
+  learningGoals: string[];
+  dailyTarget: number;
+  onToggleGoal: (id: string) => void;
+  onChangeDailyTarget: (val: number) => void;
+  onBack: () => void;
+  onNext: () => void;
+}
+
+export function GoalsStep({
+  learningGoals,
+  dailyTarget,
+  onToggleGoal,
+  onChangeDailyTarget,
+  onBack,
+  onNext,
+}: GoalsStepProps) {
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300">
+      <div className="text-center space-y-2 mb-8">
+        <Target className="w-12 h-12 mx-auto text-[#d9a441]" />
+        <h1 className="text-3xl font-bricolage font-bold text-[#292907]">What&apos;s Your Goal?</h1>
+        <p className="font-manrope text-[#575757]">Select your primary learning objective</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {goalOptions.map(({ id, label, desc }) => (
+          <Card
+            key={id}
+            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:-translate-y-1 bg-white ${
+              learningGoals.includes(id)
+                ? "border-[#d9a441] bg-[#faf8f2]"
+                : "border-[#e9e9e9] hover:border-[#d9a441]/50"
+            }`}
+            onClick={() => onToggleGoal(id)}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <p className="font-manrope font-medium text-[#292907]">{label}</p>
+                <p className="text-sm text-[#575757] font-manrope">{desc}</p>
+              </div>
+              {learningGoals.includes(id) && (
+                <Image src="/icons/checkmark.svg" alt="Selected" width={20} height={20} />
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {/* Daily Target */}
+      <Card className="p-6 border-[#e9e9e9] bg-white shadow-sm space-y-4 mt-6">
+        <div className="flex items-center gap-2 text-[#292907]">
+          <Zap className="w-5 h-5 text-[#d9a441]" />
+          <h3 className="font-semibold font-manrope">Daily Learning Target</h3>
+        </div>
+        <div className="space-y-3">
+          <div className="flex items-center gap-4">
+            <input
+              type="range"
+              min="15"
+              max="120"
+              step="5"
+              value={dailyTarget}
+              onChange={(e) => onChangeDailyTarget(parseInt(e.target.value) || 0)}
+              className="flex-1 h-2 bg-[#e9e9e9] rounded-lg appearance-none cursor-pointer accent-[#d9a441]"
+            />
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="5"
+                max="300"
+                value={dailyTarget}
+                onChange={(e) => onChangeDailyTarget(parseInt(e.target.value) || 0)}
+                className="w-16 h-10 px-2 text-lg font-bold font-bricolage text-[#d9a441] text-right bg-transparent border-b-2 border-[#babab4] focus:border-[#d9a441] focus:outline-none"
+              />
+              <span className="text-lg font-bold font-bricolage text-[#d9a441]">min</span>
+            </div>
+          </div>
+          <p className="text-sm font-manrope text-[#575757]">How much time can you dedicate daily?</p>
+        </div>
+      </Card>
+
+      <div className="flex gap-4">
+        <Button
+          variant="outline"
+          onClick={onBack}
+          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] border-[#babab4] hover:bg-[#e9e9e9]"
+        >
+          <ChevronLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+        <Button
+          onClick={onNext}
+          disabled={learningGoals.length === 0 || dailyTarget <= 0}
+          className="flex-1 rounded-[42px] h-12 bg-[#d9a441] text-[#292907] font-manrope font-bold hover:bg-[#d9a441]/90"
+        >
+          Finish Setup
+          <ChevronRight className="w-4 h-4 ml-2" />
+        </Button>
+      </div>
+    </div>
+  );
+}
