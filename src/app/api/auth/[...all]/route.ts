@@ -44,6 +44,7 @@ function transformBody(pathname: string, body: string | null) {
       ...parsed,
       first_name: firstName || parsed.first_name || '',
       last_name: rest.join(' ') || parsed.last_name || '',
+      phone: parsed.phone || undefined,
       password_confirm: parsed.password,
       role: parsed.role || 'student',
       language_preference: parsed.language_preference || 'am',

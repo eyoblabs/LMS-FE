@@ -29,6 +29,13 @@ export default function VerifyEmailPage() {
     const [isResending, setIsResending] = useState(false);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+    const maskEmail = (e: string) => {
+        const [local, domain] = e.split("@");
+        if (!local || !domain) return e;
+        if (local.length <= 2) return `${local[0]}***@${domain}`;
+        return `${local[0]}${"*".repeat(local.length - 2)}${local[local.length - 1]}@${domain}`;
+    };
+
     // Start countdown on mount
     useEffect(() => {
         if (otpCountdown === 0) {
@@ -137,7 +144,9 @@ export default function VerifyEmailPage() {
                                         Verify your email
                                     </h1>
                                     <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757]">
-                                        We&apos;ve sent a 6-digit verification code to your email address. Enter it below to confirm your account.
+                                        {email
+                                            ? <>We&apos;ve sent a 6-digit verification code to <span className="font-semibold text-[#292907]">{maskEmail(email)}</span>. Enter it below to confirm your account.</>
+                                            : "We&apos;ve sent a 6-digit verification code to your email address. Enter it below to confirm your account."}
                                     </p>
                                 </header>
 

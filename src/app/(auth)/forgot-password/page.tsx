@@ -36,8 +36,8 @@ export default function ForgotPasswordPage() {
             await requestPasswordReset(data.email);
             toast.success("Reset code sent! Check your email.");
             router.push(`/reset-password?email=${encodeURIComponent(data.email)}`);
-        } catch (error: any) {
-            const msg = error?.response?.data?.error || error?.message || "Failed to send reset code";
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : "Failed to send reset code";
             toast.error(msg);
         } finally {
             setLocalLoading(false);

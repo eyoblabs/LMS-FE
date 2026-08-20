@@ -6,6 +6,7 @@ export const POST = async (req: NextRequest) => {
     const body = await req.json();
 
     const formattedBody = {
+      reset_token: body.reset_token || body.resetToken,
       email: body.email,
       otp_code: body.otp_code || body.otp,
       new_password: body.new_password || body.password,

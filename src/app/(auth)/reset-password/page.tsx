@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,20 +9,25 @@ import { AuthBackground } from "@/components/AuthBackground";
 import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { Eye, EyeClosedIcon } from "lucide-react";
 
 function ResetPasswordContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const emailFromParams = searchParams.get("email") ?? "";
 
-    const { confirmPasswordReset, isLoading: globalLoading } = useAuthStore();
+    const { verifyPasswordResetOtp, confirmPasswordReset, isLoading: globalLoading } = useAuthStore();
     const [localLoading, setLocalLoading] = useState(false);
     const isLoading = globalLoading || localLoading;
 
+    const [step, setStep] = useState<1 | 2>(1);
+    const [resetToken, setResetToken] = useState("");
     const [email, setEmail] = useState(emailFromParams);
     const [otp, setOtp] = useState<string[]>(Array(6).fill(""));
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -58,11 +62,17 @@ function ResetPasswordContent() {
         }
     };
 
-    const validate = (): boolean => {
+    const validateEmailStep = (): boolean => {
         const newErrors: Record<string, string> = {};
         if (!email) newErrors.email = "Email is required";
         const otpCode = otp.join("");
         if (otpCode.length !== 6) newErrors.otp = "Enter the full 6-digit code";
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const validatePasswordStep = (): boolean => {
+        const newErrors: Record<string, string> = {};
         if (!hasMinLength || !hasUppercase || !hasNumber || !hasSpecial) {
             newErrors.password = "Password does not meet requirements";
         }
@@ -73,21 +83,40 @@ function ResetPasswordContent() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleVerifyCode = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!validate()) return;
+        if (!validateEmailStep()) return;
+        setLocalLoading(true);
+        try {
+            const { resetToken: token } = await verifyPasswordResetOtp({
+                email,
+                otp: otp.join(""),
+            });
+            setResetToken(token);
+            setStep(2);
+            toast.success("Code verified. Set a new password.");
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : "Invalid or expired code";
+            toast.error(msg);
+        } finally {
+            setLocalLoading(false);
+        }
+    };
+
+    const handleResetPassword = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!validatePasswordStep()) return;
         setLocalLoading(true);
         try {
             await confirmPasswordReset({
-                email,
-                otp: otp.join(""),
+                resetToken,
                 password,
                 confirmPassword,
             });
             toast.success("Password reset successfully! Please log in.");
             router.push("/login");
-        } catch (error: any) {
-            const msg = error?.response?.data?.error || error?.message || "Password reset failed";
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : "Password reset failed";
             toast.error(msg);
         } finally {
             setLocalLoading(false);
@@ -97,9 +126,9 @@ function ResetPasswordContent() {
     return (
         <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:h-[638px] relative z-10">
-                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-[18px] md:pb-8 md:pt-[18px]">
-                    <header className="mb-[18px] flex items-start justify-between">
+            <section className="mx-auto w-full max-w-120 overflow-hidden rounded-[17px] bg-white shadow-lg relative z-10">
+                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-8 md:pb-8 md:pt-6">
+                    <header className="mb-4.5 flex items-start justify-between">
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
@@ -116,125 +145,184 @@ function ResetPasswordContent() {
                         <div className="w-full max-w-[432px]">
                             <div className="flex flex-col gap-6">
                                 <header className="flex flex-col gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <span
+                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 1 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] text-[#7a7a7a]"}`}
+                                        >
+                                            1
+                                        </span>
+                                        <span
+                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 2 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] text-[#7a7a7a]"}`}
+                                        >
+                                            2
+                                        </span>
+                                    </div>
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
-                                        Reset your password
+                                        {step === 1 ? "Verify your code" : "Set a new password"}
                                     </h1>
                                     <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757]">
-                                        Enter the code we sent to <span className="font-semibold text-[#292907]">{email || "your email"}</span> along with your new password.
+                                        {step === 1 ? (
+                                            <>
+                                                Enter the code we sent to{" "}
+                                                <span className="font-semibold text-[#292907]">{email || "your email"}</span>.
+                                            </>
+                                        ) : (
+                                            "Choose a strong password for your account."
+                                        )}
                                     </p>
                                 </header>
 
-                                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                                    {!emailFromParams && (
+                                {step === 1 ? (
+                                    <form onSubmit={handleVerifyCode} className="flex flex-col gap-5">
+                                        {!emailFromParams && (
+                                            <div className="flex flex-col gap-1">
+                                                <label htmlFor="reset-email" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                        Email
+                                                    </span>
+                                                    <input
+                                                        id="reset-email"
+                                                        type="email"
+                                                        autoComplete="email"
+                                                        placeholder="Enter your email"
+                                                        disabled={isLoading}
+                                                        value={email}
+                                                        onChange={(e) => setEmail(e.target.value)}
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                    />
+                                                </label>
+                                                {errors.email && <p className="px-1 text-xs text-red-500">{errors.email}</p>}
+                                            </div>
+                                        )}
+
+                                        <div className="flex flex-col gap-3">
+                                            <span className="font-manrope text-sm font-medium text-[#292907]">Reset Code</span>
+                                            <div className="flex items-center justify-between gap-2" onPaste={handlePaste}>
+                                                {otp.map((digit, index) => (
+                                                    <input
+                                                        key={index}
+                                                        ref={(el) => { inputRefs.current[index] = el; }}
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        maxLength={1}
+                                                        value={digit}
+                                                        disabled={isLoading}
+                                                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                                                        onKeyDown={(e) => handleKeyDown(index, e)}
+                                                        className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#babab4] bg-transparent text-center font-bricolage text-2xl font-semibold text-[#292907] outline-none transition-colors focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20 disabled:opacity-50"
+                                                        aria-label={`Digit ${index + 1}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                            {errors.otp && <p className="px-1 text-xs text-red-500">{errors.otp}</p>}
+                                        </div>
+
+                                        <Button
+                                            type="submit"
+                                            disabled={isLoading}
+                                            className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
+                                        >
+                                            {localLoading ? <Spinner className="mr-2" /> : "VERIFY CODE"}
+                                        </Button>
+                                    </form>
+                                ) : (
+                                    <form onSubmit={handleResetPassword} className="flex flex-col gap-5">
                                         <div className="flex flex-col gap-1">
-                                            <label htmlFor="reset-email" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
+                                            <label htmlFor="new-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
                                                 <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    Email
+                                                    New Password
                                                 </span>
-                                                <input
-                                                    id="reset-email"
-                                                    type="email"
-                                                    autoComplete="email"
-                                                    placeholder="Enter your email"
-                                                    disabled={isLoading}
-                                                    value={email}
-                                                    onChange={(e) => setEmail(e.target.value)}
-                                                    className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                />
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        id="new-password"
+                                                        type={showPassword ? "text" : "password"}
+                                                        autoComplete="new-password"
+                                                        placeholder="Enter new password"
+                                                        disabled={isLoading}
+                                                        value={password}
+                                                        onChange={(e) => setPassword(e.target.value)}
+                                                        className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowPassword(!showPassword)}
+                                                        className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                                    >
+                                                        {showPassword ? (
+                                                            <Eye className="w-5 h-5" />
+                                                        ) : (
+                                                            <EyeClosedIcon className="w-5 h-5" />
+                                                        )}
+                                                    </button>
+                                                </div>
                                             </label>
-                                            {errors.email && <p className="px-1 text-xs text-red-500">{errors.email}</p>}
+                                            {errors.password && <p className="px-1 text-xs text-red-500">{errors.password}</p>}
                                         </div>
-                                    )}
 
-                                    <div className="flex flex-col gap-3">
-                                        <span className="font-manrope text-sm font-medium text-[#292907]">Reset Code</span>
-                                        <div className="flex items-center justify-between gap-2" onPaste={handlePaste}>
-                                            {otp.map((digit, index) => (
-                                                <input
-                                                    key={index}
-                                                    ref={(el) => { inputRefs.current[index] = el; }}
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    maxLength={1}
-                                                    value={digit}
-                                                    disabled={isLoading}
-                                                    onChange={(e) => handleOtpChange(index, e.target.value)}
-                                                    onKeyDown={(e) => handleKeyDown(index, e)}
-                                                    className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#babab4] bg-transparent text-center font-bricolage text-2xl font-semibold text-[#292907] outline-none transition-colors focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20 disabled:opacity-50"
-                                                    aria-label={`Digit ${index + 1}`}
-                                                />
-                                            ))}
+                                        <div className="flex flex-col gap-1">
+                                            <label htmlFor="confirm-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
+                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                    Confirm New Password
+                                                </span>
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        id="confirm-password"
+                                                        type={showConfirmPassword ? "text" : "password"}
+                                                        autoComplete="new-password"
+                                                        placeholder="Confirm new password"
+                                                        disabled={isLoading}
+                                                        value={confirmPassword}
+                                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                                        className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                        className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                                    >
+                                                        {showConfirmPassword ? (
+                                                            <Eye className="w-5 h-5" />
+                                                        ) : (
+                                                            <EyeClosedIcon className="w-5 h-5" />
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            </label>
+                                            {errors.confirmPassword ? (
+                                                <p className="px-1 text-xs text-red-500">{errors.confirmPassword}</p>
+                                            ) : showPasswordMismatch ? (
+                                                <p className="px-1 text-xs text-red-500">Passwords do not match</p>
+                                            ) : null}
                                         </div>
-                                        {errors.otp && <p className="px-1 text-xs text-red-500">{errors.otp}</p>}
-                                    </div>
 
-                                    <div className="flex flex-col gap-1">
-                                        <label htmlFor="new-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
-                                            <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                New Password
-                                            </span>
-                                            <input
-                                                id="new-password"
-                                                type="password"
-                                                autoComplete="new-password"
-                                                placeholder="Enter new password"
-                                                disabled={isLoading}
-                                                value={password}
-                                                onChange={(e) => setPassword(e.target.value)}
-                                                className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                            />
-                                        </label>
-                                        {errors.password && <p className="px-1 text-xs text-red-500">{errors.password}</p>}
-                                    </div>
+                                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a]">
+                                            <span className={hasUppercase ? 'text-green-600' : ''}>• At least 1 uppercase letter</span>
+                                            <span className={hasNumber ? 'text-green-600' : ''}>• At least 1 number</span>
+                                            <span className={hasSpecial ? 'text-green-600' : ''}>• At least 1 special character</span>
+                                            <span className={hasMinLength ? 'text-green-600' : ''}>• Minimum 8 characters</span>
+                                        </div>
 
-                                    <div className="flex flex-col gap-1">
-                                        <label htmlFor="confirm-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
-                                            <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                Confirm New Password
-                                            </span>
-                                            <input
-                                                id="confirm-password"
-                                                type="password"
-                                                autoComplete="new-password"
-                                                placeholder="Confirm new password"
-                                                disabled={isLoading}
-                                                value={confirmPassword}
-                                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                                className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                            />
-                                        </label>
-                                        {errors.confirmPassword ? (
-                                            <p className="px-1 text-xs text-red-500">{errors.confirmPassword}</p>
-                                        ) : showPasswordMismatch ? (
-                                            <p className="px-1 text-xs text-red-500">Passwords do not match</p>
-                                        ) : null}
-                                    </div>
-
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a]">
-                                        <span className={hasUppercase ? 'text-green-600' : ''}>• At least 1 uppercase letter</span>
-                                        <span className={hasNumber ? 'text-green-600' : ''}>• At least 1 number</span>
-                                        <span className={hasSpecial ? 'text-green-600' : ''}>• At least 1 special character</span>
-                                        <span className={hasMinLength ? 'text-green-600' : ''}>• Minimum 8 characters</span>
-                                    </div>
-
-                                    <Button
-                                        type="submit"
-                                        disabled={isLoading}
-                                        className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
-                                    >
-                                        {localLoading ? <Spinner className="mr-2" /> : "RESET PASSWORD"}
-                                    </Button>
-                                </form>
+                                        <Button
+                                            type="submit"
+                                            disabled={isLoading}
+                                            className="h-auto min-h-[53px] w-full rounded-[42px] bg-[#d9a441] px-4 py-[15px] font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
+                                        >
+                                            {localLoading ? <Spinner className="mr-2" /> : "RESET PASSWORD"}
+                                        </Button>
+                                    </form>
+                                )}
 
                                 <div className="inline-flex flex-wrap items-center gap-1">
                                     <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907]">
-                                        Remember your password?
+                                        {step === 2 ? "Didn't get a code?" : "Remember your password?"}
                                     </span>
                                     <Link
-                                        href="/login"
+                                        href={step === 2 ? "/forgot-password" : "/login"}
                                         className="font-bricolage text-center text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline"
                                     >
-                                        Sign In
+                                        {step === 2 ? "Resend code" : "Sign In"}
                                     </Link>
                                 </div>
                             </div>

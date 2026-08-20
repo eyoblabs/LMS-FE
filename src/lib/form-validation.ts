@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeEthiopianPhone } from './utils';
 
 export const loginFormSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Invalid email address'),
@@ -10,6 +11,12 @@ export type LoginFormSchema = z.infer<typeof loginFormSchema>;
 export const signupFormSchema = z.object({
   fullName: z.string().min(2, 'Full Name must be at least 2 characters'),
   email: z.string().min(1, 'Email is required').email('Invalid email address'),
+  phone: z
+    .string()
+    .optional()
+    .refine((val) => !val || /^\+251[79]\d{8}$/.test(normalizeEthiopianPhone(val)), {
+      message: 'Enter a valid Ethiopian phone (e.g. 0912345678 or 0712345678)',
+    }),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
@@ -75,3 +82,26 @@ export const resetPasswordFormSchema = z
   });
 
 export type ResetPasswordFormSchema = z.infer<typeof resetPasswordFormSchema>;
+
+export const phoneLoginSchema = z.object({
+  phone: z
+    .string()
+    .min(1, 'Phone number is required')
+    .refine((val) => /^\+251[79]\d{8}$/.test(normalizeEthiopianPhone(val)), {
+      message: 'Enter a valid Ethiopian phone (e.g. 0912345678 or 0712345678)',
+    })
+    .transform((val) => normalizeEthiopianPhone(val)),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+});
+
+export type PhoneLoginSchema = z.infer<typeof phoneLoginSchema>;
+
+export const phoneOtpSchema = z.object({
+  otp: z
+    .string()
+    .min(6, 'Code must be 6 digits')
+    .max(6, 'Code must be 6 digits')
+    .regex(/^\d{6}$/, 'Code must be 6 digits'),
+});
+
+export type PhoneOtpSchema = z.infer<typeof phoneOtpSchema>;
