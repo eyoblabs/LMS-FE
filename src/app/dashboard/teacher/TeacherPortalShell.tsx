@@ -26,7 +26,7 @@ import {
   TeacherModerationView,
   TeacherAudioFeedbackView,
   TeacherFeesView,
-  TeacherCounselingView,
+  TeacherMessagingView,
   AiChatWidget,
 } from "@/components/dashboard/teacher";
 import { useAuthStore } from "@/stores/authStore";
@@ -271,7 +271,7 @@ export default function TeacherPortalShell() {
 
             {view === "fees" && <TeacherFeesView />}
 
-            {view === "counseling" && <TeacherCounselingView />}
+            {view === "messages" && <TeacherMessagingView />}
           </div>
         )}
       </main>

@@ -20,7 +20,7 @@ export function CurriculumLessonList({
   onReorder,
   onUploadFile,
 }: CurriculumLessonListProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(lessons[0]?.id ?? null);
 
   const getIcon = (idx: number) => {
     if (idx % 3 === 0) return <Video className="w-4 h-4 text-[#57743F]" />;
@@ -82,7 +82,7 @@ export function CurriculumLessonList({
                   onClick={() => setExpandedId(isExpanded ? null : lesson.id)}
                   className="px-3 py-1 bg-[#F4F6ED] text-[#30402C] text-xs font-bold rounded-lg hover:bg-[#E4ECD8] transition-colors cursor-pointer"
                 >
-                  {isExpanded ? "Collapse" : "Edit media"}
+                  {isExpanded ? "Collapse" : "Manage content"}
                 </button>
                 <button
                   type="button"
@@ -98,53 +98,64 @@ export function CurriculumLessonList({
             {isExpanded && (
               <div className="p-4 bg-[#FAFAF6] border-t border-[#EFEEE7] space-y-4 text-xs">
                 {lesson.videoUrl && (
-                  <div className="rounded-xl overflow-hidden max-w-md border border-[#E8E6DC]">
-                    <VideoPlayer src={lesson.videoUrl} />
+                  <div>
+                    <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">Current Video</span>
+                    <div className="mt-1.5 rounded-xl overflow-hidden max-w-md border border-[#E8E6DC]">
+                      <VideoPlayer src={lesson.videoUrl} />
+                    </div>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <label className="border border-dashed border-[#C9D1B9] rounded-xl p-3 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center">
-                    <Film className="w-5 h-5 text-[#567440] mb-1" />
-                    <span className="font-bold text-[#30402C] text-[11px]">Upload Video</span>
-                    <input
-                      type="file"
-                      accept="video/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) onUploadFile(lesson.id, file, "video");
-                      }}
-                    />
-                  </label>
+                <div>
+                  <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">
+                    {lesson.videoUrl ? "Replace" : "Add"} Content
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1.5">
+                    <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                      <Film className="w-6 h-6 text-[#567440]" />
+                      <span className="font-bold text-[#30402C] text-[11px]">Upload Video</span>
+                      <span className="text-[10px] text-[#77796E]">MP4, MOV, WebM</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) onUploadFile(lesson.id, file, "video");
+                        }}
+                      />
+                    </label>
 
-                  <label className="border border-dashed border-[#C9D1B9] rounded-xl p-3 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center">
-                    <AudioLines className="w-5 h-5 text-[#567440] mb-1" />
-                    <span className="font-bold text-[#30402C] text-[11px]">Upload Audio</span>
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) onUploadFile(lesson.id, file, "audio");
-                      }}
-                    />
-                  </label>
+                    <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                      <AudioLines className="w-6 h-6 text-[#567440]" />
+                      <span className="font-bold text-[#30402C] text-[11px]">Upload Audio</span>
+                      <span className="text-[10px] text-[#77796E]">MP3, WAV, AAC</span>
+                      <input
+                        type="file"
+                        accept="audio/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) onUploadFile(lesson.id, file, "audio");
+                        }}
+                      />
+                    </label>
 
-                  <label className="border border-dashed border-[#C9D1B9] rounded-xl p-3 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center">
-                    <FileUp className="w-5 h-5 text-[#567440] mb-1" />
-                    <span className="font-bold text-[#30402C] text-[11px]">Upload PDF</span>
-                    <input
-                      type="file"
-                      accept="application/pdf"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) onUploadFile(lesson.id, file, "pdf");
-                      }}
-                    />
-                  </label>
+                    <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                      <FileUp className="w-6 h-6 text-[#567440]" />
+                      <span className="font-bold text-[#30402C] text-[11px]">Upload PDF</span>
+                      <span className="text-[10px] text-[#77796E]">PDF document</span>
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) onUploadFile(lesson.id, file, "pdf");
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
               </div>
             )}

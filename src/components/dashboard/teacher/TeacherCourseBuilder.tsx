@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { Plus, AlertTriangle } from "lucide-react";
 import { useTeacherCoursesStore } from "@/stores/teacher";
+import { teacherApi } from "@/lib/api/teacherApi";
+import { toast } from "sonner";
 import { CourseBuilderHeader } from "./course-builder/CourseBuilderHeader";
 import { CourseBuilderWorkflowStepper } from "./course-builder/CourseBuilderWorkflowStepper";
 import { CourseBuilderHorizontalTabs, BuilderTabKey } from "./course-builder/CourseBuilderHorizontalTabs";
@@ -99,6 +101,21 @@ export function TeacherCourseBuilder({
     if (confirm("Delete this lesson?")) await deleteLesson(courseId, lessonId);
   };
 
+  const handleUploadFile = async (lessonId: string, file: File, type: "video" | "audio" | "pdf") => {
+    if (!courseId) return;
+    const toastId = toast.loading(`Uploading ${file.name}...`);
+    try {
+      await teacherApi.uploadLessonContent(courseId, lessonId, file, (percent) => {
+        toast.loading(`Uploading ${file.name}... ${percent}%`, { id: toastId });
+      });
+      toast.success("Upload complete! Transcoding will start shortly.", { id: toastId });
+      fetchCourseDetail(courseId);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      toast.error(msg, { id: toastId });
+    }
+  };
+
   const updateField = (key: keyof typeof form, val: string) =>
     setForm((prev) => ({ ...prev, [key]: val }));
 
@@ -158,7 +175,7 @@ export function TeacherCourseBuilder({
             courseId={courseId}
             onDeleteLesson={handleDeleteLesson}
             onReorder={handleReorderLessons}
-            onUploadFile={() => {}}
+            onUploadFile={handleUploadFile}
           />
         </div>
       )}

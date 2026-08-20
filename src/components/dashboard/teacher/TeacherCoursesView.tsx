@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, RotateCw } from "lucide-react";
+import { Plus } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherCoursesStore } from "@/stores/teacher";
 import { CourseCardItem, CourseCardData } from "./courses/CourseCardItem";
@@ -56,8 +56,6 @@ const mockCourses: CourseCardData[] = [
 export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCoursesViewProps) {
   const [activeTab, setActiveTab] = useState<StatusTabKey>("All Courses");
   const [activePill, setActivePill] = useState<FilterPillKey>("all");
-  const [simulating, setSimulating] = useState(false);
-  const [forceEmpty, setForceEmpty] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
 
   const { courses: apiCourses, isLoading, fetchCourses } = useTeacherCoursesStore();
@@ -97,7 +95,6 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
   };
 
   const filteredCourses = allCourses.filter((course) => {
-    if (forceEmpty) return false;
     if (activeTab === "Drafts" && course.status !== "Draft") return false;
     if (activeTab === "Under Review" && course.status !== "Under Review") return false;
     if (activeTab === "Needs Revision" && course.status !== "Needs Revision") return false;
@@ -112,41 +109,26 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
     return true;
   });
 
-  const handleSimulateLoading = () => {
-    setSimulating(true);
-    setTimeout(() => setSimulating(false), 800);
-  };
-
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* Header */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             My Courses
           </h1>
-          <p className="text-xs text-[#77796E] mt-1">
+          <p className="text-xs text-[#77796E] mt-1.5">
             Manage your long-term programs and short courses across every stage of the publishing workflow.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
-            onClick={handleSimulateLoading}
-          >
-            <RotateCw className={`w-3.5 h-3.5 ${simulating ? "animate-spin" : ""}`} />
-            Simulate loading
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
-            onClick={() => setWizardOpen(true)}
-          >
-            <Plus className="w-4 h-4" />
-            Create Course
-          </button>
-        </div>
+        <button
+          type="button"
+          className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
+          onClick={() => setWizardOpen(true)}
+        >
+          <Plus className="w-4 h-4" />
+          Create Course
+        </button>
       </section>
 
       {/* Tabs & Filter Pills */}
@@ -156,17 +138,16 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
         tabCounts={tabCounts}
         onTabChange={setActiveTab}
         onPillChange={setActivePill}
-        onPreviewEmpty={() => setForceEmpty(!forceEmpty)}
       />
 
-      {(isLoading || simulating) && (
+      {isLoading && (
         <div className="flex justify-center items-center py-10">
           <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
         </div>
       )}
 
       {/* Course Cards Grid */}
-      {filteredCourses.length === 0 && !isLoading && !simulating ? (
+      {filteredCourses.length === 0 && !isLoading ? (
         <div className="py-16 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
           No courses match your filter criteria.
         </div>

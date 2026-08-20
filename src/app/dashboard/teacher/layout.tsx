@@ -64,7 +64,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     if (pathname.includes("/analytics")) return "analytics";
     if (pathname.includes("/reports")) return "reports";
     if (pathname.includes("/notifications")) return "notifications";
-    if (pathname.includes("/counseling")) return "counseling";
+    if (pathname.includes("/messages")) return "messages";
     if (pathname.includes("/audio-feedback")) return "audio-feedback";
     if (pathname.includes("/moderation")) return "moderation";
     if (pathname.includes("/settings")) return "profile";
@@ -91,7 +91,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
       analytics: "/dashboard/teacher/analytics",
       reports: "/dashboard/teacher/reports",
       notifications: "/dashboard/teacher/notifications",
-      counseling: "/dashboard/teacher/counseling",
+      messages: "/dashboard/teacher/messages",
       "audio-feedback": "/dashboard/teacher/audio-feedback",
       moderation: "/dashboard/teacher/moderation",
       profile: "/dashboard/teacher/settings",

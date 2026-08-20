@@ -42,7 +42,7 @@ export const ChatMessageList = ({
           </div>
           <p className="text-xs font-bold text-[#292907]">How can I help you today?</p>
           <p className="text-[11px] text-[#77796E] mt-1 max-w-65">
-            Theology, Ge&apos;ez translation, or spiritual guidance — answered strictly from approved documents.
+            Theology or Ge&apos;ez translation — answered strictly from approved documents.
           </p>
         </div>
       )}

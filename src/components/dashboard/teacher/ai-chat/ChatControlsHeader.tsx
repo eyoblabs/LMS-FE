@@ -20,7 +20,6 @@ interface ChatControlsHeaderProps {
 const agentOptions: { value: AiAgentType; label: string; hint: string }[] = [
   { value: "THEOLOGICAL_REASONER", label: "Theology Assistant", hint: "Scripture, church fathers, liturgy" },
   { value: "GEEZ_TRANSLATOR", label: "Ge'ez Language", hint: "Grammar, translation, morphology" },
-  { value: "GENERAL_COUNSELOR", label: "Spiritual Counselor", hint: "Pastoral care & spiritual life" },
 ];
 
 export function ChatControlsHeader({

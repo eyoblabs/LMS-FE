@@ -15,7 +15,7 @@ export type TeacherView =
   | "moderation"
   | "audio-feedback"
   | "fees"
-  | "counseling";
+  | "messages";
 
 export type TeacherModal =
   | ""

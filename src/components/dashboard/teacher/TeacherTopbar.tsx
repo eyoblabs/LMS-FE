@@ -54,7 +54,7 @@ export function TeacherTopbar({
     moderation: "Moderation",
     "audio-feedback": "Audio Feedback",
     fees: "Course Fees",
-    counseling: "Counseling",
+    messages: "Messages",
   };
 
   // Close dropdown on outside click

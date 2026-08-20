@@ -298,6 +298,59 @@ export interface CounselingMessage {
   createdAt?: string;
 }
 
+export interface MessagingContact {
+  id: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  role?: string;
+  profilePicture?: string | null;
+}
+
+export interface MessagingConversation {
+  id: string;
+  otherParticipant: {
+    id: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    role?: string;
+    profilePicture?: string | null;
+  } | null;
+  lastMessage: {
+    id: string;
+    content: string;
+    messageType?: string;
+    senderId: string;
+    createdAt: string;
+    fileName?: string;
+  } | null;
+  unreadCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MessagingMessage {
+  id: string;
+  conversation: string;
+  sender: {
+    id: string;
+    email?: string;
+    firstName?: string;
+    lastName?: string;
+    role?: string;
+  };
+  messageType?: string;
+  content: string;
+  fileUrl?: string;
+  fileName?: string;
+  fileSize?: number;
+  fileType?: string;
+  voiceDuration?: number;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export interface AiDocument {
   id: string;
   title: string;
@@ -319,8 +372,7 @@ export interface AiDocumentPayload {
 
 export type AiAgentType =
   | "THEOLOGICAL_REASONER"
-  | "GEEZ_TRANSLATOR"
-  | "GENERAL_COUNSELOR";
+  | "GEEZ_TRANSLATOR";
 
 export interface AiChatMessage {
   id: string;
@@ -705,17 +757,42 @@ export const teacherApi = {
     return response.data;
   },
 
-  // Counseling
-  getCounselingInbox: async () => {
-    const response = await axiosInstance.get<CounselingMessage[]>('/api/teacher/counseling');
+  // Messaging
+  getConversations: async () => {
+    const response = await axiosInstance.get<MessagingConversation[]>('/api/teacher/messaging');
     return response.data;
   },
 
-  sendCounselingMessage: async (spiritualFatherId: number, content: string) => {
-    const response = await axiosInstance.post<CounselingMessage>('/api/teacher/counseling/send', {
-      spiritual_father_id: spiritualFatherId,
-      content,
+  createConversation: async (participantIds: string[]) => {
+    const response = await axiosInstance.post<MessagingConversation>('/api/teacher/messaging', {
+      participant_ids: participantIds,
     });
+    return response.data;
+  },
+
+  getMessages: async (conversationId: string, limit = 50, offset = 0) => {
+    const response = await axiosInstance.get<MessagingMessage[]>(
+      `/api/teacher/messaging/${conversationId}/messages`,
+      { params: { limit, offset } }
+    );
+    return response.data;
+  },
+
+  sendMessage: async (conversationId: string, content: string) => {
+    const response = await axiosInstance.post<MessagingMessage>(
+      `/api/teacher/messaging/${conversationId}/messages`,
+      { content, message_type: "text" }
+    );
+    return response.data;
+  },
+
+  markAsRead: async (conversationId: string) => {
+    const response = await axiosInstance.patch(`/api/teacher/messaging/${conversationId}/read`);
+    return response.data;
+  },
+
+  getContacts: async () => {
+    const response = await axiosInstance.get<MessagingContact[]>('/api/teacher/messaging/contacts');
     return response.data;
   },
 

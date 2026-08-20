@@ -168,7 +168,7 @@ export function TeacherSidebar({
             </div>
           )}
           {renderNav("notifications", <Bell className="w-4 h-4" />, "Notifications", unreadCount || 5)}
-          {renderNav("counseling", <MessageSquare className="w-4 h-4" />, "Counseling")}
+          {renderNav("messages", <MessageSquare className="w-4 h-4" />, "Messages")}
         </div>
 
         {/* QUALITY */}

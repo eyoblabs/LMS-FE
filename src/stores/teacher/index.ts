@@ -14,6 +14,7 @@ export { useTeacherModerationStore } from './useTeacherModerationStore';
 export { useTeacherAudioStore } from './useTeacherAudioStore';
 export { useTeacherFeesStore } from './useTeacherFeesStore';
 export { useTeacherCounselingStore } from './useTeacherCounselingStore';
+export { useTeacherMessagingStore } from './useTeacherMessagingStore';
 export { useTeacherAiChatStore } from './useTeacherAiChatStore';
 export { useTeacherAiDocumentsStore } from './useTeacherAiDocumentsStore';
 export { useTeacherAiQuizStore } from './useTeacherAiQuizStore';

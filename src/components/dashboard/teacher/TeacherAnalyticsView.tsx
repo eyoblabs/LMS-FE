@@ -11,6 +11,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { ChartContainer, ChartConfig } from "@/components/ui/chart";
 import { useTeacherAnalyticsStore } from "@/stores/teacher";
+import { useTeacherUIStore } from "@/stores/teacher";
 
 const engagementChartConfig: ChartConfig = {
   engagement: {
@@ -26,6 +27,7 @@ const engagementChartData = teacherEngagementData.map((val, idx) => ({
 
 export const TeacherAnalyticsView = () => {
   const { analytics, isLoading, fetchAnalytics } = useTeacherAnalyticsStore();
+  const { setView } = useTeacherUIStore();
 
   useEffect(() => {
     fetchAnalytics();
@@ -148,7 +150,11 @@ export const TeacherAnalyticsView = () => {
               Use these signals to improve lesson flow or provide additional support.
             </p>
           </div>
-          <button type="button" className="text-xs font-bold text-[#52683B] hover:underline">
+          <button
+            type="button"
+            className="text-xs font-bold text-[#52683B] hover:underline cursor-pointer"
+            onClick={() => setView("reports")}
+          >
             View detailed report →
           </button>
         </div>

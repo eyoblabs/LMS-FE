@@ -28,7 +28,7 @@ const viewRouteMap: Record<TeacherView, string> = {
   analytics: "/dashboard/teacher/analytics",
   reports: "/dashboard/teacher/reports",
   notifications: "/dashboard/teacher/notifications",
-  counseling: "/dashboard/teacher/counseling",
+  messages: "/dashboard/teacher/messages",
   "audio-feedback": "/dashboard/teacher/audio-feedback",
   moderation: "/dashboard/teacher/moderation",
   profile: "/dashboard/teacher/settings",
