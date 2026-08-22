@@ -167,7 +167,7 @@ export const useAuthStore = create<AuthState>()(
         await axiosInstance.post('/api/auth/login', { email, password })
         await get().fetchCurrentUser()
       } catch (err) {
-        set({ error: extractErrorMessage(err, 'Login failed') })
+        set({ error: extractErrorMessage(err, 'Invalid credentials') })
         throw err
       } finally {
         set({ isLoading: false })

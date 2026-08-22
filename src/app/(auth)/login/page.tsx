@@ -66,7 +66,7 @@ export default function LoginPage() {
             toast.success("Login successful");
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: unknown) {
-            const msg = extractErrorMessage(error, "Login failed");
+            const msg = extractErrorMessage(error, "Invalid credentails");
             toast.error(msg);
         } finally {
             setLocalLoading(false);
@@ -92,9 +92,9 @@ export default function LoginPage() {
     return (
         <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
+            <section className="mx-auto grid w-full max-w-240 grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
                 {/* Left Side — Form */}
-                <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-[18px] md:pb-6 md:pt-4">
+                <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-4.5 md:pb-6 md:pt-4">
                     {/* Logo */}
                     <header className="mb-3 flex items-start justify-between">
                         <Link href="/">
@@ -111,7 +111,7 @@ export default function LoginPage() {
 
                     {/* Form Content */}
                     <div className="flex flex-1 items-start">
-                        <div className="w-full max-w-[432px]">
+                        <div className="w-full max-w-180">
                             <div className="flex flex-col gap-6">
                                 {/* Heading */}
                                 <header className="flex flex-col">
@@ -124,7 +124,7 @@ export default function LoginPage() {
                                 </header>
 
                                 {/* Form */}
-                                <div className="flex flex-col gap-[17px]">
+                                <div className="flex flex-col gap-4.25">
                                     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
                                         <div className="flex flex-col gap-2">
                                             <div className="flex flex-col gap-4">
@@ -133,7 +133,7 @@ export default function LoginPage() {
                                                     htmlFor="email"
                                                     className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907]">
                                                         Email
                                                     </span>
                                                     <input
@@ -155,7 +155,7 @@ export default function LoginPage() {
                                                     htmlFor="password"
                                                     className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907]">
                                                         Password
                                                     </span>
                                                     <div className="flex items-center gap-2">
@@ -171,7 +171,7 @@ export default function LoginPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowPassword(!showPassword)}
-                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                            className="shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
                                                             aria-label={showPassword ? "Hide password" : "Show password"}
                                                         >
                                                             {showPassword ? (
@@ -201,7 +201,7 @@ export default function LoginPage() {
                                             <Button
                                                 type="submit"
                                                 disabled={isLoading}
-                                                className="h-auto min-h-[44px] w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
+                                                className="h-auto min-h-11 w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
                                             >
                                                 {localLoading ? <Spinner className="mr-2" /> : "LOG IN"}
                                             </Button>
@@ -212,7 +212,7 @@ export default function LoginPage() {
 
                                             <Link
                                                 href="/login/phone"
-                                                className="flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors mt-2"
+                                                className="flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors mt-2"
                                             >
                                                 <Phone className="h-5 w-5" />
                                                 Continue with Phone
@@ -223,13 +223,13 @@ export default function LoginPage() {
                                                     type="button"
                                                     disabled={isLoading}
                                                     onClick={() => googleBtnRef.current?.querySelector<HTMLElement>('[role="button"]')?.click()}
-                                                    className="flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer"
+                                                    className="flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer"
                                                 >
                                                     <svg className="h-5 w-5" viewBox="0 0 24 24">
-                                                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
-                                                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                                                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                                                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                                                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+                                                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                                                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                                                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                                                     </svg>
                                                     Continue with Google
                                                 </button>
@@ -278,7 +278,7 @@ export default function LoginPage() {
                         type="button"
                         aria-label="Close"
                         onClick={() => router.push("/")}
-                        className="absolute right-[22px] top-6 flex h-[43px] w-[43px] items-center justify-center rounded-full bg-[#faf8f2] transition-transform hover:scale-105"
+                        className="absolute right-5.5 top-6 flex h-10.75 w-10.75 items-center justify-center rounded-full bg-[#faf8f2] transition-transform hover:scale-105"
                     >
                         <Image
                             src="/icons/close.svg"

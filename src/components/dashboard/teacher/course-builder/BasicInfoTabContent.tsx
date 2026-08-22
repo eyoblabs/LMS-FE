@@ -22,7 +22,7 @@ interface BasicInfoTabContentProps {
   onSeoKeywordsChange: (val: string) => void;
 }
 
-export function BasicInfoTabContent({
+export const BasicInfoTabContent = ({
   title,
   titleAmharic,
   description,
@@ -37,7 +37,7 @@ export function BasicInfoTabContent({
   onTargetAudienceChange,
   onSeoTitleChange,
   onSeoKeywordsChange,
-}: BasicInfoTabContentProps) {
+}: BasicInfoTabContentProps) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Left Column (2 Cols) */}
