@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { Loader2, Lock, Pin, Trash2, X } from "lucide-react";
-import { ModalPortal } from "@/components/ui/modal";
+import React, { useEffect, useRef, useState } from "react";
+import { Lock, Pin, SendHorizontal, Trash2 } from "lucide-react";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ForumPostItem, ForumThreadSummary } from "@/types/teacher";
 
@@ -20,10 +20,28 @@ interface ThreadDetailModalProps {
   onDeleteReply: (postId: string) => void;
 }
 
+const getInitials = (name: string): string =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "?";
+
+const formatTimestamp = (value?: string): string => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+};
+
+/**
+ * LinkedIn-style conversation panel — slides in from the right edge
+ * instead of a centered modal.
+ */
 export function ThreadDetailModal({
   thread,
   posts,
-  postsCount,
   isLoading,
   isSubmitting,
   currentUserId,
@@ -35,158 +53,209 @@ export function ThreadDetailModal({
 }: ThreadDetailModalProps) {
   const [replyBody, setReplyBody] = useState("");
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Keep the newest message in view — LinkedIn behavior.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [posts.length, isLoading]);
+
+  // Grow the composer as the user types, up to ~5 rows.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [replyBody]);
 
   const canReply = !thread.isLocked;
 
   const handleSubmitReply = async () => {
     const trimmed = replyBody.trim();
-    if (trimmed.length < 2) return;
+    if (trimmed.length < 2 || isSubmitting) return;
     const ok = await onReply(trimmed);
-    if (ok) setReplyBody("");
+    if (ok) {
+      setReplyBody("");
+      requestAnimationFrame(() => textareaRef.current?.focus());
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmitReply();
+    }
+  };
+
+  const renderBubble = (post: ForumPostItem) => {
+    const isOwn = !!currentUserId && post.author?.id === currentUserId;
+    const authorName = post.author?.fullName || post.author?.email || "User";
+
+    return (
+      <div key={post.id} className={`group flex items-end gap-2 ${isOwn ? "justify-end" : "justify-start"}`}>
+        {!isOwn && (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFF2E5] font-manrope text-[10px] font-bold text-[#40572D]">
+            {getInitials(authorName)}
+          </span>
+        )}
+        <div className="max-w-[78%]">
+          {!isOwn && (
+            <span className="mb-0.5 block px-1 font-manrope text-[11px] font-bold text-[#66705B]">
+              {authorName}
+            </span>
+          )}
+          <div className="relative">
+            <div
+              className={`px-3.5 py-2.5 rounded-2xl font-manrope text-xs leading-relaxed whitespace-pre-wrap break-words ${
+                isOwn
+                  ? "bg-[#30402C] text-white rounded-br-md"
+                  : "bg-[#F1F0EA] text-[#292907] rounded-bl-md"
+              }`}
+            >
+              {post.body}
+            </div>
+            <button
+              type="button"
+              aria-label="Delete reply"
+              title="Remove reply"
+              disabled={isSubmitting}
+              onClick={() => setPostToDelete(post.id)}
+              className={`absolute -top-2 p-1 rounded-full bg-white border border-[#E8E6DC] text-[#A1A397] hover:text-red-600 hover:border-red-200 shadow-xs transition-opacity opacity-0 group-hover:opacity-100 disabled:opacity-50 cursor-pointer ${
+                isOwn ? "-left-7" : "-right-7"
+              }`}
+            >
+              <Trash2 className="w-3 h-3" />
+            </button>
+          </div>
+          <span
+            className={`mt-1 block px-1 font-manrope text-[10px] text-[#A1A397] ${
+              isOwn ? "text-right" : ""
+            }`}
+          >
+            {formatTimestamp(post.createdAt)}
+            {post.isEdited ? " · edited" : ""}
+          </span>
+        </div>
+        {isOwn && (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D6DCBF] font-manrope text-[10px] font-bold text-[#38452E]">
+            {getInitials(authorName)}
+          </span>
+        )}
+      </div>
+    );
   };
 
   return (
-    <ModalPortal onClose={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[85vh]">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 p-5 border-b border-[#E8E6DC]">
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block mb-1">
-              Course Discussion
-            </span>
-            <h2 className="text-base font-bold font-bricolage text-[#292907] leading-snug break-words">
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full gap-0 bg-white p-0 sm:max-w-lg"
+      >
+        {/* HEADER */}
+        <header className="flex items-center gap-3 px-4 py-3 border-b border-[#E8E6DC] shrink-0 pr-14">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-bricolage text-sm font-bold text-[#292907] truncate">
               {thread.title}
             </h2>
-            <div className="flex items-center gap-2 mt-1.5">
-              {thread.isPinned && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#856519] bg-[#F5ECCB] px-1.5 py-0.5 rounded">
-                  <Pin className="w-3 h-3" /> Pinned
-                </span>
-              )}
-              {thread.isLocked && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">
-                  <Lock className="w-3 h-3" /> Locked
-                </span>
-              )}
-              <span className="font-manrope text-[11px] text-[#A1A397]">
-                {postsCount} {postsCount === 1 ? "post" : "posts"}
-              </span>
-            </div>
+            <span className="font-manrope text-[11px] text-[#A1A397]">
+              {isLoading ? "Loading…" : `${posts.length} ${posts.length === 1 ? "message" : "messages"}`}
+            </span>
           </div>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer" aria-label="Close">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Moderation actions */}
-        <div className="flex gap-2 px-5 py-2.5 border-b border-[#EFEEE7] bg-[#FAF9F3]">
-          <button
-            type="button"
-            onClick={() => onTogglePin(thread)}
-            className="font-manrope text-xs font-bold text-[#38452E] hover:bg-white px-2.5 py-1.5 rounded-lg border border-[#D8D8CC] transition-colors cursor-pointer"
-          >
-            {thread.isPinned ? "Unpin" : "Pin to top"}
-          </button>
-          {!thread.isLocked && (
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => onLock(thread.courseId, thread.id)}
-              className="font-manrope text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-200 transition-colors cursor-pointer"
+              aria-label={thread.isPinned ? "Unpin thread" : "Pin thread"}
+              title={thread.isPinned ? "Unpin" : "Pin to top"}
+              onClick={() => onTogglePin(thread)}
+              className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                thread.isPinned
+                  ? "text-[#B8860B] bg-[#FBF4E4]"
+                  : "text-[#A1A397] hover:text-[#292907] hover:bg-gray-100"
+              }`}
             >
-              Lock thread
+              <Pin className="w-4 h-4" />
             </button>
-          )}
-        </div>
+            {!thread.isLocked && (
+              <button
+                type="button"
+                aria-label="Lock thread"
+                title="Lock thread"
+                onClick={() => onLock(thread.courseId, thread.id)}
+                className="p-2 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </header>
 
-        {/* Posts timeline */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        {/* MESSAGES */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#FAFAF6]">
           {isLoading ? (
-            <div className="flex justify-center py-10">
-              <Loader2 className="w-5 h-5 animate-spin text-[#30402C]" />
+            <div className="flex justify-center py-12">
+              <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
             </div>
           ) : posts.length === 0 ? (
-            <p className="text-xs text-[#77796E] text-center py-10 bg-[#FAF9F3] rounded-lg">
-              No replies yet.
-            </p>
+            <div className="py-14 text-center">
+              <p className="font-bricolage text-sm font-semibold text-[#38452E]">No messages yet</p>
+              <p className="font-manrope text-xs text-[#77796E] mt-1">
+                Say something to get the discussion going.
+              </p>
+            </div>
           ) : (
-            posts.map((post) => {
-              const authorName = post.author?.fullName || post.author?.email || "User";
-              const isOwn = !!currentUserId && post.author?.id === currentUserId;
-              return (
-                <div key={post.id} className="bg-[#FAF9F3] border border-[#EFEDE4] rounded-xl p-3.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <b className="font-manrope text-xs text-[#292907]">{authorName}</b>
-                      {isOwn && (
-                        <span className="ml-1.5 text-[10px] font-bold text-[#40572D] bg-[#EFF2E5] px-1.5 py-0.5 rounded align-middle">
-                          You
-                        </span>
-                      )}
-                      <span className="block font-manrope text-[10px] text-[#A1A397] mt-0.5">
-                        {post.createdAt
-                          ? new Date(post.createdAt).toLocaleString([], {
-                              dateStyle: "medium",
-                              timeStyle: "short",
-                            })
-                          : ""}
-                        {post.isEdited ? " · edited" : ""}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Delete reply"
-                      title="Remove reply"
-                      disabled={isSubmitting}
-                      onClick={() => setPostToDelete(post.id)}
-                      className="p-1 rounded text-[#A1A397] hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  <p className="mt-2 font-manrope text-xs leading-relaxed text-[#38452E] whitespace-pre-wrap break-words">
-                    {post.body}
-                  </p>
+            <>
+              {thread.isLocked && (
+                <div className="flex justify-center pb-1">
+                  <span className="inline-flex items-center gap-1.5 font-manrope text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
+                    <Lock className="w-3 h-3" /> This thread is locked
+                  </span>
                 </div>
-              );
-            })
+              )}
+              {posts.map(renderBubble)}
+            </>
           )}
         </div>
 
-        {/* Reply composer */}
-        <div className="p-4 border-t border-[#E8E6DC]">
+        {/* COMPOSER — docked at the bottom */}
+        <footer className="shrink-0 border-t border-[#E8E6DC] bg-white p-3">
           {canReply ? (
             <div className="flex items-end gap-2">
               <textarea
+                ref={textareaRef}
                 value={replyBody}
                 onChange={(e) => setReplyBody(e.target.value)}
-                placeholder="Write a reply… (min 2 characters)"
-                rows={2}
+                onKeyDown={handleKeyDown}
+                placeholder="Write a message…  (Enter to send, Shift+Enter for a new line)"
+                rows={1}
                 maxLength={5000}
-                className="flex-1 resize-none px-3 py-2 border border-[#E8E6DC] rounded-xl font-manrope text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+                disabled={isSubmitting}
+                className="flex-1 resize-none px-3.5 py-2.5 max-h-[120px] border border-[#E8E6DC] rounded-2xl font-manrope text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744] disabled:opacity-60"
               />
               <button
                 type="button"
+                aria-label="Send message"
                 disabled={isSubmitting || replyBody.trim().length < 2}
                 onClick={handleSubmitReply}
-                className="px-4 h-9 bg-[#30402C] text-white font-manrope text-xs font-bold rounded-xl hover:bg-[#42563A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer flex items-center gap-1.5"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#30402C] text-white hover:bg-[#42563A] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
-                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Reply
+                <SendHorizontal className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <p className="text-center font-manrope text-xs text-[#77796E] py-1.5 bg-[#FAF9F3] rounded-lg">
-              This thread is locked — replying is disabled.
+            <p className="text-center font-manrope text-xs text-[#77796E] py-2 bg-[#FAF9F3] rounded-xl">
+              Replying is disabled — this thread was locked by the instructor.
             </p>
           )}
-        </div>
-      </div>
+        </footer>
+      </SheetContent>
 
       <ConfirmDialog
         open={!!postToDelete}
-        title="Remove this reply?"
-        message="The student's reply will be permanently removed from the discussion."
-        confirmLabel="Remove reply"
+        title="Remove this message?"
+        message="It will be permanently removed from the discussion."
+        confirmLabel="Remove"
         isPending={isSubmitting}
         onConfirm={() => {
           if (postToDelete) onDeleteReply(postToDelete);
@@ -194,6 +263,6 @@ export function ThreadDetailModal({
         }}
         onCancel={() => setPostToDelete(null)}
       />
-    </ModalPortal>
+    </Sheet>
   );
 }
