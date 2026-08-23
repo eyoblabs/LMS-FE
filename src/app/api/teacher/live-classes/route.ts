@@ -32,7 +32,7 @@ const mapLiveClass = (item: BackendLiveSession): LiveClass => {
   };
 };
 
-export const GET = async (req: NextRequest) => {
+export const GET = async () => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
@@ -63,9 +63,17 @@ export const GET = async (req: NextRequest) => {
     }
 
     const data = res.data;
+    // The backend list can repeat a session when its queryset joins a
+    // multi-row relation (attendees) without distinct() — dedupe by id.
+    const seenIds = new Set<string>();
+    const results = (data?.results || []).filter((item: BackendLiveSession) => {
+      if (seenIds.has(item.id)) return false;
+      seenIds.add(item.id);
+      return true;
+    }).map(mapLiveClass);
     return NextResponse.json({
       ...data,
-      results: (data?.results || []).map(mapLiveClass),
+      results,
     });
   } catch (error: unknown) {
     console.error('Teacher Live Classes API error:', error);

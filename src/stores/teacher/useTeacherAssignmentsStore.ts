@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import { teacherApi, TeacherAssignment, TeacherSubmission } from '@/lib/api/teacherApi';
+import { devtools } from 'zustand/middleware';
+import axiosInstance from '@/lib/axios';
+import { notifyError, notifySuccess } from '@/lib/notify';
+import { TeacherAssignment, TeacherSubmission } from '@/types/teacher';
 
 interface TeacherAssignmentsState {
   assignments: TeacherAssignment[];
@@ -17,46 +20,57 @@ interface TeacherAssignmentsState {
   ) => Promise<void>;
 }
 
-export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>((set) => ({
-  assignments: [],
-  submissions: [],
-  isLoading: false,
-  submissionsLoading: false,
-  error: null,
+export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>()(
+  devtools((set) => ({
+    assignments: [],
+    submissions: [],
+    isLoading: false,
+    submissionsLoading: false,
+    error: null,
 
-  fetchAssignments: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const data = await teacherApi.getAssignments();
-      set({ assignments: data || [], isLoading: false });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch assignments', isLoading: false });
-    }
-  },
+    fetchAssignments: async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<TeacherAssignment[]>('/api/teacher/assignments');
+        set({ assignments: Array.isArray(res.data) ? res.data : [], isLoading: false });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch assignments';
+        set({ error: message, isLoading: false });
+      }
+    },
 
-  fetchSubmissions: async (courseId, assignmentId) => {
-    set({ submissionsLoading: true, error: null });
-    try {
-      const data = await teacherApi.getAssignmentSubmissions(courseId, assignmentId);
-      set({ submissions: data || [], submissionsLoading: false });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch submissions', submissionsLoading: false });
-    }
-  },
+    fetchSubmissions: async (courseId, assignmentId) => {
+      set({ submissionsLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<TeacherSubmission[]>(
+          `/api/teacher/courses/${courseId}/assignments/${assignmentId}/submissions`
+        );
+        set({ submissions: Array.isArray(res.data) ? res.data : [], submissionsLoading: false });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch submissions';
+        set({ error: message, submissionsLoading: false });
+      }
+    },
 
-  gradeSubmission: async (courseId, assignmentId, submissionId, payload) => {
-    try {
-      await teacherApi.gradeSubmission(courseId, assignmentId, submissionId, payload);
-      set((state) => ({
-        submissions: state.submissions.map((s) =>
-          s.id === submissionId
-            ? { ...s, status: 'graded', score: payload.score, feedback: payload.feedback }
-            : s
-        ),
-        error: null,
-      }));
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to grade submission' });
-    }
-  },
-}));
+    gradeSubmission: async (courseId, assignmentId, submissionId, payload) => {
+      try {
+        await axiosInstance.post(
+          `/api/teacher/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/grade`,
+          payload
+        );
+        set((state) => ({
+          submissions: state.submissions.map((s) =>
+            s.id === submissionId
+              ? { ...s, status: 'graded', score: payload.score, feedback: payload.feedback }
+              : s
+          ),
+          error: null,
+        }));
+        notifySuccess('Submission graded. The student will see their score.');
+      } catch (err: unknown) {
+        set({ error: 'Failed to grade submission' });
+        notifyError(err, 'Failed to save the grade. Please try again.');
+      }
+    },
+  }))
+);

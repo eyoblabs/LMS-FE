@@ -3,12 +3,16 @@
 import React, { useState, useEffect } from "react";
 import { Plus, AlertTriangle } from "lucide-react";
 import { TeacherModal } from "@/data/data";
-import { useTeacherCertificatesStore, useTeacherCoursesStore } from "@/stores/teacher";
-import { teacherApi } from "@/lib/api/teacherApi";
-import { Student } from "@/types/teacher";
+import {
+  useTeacherCertificatesStore,
+  useTeacherCoursesStore,
+  useTeacherStudentsStore,
+} from "@/stores/teacher";
+import { Certificate } from "@/types/teacher";
 import { GenerateCertificateModal } from "./certificates/GenerateCertificateModal";
 import { RevokeCertificateModal } from "./certificates/RevokeCertificateModal";
 import { CertificateRowItem } from "./certificates/CertificateRowItem";
+import { CertificatePreviewModal } from "./certificates/CertificatePreviewModal";
 
 interface TeacherCertificatesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -17,24 +21,25 @@ interface TeacherCertificatesViewProps {
 export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesViewProps) {
   const [generateOpen, setGenerateOpen] = useState(false);
   const [revokeOpenFor, setRevokeOpenFor] = useState<{ id: string; name: string } | null>(null);
+  const [previewCert, setPreviewCert] = useState<Certificate | null>(null);
 
   const {
     certificates,
+    isLoading,
     isGenerating,
     error,
+    fetchCertificates,
     generateCertificate,
     revokeCertificate,
   } = useTeacherCertificatesStore();
   const { courses, fetchCourses } = useTeacherCoursesStore();
-  const [students, setStudents] = useState<Student[]>([]);
+  const { students, fetchStudents } = useTeacherStudentsStore();
 
   useEffect(() => {
     fetchCourses();
-    teacherApi
-      .getStudents()
-      .then(setStudents)
-      .catch(() => setStudents([]));
-  }, [fetchCourses]);
+    fetchCertificates();
+    fetchStudents();
+  }, [fetchCourses, fetchCertificates, fetchStudents]);
 
   const handleGenerateSubmit = async (studentId: string, courseId: string) => {
     const created = await generateCertificate(studentId, courseId);
@@ -53,60 +58,65 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
 
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
-      {/* HEADER */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Certificates
+          <h1 className="text-xl sm:text-2xl font-bold font-bricolage text-[#FAF9F3]">
+            Certificates &amp; Credentials
           </h1>
-          <p className="text-xs text-[#77796E] mt-1">
-            Issue and manage completion certificates for your students.
+          <p className="text-xs sm:text-sm text-[#C5C4B8] mt-0.5">
+            Issue, verify, and revoke course completion certificates.
           </p>
         </div>
         <button
-          type="button"
-          className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] transition-colors cursor-pointer"
-          onClick={() => setGenerateOpen(true)}
+          onClick={() => (onOpenModal ? onOpenModal("create") : setGenerateOpen(true))}
+          className="px-4 py-2.5 bg-linear-to-r from-[#D9A441] to-[#8C6B22] text-[#1C1D17] font-bold text-xs rounded-xl hover:opacity-95 shadow-md shadow-[#D9A441]/20 transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
-          Generate Certificate
+          <Plus className="w-4 h-4" /> Issue Certificate
         </button>
-      </section>
+      </div>
 
+      {/* Error alert */}
       {error && (
-        <div className="flex items-center gap-2 bg-[#F8E3E3] border border-[#F0C8C0] text-[#A33A2C] rounded-xl px-4 py-3 text-xs font-bold">
-          <AlertTriangle className="w-4 h-4" />
-          {error}
+        <div className="flex items-center gap-2 p-3 bg-red-900/30 border border-red-500/30 rounded-xl text-red-300 text-xs">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* GENERATED LIST */}
-      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden shadow-xs">
-        <div className="px-4 sm:px-5 py-4 border-b border-[#F2F1EA]">
-          <h2 className="text-sm font-bold font-bricolage text-[#292907]">Recently issued</h2>
+      {/* Table Card */}
+      <div className="bg-[#1C1D17]/40 backdrop-blur-md rounded-2xl border border-white/5 overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-white/5 flex items-center justify-between">
+          <h2 className="text-sm font-bold font-bricolage text-[#FAF9F3]">
+            Issued Certificates ({certificates.length})
+          </h2>
         </div>
-        {certificates.length === 0 ? (
-          <div className="py-12 text-center text-xs text-[#77796E]">
-            No certificates generated in this session yet.
+
+        {isLoading ? (
+          <div className="p-8 text-center text-xs text-[#A1A397]">Loading certificates...</div>
+        ) : certificates.length === 0 ? (
+          <div className="p-8 text-center text-xs text-[#A1A397]">
+            No certificates issued yet. Click &quot;Issue Certificate&quot; to award a student.
           </div>
         ) : (
-          <div className="divide-y divide-[#EFEEE7]">
+          <div className="divide-y divide-white/5">
             {certificates.map((cert) => (
               <CertificateRowItem
                 key={cert.id}
                 cert={cert}
-                onOpenRevoke={setRevokeOpenFor}
+                onOpenPreview={(c: Certificate) => setPreviewCert(c)}
+                onOpenRevoke={(target: { id: string; name: string }) => setRevokeOpenFor(target)}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* MODALS */}
+      {/* Modals */}
       {generateOpen && (
         <GenerateCertificateModal
-          students={students}
           courses={courses}
+          students={students}
           isGenerating={isGenerating}
           onClose={() => setGenerateOpen(false)}
           onSubmit={handleGenerateSubmit}
@@ -118,6 +128,13 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
           cert={revokeOpenFor}
           onClose={() => setRevokeOpenFor(null)}
           onConfirm={handleRevokeConfirm}
+        />
+      )}
+
+      {previewCert && (
+        <CertificatePreviewModal
+          cert={previewCert}
+          onClose={() => setPreviewCert(null)}
         />
       )}
     </div>

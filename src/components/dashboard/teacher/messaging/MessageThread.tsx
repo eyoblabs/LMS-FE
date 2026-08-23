@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Send, ArrowLeft, Loader2, Play, Pause, Download, Check, CheckCheck } from "lucide-react";
-import { MessagingMessage } from "@/lib/api/teacherApi";
+import { MessagingMessage } from "@/types/teacher";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { FilePicker } from "./FilePicker";
 

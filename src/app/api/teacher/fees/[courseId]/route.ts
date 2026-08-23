@@ -10,9 +10,13 @@ interface BackendFeeSchedule {
   amount?: number;
   currency?: string;
   display_amount?: string;
+  displayAmount?: string;
   due_date?: string;
+  dueDate?: string;
   is_active?: boolean;
+  isActive?: boolean;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapFee = (f: BackendFeeSchedule) => ({
@@ -20,10 +24,10 @@ const mapFee = (f: BackendFeeSchedule) => ({
   course: f.course,
   amount: f.amount ?? 0,
   currency: f.currency || 'ETB',
-  displayAmount: f.display_amount || `${(Number(f.amount || 0) / 100).toFixed(2)} ${f.currency || 'ETB'}`,
-  dueDate: f.due_date,
-  isActive: !!f.is_active,
-  createdAt: f.created_at,
+  displayAmount: f.displayAmount || f.display_amount || `${(Number(f.amount || 0) / 100).toFixed(2)} ${f.currency || 'ETB'}`,
+  dueDate: f.dueDate ?? f.due_date,
+  isActive: !!(f.isActive ?? f.is_active),
+  createdAt: f.createdAt ?? f.created_at,
 });
 
 export const GET = async (req: NextRequest, { params }: { params: Promise<{ courseId: string }> }) => {

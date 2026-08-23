@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { X, Loader2, Trash2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
-import { TeacherQuiz, TeacherAttempt } from "@/lib/api/teacherApi";
+import { TeacherQuiz, TeacherAttempt } from "@/types/teacher";
 
 interface ManageQuizModalProps {
   quiz: TeacherQuiz;
@@ -11,7 +11,7 @@ interface ManageQuizModalProps {
   attemptsLoading: boolean;
   onClose: () => void;
   onSaveEdit: (payload: { title: string; timeLimit: string; passingScore: string; maxAttempts: string }) => Promise<void>;
-  onDelete: () => Promise<void>;
+  onDelete: () => void | Promise<void>;
   onFetchAttempts: () => Promise<void>;
   onTogglePublish: () => Promise<void>;
 }

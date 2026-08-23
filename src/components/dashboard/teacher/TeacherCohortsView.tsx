@@ -5,7 +5,7 @@ import { Plus, AlertTriangle } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherCohortsStore, useTeacherCoursesStore } from "@/stores/teacher";
 import { useAuthStore } from "@/stores/authStore";
-import { Cohort } from "@/lib/api/teacherApi";
+import { Cohort } from "@/types/teacher";
 import { CreateCohortModal } from "./cohorts/CreateCohortModal";
 import { CohortEnrollmentsModal } from "./cohorts/CohortEnrollmentsModal";
 import { CancelCohortModal } from "./cohorts/CancelCohortModal";

@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import { teacherApi, TeacherNotification, TeacherSettings } from '@/lib/api/teacherApi';
+import { devtools } from 'zustand/middleware';
+import axiosInstance from '@/lib/axios';
+import { notifyError, notifySuccess } from '@/lib/notify';
+import { TeacherNotification, TeacherSettings } from '@/types/teacher';
 
 interface TeacherSettingsState {
   settings: TeacherSettings | null;
@@ -15,77 +18,87 @@ interface TeacherSettingsState {
   markAllNotificationsRead: () => Promise<void>;
 }
 
-export const useTeacherSettingsStore = create<TeacherSettingsState>((set) => ({
-  settings: null,
-  notifications: [],
-  unreadCount: 0,
-  isLoading: false,
-  error: null,
+export const useTeacherSettingsStore = create<TeacherSettingsState>()(
+  devtools((set) => ({
+    settings: null,
+    notifications: [],
+    unreadCount: 0,
+    isLoading: false,
+    error: null,
 
-  fetchSettings: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const data = await teacherApi.getSettings();
-      set({ settings: data, isLoading: false });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch settings', isLoading: false });
-    }
-  },
+    fetchSettings: async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<TeacherSettings>('/api/teacher/settings');
+        set({ settings: res.data, isLoading: false });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch settings';
+        set({ error: message, isLoading: false });
+      }
+    },
 
-  updateSettings: async (newSettings) => {
-    try {
-      const updated = await teacherApi.updateSettings(newSettings);
-      set((state) => ({
-        settings: state.settings ? { ...state.settings, ...updated } : null,
-      }));
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to update settings' });
-    }
-  },
+    updateSettings: async (newSettings) => {
+      try {
+        const res = await axiosInstance.patch<TeacherSettings>('/api/teacher/settings', newSettings);
+        set((state) => ({
+          settings: state.settings ? { ...state.settings, ...res.data } : null,
+        }));
+        notifySuccess('Settings saved.');
+      } catch (err: unknown) {
+        set({ error: 'Failed to update settings' });
+        notifyError(err, 'Failed to save your settings. Please try again.');
+      }
+    },
 
-  fetchNotifications: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const data = await teacherApi.getNotifications();
-      set({ notifications: data, isLoading: false });
-      set({ unreadCount: data.filter((n) => !n.isRead).length });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch notifications', isLoading: false });
-    }
-  },
+    fetchNotifications: async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<TeacherNotification[]>('/api/teacher/notifications');
+        const data = Array.isArray(res.data) ? res.data : [];
+        set({
+          notifications: data,
+          unreadCount: data.filter((n) => !n.isRead).length,
+          isLoading: false,
+        });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch notifications';
+        set({ error: message, isLoading: false });
+      }
+    },
 
-  fetchUnreadCount: async () => {
-    try {
-      const data = await teacherApi.getUnreadNotificationCount();
-      set({ unreadCount: data.count ?? 0 });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch unread count' });
-    }
-  },
+    fetchUnreadCount: async () => {
+      try {
+        const res = await axiosInstance.get<{ count: number }>('/api/teacher/notifications/unread-count');
+        set({ unreadCount: res.data?.count ?? 0 });
+      } catch (err: unknown) {
+        console.error('Failed to fetch unread count:', err);
+      }
+    },
 
-  markNotificationRead: async (id) => {
-    try {
-      await teacherApi.markNotificationRead(id);
-      set((state) => ({
-        notifications: state.notifications.map((n) =>
-          n.id === id ? { ...n, isRead: true } : n
-        ),
-        unreadCount: Math.max(0, state.unreadCount - 1),
-      }));
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to mark notification as read' });
-    }
-  },
+    markNotificationRead: async (id) => {
+      try {
+        await axiosInstance.post(`/api/teacher/notifications/${id}/read`);
+        set((state) => ({
+          notifications: state.notifications.map((n) =>
+            n.id === id ? { ...n, isRead: true } : n
+          ),
+          unreadCount: Math.max(0, state.unreadCount - 1),
+        }));
+      } catch (err: unknown) {
+        console.error('Failed to mark notification read:', err);
+      }
+    },
 
-  markAllNotificationsRead: async () => {
-    try {
-      await teacherApi.markAllNotificationsRead();
-      set((state) => ({
-        notifications: state.notifications.map((n) => ({ ...n, isRead: true })),
-        unreadCount: 0,
-      }));
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to mark all notifications as read' });
-    }
-  },
-}));
+    markAllNotificationsRead: async () => {
+      try {
+        await axiosInstance.post('/api/teacher/notifications/mark-all-read');
+        set((state) => ({
+          notifications: state.notifications.map((n) => ({ ...n, isRead: true })),
+          unreadCount: 0,
+        }));
+      } catch (err: unknown) {
+        console.error('Failed to mark all notifications read:', err);
+      }
+    },
+  }))
+);

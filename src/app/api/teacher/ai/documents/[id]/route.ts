@@ -10,10 +10,13 @@ interface BackendDocument {
   author?: string;
   language?: string;
   is_active?: boolean;
+  isActive?: boolean;
   file?: string;
   status?: string;
   error_message?: string;
+  errorMessage?: string;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapDocument = (d: BackendDocument) => ({
@@ -21,11 +24,11 @@ const mapDocument = (d: BackendDocument) => ({
   title: d.title,
   author: d.author || '',
   language: d.language || 'Amharic',
-  isActive: !!d.is_active,
+  isActive: !!(d.isActive ?? d.is_active),
   file: d.file || null,
   status: d.status || 'pending',
-  errorMessage: d.error_message || '',
-  createdAt: d.created_at,
+  errorMessage: d.errorMessage || d.error_message || '',
+  createdAt: d.createdAt ?? d.created_at,
 });
 
 export const GET = async (

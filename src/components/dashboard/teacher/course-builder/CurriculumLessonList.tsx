@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Video, AudioLines, FileText, ChevronUp, ChevronDown, Trash2, Film, FileUp } from "lucide-react";
-import { TeacherLesson } from "@/lib/api/teacherApi";
+import { TeacherLesson } from "@/types/teacher";
 import { VideoPlayer } from "@/components/ui/video-player";
 
 interface CurriculumLessonListProps {

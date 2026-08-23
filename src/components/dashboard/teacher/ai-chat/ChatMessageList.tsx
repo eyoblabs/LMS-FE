@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Sparkles, AlertTriangle, RefreshCw, Volume2 } from "lucide-react";
-import { AiChatMessage } from "@/lib/api/teacherApi";
+import { AiChatMessage } from "@/types/teacher";
 
 interface ChatMessageListProps {
   messages: AiChatMessage[];

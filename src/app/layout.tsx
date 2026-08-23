@@ -56,7 +56,7 @@ export default function RootLayout({
           <GoogleProvider>
             <AuthProvider>
               {children}
-              <Toaster position="top-right" />
+              <Toaster position="top-right" richColors closeButton />
             </AuthProvider>
           </GoogleProvider>
         </ThemeProvider>

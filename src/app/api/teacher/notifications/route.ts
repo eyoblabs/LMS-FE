@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies, } from 'next/headers';
-import { TeacherNotification } from '@/lib/api/teacherApi';
+import { TeacherNotification } from '@/types/teacher';
 
 interface BackendNotification {
   id: string;

@@ -74,11 +74,12 @@ export default function PhoneLoginPage() {
         setLocalLoading(true);
         try {
             await verifyPhoneOtp(phone, data.otp);
+            await useAuthStore.getState().fetchCurrentUser();
             toast.success(isSignup ? "Account verified!" : "Welcome back!");
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: unknown) {
             const msg = extractErrorMessage(error, "Verification failed");
-            toast.error(msg);
+            toast.error(msg, { duration: 6000 });
         } finally {
             setLocalLoading(false);
         }
@@ -270,11 +271,12 @@ export default function PhoneLoginPage() {
 
                                         <button
                                             type="button"
+                                            disabled={isLoading}
                                             onClick={() => {
                                                 setOtpSent(false);
                                                 otpForm.reset();
                                             }}
-                                            className="font-manrope text-sm font-medium text-[#7a7a7a] hover:text-[#292907]"
+                                            className="font-manrope text-sm font-medium text-[#7a7a7a] hover:text-[#292907] disabled:opacity-50 disabled:pointer-events-none"
                                         >
                                             ← Change phone number
                                         </button>
@@ -288,7 +290,7 @@ export default function PhoneLoginPage() {
                                     </span>
                                     <Link
                                         href={isSignup ? "/login" : "/login"}
-                                        className="font-bricolage text-center text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline"
+                                        className={`font-bricolage text-center text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                                     >
                                         {isSignup ? "Sign in" : "Sign in with Email"}
                                     </Link>

@@ -1,6 +1,13 @@
 import { create } from 'zustand';
-import { LiveClass } from '@/types/teacher';
-import { teacherApi, LiveClassPayload, TeacherJoinToken } from '@/lib/api/teacherApi';
+import { devtools } from 'zustand/middleware';
+import axiosInstance from '@/lib/axios';
+import { notifyError, notifySuccess } from '@/lib/notify';
+import {
+  LiveClass,
+  LiveClassPayload,
+  TeacherJoinToken,
+  PaginatedResponse,
+} from '@/types/teacher';
 
 interface TeacherLiveClassesState {
   liveClasses: LiveClass[];
@@ -14,50 +21,63 @@ interface TeacherLiveClassesState {
   clearJoinToken: () => void;
 }
 
-export const useTeacherLiveClassesStore = create<TeacherLiveClassesState>((set) => ({
-  liveClasses: [],
-  joinToken: null,
-  isLoading: false,
-  isJoining: false,
-  error: null,
+export const useTeacherLiveClassesStore = create<TeacherLiveClassesState>()(
+  devtools((set) => ({
+    liveClasses: [],
+    joinToken: null,
+    isLoading: false,
+    isJoining: false,
+    error: null,
 
-  fetchLiveClasses: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const data = await teacherApi.getLiveClasses();
-      set({ liveClasses: data.results || [], isLoading: false });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch live classes', isLoading: false });
-    }
-  },
+    fetchLiveClasses: async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<PaginatedResponse<LiveClass>>('/api/teacher/live-classes');
+        // Defensive: drop duplicate session ids before they reach the UI.
+        const results = res.data?.results || [];
+        const uniqueResults = Array.from(new Map(results.map((s) => [s.id, s])).values());
+        set({ liveClasses: uniqueResults, isLoading: false });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch live classes';
+        set({ error: message, isLoading: false });
+      }
+    },
 
-  createLiveClass: async (payload) => {
-    try {
-      const created = await teacherApi.createLiveClass(payload);
-      set((state) => ({
-        liveClasses: created ? [created, ...state.liveClasses] : state.liveClasses,
-        error: null,
-      }));
-      return created;
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to create live class' });
-      return null;
-    }
-  },
+    createLiveClass: async (payload) => {
+      try {
+        const res = await axiosInstance.post<LiveClass>('/api/teacher/live-classes', payload);
+        const created = res.data;
+        set((state) => ({
+          liveClasses: created
+            ? [created, ...state.liveClasses.filter((c) => c.id !== created.id)]
+            : state.liveClasses,
+          error: null,
+        }));
+        notifySuccess('Live class scheduled.');
+        return created;
+      } catch (err: unknown) {
+        set({ error: 'Failed to create live class' });
+        notifyError(err, 'Failed to schedule the live class. Please try again.');
+        return null;
+      }
+    },
 
-  fetchJoinToken: async (sessionId) => {
-    set({ isJoining: true, error: null });
-    try {
-      const token = await teacherApi.getLiveClassJoinToken(sessionId);
-      set({ joinToken: token, isJoining: false });
-      return token;
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to get join token', isJoining: false });
-      return null;
-    }
-  },
+    fetchJoinToken: async (sessionId) => {
+      set({ isJoining: true, error: null });
+      try {
+        const res = await axiosInstance.get<TeacherJoinToken>(`/api/teacher/live-classes/${sessionId}/token`);
+        const token = res.data;
+        set({ joinToken: token, isJoining: false });
+        return token;
+      } catch (err: unknown) {
+        set({ error: 'Failed to get join token', isJoining: false });
+        notifyError(err, "Couldn't join the class right now. Please try again.");
+        return null;
+      }
+    },
 
-  clearJoinToken: () => {
-    set({ joinToken: null });
-  },
-}));
+    clearJoinToken: () => {
+      set({ joinToken: null });
+    },
+  }))
+);

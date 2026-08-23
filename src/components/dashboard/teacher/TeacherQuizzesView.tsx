@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherQuizzesStore, useTeacherCoursesStore } from "@/stores/teacher";
-import { TeacherQuiz } from "@/lib/api/teacherApi";
+import { TeacherQuiz } from "@/types/teacher";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { QuizCard } from "./quizzes/types";
 import { QuizCardItem } from "./quizzes/QuizCardItem";
 import { QuizBuilderModal } from "./quizzes/QuizBuilderModal";
@@ -49,6 +50,8 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [manageQuiz, setManageQuiz] = useState<TeacherQuiz | null>(null);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [isDeletePending, setIsDeletePending] = useState(false);
 
   useEffect(() => {
     fetchQuizzes();
@@ -111,12 +114,18 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
     setManageQuiz(null);
   };
 
-  const handleDeleteQuiz = async () => {
+  const handleDeleteQuiz = () => {
     if (!manageQuiz) return;
-    if (confirm(`Delete quiz "${manageQuiz.title}"?`)) {
-      await deleteQuiz(manageQuiz.courseId, manageQuiz.id);
-      setManageQuiz(null);
-    }
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const confirmDeleteQuiz = async () => {
+    if (!manageQuiz) return;
+    setIsDeletePending(true);
+    await deleteQuiz(manageQuiz.courseId, manageQuiz.id);
+    setIsDeletePending(false);
+    setIsDeleteConfirmOpen(false);
+    setManageQuiz(null);
   };
 
   const handleTogglePublish = async () => {
@@ -181,10 +190,30 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
           onClose={() => setManageQuiz(null)}
           onSaveEdit={handleSaveQuizEdit}
           onDelete={handleDeleteQuiz}
-          onFetchAttempts={() => fetchAttempts(manageQuiz.courseId, manageQuiz.id)}
+          onFetchAttempts={() => {
+            // The quizzes list derives courseId by title-matching, which can
+            // come back empty — fall back to resolving it from the courses list.
+            const title = (manageQuiz.courseTitle || "").trim().toLowerCase();
+            const courseId =
+              manageQuiz.courseId ||
+              courses.find((c) => c.title.trim().toLowerCase() === title)?.id ||
+              "";
+            return fetchAttempts(courseId, manageQuiz.id);
+          }}
           onTogglePublish={handleTogglePublish}
         />
       )}
+
+      <ConfirmDialog
+        open={isDeleteConfirmOpen && !!manageQuiz}
+        title="Delete this quiz?"
+        highlightText={manageQuiz?.title}
+        message="Students will lose access to it, along with all questions and attempt records. This action can't be undone."
+        confirmLabel="Delete quiz"
+        isPending={isDeletePending}
+        onConfirm={confirmDeleteQuiz}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
+      />
     </div>
   );
 }

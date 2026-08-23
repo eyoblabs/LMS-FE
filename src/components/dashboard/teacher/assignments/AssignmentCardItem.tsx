@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { TeacherAssignment } from "@/lib/api/teacherApi";
+import { TeacherAssignment } from "@/types/teacher";
 
 export interface AssignmentCardData {
   id: string;

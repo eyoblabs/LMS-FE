@@ -2,7 +2,7 @@
 
 import React from "react";
 import { CalendarRange, Users } from "lucide-react";
-import { Cohort } from "@/lib/api/teacherApi";
+import { Cohort } from "@/types/teacher";
 
 interface CohortCardItemProps {
   cohort: Cohort;

@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 interface BackendUserRef {
   id: string;
   first_name?: string;
+  firstName?: string;
   lastName?: string;
   last_name?: string;
   name?: string;
@@ -16,16 +17,19 @@ interface BackendCounselingMessage {
   id: string;
   student?: BackendUserRef;
   spiritual_father?: BackendUserRef;
+  spiritualFather?: BackendUserRef;
   content?: string;
   is_read?: boolean;
+  isRead?: boolean;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapUser = (u?: BackendUserRef) =>
   u
     ? {
         id: u.id,
-        name: [u.first_name, u.lastName || u.last_name].filter(Boolean).join(' ') || u.name || u.email || 'User',
+        name: [u.firstName || u.first_name, u.lastName || u.last_name].filter(Boolean).join(' ') || u.name || u.email || 'User',
         email: u.email,
       }
     : null;
@@ -33,10 +37,10 @@ const mapUser = (u?: BackendUserRef) =>
 const mapMessage = (m: BackendCounselingMessage) => ({
   id: m.id,
   student: mapUser(m.student),
-  spiritualFather: mapUser(m.spiritual_father),
+  spiritualFather: mapUser(m.spiritualFather ?? m.spiritual_father),
   content: m.content || '',
-  isRead: !!m.is_read,
-  createdAt: m.created_at,
+  isRead: !!(m.isRead ?? m.is_read),
+  createdAt: m.createdAt ?? m.created_at,
 });
 
 export const GET = async (req: NextRequest) => {

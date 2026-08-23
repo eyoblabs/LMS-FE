@@ -2,34 +2,40 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
-import { TeacherSubmission } from '@/lib/api/teacherApi';
+import { TeacherSubmission } from '@/types/teacher';
 
 interface BackendSubmission {
   id: string;
   student: string;
   student_name?: string;
+  studentName?: string;
   text_body?: string | null;
+  textBody?: string | null;
   file_key?: string | null;
+  fileKey?: string | null;
   file_name?: string | null;
+  fileName?: string | null;
   status?: string;
   score?: number | null;
   feedback?: string | null;
   submitted_at?: string | null;
+  submittedAt?: string | null;
   is_late?: boolean;
+  isLate?: boolean;
 }
 
 const mapSubmission = (s: BackendSubmission): TeacherSubmission => ({
   id: s.id,
   student: s.student,
-  studentName: s.student_name || 'Student',
-  textBody: s.text_body || undefined,
-  fileKey: s.file_key || undefined,
-  fileName: s.file_name || undefined,
+  studentName: s.studentName || s.student_name || 'Student',
+  textBody: (s.textBody ?? s.text_body) || undefined,
+  fileKey: (s.fileKey ?? s.file_key) || undefined,
+  fileName: (s.fileName ?? s.file_name) || undefined,
   status: s.status || 'submitted',
   score: s.score ?? undefined,
   feedback: s.feedback || undefined,
-  submittedAt: s.submitted_at || undefined,
-  isLate: s.is_late,
+  submittedAt: (s.submittedAt ?? s.submitted_at) || undefined,
+  isLate: !!(s.isLate ?? s.is_late),
 });
 
 export const GET = async (req: NextRequest, ctx: { params: Promise<{ courseId: string; assignmentId: string }> }) => {

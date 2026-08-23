@@ -4,31 +4,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import axiosInstance from '@/lib/axios'
 import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils'
-import type { User } from '@/types/types'
-
-/** Shape of the user payload returned by the backend / profile proxy. */
-interface ApiUserPayload {
-  id?: string
-  user_id?: string
-  first_name?: string
-  last_name?: string
-  lastName?: string
-  name?: string
-  email?: string
-  role?: string
-  user_role?: string
-  user_type?: string
-  is_email_verified?: boolean
-  isEmailVerified?: boolean
-  is_onboarding_complete?: boolean
-  isOnboardingComplete?: boolean
-  interests?: string[]
-  learning_goals?: string[]
-  learningGoals?: string[]
-  daily_target?: number
-  dailyTarget?: number
-  user?: ApiUserPayload
-}
+import type { User, ApiUserPayload, OtpStatus } from '@/stores/types'
 
 const normalizeUser = (payload: unknown): User => {
   const profile = (payload as ApiUserPayload | undefined)?.user ?? (payload as ApiUserPayload | undefined)

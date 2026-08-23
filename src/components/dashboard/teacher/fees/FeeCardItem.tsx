@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Wallet, Pencil, Trash2 } from "lucide-react";
-import { FeeSchedule } from "@/lib/api/teacherApi";
+import { FeeSchedule } from "@/types/teacher";
 
 interface FeeCardItemProps {
   fee: FeeSchedule;

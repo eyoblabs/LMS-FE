@@ -9,21 +9,26 @@ interface BackendLesson {
   title: string;
   order: number;
   video_url?: string;
+  videoUrl?: string;
   audio_url?: string;
+  audioUrl?: string;
   pdf_url?: string;
+  pdfUrl?: string;
   duration_seconds?: number;
+  durationSeconds?: number;
   is_preview?: boolean;
+  isPreview?: boolean;
 }
 
 const mapLesson = (l: BackendLesson) => ({
   id: l.id,
   title: l.title,
   order: l.order,
-  videoUrl: l.video_url,
-  audioUrl: l.audio_url,
-  pdfUrl: l.pdf_url,
-  durationSeconds: l.duration_seconds,
-  isPreview: l.is_preview,
+  videoUrl: l.videoUrl ?? l.video_url,
+  audioUrl: l.audioUrl ?? l.audio_url,
+  pdfUrl: l.pdfUrl ?? l.pdf_url,
+  durationSeconds: l.durationSeconds ?? l.duration_seconds,
+  isPreview: l.isPreview ?? l.is_preview,
 });
 
 export const POST = async (req: NextRequest, ctx: { params: Promise<{ courseId: string }> }) => {

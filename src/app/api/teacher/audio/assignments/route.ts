@@ -7,22 +7,26 @@ interface BackendAudioAssignment {
   id: string;
   lesson?: string;
   lesson_title?: string;
+  lessonTitle?: string;
   title?: string;
   instructions?: string;
   max_duration_seconds?: number;
+  maxDurationSeconds?: number;
   due_date?: string;
+  dueDate?: string;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapAssignment = (a: BackendAudioAssignment) => ({
   id: a.id,
   lesson: a.lesson,
-  lessonTitle: a.lesson_title,
+  lessonTitle: a.lessonTitle ?? a.lesson_title,
   title: a.title || 'Untitled Assignment',
   instructions: a.instructions || '',
-  maxDurationSeconds: a.max_duration_seconds,
-  dueDate: a.due_date,
-  createdAt: a.created_at,
+  maxDurationSeconds: a.maxDurationSeconds ?? a.max_duration_seconds,
+  dueDate: a.dueDate ?? a.due_date,
+  createdAt: a.createdAt ?? a.created_at,
 });
 
 export const GET = async (req: NextRequest) => {

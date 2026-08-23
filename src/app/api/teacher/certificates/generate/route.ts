@@ -34,7 +34,23 @@ export const POST = async (req: NextRequest) => {
       );
     }
 
-    return NextResponse.json(res.data);
+    const data = res.data;
+    const mapped = {
+      id: data.id,
+      student: data.student,
+      studentName: data.studentName || 'Student',
+      course: data.course,
+      courseTitle: data.courseTitle || 'Course',
+      certificateNumber: data.certificateNumber,
+      status: data.status || 'active',
+      issuedAt: data.issuedAt || new Date().toISOString(),
+      qrCodeUrl: data.qrCodeUrl ?? null,
+      pdfUrl: data.pdfUrl ?? null,
+      isRevoked: !!data.isRevoked,
+      revokedReason: data.revokedReason,
+    };
+
+    return NextResponse.json(mapped, { status: 201 });
   } catch (error: unknown) {
     console.error('Teacher Generate Certificate API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

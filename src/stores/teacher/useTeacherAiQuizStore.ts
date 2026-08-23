@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import { teacherApi, AiQuizResult } from '@/lib/api/teacherApi';
+import { devtools } from 'zustand/middleware';
+import axiosInstance from '@/lib/axios';
+import { notifyError, notifySuccess } from '@/lib/notify';
+import { AiQuizResult } from '@/types/teacher';
 
 interface TeacherAiQuizState {
   result: AiQuizResult | null;
@@ -9,22 +12,30 @@ interface TeacherAiQuizState {
   clearError: () => void;
 }
 
-export const useTeacherAiQuizStore = create<TeacherAiQuizState>((set) => ({
-  result: null,
-  isGenerating: false,
-  error: null,
+export const useTeacherAiQuizStore = create<TeacherAiQuizState>()(
+  devtools((set) => ({
+    result: null,
+    isGenerating: false,
+    error: null,
 
-  generateQuiz: async (lessonId, topic) => {
-    set({ isGenerating: true, error: null });
-    try {
-      const result = await teacherApi.generateAiQuiz(lessonId, topic);
-      set({ result, isGenerating: false });
-      return result;
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to generate quiz', isGenerating: false });
-      return null;
-    }
-  },
+    generateQuiz: async (lessonId, topic) => {
+      set({ isGenerating: true, error: null });
+      try {
+        const res = await axiosInstance.post<AiQuizResult>('/api/teacher/ai/quiz/generate', {
+          lesson_id: lessonId,
+          topic,
+        });
+        const result = res.data;
+        set({ result, isGenerating: false });
+        notifySuccess('Quiz drafted by AI. Review it before publishing.');
+        return result;
+      } catch (err: unknown) {
+        set({ error: 'Failed to generate quiz', isGenerating: false });
+        notifyError(err, "The AI couldn't generate a quiz. Please try again.");
+        return null;
+      }
+    },
 
-  clearError: () => set({ error: null }),
-}));
+    clearError: () => set({ error: null }),
+  }))
+);

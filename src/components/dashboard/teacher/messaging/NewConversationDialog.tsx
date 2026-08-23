@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Search, Loader2, MessageSquarePlus } from "lucide-react";
-import { MessagingContact } from "@/lib/api/teacherApi";
+import { MessagingContact } from "@/types/teacher";
 import { useTeacherMessagingStore } from "@/stores/teacher";
 
 interface NewConversationDialogProps {

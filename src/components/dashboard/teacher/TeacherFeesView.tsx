@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { Plus, AlertTriangle } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherFeesStore, useTeacherCoursesStore } from "@/stores/teacher";
-import { FeeSchedule } from "@/lib/api/teacherApi";
+import { FeeSchedule } from "@/types/teacher";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FeeScheduleModal, FeeFormState } from "./fees/FeeScheduleModal";
 import { FeeCardItem } from "./fees/FeeCardItem";
 
@@ -19,6 +20,8 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<FeeFormState>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [feeToDelete, setFeeToDelete] = useState<FeeSchedule | null>(null);
+  const [isDeletePending, setIsDeletePending] = useState(false);
 
   const { feesByCourse, isLoading, error, fetchFees, createFee, updateFee, deleteFee } = useTeacherFeesStore();
   const { courses, fetchCourses } = useTeacherCoursesStore();
@@ -75,9 +78,16 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
     }
   };
 
-  const handleDelete = async (fee: FeeSchedule) => {
-    if (!courseId) return;
-    const ok = await deleteFee(courseId, fee.id);
+  const handleDelete = (fee: FeeSchedule) => {
+    setFeeToDelete(fee);
+  };
+
+  const confirmDelete = async () => {
+    if (!courseId || !feeToDelete) return;
+    setIsDeletePending(true);
+    const ok = await deleteFee(courseId, feeToDelete.id);
+    setIsDeletePending(false);
+    setFeeToDelete(null);
     if (ok) fetchFees(courseId);
   };
 
@@ -156,6 +166,17 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
           onSave={handleSave}
         />
       )}
+
+      <ConfirmDialog
+        open={!!feeToDelete}
+        title="Remove this fee schedule?"
+        highlightText={feeToDelete ? `ETB ${feeToDelete.amount}` : undefined}
+        message="Students will no longer be charged this fee. This action can't be undone."
+        confirmLabel="Remove fee"
+        isPending={isDeletePending}
+        onConfirm={confirmDelete}
+        onCancel={() => setFeeToDelete(null)}
+      />
     </div>
   );
 }

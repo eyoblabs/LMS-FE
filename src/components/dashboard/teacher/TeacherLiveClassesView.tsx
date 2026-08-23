@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherLiveClassesStore, useTeacherCoursesStore } from "@/stores/teacher";
-import { TeacherJoinToken } from "@/lib/api/teacherApi";
+import { TeacherJoinToken } from "@/types/teacher";
 import { LiveClass } from "@/types/teacher";
 import { ScheduleLiveClassModal } from "./live-classes/ScheduleLiveClassModal";
 import { JoinInfoModal } from "./live-classes/JoinInfoModal";

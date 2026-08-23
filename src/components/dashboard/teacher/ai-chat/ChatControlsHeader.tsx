@@ -2,7 +2,7 @@
 
 import React from "react";
 import { RefreshCw, Trash2, X } from "lucide-react";
-import { AiAgentType, AiConversation } from "@/lib/api/teacherApi";
+import { AiAgentType, AiConversation } from "@/types/teacher";
 
 interface ChatControlsHeaderProps {
   agentType: AiAgentType;

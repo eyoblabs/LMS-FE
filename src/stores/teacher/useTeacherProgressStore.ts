@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import { teacherApi, ProgressInsight } from '@/lib/api/teacherApi';
+import { devtools } from 'zustand/middleware';
+import axiosInstance from '@/lib/axios';
+import { notifyError, notifySuccess } from '@/lib/notify';
+import { ProgressInsight } from '@/types/teacher';
 
 interface TeacherProgressState {
   insights: ProgressInsight[];
@@ -10,31 +13,39 @@ interface TeacherProgressState {
   refreshInsights: (courseId: string, studentId?: string) => Promise<boolean>;
 }
 
-export const useTeacherProgressStore = create<TeacherProgressState>((set) => ({
-  insights: [],
-  isLoading: false,
-  isRefreshing: false,
-  error: null,
+export const useTeacherProgressStore = create<TeacherProgressState>()(
+  devtools((set) => ({
+    insights: [],
+    isLoading: false,
+    isRefreshing: false,
+    error: null,
 
-  fetchInsights: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const insights = await teacherApi.getProgressInsights();
-      set({ insights, isLoading: false });
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to fetch progress insights', isLoading: false });
-    }
-  },
+    fetchInsights: async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<ProgressInsight[]>('/api/teacher/progress/insights');
+        set({ insights: Array.isArray(res.data) ? res.data : [], isLoading: false });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch progress insights';
+        set({ error: message, isLoading: false });
+      }
+    },
 
-  refreshInsights: async (courseId, studentId) => {
-    set({ isRefreshing: true, error: null });
-    try {
-      const insights = await teacherApi.refreshProgressInsights(courseId, studentId);
-      set({ insights, isRefreshing: false });
-      return true;
-    } catch (err: any) {
-      set({ error: err.message || 'Failed to refresh progress insights', isRefreshing: false });
-      return false;
-    }
-  },
-}));
+    refreshInsights: async (courseId, studentId) => {
+      set({ isRefreshing: true, error: null });
+      try {
+        const res = await axiosInstance.post<ProgressInsight[]>('/api/teacher/progress/insights/refresh', {
+          course_id: courseId,
+          student_id: studentId,
+        });
+        set({ insights: Array.isArray(res.data) ? res.data : [], isRefreshing: false });
+        notifySuccess('Insights refreshed.');
+        return true;
+      } catch (err: unknown) {
+        set({ error: 'Failed to refresh progress insights', isRefreshing: false });
+        notifyError(err, 'Failed to refresh insights. Please try again.');
+        return false;
+      }
+    },
+  }))
+);

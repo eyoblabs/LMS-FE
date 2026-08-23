@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { Plus, AlertTriangle } from "lucide-react";
 import { useTeacherCoursesStore } from "@/stores/teacher";
-import { teacherApi } from "@/lib/api/teacherApi";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CourseBuilderHeader } from "./course-builder/CourseBuilderHeader";
 import { CourseBuilderWorkflowStepper } from "./course-builder/CourseBuilderWorkflowStepper";
 import { CourseBuilderHorizontalTabs, BuilderTabKey } from "./course-builder/CourseBuilderHorizontalTabs";
@@ -27,6 +27,8 @@ export function TeacherCourseBuilder({
   const [lessonDrawer, setLessonDrawer] = useState(false);
   const [saving, setSaving] = useState(false);
   const [courseError, setCourseError] = useState<string | null>(null);
+  const [lessonToDelete, setLessonToDelete] = useState<string | null>(null);
+  const [isDeletePending, setIsDeletePending] = useState(false);
 
   const {
     courseDetail,
@@ -37,6 +39,7 @@ export function TeacherCourseBuilder({
     createLesson,
     deleteLesson,
     reorderLessons,
+    uploadLessonContent,
     resetDetail,
   } = useTeacherCoursesStore();
 
@@ -49,39 +52,55 @@ export function TeacherCourseBuilder({
     seoTitle: "Qene Composition Course | Gubae LMS",
     seoKeywords: "qene, orthodox poetry, ge'ez",
   });
+  const [syncedCourseId, setSyncedCourseId] = useState<string | null>(null);
 
   useEffect(() => {
     if (courseId) fetchCourseDetail(courseId);
     return () => resetDetail();
   }, [courseId, fetchCourseDetail, resetDetail]);
 
-  useEffect(() => {
-    if (courseDetail) {
-      setForm((prev) => ({
-        ...prev,
-        title: courseDetail.title || prev.title,
-        titleAmharic: courseDetail.titleAmharic || prev.titleAmharic,
-      }));
-    }
-  }, [courseDetail]);
+  if (courseDetail && courseDetail.id !== syncedCourseId) {
+    setSyncedCourseId(courseDetail.id);
+    setForm((prev) => ({
+      ...prev,
+      title: courseDetail.title || prev.title,
+      titleAmharic: courseDetail.titleAmharic || prev.titleAmharic,
+    }));
+  }
 
   const handleSaveCourse = async () => {
     if (!form.title.trim()) {
       setCourseError("Course title is required");
       return;
     }
-    setCourseError(null);
     setSaving(true);
-    const payload = { title: form.title.trim(), title_amharic: form.titleAmharic.trim() };
-    if (courseId) await updateCourse(courseId, payload);
-    else await createCourse(payload);
-    setSaving(false);
+    setCourseError(null);
+    try {
+      if (courseId) {
+        await updateCourse(courseId, {
+          title: form.title,
+          title_amharic: form.titleAmharic,
+        });
+      } else {
+        await createCourse({
+          title: form.title,
+          title_amharic: form.titleAmharic,
+        });
+      }
+    } catch {
+      setCourseError("Failed to save course. Please verify required fields.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleAddLessonSubmit = async (lessonTitle: string, _type: string, duration: string) => {
-    if (!courseId) return;
+  const handleAddLessonSubmit = async (title: string, _type: string, duration: string) => {
+    if (!courseId) {
+      toast.error("Please save course details first before adding curriculum lessons.");
+      return;
+    }
     await createLesson(courseId, {
-      title: lessonTitle,
+      title,
       order: lessons.length + 1,
       duration_seconds: (Number(duration) || 15) * 60,
     });
@@ -96,24 +115,23 @@ export function TeacherCourseBuilder({
     await reorderLessons(courseId, reordered.map((l) => l.id));
   };
 
-  const handleDeleteLesson = async (lessonId: string) => {
+  const handleDeleteLesson = (lessonId: string) => {
     if (!courseId) return;
-    if (confirm("Delete this lesson?")) await deleteLesson(courseId, lessonId);
+    setLessonToDelete(lessonId);
   };
 
-  const handleUploadFile = async (lessonId: string, file: File, type: "video" | "audio" | "pdf") => {
+  const confirmDeleteLesson = async () => {
+    if (!courseId || !lessonToDelete) return;
+    setIsDeletePending(true);
+    await deleteLesson(courseId, lessonToDelete);
+    setIsDeletePending(false);
+    setLessonToDelete(null);
+  };
+
+  const handleUploadFile = async (lessonId: string, file: File) => {
     if (!courseId) return;
-    const toastId = toast.loading(`Uploading ${file.name}...`);
-    try {
-      await teacherApi.uploadLessonContent(courseId, lessonId, file, (percent) => {
-        toast.loading(`Uploading ${file.name}... ${percent}%`, { id: toastId });
-      });
-      toast.success("Upload complete! Transcoding will start shortly.", { id: toastId });
-      fetchCourseDetail(courseId);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Upload failed";
-      toast.error(msg, { id: toastId });
-    }
+    await uploadLessonContent(courseId, lessonId, file);
+    fetchCourseDetail(courseId);
   };
 
   const updateField = (key: keyof typeof form, val: string) =>
@@ -192,6 +210,17 @@ export function TeacherCourseBuilder({
           onSubmit={handleAddLessonSubmit}
         />
       )}
+
+      <ConfirmDialog
+        open={!!lessonToDelete}
+        title="Delete this lesson?"
+        highlightText={lessons.find((l) => l.id === lessonToDelete)?.title}
+        message="The lesson and its uploaded content will be permanently removed. This action can't be undone."
+        confirmLabel="Delete lesson"
+        isPending={isDeletePending}
+        onConfirm={confirmDeleteLesson}
+        onCancel={() => setLessonToDelete(null)}
+      />
     </div>
   );
 }

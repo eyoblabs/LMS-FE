@@ -7,33 +7,42 @@ import { firstFieldError } from '@/lib/proxy-errors';
 interface BackendModerationItem {
   id: string;
   content_type?: number;
+  contentType?: number;
   content_type_name?: string;
+  contentTypeName?: string;
   object_id?: string;
+  objectId?: string;
   status?: string;
   requester?: string;
   requester_name?: string;
+  requesterName?: string;
   reviewer?: string;
   reviewer_name?: string;
+  reviewerName?: string;
   digital_signature?: string;
+  digitalSignature?: string;
   review_notes?: string;
+  reviewNotes?: string;
   reviewed_at?: string;
+  reviewedAt?: string;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapItem = (i: BackendModerationItem) => ({
   id: i.id,
-  contentType: i.content_type,
-  contentTypeName: i.content_type_name || 'content',
-  objectId: i.object_id,
+  contentType: i.contentType ?? i.content_type,
+  contentTypeName: i.contentTypeName || i.content_type_name || 'content',
+  objectId: i.objectId ?? i.object_id,
   status: i.status || 'pending',
   requester: i.requester,
-  requesterName: i.requester_name || 'User',
+  requesterName: i.requesterName || i.requester_name || 'User',
   reviewer: i.reviewer,
-  reviewerName: i.reviewer_name,
-  digitalSignature: i.digital_signature,
-  reviewNotes: i.review_notes || '',
-  reviewedAt: i.reviewed_at,
-  createdAt: i.created_at,
+  reviewerName: i.reviewerName ?? i.reviewer_name,
+  digitalSignature: i.digitalSignature ?? i.digital_signature,
+  reviewNotes: i.reviewNotes || i.review_notes || '',
+  reviewedAt: i.reviewedAt ?? i.reviewed_at,
+  createdAt: i.createdAt ?? i.created_at,
 });
 
 export const GET = async (req: NextRequest) => {

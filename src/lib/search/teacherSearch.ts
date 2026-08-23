@@ -1,6 +1,6 @@
 import { type IFuseOptions } from "fuse.js";
 import { Course, LiveClass, Student } from "@/types/teacher";
-import { TeacherAssignment, TeacherQuiz } from "@/lib/api/teacherApi";
+import { TeacherAssignment, TeacherQuiz } from "@/types/teacher";
 
 export type SearchKind = "course" | "student" | "assignment" | "quiz" | "live-class";
 

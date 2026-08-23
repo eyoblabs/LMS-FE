@@ -9,21 +9,24 @@ interface BackendAudioFeedback {
   submission?: string;
   teacher?: string;
   teacher_name?: string;
+  teacherName?: string;
   feedback_audio_file?: string;
+  feedbackAudioFile?: string;
   grade?: number;
   notes?: string;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapFeedback = (f: BackendAudioFeedback) => ({
   id: f.id,
   submission: f.submission,
   teacher: f.teacher,
-  teacherName: f.teacher_name,
-  feedbackAudioFile: f.feedback_audio_file,
+  teacherName: f.teacherName ?? f.teacher_name,
+  feedbackAudioFile: f.feedbackAudioFile ?? f.feedback_audio_file,
   grade: f.grade,
   notes: f.notes || '',
-  createdAt: f.created_at,
+  createdAt: f.createdAt ?? f.created_at,
 });
 
 export const GET = async (req: NextRequest) => {

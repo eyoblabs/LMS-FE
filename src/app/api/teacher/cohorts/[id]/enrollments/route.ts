@@ -31,14 +31,14 @@ export const GET = async (req: NextRequest, { params }: { params: Promise<{ id: 
 
     const items = res.data?.data || res.data?.results || res.data || [];
     return NextResponse.json(
-      (Array.isArray(items) ? items : []).map((e: { id: string; cohort?: string; cohort_name?: string; student?: string; student_email?: string; enrolled_at?: string; is_active?: boolean }) => ({
+      (Array.isArray(items) ? items : []).map((e: { id: string; cohort?: string; cohort_name?: string; cohortName?: string; student?: string; student_email?: string; studentEmail?: string; enrolled_at?: string; enrolledAt?: string; is_active?: boolean; isActive?: boolean }) => ({
         id: e.id,
         cohort: e.cohort || id,
-        cohortName: e.cohort_name,
+        cohortName: e.cohortName ?? e.cohort_name,
         student: e.student || '',
-        studentEmail: e.student_email,
-        enrolledAt: e.enrolled_at,
-        isActive: !!e.is_active,
+        studentEmail: e.studentEmail ?? e.student_email,
+        enrolledAt: e.enrolledAt ?? e.enrolled_at,
+        isActive: !!(e.isActive ?? e.is_active),
       }))
     );
   } catch (error: unknown) {

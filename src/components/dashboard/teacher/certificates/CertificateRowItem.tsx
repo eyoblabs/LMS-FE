@@ -1,26 +1,34 @@
 "use client";
 
 import React from "react";
-import { Award, ExternalLink } from "lucide-react";
-import { Certificate } from "@/lib/api/teacherApi";
+import { Award, ExternalLink, Eye } from "lucide-react";
+import { Certificate } from "@/types/teacher";
 
 interface CertificateRowItemProps {
   cert: Certificate;
+  onOpenPreview: (cert: Certificate) => void;
   onOpenRevoke: (cert: { id: string; name: string }) => void;
 }
 
-export function CertificateRowItem({ cert, onOpenRevoke }: CertificateRowItemProps) {
+export function CertificateRowItem({
+  cert,
+  onOpenPreview,
+  onOpenRevoke,
+}: CertificateRowItemProps) {
   return (
     <div className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#FAFBF5] transition-colors">
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] flex items-center justify-center shrink-0">
-          <Award className="w-5 h-5 text-[#30402C]" />
+      <div
+        className="flex items-center gap-3 cursor-pointer group flex-1 min-w-0"
+        onClick={() => onOpenPreview(cert)}
+      >
+        <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] group-hover:border-[#D9A441] flex items-center justify-center shrink-0 transition-colors">
+          <Award className="w-5 h-5 text-[#30402C] group-hover:text-[#D9A441] transition-colors" />
         </div>
-        <div>
-          <b className="text-xs text-[#292907] block">
+        <div className="min-w-0">
+          <b className="text-xs text-[#292907] block truncate group-hover:text-[#30402C] transition-colors">
             {cert.studentName || "Student"} — {cert.courseTitle || "Course"}
           </b>
-          <span className="text-[10px] text-[#A1A397]">
+          <span className="text-[10px] text-[#A1A397] block truncate">
             Issued {cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString() : "Recently"} · Code:{" "}
             {cert.certificateNumber || cert.id}
           </span>
@@ -28,6 +36,15 @@ export function CertificateRowItem({ cert, onOpenRevoke }: CertificateRowItemPro
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => onOpenPreview(cert)}
+          className="px-3 py-1.5 bg-[#FAF9F3] border border-[#D9A441]/50 text-[#5A1807] font-bold text-xs rounded-md hover:bg-[#F6E9C6] transition-colors flex items-center gap-1 cursor-pointer"
+        >
+          <Eye className="w-3.5 h-3.5" />
+          View
+        </button>
+
         {cert.pdfUrl && (
           <a
             href={cert.pdfUrl}
@@ -39,6 +56,7 @@ export function CertificateRowItem({ cert, onOpenRevoke }: CertificateRowItemPro
             PDF
           </a>
         )}
+
         {!cert.isRevoked && (
           <button
             type="button"
@@ -57,3 +75,4 @@ export function CertificateRowItem({ cert, onOpenRevoke }: CertificateRowItemPro
     </div>
   );
 }
+

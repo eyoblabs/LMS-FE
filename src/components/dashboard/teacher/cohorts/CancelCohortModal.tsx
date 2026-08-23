@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
-import { Cohort } from "@/lib/api/teacherApi";
+import { Cohort } from "@/types/teacher";
 
 interface CancelCohortModalProps {
   cohort: Cohort;

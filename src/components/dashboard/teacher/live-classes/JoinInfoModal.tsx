@@ -3,7 +3,7 @@
 import React from "react";
 import { X } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
-import { TeacherJoinToken } from "@/lib/api/teacherApi";
+import { TeacherJoinToken } from "@/types/teacher";
 
 interface JoinInfoModalProps {
   joinInfo: TeacherJoinToken;

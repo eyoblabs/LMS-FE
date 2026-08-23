@@ -5,7 +5,7 @@ import { X, Loader2, Mic, AlertTriangle, Play, FileAudio } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherAudioStore } from "@/stores/teacher";
 import { ModalPortal } from "@/components/ui/modal";
-import { AudioSubmission } from "@/lib/api/teacherApi";
+import { AudioSubmission } from "@/types/teacher";
 
 interface TeacherAudioFeedbackViewProps {
   onOpenModal?: (modal: TeacherModal) => void;

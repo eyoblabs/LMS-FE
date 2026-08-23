@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
-import { TeacherSubmission, TeacherAssignment } from "@/lib/api/teacherApi";
+import { TeacherSubmission, TeacherAssignment } from "@/types/teacher";
 import { GradeSubmissionModal } from "./GradeSubmissionModal";
 
 interface AssignmentGradingModalProps {

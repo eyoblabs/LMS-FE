@@ -6,31 +6,32 @@ import { cookies } from 'next/headers';
 interface BackendCertificate {
   id: string;
   student?: string;
-  student_name?: string;
   course?: string;
-  course_title?: string;
-  certificate_number?: string;
+  // camelCase — the backend's CamelCaseJSONRenderer emits camelCase keys
+  studentName?: string;
+  courseTitle?: string;
+  certificateNumber?: string;
   status?: string;
-  issued_at?: string;
-  qr_code_url?: string;
-  pdf_url?: string;
-  is_revoked?: boolean;
-  revoked_reason?: string;
+  issuedAt?: string;
+  qrCodeUrl?: string | null;
+  pdfUrl?: string | null;
+  isRevoked?: boolean;
+  revokedReason?: string;
 }
 
 const mapCertificate = (c: BackendCertificate) => ({
   id: c.id,
   student: c.student,
-  studentName: c.student_name || 'Student',
+  studentName: c.studentName || 'Student',
   course: c.course,
-  courseTitle: c.course_title || 'Course',
-  certificateNumber: c.certificate_number,
+  courseTitle: c.courseTitle || 'Course',
+  certificateNumber: c.certificateNumber,
   status: c.status || 'active',
-  issuedAt: c.issued_at,
-  qrCodeUrl: c.qr_code_url,
-  pdfUrl: c.pdf_url,
-  isRevoked: !!c.is_revoked,
-  revokedReason: c.revoked_reason,
+  issuedAt: c.issuedAt,
+  qrCodeUrl: c.qrCodeUrl ?? null,
+  pdfUrl: c.pdfUrl ?? null,
+  isRevoked: !!c.isRevoked,
+  revokedReason: c.revokedReason,
 });
 
 export const GET = async (req: NextRequest) => {

@@ -1,10 +1,13 @@
 import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+import axiosInstance from '@/lib/axios';
+import { notifyError, notifySuccess } from '@/lib/notify';
 import {
-  teacherApi,
   AiConversation,
   AiChatMessage,
+  AiChatReply,
   AiAgentType,
-} from '@/lib/api/teacherApi';
+} from '@/types/teacher';
 
 interface TeacherAiChatState {
   conversations: AiConversation[];
@@ -20,113 +23,120 @@ interface TeacherAiChatState {
   clearError: () => void;
 }
 
-export const useTeacherAiChatStore = create<TeacherAiChatState>((set, get) => ({
-  conversations: [],
-  activeConversation: null,
-  isLoading: false,
-  isSending: false,
-  error: null,
+export const useTeacherAiChatStore = create<TeacherAiChatState>()(
+  devtools((set, get) => ({
+    conversations: [],
+    activeConversation: null,
+    isLoading: false,
+    isSending: false,
+    error: null,
 
-  fetchConversations: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const conversations = await teacherApi.getAiChatHistory();
-      set({ conversations, isLoading: false });
-      const activeId = get().activeConversation?.id;
-      if (activeId) {
-        const updated = conversations.find((c) => c.id === activeId);
-        if (updated) set({ activeConversation: updated });
+    fetchConversations: async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const res = await axiosInstance.get<AiConversation[]>('/api/teacher/ai/chat/history');
+        const list = Array.isArray(res.data) ? res.data : [];
+        set({ conversations: list, isLoading: false });
+        const activeId = get().activeConversation?.id;
+        if (activeId) {
+          const updated = list.find((c) => c.id === activeId);
+          if (updated) set({ activeConversation: updated });
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to fetch conversations';
+        set({ error: message, isLoading: false });
       }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch conversations';
-      set({ error: message, isLoading: false });
-    }
-  },
+    },
 
-  sendMessage: async (message, agentType) => {
-    const conversationId = get().activeConversation?.id ?? null;
-    set({ isSending: true, error: null });
-    try {
-      const reply = await teacherApi.sendAiMessage({ message, conversationId, agentType });
-      if (reply.conversation) {
+    sendMessage: async (message, agentType) => {
+      const conversationId = get().activeConversation?.id ?? null;
+      set({ isSending: true, error: null });
+      try {
+        const res = await axiosInstance.post<AiChatReply>('/api/teacher/ai/chat', {
+          message,
+          conversation_id: conversationId,
+          agent_type: agentType,
+        });
+        const reply = res.data;
+        if (reply?.conversation) {
+          set((state) => ({
+            activeConversation: reply.conversation,
+            conversations: state.conversations.some(
+              (c) => c.id === reply.conversation!.id
+            )
+              ? state.conversations.map((c) =>
+                  c.id === reply.conversation!.id ? reply.conversation! : c
+                )
+              : [reply.conversation!, ...state.conversations],
+            isSending: false,
+          }));
+        } else {
+          set({ isSending: false });
+        }
+        return true;
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to send message';
+        set({ error: message, isSending: false });
+        return false;
+      }
+    },
+
+    selectConversation: (conversationId) => {
+      if (!conversationId) {
+        set({ activeConversation: null });
+        return;
+      }
+      const found = get().conversations.find((c) => c.id === conversationId) ?? null;
+      set({ activeConversation: found });
+    },
+
+    deleteConversation: async (conversationId) => {
+      try {
+        await axiosInstance.delete(`/api/teacher/ai/chat/${conversationId}`);
         set((state) => ({
-          activeConversation: reply.conversation,
-          conversations: state.conversations.some(
-            (c) => c.id === reply.conversation!.id
-          )
-            ? state.conversations.map((c) =>
-                c.id === reply.conversation!.id ? reply.conversation! : c
-              )
-            : [reply.conversation!, ...state.conversations],
-          isSending: false,
+          conversations: state.conversations.filter((c) => c.id !== conversationId),
+          activeConversation:
+            state.activeConversation?.id === conversationId
+              ? null
+              : state.activeConversation,
         }));
-      } else {
-        set({ isSending: false });
+        notifySuccess('Conversation deleted.');
+        return true;
+      } catch (err: unknown) {
+        set({ error: 'Failed to delete conversation' });
+        notifyError(err, 'Failed to delete the conversation. Please try again.');
+        return false;
       }
-      return true;
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to send message';
-      set({ error: message, isSending: false });
-      return false;
-    }
-  },
+    },
 
-  selectConversation: (conversationId) => {
-    if (!conversationId) {
-      set({ activeConversation: null });
-      return;
-    }
-    const conversation =
-      get().conversations.find((c) => c.id === conversationId) || null;
-    set({ activeConversation: conversation });
-  },
+    generateAudio: async (messageId) => {
+      try {
+        const res = await axiosInstance.post<{ audioUrl: string }>(
+          `/api/teacher/ai/chat/messages/${messageId}/audio`
+        );
+        const url = res.data?.audioUrl;
+        if (url) {
+          set((state) => {
+            const updateMsgs = (msgs: AiChatMessage[]) =>
+              msgs.map((m) => (m.id === messageId ? { ...m, audioUrl: url } : m));
+            return {
+              activeConversation: state.activeConversation
+                ? {
+                    ...state.activeConversation,
+                    messages: updateMsgs(state.activeConversation.messages),
+                  }
+                : null,
+            };
+          });
+        }
+        return url ?? null;
+      } catch (err: unknown) {
+        set({ error: 'Failed to generate audio' });
+        notifyError(err, "Couldn't generate audio for this message. Please try again.");
+        return null;
+      }
+    },
 
-  deleteConversation: async (conversationId) => {
-    try {
-      await teacherApi.deleteAiConversation(conversationId);
-      set((state) => ({
-        conversations: state.conversations.filter((c) => c.id !== conversationId),
-        activeConversation:
-          state.activeConversation?.id === conversationId
-            ? null
-            : state.activeConversation,
-      }));
-      return true;
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to delete conversation';
-      set({ error: message });
-      return false;
-    }
-  },
-
-  generateAudio: async (messageId) => {
-    try {
-      const { audioUrl } = await teacherApi.generateAiAudio(messageId);
-      set((state) => {
-        const updateMessages = (messages: AiChatMessage[]): AiChatMessage[] =>
-          messages.map((m) =>
-            m.id === messageId ? { ...m, audioUrl } : m
-          );
-        return {
-          activeConversation: state.activeConversation
-            ? {
-                ...state.activeConversation,
-                messages: updateMessages(state.activeConversation.messages),
-              }
-            : null,
-          conversations: state.conversations.map((c) => ({
-            ...c,
-            messages: updateMessages(c.messages),
-          })),
-        };
-      });
-      return audioUrl;
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to generate audio';
-      set({ error: message });
-      return null;
-    }
-  },
-
-  clearError: () => set({ error: null }),
-}));
+    clearError: () => set({ error: null }),
+  }))
+);

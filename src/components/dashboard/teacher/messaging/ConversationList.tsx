@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search } from "lucide-react";
-import { MessagingConversation } from "@/lib/api/teacherApi";
+import { MessagingConversation } from "@/types/teacher";
 
 interface ConversationListProps {
   conversations: MessagingConversation[];

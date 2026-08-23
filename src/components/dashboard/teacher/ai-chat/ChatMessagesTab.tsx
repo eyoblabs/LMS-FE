@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTeacherAiChatStore } from "@/stores/teacher";
-import { AiAgentType, AiChatMessage } from "@/lib/api/teacherApi";
+import { AiAgentType, AiChatMessage } from "@/types/teacher";
 import { ChatControlsHeader } from "./ChatControlsHeader";
 import { ChatMessageList } from "./ChatMessageList";
 import { ChatComposer } from "./ChatComposer";

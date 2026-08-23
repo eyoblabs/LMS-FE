@@ -5,38 +5,94 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function extractErrorMessage(error: unknown, defaultMessage = 'An error occurred'): string {
-  if (!error) return defaultMessage;
+const FRIENDLY_ERROR_RULES: ReadonlyArray<readonly [RegExp, string]> = [
+  [
+    /no active account|invalid credentials?|incorrect (?:email|username|password)|wrong (?:email|username|password)|unable to log ?in|authentication failed/i,
+    'Incorrect email or password. Please try again.',
+  ],
+  [
+    /already (?:exists|registered|in use)|unique constraint|duplicate/i,
+    'An account with this email is already registered. Try logging in instead.',
+  ],
+  [
+    /e-?mail(?: address)? (?:is )?not verified|unverified e-?mail|verify your e-?mail|confirm your e-?mail/i,
+    'Please verify your email address before signing in.',
+  ],
+  [
+    /throttl|too many (?:attempts|requests)|rate ?limit|try again (?:in |later)/i,
+    'Too many attempts. Please wait a moment and try again.',
+  ],
+];
 
-  const err = error as { response?: { data?: unknown }; message?: unknown };
-  const data = err?.response?.data;
+// Messages that carry no useful info for the user — the page-provided default
+// reads better than these, so they are skipped.
+const GENERIC_ERROR_PATTERN =
+  /^(?:sign ?up|log ?in|registration) failed$|^internal server error$|^an error occurred$|^something went wrong$|^request failed with status code \d+$/i;
 
-  if (data) {
-    if (typeof data === 'string') return data;
+const toFriendlyMessage = (message: string): string | null => {
+  for (const [pattern, friendly] of FRIENDLY_ERROR_RULES) {
+    if (pattern.test(message)) return friendly;
+  }
+  return null;
+};
 
-    const dataRecord = data as Record<string, unknown>;
+// Collects every human-readable message from an API error payload, most
+// specific first: DRF field errors ({ email: ['...'] }) before envelope
+// fields like detail/message/error.
+const collectApiErrorMessages = (data: unknown): string[] => {
+  if (!data) return [];
+  if (typeof data === 'string') return [data];
+  if (typeof data !== 'object') return [];
 
-    // Check if there's a specific 'error' field (our custom backend format)
-    if (dataRecord.error) {
-      if (typeof dataRecord.error === 'string') return dataRecord.error;
-      const errorMessage = (dataRecord.error as { message?: unknown })?.message;
-      if (typeof errorMessage === 'string') return errorMessage;
-    }
+  const record = data as Record<string, unknown>;
+  const messages: string[] = [];
 
-    // DRF validation errors usually come as { fieldName: ['Error message'] }
-    // e.g. { email: ['User with this email already exists.'] }
-    const firstKey = Object.keys(dataRecord).find(key => key !== 'error');
-    if (firstKey) {
-      const fieldError = dataRecord[firstKey];
-      if (Array.isArray(fieldError) && fieldError.length > 0) {
-        return `${firstKey.charAt(0).toUpperCase() + firstKey.slice(1).replace('_', ' ')}: ${fieldError[0]}`;
-      } else if (typeof fieldError === 'string') {
-        return fieldError;
-      }
+  for (const [key, value] of Object.entries(record)) {
+    if (['error', 'detail', 'message', 'non_field_errors'].includes(key)) continue;
+    if (Array.isArray(value)) {
+      messages.push(...value.filter((v): v is string => typeof v === 'string'));
+    } else if (typeof value === 'string' && value) {
+      messages.push(value);
     }
   }
 
-  return typeof err?.message === 'string' ? err.message : defaultMessage;
+  for (const key of ['detail', 'message', 'error', 'non_field_errors']) {
+    const value = record[key];
+    if (typeof value === 'string' && value) messages.push(value);
+  }
+
+  return messages.filter(Boolean);
+};
+
+export function extractErrorMessage(error: unknown, defaultMessage = 'An error occurred'): string {
+  if (!error) return defaultMessage;
+
+  const err = error as {
+    response?: { data?: unknown; status?: number };
+    code?: unknown;
+  };
+
+  if (!err.response && (err.code === 'ERR_NETWORK' || err.code === 'ECONNABORTED')) {
+    return 'Unable to reach the server. Please check your internet connection and try again.';
+  }
+
+  const candidates = collectApiErrorMessages(err.response?.data);
+
+  for (const candidate of candidates) {
+    const friendly = toFriendlyMessage(candidate);
+    if (friendly) return friendly;
+  }
+
+  const specific = candidates
+    .map((candidate) => candidate.trim())
+    .find((candidate) => candidate && !GENERIC_ERROR_PATTERN.test(candidate));
+  if (specific) return specific;
+
+  if (err.response && (err.response.status ?? 0) >= 500) {
+    return 'Something went wrong on our end. Please try again in a moment.';
+  }
+
+  return defaultMessage;
 }
 export function normalizeEthiopianPhone(phone: string): string {
   if (!phone) return '';

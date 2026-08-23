@@ -8,21 +8,24 @@ interface BackendAudioFeedback {
   submission?: string;
   teacher?: string;
   teacher_name?: string;
+  teacherName?: string;
   feedback_audio_file?: string;
+  feedbackAudioFile?: string;
   grade?: number;
   notes?: string;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapFeedback = (f: BackendAudioFeedback) => ({
   id: f.id,
   submission: f.submission,
   teacher: f.teacher,
-  teacherName: f.teacher_name,
-  feedbackAudioFile: f.feedback_audio_file,
+  teacherName: f.teacherName ?? f.teacher_name,
+  feedbackAudioFile: f.feedbackAudioFile ?? f.feedback_audio_file,
   grade: f.grade,
   notes: f.notes || '',
-  createdAt: f.created_at,
+  createdAt: f.createdAt ?? f.created_at,
 });
 
 interface BackendAudioSubmission {
@@ -30,27 +33,32 @@ interface BackendAudioSubmission {
   student?: string;
   assignment?: string;
   assignment_title?: string;
+  assignmentTitle?: string;
   audio_file?: string;
+  audioFile?: string;
   status?: string;
   offline_created_at?: string;
+  offlineCreatedAt?: string;
   synced_at?: string;
+  syncedAt?: string;
   attempts?: number;
   feedback?: BackendAudioFeedback | null;
   created_at?: string;
+  createdAt?: string;
 }
 
 const mapSubmission = (s: BackendAudioSubmission) => ({
   id: s.id,
   student: s.student || '',
   assignment: s.assignment,
-  assignmentTitle: s.assignment_title || 'Assignment',
-  audioFile: s.audio_file,
+  assignmentTitle: s.assignmentTitle || s.assignment_title || 'Assignment',
+  audioFile: s.audioFile ?? s.audio_file,
   status: s.status || 'pending',
-  offlineCreatedAt: s.offline_created_at,
-  syncedAt: s.synced_at,
+  offlineCreatedAt: s.offlineCreatedAt ?? s.offline_created_at,
+  syncedAt: s.syncedAt ?? s.synced_at,
   attempts: s.attempts || 0,
   feedback: s.feedback ? mapFeedback(s.feedback) : undefined,
-  createdAt: s.created_at,
+  createdAt: s.createdAt ?? s.created_at,
 });
 
 export const GET = async (req: NextRequest) => {

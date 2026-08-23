@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherAssignmentsStore, useTeacherCoursesStore } from "@/stores/teacher";
-import { TeacherAssignment } from "@/lib/api/teacherApi";
+import { TeacherAssignment } from "@/types/teacher";
 import { AssignmentCardItem, AssignmentCardData } from "./assignments/AssignmentCardItem";
 import { AssignmentGradingModal } from "./assignments/AssignmentGradingModal";
 import { CreateAssignmentModal } from "./assignments/CreateAssignmentModal";

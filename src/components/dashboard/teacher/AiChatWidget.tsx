@@ -7,7 +7,7 @@ import {
   useTeacherAiDocumentsStore,
   useTeacherCoursesStore,
 } from "@/stores/teacher";
-import { AiAgentType } from "@/lib/api/teacherApi";
+import { AiAgentType } from "@/types/teacher";
 import { AiWidgetHeader } from "./ai-chat/AiWidgetHeader";
 import { AiWidgetTabs, WidgetTab } from "./ai-chat/AiWidgetTabs";
 import { ChatMessagesTab } from "./ai-chat/ChatMessagesTab";

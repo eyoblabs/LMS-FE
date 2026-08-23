@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { TeacherView } from "@/data/data";
 import { useTeacherUIStore } from "@/stores/teacher";
 import {
@@ -48,6 +48,17 @@ export default function TeacherPortalShell() {
 
   const { isLoading: isAuthLoading } = useAuthStore();
 
+  // Plays the content-area shimmer for `durationMs`. The sidebar and topbar
+  // stay mounted the whole time so the portal chrome feels instant.
+  const beginContentLoading = useCallback((durationMs: number) => {
+    if (loadingTimer.current) clearTimeout(loadingTimer.current);
+    setIsDashboardLoading(true);
+    loadingTimer.current = setTimeout(() => {
+      setIsDashboardLoading(false);
+      loadingTimer.current = null;
+    }, durationMs);
+  }, []);
+
   // Track viewport width reactively for sidebar margin
   const wasMobile = useRef(false);
   useEffect(() => {
@@ -67,17 +78,19 @@ export default function TeacherPortalShell() {
     return () => window.removeEventListener("resize", checkMobile);
   }, [setSidebarCollapsed]);
 
+  // On first mount, honor a ?view= deep link and hold the dashboard
+  // skeleton for a beat before revealing the real content.
+  // isDashboardLoading starts `true`, so only the reveal timer is needed here.
   useEffect(() => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const initialView = urlParams.get("view") as TeacherView | null;
-      if (initialView && initialView !== view) {
+      if (initialView && initialView !== useTeacherUIStore.getState().currentView) {
         setView(initialView);
       }
     } catch {
       // Fallback
     }
-    // Show shimmer skeleton on initial load for about 1.2s.
     loadingTimer.current = setTimeout(() => {
       setIsDashboardLoading(false);
       loadingTimer.current = null;
@@ -86,12 +99,24 @@ export default function TeacherPortalShell() {
       if (loadingTimer.current) clearTimeout(loadingTimer.current);
       loadingTimer.current = null;
     };
-  }, [setView, view]);
+  }, [setView]);
+
+  // Every view change — sidebar click, topbar link, search result,
+  // banner action — replays the shimmer so navigation feels consistent.
+  const prevView = useRef<TeacherView | null>(null);
+  useEffect(() => {
+    if (prevView.current === null) {
+      prevView.current = view;
+      return;
+    }
+    if (prevView.current === view) return;
+    prevView.current = view;
+    beginContentLoading(view === "dashboard" ? 900 : 550);
+  }, [beginContentLoading, view]);
 
   const handleSelectView = (nextView: TeacherView) => {
-    if (nextView === view && !isDashboardLoading) return;
+    if (nextView === view) return;
 
-    if (loadingTimer.current) clearTimeout(loadingTimer.current);
     setView(nextView);
 
     try {
@@ -106,15 +131,10 @@ export default function TeacherPortalShell() {
       // Fallback
     }
 
-    setIsDashboardLoading(true);
     // On mobile, auto-close the sidebar overlay after navigating
     if (isMobile) {
       setSidebarCollapsed(true);
     }
-    loadingTimer.current = setTimeout(() => {
-      setIsDashboardLoading(false);
-      loadingTimer.current = null;
-    }, 450);
   };
 
   const handleWizardNext = () => {
