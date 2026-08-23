@@ -18,6 +18,7 @@ import {
   TeacherSettingsView,
   TeacherCourseBuilder,
   TeacherModals,
+  CourseReviewBanner,
   TeacherDashboardSkeleton,
   TeacherSectionSkeleton,
   TeacherProgressInsightsView,
@@ -38,7 +39,6 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 export default function TeacherPortalShell() {
   const { currentView: view, currentModal: modal, setView, setModal, isSidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useTeacherUIStore();
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
-  const [notice, setNotice] = useState(true);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
   const [wizardStep, setWizardStep] = useState(0);
@@ -201,38 +201,8 @@ export default function TeacherPortalShell() {
           onToggleMobileSidebar={() => toggleSidebar()}
         />
 
-        {/* REVIEW NOTIFICATION BANNER */}
-        {notice && !isDashboardLoading && (
-          <div className="flex items-center justify-between m-4 sm:m-6 mb-2 p-3 bg-[#E6EAD7] border border-[#D6DCBF] rounded-xl text-xs">
-            <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-[#556B3A] text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
-                ↗
-              </span>
-              <div>
-                <b className="text-gray-900 font-bold">Your course is with Gemgami</b>
-                <p className="text-gray-600 hidden sm:block">
-                  &ldquo;The Book of Psalms&rdquo; is being reviewed. We&apos;ll notify you when feedback is ready.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="font-bold text-[#40572D] hover:underline cursor-pointer"
-                onClick={() => handleSelectView("courses")}
-              >
-                View course
-              </button>
-              <button
-                type="button"
-                className="text-gray-500 text-lg hover:text-gray-700 cursor-pointer"
-                onClick={() => setNotice(false)}
-              >
-                ×
-              </button>
-            </div>
-          </div>
-        )}
+        {/* REVIEW NOTIFICATION BANNER (driven by real notifications) */}
+        {!isDashboardLoading && <CourseReviewBanner onSelectView={handleSelectView} />}
 
         {/* SHIMMER SKELETON LOADING OR MAIN VIEWS */}
         {isDashboardLoading || isAuthLoading ? (

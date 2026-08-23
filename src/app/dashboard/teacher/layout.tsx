@@ -10,6 +10,7 @@ import {
   TeacherTopbar,
   TeacherModals,
   NotificationsSocketBridge,
+  CourseReviewBanner,
   TeacherProductTour,
   AiChatWidget,
 } from "@/components/dashboard/teacher";
@@ -32,7 +33,6 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   } = useTeacherUIStore();
 
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
-  const [notice, setNotice] = useState(true);
   const [wizardStep, setWizardStep] = useState(0);
   const [darkMode, setDarkMode] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -156,38 +156,8 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
           onToggleMobileSidebar={() => toggleSidebar()}
         />
 
-        {/* REVIEW NOTIFICATION BANNER */}
-        {notice && (
-          <div className="flex items-center justify-between m-4 sm:m-6 mb-2 p-3 bg-[#E6EAD7] border border-[#D6DCBF] rounded-xl text-xs">
-            <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-[#556B3A] text-white flex items-center justify-center text-sm font-bold shrink-0">
-                ↗
-              </span>
-              <div>
-                <b className="text-gray-900 font-bold">Your course is with Gemgami</b>
-                <p className="text-gray-600 hidden sm:block">
-                  &ldquo;The Book of Psalms&rdquo; is being reviewed. We&apos;ll notify you when feedback is ready.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="font-bold text-[#40572D] hover:underline cursor-pointer"
-                onClick={() => handleSelectView("courses")}
-              >
-                View course
-              </button>
-              <button
-                type="button"
-                className="text-gray-500 text-lg hover:text-gray-700 cursor-pointer"
-                onClick={() => setNotice(false)}
-              >
-                ×
-              </button>
-            </div>
-          </div>
-        )}
+        {/* REVIEW NOTIFICATION BANNER (driven by real notifications) */}
+        <CourseReviewBanner onSelectView={handleSelectView} />
 
         {children}
       </main>

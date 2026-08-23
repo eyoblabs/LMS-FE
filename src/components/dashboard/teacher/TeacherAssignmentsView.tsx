@@ -13,51 +13,10 @@ interface TeacherAssignmentsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
-const fallbackAssignments: AssignmentCardData[] = [
-  {
-    id: "as-1",
-    title: "Qene Meter Written Practice",
-    courseTitle: "Qene Composition",
-    dueText: "Due tomorrow, 11:59 PM",
-    submittedCount: 28,
-    totalStudents: 34,
-    status: "Active",
-    raw: {
-      id: "as-1",
-      courseId: "course-1",
-      title: "Qene Meter Written Practice",
-      dueDate: "Tomorrow",
-      courseTitle: "Qene Composition",
-      submittedCount: 28,
-      totalStudents: 34,
-      status: "Active",
-    },
-  },
-  {
-    id: "as-2",
-    title: "Ge’ez Grammar Translation",
-    courseTitle: "Ge’ez Language L1",
-    dueText: "Due Aug 14",
-    submittedCount: 42,
-    totalStudents: 42,
-    status: "Past Due",
-    raw: {
-      id: "as-2",
-      courseId: "course-2",
-      title: "Ge’ez Grammar Translation",
-      dueDate: "Aug 14",
-      courseTitle: "Ge’ez Language L1",
-      submittedCount: 42,
-      totalStudents: 42,
-      status: "Closed",
-    },
-  },
-];
-
 export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [gradingAssignment, setGradingAssignment] = useState<TeacherAssignment | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
 
   const {
     assignments: apiAssignments,
@@ -65,6 +24,7 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
     isLoading,
     submissionsLoading,
     fetchAssignments,
+    createAssignment,
     fetchSubmissions,
     gradeSubmission,
   } = useTeacherAssignmentsStore();
@@ -76,18 +36,16 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
   }, [fetchAssignments, fetchCourses]);
 
   const cardsToDisplay: AssignmentCardData[] =
-    apiAssignments && apiAssignments.length > 0
-      ? apiAssignments.map((a) => ({
-          id: a.id,
-          title: a.title,
-          courseTitle: a.courseTitle || "Enrolled Course",
-          dueText: a.dueDate ? `Due ${new Date(a.dueDate).toLocaleDateString()}` : "No due date",
-          submittedCount: a.submittedCount || 0,
-          totalStudents: a.totalStudents || 30,
-          status: "Active" as const,
-          raw: a,
-        }))
-      : fallbackAssignments;
+    apiAssignments?.map((a) => ({
+      id: a.id,
+      title: a.title,
+      courseTitle: a.courseTitle || "Enrolled Course",
+      dueText: a.dueDate ? `Due ${new Date(a.dueDate).toLocaleDateString()}` : "No due date",
+      submittedCount: a.submittedCount || 0,
+      totalStudents: a.totalStudents || 30,
+      status: (a.status === "Draft" || a.status === "Closed" ? a.status : "Active") as AssignmentCardData["status"],
+      raw: a,
+    })) || [];
 
   const handleOpenGrading = (raw: TeacherAssignment) => {
     setGradingAssignment(raw);
@@ -132,16 +90,26 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
         ))}
       </div>
 
+      {!isLoading && cardsToDisplay.length === 0 && (
+        <div className="bg-white border border-[#E8E6DC] rounded-2xl p-10 text-center">
+          <p className="text-sm font-bold font-bricolage text-[#292907]">No assignments yet</p>
+          <p className="text-xs text-[#77796E] mt-1.5">
+            Create your first assignment to start collecting submissions from your students.
+          </p>
+        </div>
+      )}
+
       {/* Modals */}
       {createOpen && (
         <CreateAssignmentModal
           courses={courses}
-          creating={creating}
+          creating={isCreating}
           onClose={() => setCreateOpen(false)}
-          onSubmit={async () => {
-            setCreating(true);
-            setCreating(false);
-            setCreateOpen(false);
+          onSubmit={async (data) => {
+            setIsCreating(true);
+            const ok = await createAssignment(data);
+            setIsCreating(false);
+            if (ok) setCreateOpen(false);
           }}
         />
       )}

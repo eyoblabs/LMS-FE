@@ -2,7 +2,13 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import axiosInstance from '@/lib/axios';
 import { notifyError, notifySuccess } from '@/lib/notify';
-import { TeacherAssignment, TeacherSubmission } from '@/types/teacher';
+import { TeacherAssignment, TeacherSubmission } from '@/types/teacher';interface CreateAssignmentPayload {
+  courseId: string;
+  title: string;
+  description?: string;
+  totalPoints?: number;
+  dueDate?: string;
+}
 
 interface TeacherAssignmentsState {
   assignments: TeacherAssignment[];
@@ -11,6 +17,7 @@ interface TeacherAssignmentsState {
   submissionsLoading: boolean;
   error: string | null;
   fetchAssignments: () => Promise<void>;
+  createAssignment: (payload: CreateAssignmentPayload) => Promise<boolean>;
   fetchSubmissions: (courseId: string, assignmentId: string) => Promise<void>;
   gradeSubmission: (
     courseId: string,
@@ -21,7 +28,7 @@ interface TeacherAssignmentsState {
 }
 
 export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>()(
-  devtools((set) => ({
+  devtools((set, get) => ({
     assignments: [],
     submissions: [],
     isLoading: false,
@@ -36,6 +43,20 @@ export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>()(
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to fetch assignments';
         set({ error: message, isLoading: false });
+      }
+    },
+
+    createAssignment: async (payload) => {
+      const { courseId, ...body } = payload;
+      try {
+        await axiosInstance.post(`/api/teacher/courses/${courseId}/assignments`, body);
+        notifySuccess('Assignment created.');
+        await get().fetchAssignments();
+        return true;
+      } catch (err: unknown) {
+        set({ error: 'Failed to create assignment' });
+        notifyError(err, 'Failed to create the assignment. Please try again.');
+        return false;
       }
     },
 

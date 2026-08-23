@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Loader2 } from "lucide-react";
+import { X, Loader2, FileText } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { TeacherSubmission, TeacherAssignment } from "@/types/teacher";
 import { GradeSubmissionModal } from "./GradeSubmissionModal";
+import { timeAgo } from "@/lib/utils/teacherUtils";
 
 interface AssignmentGradingModalProps {
   assignment: TeacherAssignment;
@@ -22,21 +23,6 @@ export function AssignmentGradingModal({
   onGradeSubmission,
 }: AssignmentGradingModalProps) {
   const [selectedSubmission, setSelectedSubmission] = useState<TeacherSubmission | null>(null);
-
-  // Fallback demo submission if list is empty
-  const displaySubmissions: TeacherSubmission[] =
-    submissions && submissions.length > 0
-      ? submissions
-      : [
-          {
-            id: "sub-1",
-            student: "st-1",
-            studentName: "Bereket Assefa",
-            textBody:
-              "“The eight classical forms of Qene each carry distinct theological weight — Ge'ez meter demands precision in syllable count while preserving the depth of the wax-and-gold tradition...”",
-            status: "submitted",
-          },
-        ];
 
   return (
     <>
@@ -67,20 +53,20 @@ export function AssignmentGradingModal({
               <div className="flex justify-center items-center py-12">
                 <Loader2 className="w-6 h-6 animate-spin text-[#30402C]" />
               </div>
-            ) : displaySubmissions.length === 0 ? (
+            ) : submissions.length === 0 ? (
               <div className="p-8 text-center text-xs text-[#77796E]">
                 No submissions found for this assignment.
               </div>
             ) : (
               <div className="divide-y divide-[#EFEEE7]">
-                {displaySubmissions.map((s) => (
+                {submissions.map((s) => (
                   <div
                     key={s.id}
                     className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#FAF9F3] transition-colors"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <span className="w-9 h-9 rounded-full bg-[#526B43] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                        {(s.studentName || "Bereket Assefa")
+                        {(s.studentName || "Student")
                           .split(" ")
                           .map((n) => n[0])
                           .slice(0, 2)
@@ -89,15 +75,33 @@ export function AssignmentGradingModal({
                       </span>
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <b className="text-xs text-[#292907] font-bold">
-                            {s.studentName || "Bereket Assefa"}
-                          </b>
-                          <span className="text-[10px] text-[#A1A397]">Submitted 2 hours ago</span>
+                          <b className="text-xs text-[#292907] font-bold">{s.studentName}</b>
+                          {timeAgo(s.submittedAt) && (
+                            <>
+                              <span className="text-[10px] text-[#A1A397]">Submitted {timeAgo(s.submittedAt)}</span>
+                              {s.isLate && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#F6E9C6] text-[#916818] text-[10px] font-bold">
+                                  Late
+                                </span>
+                              )}
+                            </>
+                          )}
+                          {s.status === "graded" && s.score !== undefined && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#E0ECD7] text-[#477337] text-[10px] font-bold">
+                              Graded · {s.score}%
+                            </span>
+                          )}
                         </div>
                         {s.textBody && (
                           <p className="text-xs text-[#565950] line-clamp-2 italic font-serif">
                             {s.textBody}
                           </p>
+                        )}
+                        {!s.textBody && s.fileName && (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-[#565950]">
+                            <FileText className="w-3.5 h-3.5 shrink-0" />
+                            {s.fileName}
+                          </span>
                         )}
                       </div>
                     </div>

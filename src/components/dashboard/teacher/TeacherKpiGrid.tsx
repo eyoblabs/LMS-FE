@@ -1,30 +1,60 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Users, TrendingUp, ClipboardList, Video, Clock, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
-import { useTeacherAnalyticsStore } from "@/stores/teacher";
+import { useTeacherAnalyticsStore, useTeacherLiveClassesStore } from "@/stores/teacher";
+import { LiveClass } from "@/types/teacher";
 
 type DeltaType = "positive" | "negative" | "stuck";
 
-function deltaInfo(delta: number | null, fallback: string): { label: string; type: DeltaType } {
-  if (delta === null) return { label: fallback, type: "positive" };
+function deltaInfo(delta: number | null): { label: string; type: DeltaType } | null {
+  if (delta === null) return null;
   const sign = delta > 0 ? "+" : "";
   const type: DeltaType = delta > 0 ? "positive" : delta < 0 ? "negative" : "stuck";
   return { label: `${sign}${delta}%`, type };
 }
 
+// Runs post-paint so wall-clock reads stay out of the render phase.
+function computeNextSessionLabel(liveClasses: LiveClass[], hasAnalytics: boolean): string {
+  if (!hasAnalytics) return "";
+  const upcoming = liveClasses
+    .filter((c) => c.status === "Scheduled")
+    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime())
+    .find((c) => new Date(c.scheduledAt).getTime() > Date.now());
+  if (!upcoming) return "No upcoming sessions";
+  const diffMin = Math.max(0, Math.round((new Date(upcoming.scheduledAt).getTime() - Date.now()) / 60000));
+  const hours = Math.floor(diffMin / 60);
+  const minutes = diffMin % 60;
+  return hours > 0 ? `Next in ${hours}h ${minutes}m` : `Next in ${minutes}m`;
+}
+
 export function TeacherKpiGrid() {
   const { analytics, fetchAnalytics } = useTeacherAnalyticsStore();
+  const { liveClasses, fetchLiveClasses } = useTeacherLiveClassesStore();
+  const [nextSessionLabel, setNextSessionLabel] = useState("");
 
   useEffect(() => {
     fetchAnalytics();
-  }, [fetchAnalytics]);
+    fetchLiveClasses();
+  }, [fetchAnalytics, fetchLiveClasses]);
 
-  const active = deltaInfo(analytics ? analytics.activeLearnersDelta : null, "8.2%");
-  const completion = deltaInfo(analytics ? analytics.courseCompletionDelta : null, "3.1%");
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setNextSessionLabel(computeNextSessionLabel(liveClasses, !!analytics));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [liveClasses, analytics]);
+
+  const active = deltaInfo(analytics ? analytics.activeLearnersDelta : null);
+  const completion = deltaInfo(analytics ? analytics.courseCompletionDelta : null);
 
   const pendingToday = analytics ? analytics.pendingReviewsToday : null;
-  const pendingDelta = pendingToday === null ? "4 due today" : `${pendingToday} submitted today`;
+  const pendingDelta =
+    pendingToday === null
+      ? ""
+      : pendingToday > 0
+      ? `${pendingToday} submitted today`
+      : "All caught up today";
   const pendingDeltaType: "urgent" | "neutral" =
     pendingToday === null || pendingToday > 0 ? "urgent" : "neutral";
 
@@ -32,25 +62,25 @@ export function TeacherKpiGrid() {
     {
       id: "active-learners",
       label: "Active learners",
-      value: analytics ? analytics.activeLearners.toString() : "661",
-      delta: `${active.label} this month`,
-      deltaType: active.type,
+      value: analytics ? analytics.activeLearners.toString() : "—",
+      delta: active ? `${active.label} this month` : "",
+      deltaType: active?.type,
       icon: <Users className="w-4 h-4 text-[#3E5C38]" />,
       iconBg: "bg-[#E3EBE1]",
     },
     {
       id: "course-completion",
       label: "Course completion",
-      value: analytics ? `${analytics.courseCompletion}%` : "74%",
-      delta: `${completion.label} this month`,
-      deltaType: completion.type,
+      value: analytics ? `${analytics.courseCompletion}%` : "—",
+      delta: completion ? `${completion.label} this month` : "",
+      deltaType: completion?.type,
       icon: <TrendingUp className="w-4 h-4 text-[#B58127]" />,
       iconBg: "bg-[#F8EFCF]",
     },
     {
       id: "pending-reviews",
       label: "Pending reviews",
-      value: analytics ? analytics.pendingReviews.toString() : "12",
+      value: analytics ? analytics.pendingReviews.toString() : "—",
       delta: pendingDelta,
       deltaType: pendingDeltaType,
       icon: <ClipboardList className="w-4 h-4 text-[#B58127]" />,
@@ -59,8 +89,8 @@ export function TeacherKpiGrid() {
     {
       id: "live-classes",
       label: "Live classes",
-      value: analytics ? String(analytics.activeCourses).padStart(2, "0") : "03",
-      delta: "Next in 2h 15m",
+      value: analytics ? String(analytics.activeCourses).padStart(2, "0") : "—",
+      delta: nextSessionLabel,
       deltaType: "neutral" as const,
       icon: <Video className="w-4 h-4 text-[#3E5C38]" />,
       iconBg: "bg-[#E3EBE1]",

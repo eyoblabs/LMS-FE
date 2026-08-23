@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import { ChartContainer, ChartConfig } from "@/components/ui/chart";
-import { teacherStudentProgress, TeacherView } from "@/data/data";
+import { useTeacherStudentsStore } from "@/stores/teacher";
+import { TeacherView } from "@/data/data";
 
 interface TeacherStudentProgressCardProps {
   onSelectView: (view: TeacherView) => void;
@@ -15,13 +16,29 @@ const progressChartConfig: ChartConfig = {
   atRisk: { label: "At risk", color: "#BF6A50" },
 };
 
-const donutData = [
-  { name: "On track", value: teacherStudentProgress.onTrack, fill: "#708C50" },
-  { name: "Need support", value: teacherStudentProgress.needSupport, fill: "#D9A441" },
-  { name: "At risk", value: teacherStudentProgress.atRisk, fill: "#BF6A50" },
-];
-
 export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgressCardProps) {
+  const { students, isLoading, fetchStudents } = useTeacherStudentsStore();
+
+  useEffect(() => {
+    fetchStudents();
+  }, [fetchStudents]);
+
+  // Real distribution bucketed by each student's actual course progress.
+  const buckets = useMemo(() => {
+    const onTrack = students.filter((s) => s.progress >= 75).length;
+    const needSupport = students.filter((s) => s.progress >= 40 && s.progress < 75).length;
+    return { onTrack, needSupport, atRisk: students.length - onTrack - needSupport };
+  }, [students]);
+
+  const total = students.length;
+  const percentage = total > 0 ? Math.round((buckets.onTrack / total) * 100) : 0;
+
+  const donutData = [
+    { name: "On track", value: buckets.onTrack, fill: "#708C50" },
+    { name: "Need support", value: buckets.needSupport, fill: "#D9A441" },
+    { name: "At risk", value: buckets.atRisk, fill: "#BF6A50" },
+  ];
+
   return (
     <div className="card progress-spotlight bg-white border border-[#E8E6DC] rounded-xl p-5">
       <div className="panel-heading flex justify-between items-center mb-4">
@@ -35,56 +52,69 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
         </button>
       </div>
 
-      <div className="progress-overview flex items-center justify-center gap-6 py-2">
-        {/* SHADCN RECHARTS DONUT PROGRESS CHART */}
-        <div className="relative w-28 h-28 flex items-center justify-center">
-          <ChartContainer config={progressChartConfig} className="w-28 h-28 aspect-square">
-            <PieChart width={112} height={112}>
-              <Pie
-                data={donutData}
-                cx="50%"
-                cy="50%"
-                innerRadius={36}
-                outerRadius={48}
-                paddingAngle={2}
-                dataKey="value"
-                stroke="none"
-              >
-                {donutData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ChartContainer>
+      {isLoading ? (
+        <div className="flex justify-center items-center py-10">
+          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
+        </div>
+      ) : total === 0 ? (
+        <div className="py-8 text-center">
+          <p className="text-xs font-semibold text-[#292907]">No enrolled learners yet</p>
+          <p className="text-xs text-[#77796E] mt-1">Progress will appear once students join your courses.</p>
+        </div>
+      ) : (
+        <>
+          <div className="progress-overview flex items-center justify-center gap-6 py-2">
+            {/* SHADCN RECHARTS DONUT PROGRESS CHART */}
+            <div className="relative w-28 h-28 flex items-center justify-center">
+              <ChartContainer config={progressChartConfig} className="w-28 h-28 aspect-square">
+                <PieChart width={112} height={112}>
+                  <Pie
+                    data={donutData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={36}
+                    outerRadius={48}
+                    paddingAngle={2}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {donutData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ChartContainer>
 
-          {/* CENTER TEXT */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-            <b className="font-bricolage text-xl font-bold text-[#292907] leading-none">
-              {teacherStudentProgress.percentage}%
-            </b>
-            <span className="text-[9px] text-[#737669] block mt-0.5 font-semibold">on track</span>
+              {/* CENTER TEXT */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                <b className="font-bricolage text-xl font-bold text-[#292907] leading-none">
+                  {percentage}%
+                </b>
+                <span className="text-[9px] text-[#737669] block mt-0.5 font-semibold">on track</span>
+              </div>
+            </div>
+
+            {/* LEGEND */}
+            <div className="space-y-2 text-xs text-[#737669]">
+              <p className="flex items-center gap-2">
+                <span className="dot on w-2.5 h-2.5 rounded-full bg-[#708C50] inline-block shrink-0" />
+                <span>On track</span>
+                <b className="text-[#292907] font-bold ml-auto pl-2">{buckets.onTrack}</b>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="dot watch w-2.5 h-2.5 rounded-full bg-[#D9A441] inline-block shrink-0" />
+                <span>Need support</span>
+                <b className="text-[#292907] font-bold ml-auto pl-2">{buckets.needSupport}</b>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="dot risk w-2.5 h-2.5 rounded-full bg-[#BF6A50] inline-block shrink-0" />
+                <span>At risk</span>
+                <b className="text-[#292907] font-bold ml-auto pl-2">{buckets.atRisk}</b>
+              </p>
+            </div>
           </div>
-        </div>
-
-        {/* LEGEND */}
-        <div className="space-y-2 text-xs text-[#737669]">
-          <p className="flex items-center gap-2">
-            <span className="dot on w-2.5 h-2.5 rounded-full bg-[#708C50] inline-block shrink-0" />
-            <span>On track</span>
-            <b className="text-[#292907] font-bold ml-auto pl-2">{teacherStudentProgress.onTrack}</b>
-          </p>
-          <p className="flex items-center gap-2">
-            <span className="dot watch w-2.5 h-2.5 rounded-full bg-[#D9A441] inline-block shrink-0" />
-            <span>Need support</span>
-            <b className="text-[#292907] font-bold ml-auto pl-2">{teacherStudentProgress.needSupport}</b>
-          </p>
-          <p className="flex items-center gap-2">
-            <span className="dot risk w-2.5 h-2.5 rounded-full bg-[#BF6A50] inline-block shrink-0" />
-            <span>At risk</span>
-            <b className="text-[#292907] font-bold ml-auto pl-2">{teacherStudentProgress.atRisk}</b>
-          </p>
-        </div>
-      </div>
+        </>
+      )}
 
       <button
         type="button"

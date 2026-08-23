@@ -61,10 +61,10 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold font-bricolage text-[#FAF9F3]">
+          <h1 className="text-xl sm:text-2xl font-bold font-bricolage text-[#292907]">
             Certificates &amp; Credentials
           </h1>
-          <p className="text-xs sm:text-sm text-[#C5C4B8] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#77796E] mt-0.5">
             Issue, verify, and revoke course completion certificates.
           </p>
         </div>
@@ -78,16 +78,16 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
 
       {/* Error alert */}
       {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-900/30 border border-red-500/30 rounded-xl text-red-300 text-xs">
+        <div className="flex items-center gap-2 p-3 bg-[#FDF3F1] border border-[#F0C8C0] rounded-xl text-[#A33A2C] text-xs">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Table Card */}
-      <div className="bg-[#1C1D17]/40 backdrop-blur-md rounded-2xl border border-white/5 overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-white/5 flex items-center justify-between">
-          <h2 className="text-sm font-bold font-bricolage text-[#FAF9F3]">
+      <div className="bg-white rounded-2xl border border-[#E8E6DC] overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-[#EFEEE7] flex items-center justify-between">
+          <h2 className="text-sm font-bold font-bricolage text-[#292907]">
             Issued Certificates ({certificates.length})
           </h2>
         </div>
@@ -99,7 +99,7 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
             No certificates issued yet. Click &quot;Issue Certificate&quot; to award a student.
           </div>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-[#EFEEE7]">
             {certificates.map((cert) => (
               <CertificateRowItem
                 key={cert.id}

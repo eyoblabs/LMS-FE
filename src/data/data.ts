@@ -841,31 +841,6 @@ export const teacherLiveClasses = [
   },
 ];
 
-export const teacherStudentProgress = {
-  percentage: 74,
-  onTrack: 489,
-  needSupport: 114,
-  atRisk: 58,
-};
-
-export const teacherRecentActivity = [
-  {
-    initials: "AA",
-    text: "Abel Alemayehu submitted an audio reflection",
-    time: "12 min ago",
-  },
-  {
-    initials: "MM",
-    text: "Meron Mekuria completed Module 3",
-    time: "38 min ago",
-  },
-  {
-    initials: "GK",
-    text: "Gemgami team requested 1 revision",
-    time: "1 hr ago",
-  },
-];
-
 export const teacherAnalyticsKpis = [
   { label: "Completion rate", value: "74%", delta: "3.1% this month", iconBg: "#e5eadb", iconColor: "#405d33" },
   { label: "Average watch time", value: "41m", delta: "6m this month", iconBg: "#f7e7c1", iconColor: "#b78329" },

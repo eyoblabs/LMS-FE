@@ -1,20 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Mic, Square, Loader2 } from "lucide-react";
+import { X, Loader2, FileText } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { TeacherSubmission } from "@/types/teacher";
+import { timeAgo } from "@/lib/utils/teacherUtils";
 
 interface GradeSubmissionModalProps {
-  submission?: TeacherSubmission | null;
-  assignmentTitle?: string;
+  submission: TeacherSubmission | null;
+  assignmentTitle: string;
   onClose: () => void;
   onSubmitGrade: (submissionId: string, score: number, feedback: string) => Promise<void>;
 }
 
 export function GradeSubmissionModal({
   submission,
-  assignmentTitle = "Qene Meter Analysis",
+  assignmentTitle,
   onClose,
   onSubmitGrade,
 }: GradeSubmissionModalProps) {
@@ -22,40 +23,31 @@ export function GradeSubmissionModal({
   const [theologyScore, setTheologyScore] = useState<number>(4);
   const [clarityScore, setClarityScore] = useState<number>(2);
   const [feedbackText, setFeedbackText] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingTime, setRecordingTime] = useState("00:00");
   const [submitting, setSubmitting] = useState(false);
 
-  const studentName = submission?.studentName || "Bereket Assefa";
+  if (!submission) return null;
+
+  const studentName = submission.studentName;
   const initials =
     studentName
       .split(" ")
       .map((n) => n[0])
       .slice(0, 2)
       .join("")
-      .toUpperCase() || "BA";
+      .toUpperCase();
 
-  const studentText =
-    submission?.textBody ||
-    "“The eight classical forms of Qene each carry distinct theological weight — Ge'ez meter demands precision in syllable count while preserving the depth of the wax-and-gold tradition...”";
-
-  const toggleRecording = () => {
-    setIsRecording(!isRecording);
-    if (!isRecording) {
-      setRecordingTime("00:14");
-    }
-  };
+  const wordCount = submission.textBody ? submission.textBody.trim().split(/\s+/).length : 0;
+  const submittedLabel = timeAgo(submission.submittedAt);
 
   const handleSubmit = async () => {
-    if (!submission?.id) {
-      onClose();
-      return;
-    }
     setSubmitting(true);
-    const totalScore = Math.round(((meterScore + theologyScore + clarityScore) / 12) * 100);
-    await onSubmitGrade(submission.id, totalScore, feedbackText);
-    setSubmitting(false);
-    onClose();
+    try {
+      const totalScore = Math.round(((meterScore + theologyScore + clarityScore) / 12) * 100);
+      await onSubmitGrade(submission.id, totalScore, feedbackText);
+      onClose();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const renderRubricRow = (label: string, value: number, onChange: (v: number) => void) => (
@@ -112,13 +104,22 @@ export function GradeSubmissionModal({
             </div>
           </div>
 
-          {/* Submission Quote Box */}
+          {/* Submission Content */}
           <div className="p-4.5 rounded-2xl border border-[#E8E6DC] bg-[#FCFCFA] space-y-2">
-            <p className="text-xs text-[#38452E] italic leading-relaxed font-serif">
-              {studentText}
-            </p>
+            {submission.textBody ? (
+              <p className="text-xs text-[#38452E] italic leading-relaxed font-serif">
+                {submission.textBody}
+              </p>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#38452E]">
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                {submission.fileName || "File submission"}
+              </span>
+            )}
             <div className="text-[11px] text-[#A1A397] font-medium pt-1">
-              Submitted 2 hours ago · 412 words
+              {submittedLabel && `Submitted ${submittedLabel}`}
+              {submittedLabel && wordCount > 0 && " · "}
+              {wordCount > 0 && `${wordCount} words`}
             </div>
           </div>
 
@@ -152,43 +153,6 @@ export function GradeSubmissionModal({
               className="w-full px-3.5 py-2.5 bg-white border border-[#E8E6DC] rounded-xl text-xs text-[#292907] focus:outline-none focus:ring-2 focus:ring-[#30402C] resize-none placeholder:text-[#A1A397]"
             />
           </div>
-
-          {/* Voice Feedback */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#292907] block">Voice feedback</label>
-            <div className="p-3.5 border border-[#E8E6DC] rounded-2xl bg-white flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={toggleRecording}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center text-white transition-all cursor-pointer ${
-                    isRecording
-                      ? "bg-[#A33A2C] animate-pulse"
-                      : "bg-[#283C25] hover:bg-[#385233]"
-                  }`}
-                >
-                  {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                </button>
-
-                {/* Simulated Audio Waveform */}
-                <div className="flex items-center gap-1 text-[#D9A441] h-6">
-                  {[12, 18, 24, 14, 28, 20, 16, 26, 12, 22, 18, 28, 14, 20, 16, 24, 18, 12].map(
-                    (h, idx) => (
-                      <span
-                        key={idx}
-                        className="w-0.5 rounded-full bg-[#D9A441]"
-                        style={{ height: `${h}px` }}
-                      />
-                    )
-                  )}
-                </div>
-              </div>
-
-              <span className="text-xs text-[#77796E] font-mono font-medium">
-                {isRecording ? "Recording..." : recordingTime}
-              </span>
-            </div>
-          </div>
         </div>
 
         {/* Footer */}
@@ -198,7 +162,7 @@ export function GradeSubmissionModal({
             className="px-5 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
             onClick={onClose}
           >
-            Save Draft
+            Cancel
           </button>
           <button
             type="button"
