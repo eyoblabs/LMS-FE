@@ -20,6 +20,7 @@ import {
   TeacherAudioFeedbackView,
   TeacherFeesView,
   TeacherMessagingView,
+  TeacherForumsView,
   TeacherCourseBuilder,
 } from "@/components/dashboard/teacher";
 import { TeacherView } from "@/data/data";
@@ -48,6 +49,7 @@ export default function TeacherSectionPage() {
     reports: "reports",
     notifications: "notifications",
     messages: "messages",
+    forums: "forums",
     "audio-feedback": "audio-feedback",
     moderation: "moderation",
     settings: "profile",
@@ -87,6 +89,7 @@ export default function TeacherSectionPage() {
       {currentView === "audio-feedback" && <TeacherAudioFeedbackView />}
       {currentView === "fees" && <TeacherFeesView />}
       {currentView === "messages" && <TeacherMessagingView />}
+      {currentView === "forums" && <TeacherForumsView />}
 
       {/* COURSE BUILDER OVERLAY FOR NEW COURSES */}
       {builderOpen && (

@@ -25,4 +25,5 @@ export { TeacherModerationView } from "./TeacherModerationView";
 export { TeacherAudioFeedbackView } from "./TeacherAudioFeedbackView";
 export { TeacherFeesView } from "./TeacherFeesView";
 export { TeacherMessagingView } from "./TeacherMessagingView";
+export { TeacherForumsView } from "./TeacherForumsView";
 export { AiChatWidget } from "./AiChatWidget";

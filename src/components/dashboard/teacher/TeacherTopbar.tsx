@@ -55,6 +55,7 @@ export function TeacherTopbar({
     "audio-feedback": "Audio Feedback",
     fees: "Course Fees",
     messages: "Messages",
+    forums: "Course Forums",
   };
 
   // Close dropdown on outside click

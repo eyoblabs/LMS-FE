@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Mic,
   MessageSquare,
+  MessageCircle,
 } from "lucide-react";
 import { TeacherView } from "@/data/data";
 import { useAuthStore } from "@/stores/authStore";
@@ -169,6 +170,7 @@ export function TeacherSidebar({
           )}
           {renderNav("notifications", <Bell className="w-4 h-4" />, "Notifications", unreadCount || 5)}
           {renderNav("messages", <MessageSquare className="w-4 h-4" />, "Messages")}
+          {renderNav("forums", <MessageCircle className="w-4 h-4" />, "Course Forums")}
         </div>
 
         {/* QUALITY */}

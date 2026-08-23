@@ -19,7 +19,8 @@ export type TeacherView =
   | "moderation"
   | "audio-feedback"
   | "fees"
-  | "messages";
+  | "messages"
+  | "forums";
 
 export type TeacherModal =
   | ""
