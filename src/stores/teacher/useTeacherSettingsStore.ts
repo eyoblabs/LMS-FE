@@ -3,6 +3,7 @@ import { devtools } from 'zustand/middleware';
 import axiosInstance from '@/lib/axios';
 import { notifyError, notifySuccess } from '@/lib/notify';
 import { TeacherNotification, TeacherSettings } from '@/types/teacher';
+import type { RealtimeNotification } from '@/hooks/useNotificationsSocket';
 
 interface TeacherSettingsState {
   settings: TeacherSettings | null;
@@ -16,6 +17,8 @@ interface TeacherSettingsState {
   fetchUnreadCount: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
+  receiveNotification: (notification: RealtimeNotification) => void;
+  setUnreadCount: (count: number) => void;
 }
 
 export const useTeacherSettingsStore = create<TeacherSettingsState>()(
@@ -99,6 +102,27 @@ export const useTeacherSettingsStore = create<TeacherSettingsState>()(
       } catch (err: unknown) {
         console.error('Failed to mark all notifications read:', err);
       }
+    },
+
+    // Realtime WS handlers — keep list + badge in sync without refetching.
+    receiveNotification: (notification) => {
+      const mapped: TeacherNotification = {
+        id: notification.id,
+        type: 'warning',
+        title: notification.title,
+        description: notification.body,
+        time: 'Just now',
+        category: 'Announcements',
+        isRead: false,
+      };
+      set((state) => ({
+        notifications: [mapped, ...state.notifications],
+        unreadCount: state.unreadCount + 1,
+      }));
+    },
+
+    setUnreadCount: (count) => {
+      set({ unreadCount: Math.max(0, count) });
     },
   }))
 );

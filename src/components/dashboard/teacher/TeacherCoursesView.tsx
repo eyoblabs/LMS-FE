@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
@@ -13,50 +13,11 @@ interface TeacherCoursesViewProps {
   onOpenBuilder: (courseId?: string) => void;
 }
 
-const mockCourses: CourseCardData[] = [
-  {
-    id: "course-1",
-    title: "ቅኔ ቤት — Foundations of Qene Composition",
-    titleAmharic: "የቅኔ ጥናት መሠረት",
-    type: "Long-Term Program",
-    delivery: "Assisted · Gemgami",
-    categoryName: "ቅኔ ቤት",
-    status: "Published",
-    studentsCount: 214,
-    updatedTimeAgo: "2 days ago",
-    bannerColor: "#293C26",
-  },
-  {
-    id: "course-2",
-    title: "ነገረ ማርያም — Mariology Short Course",
-    titleAmharic: "ነገረ ማርያም",
-    type: "Short Course",
-    delivery: "Self-Service",
-    categoryName: "ነገረ ማርያም",
-    status: "Under Review",
-    studentsCount: 0,
-    updatedTimeAgo: "5 hours ago",
-    bannerColor: "#253F2A",
-  },
-  {
-    id: "course-3",
-    title: "ዜማ ቤት — Introductory Hymnody",
-    titleAmharic: "የዜማ ጥናት መግቢያ",
-    type: "Long-Term Program",
-    delivery: "Self-Service",
-    categoryName: "ዜማ ቤት",
-    status: "Draft",
-    progressPercent: 42,
-    studentsCount: 0,
-    updatedTimeAgo: "Yesterday",
-    bannerColor: "#4A6540",
-  },
-];
-
 export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCoursesViewProps) {
   const [activeTab, setActiveTab] = useState<StatusTabKey>("All Courses");
   const [activePill, setActivePill] = useState<FilterPillKey>("all");
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [legendDismissed, setLegendDismissed] = useState(false);
 
   const { courses: apiCourses, isLoading, fetchCourses } = useTeacherCoursesStore();
 
@@ -64,26 +25,45 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
     fetchCourses();
   }, [fetchCourses]);
 
+  // Hydrate after first paint to avoid SSR/hydration mismatch.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      try {
+        setLegendDismissed(window.localStorage.getItem("gubaye-courses-legend-dismissed") === "1");
+      } catch {
+        // storage unavailable - show legend
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const dismissLegend = () => {
+    setLegendDismissed(true);
+    try {
+      window.localStorage.setItem("gubaye-courses-legend-dismissed", "1");
+    } catch {
+      // ignore
+    }
+  };
+
   const allCourses: CourseCardData[] =
-    apiCourses && apiCourses.length > 0
-      ? apiCourses.map((c, i) => ({
-          id: c.id,
-          title: c.title,
-          type: (c.category?.toLowerCase().includes("long")
-            ? "Long-Term Program"
-            : "Short Course") as CourseCardData["type"],
-          delivery: "Assisted · Gemgami" as const,
-          categoryName: c.category || "General",
-          status: (c.status === "Published"
-            ? "Published"
-            : c.status === "Draft"
-            ? "Draft"
-            : "Under Review") as CourseCardData["status"],
-          studentsCount: c.students || 0,
-          updatedTimeAgo: "Recently",
-          bannerColor: ["#293C26", "#253F2A", "#4A6540"][i % 3],
-        }))
-      : mockCourses;
+    apiCourses?.map((c, i) => ({
+      id: c.id,
+      title: c.title,
+      type: (c.category?.toLowerCase().includes("long")
+        ? "Long-Term Program"
+        : "Short Course") as CourseCardData["type"],
+      delivery: "Assisted · Gemgami" as const,
+      categoryName: c.category || "General",
+      status: (c.status === "Published"
+        ? "Published"
+        : c.status === "Draft"
+        ? "Draft"
+        : "Under Review") as CourseCardData["status"],
+      studentsCount: c.students || 0,
+      updatedTimeAgo: "Recently",
+      bannerColor: ["#293C26", "#253F2A", "#4A6540"][i % 3],
+    })) || [];
 
   const tabCounts: Record<StatusTabKey, number> = {
     "All Courses": allCourses.length,
@@ -123,6 +103,7 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
         </div>
         <button
           type="button"
+          data-tour="create-course-btn"
           className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
           onClick={() => setWizardOpen(true)}
         >
@@ -130,6 +111,28 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
           Create Course
         </button>
       </section>
+
+      {/* STATUS LIFECYCLE EXPLAINER - the #1 confusion point */}
+      {!legendDismissed && (
+        <div className="flex items-start justify-between gap-3 bg-[#F5F8EE] border border-[#D6DCBF] rounded-xl px-4 py-3">
+          <div className="font-manrope text-xs leading-relaxed text-[#38452E]">
+            <b className="text-[#292907]">How publishing works:</b>{" "}
+            <span className="font-bold">Draft</span> = only you see it ·{" "}
+            <span className="font-bold">Under Review</span> = our team is approving it (usually 1–2
+            days) · <span className="font-bold">Needs Revision</span> = open the builder, fix the
+            requested changes and resubmit ·{" "}
+            <span className="font-bold">Published</span> = live for students.
+          </div>
+          <button
+            type="button"
+            onClick={dismissLegend}
+            aria-label="Dismiss explainer"
+            className="font-manrope text-xs text-[#A1A397] hover:text-[#292907] cursor-pointer shrink-0"
+          >
+            âœ•
+          </button>
+        </div>
+      )}
 
       {/* Tabs & Filter Pills */}
       <CourseFilterBar
@@ -148,9 +151,27 @@ export function TeacherCoursesView({ onOpenModal, onOpenBuilder }: TeacherCourse
 
       {/* Course Cards Grid */}
       {filteredCourses.length === 0 && !isLoading ? (
-        <div className="py-16 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
-          No courses match your filter criteria.
-        </div>
+        allCourses.length === 0 ? (
+          <div className="py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
+            <p className="font-bricolage text-base font-semibold text-[#38452E]">No courses yet</p>
+            <p className="text-xs text-[#77796E] mt-1 max-w-md mx-auto leading-relaxed">
+              Your first course starts as a draft. Add curriculum and videos in the builder, then
+              submit it for review to publish.
+            </p>
+            <button
+              type="button"
+              onClick={() => setWizardOpen(true)}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Create your first course
+            </button>
+          </div>
+        ) : (
+          <div className="py-16 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
+            No courses match your filter criteria.
+          </div>
+        )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredCourses.map((c) => (

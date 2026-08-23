@@ -26,4 +26,6 @@ export { TeacherAudioFeedbackView } from "./TeacherAudioFeedbackView";
 export { TeacherFeesView } from "./TeacherFeesView";
 export { TeacherMessagingView } from "./TeacherMessagingView";
 export { TeacherForumsView } from "./TeacherForumsView";
+export { NotificationsSocketBridge } from "./NotificationsSocketBridge";
+export { TeacherProductTour } from "./onboarding/TeacherProductTour";
 export { AiChatWidget } from "./AiChatWidget";

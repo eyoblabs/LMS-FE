@@ -17,14 +17,20 @@ interface BackendNotification {
 
 const TYPE_MAP: Record<string, TeacherNotification['type']> = {
   ASSIGNMENT_DUE: 'submission',
+  ASSIGNMENT_GRADED: 'submission',
+  ASSIGNMENT_FEEDBACK: 'submission',
   GRADE_POSTED: 'submission',
   ENROLLMENT_CONFIRMED: 'enrollment',
   COURSE_UPDATE: 'warning',
   SYSTEM_ALERT: 'warning',
   ADMISSION_APPROVED: 'warning',
+  ADMISSION_UPDATE: 'warning',
   DAILY_GOAL_REMINDER: 'warning',
+  NEW_COUNSELING_MESSAGE: 'enrollment',
+  FORUM_REPLY: 'submission',
   PAYMENT_RECEIVED: 'success',
   CERTIFICATE_AWARDED: 'success',
+  CERTIFICATE_EARNED: 'success',
 };
 
 const CATEGORY_MAP: Record<string, TeacherNotification['category']> = {

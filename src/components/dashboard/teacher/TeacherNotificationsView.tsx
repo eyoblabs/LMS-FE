@@ -19,56 +19,18 @@ interface NotificationItem {
   isRead?: boolean;
 }
 
-const fallbackNotifications: NotificationItem[] = [
-  {
-    id: "n-1",
-    type: "warning",
-    title: "Course returned for revision",
-    description:
-      'Gemgami requested changes to "ስነ ምግባር — Christian Ethics": clarify Module 2 sourcing.',
-    time: "5 hours ago",
-    category: "Announcements",
-  },
-  {
-    id: "n-2",
-    type: "success",
-    title: "Course approved",
-    description: '"Ge’ez Language — Level 1" has been approved and published.',
-    time: "1 day ago",
-    category: "Announcements",
-  },
-  {
-    id: "n-3",
-    type: "submission",
-    title: "New submission",
-    description: 'Bereket Assefa submitted "Qene Meter Analysis".',
-    time: "2 days ago",
-    category: "Announcements",
-  },
-  {
-    id: "n-4",
-    type: "enrollment",
-    title: "New enrollment",
-    description: '12 new students enrolled in "Ge’ez Language — Level 1" this week.',
-    time: "5 days ago",
-    category: "Announcements",
-  },
-];
-
 export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsViewProps) {
   const [activeTab, setActiveTab] = useState<"Announcements" | "Messages" | "Email" | "Push">(
     "Announcements"
   );
 
-  const { notifications: apiNotifications, unreadCount, isLoading, fetchNotifications, markNotificationRead, markAllNotificationsRead } = useTeacherSettingsStore();
+  const { notifications, unreadCount, isLoading, fetchNotifications, markNotificationRead, markAllNotificationsRead } = useTeacherSettingsStore();
 
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
 
-  const itemsToDisplay = apiNotifications && apiNotifications.length > 0
-    ? apiNotifications
-    : fallbackNotifications;
+  const itemsToDisplay: NotificationItem[] = notifications || [];
 
   const getIcon = (type: NotificationItem["type"]) => {
     switch (type) {

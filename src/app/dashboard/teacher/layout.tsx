@@ -9,6 +9,8 @@ import {
   TeacherSidebar,
   TeacherTopbar,
   TeacherModals,
+  NotificationsSocketBridge,
+  TeacherProductTour,
   AiChatWidget,
 } from "@/components/dashboard/teacher";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -215,6 +217,12 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
           }
         }}
       />
+
+      {/* LIVE NOTIFICATION STREAM (badge + toasts) */}
+      <NotificationsSocketBridge />
+
+      {/* FIRST-LOGIN GUIDED TOUR */}
+      <TeacherProductTour />
 
       {/* FLOATING AI CHATBOT */}
       <AiChatWidget />

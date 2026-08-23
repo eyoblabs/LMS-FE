@@ -15,23 +15,6 @@ interface TeacherQuizzesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
-const fallbackQuizzes: QuizCard[] = [
-  {
-    id: "q-1",
-    title: "Ge’ez Alphabet Review",
-    subtitle: "Ge’ez Language L1 · 12 questions",
-    status: "Published",
-    attemptsText: "217 attempts",
-  },
-  {
-    id: "q-2",
-    title: "Qene Meter Quiz",
-    subtitle: "Qene Composition · 8 questions",
-    status: "Draft",
-    attemptsText: "Not scheduled",
-  },
-];
-
 export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
   const {
     quizzes: apiQuizzes,
@@ -58,15 +41,14 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
     fetchCourses();
   }, [fetchQuizzes, fetchCourses]);
 
-  const quizzesToDisplay: QuizCard[] = apiQuizzes && apiQuizzes.length > 0
-    ? apiQuizzes.map((q) => ({
-        id: q.id,
-        title: q.title,
-        subtitle: `${q.courseTitle || "Course"} · ${q.questionCount || 10} questions`,
-        status: q.status || "Published",
-        attemptsText: `${q.attemptsCount || 0} attempts`,
-      }))
-    : fallbackQuizzes;
+  const quizzesToDisplay: QuizCard[] =
+    apiQuizzes?.map((q) => ({
+      id: q.id,
+      title: q.title,
+      subtitle: `${q.courseTitle || "Course"} · ${q.questionCount || 10} questions`,
+      status: q.status || "Published",
+      attemptsText: `${q.attemptsCount || 0} attempts`,
+    })) || [];
 
   const handleOpenManage = (quizId: string) => {
     const quiz = apiQuizzes.find((q) => q.id === quizId);
@@ -152,6 +134,7 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
         <button
           type="button"
           className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
+          data-tour="create-quiz-btn"
           onClick={() => setCreateOpen(true)}
         >
           <Plus className="w-4 h-4" />
@@ -166,11 +149,36 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
       )}
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {quizzesToDisplay.map((quiz) => (
-          <QuizCardItem key={quiz.id} quiz={quiz} onManage={handleOpenManage} />
-        ))}
-      </div>
+      {!isLoading && quizzesToDisplay.length === 0 ? (
+        <div className="py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
+          <p className="font-bricolage text-base font-semibold text-[#38452E]">No quizzes yet</p>
+          {courses.length === 0 ? (
+            <p className="text-xs text-[#77796E] mt-2 max-w-md mx-auto leading-relaxed">
+              Quizzes attach to a lesson inside one of your courses — create a course with at least
+              one lesson first, then come back here.
+            </p>
+          ) : (
+            <p className="text-xs text-[#77796E] mt-2 max-w-md mx-auto leading-relaxed">
+              Pick a course and lesson in the builder, set your time limit and passing score, then
+              publish when you are ready. New quizzes start as drafts.
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Create quiz
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {quizzesToDisplay.map((quiz) => (
+            <QuizCardItem key={quiz.id} quiz={quiz} onManage={handleOpenManage} />
+          ))}
+        </div>
+      )}
 
       {/* Modals */}
       {createOpen && (

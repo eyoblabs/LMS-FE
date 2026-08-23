@@ -9,6 +9,7 @@ interface SidebarNavButtonProps {
   iconEl: React.ReactNode;
   lbl: string;
   badge?: number;
+  dataTour?: string;
   currentView: TeacherView;
   effectiveCollapsed: boolean;
   onSelectView: (view: TeacherView) => void;
@@ -40,6 +41,7 @@ export function SidebarNavButton({
   iconEl,
   lbl,
   badge,
+  dataTour,
   currentView,
   effectiveCollapsed,
   onSelectView,
@@ -51,6 +53,7 @@ export function SidebarNavButton({
     <Link
       href={href}
       onClick={() => onSelectView(vKey)}
+      data-tour={dataTour}
       title={effectiveCollapsed ? `${lbl}${badge ? ` (${badge})` : ""}` : undefined}
       className={`w-full flex items-center gap-3 px-3 py-2.5 my-1 rounded-xl text-xs transition-all cursor-pointer ${
         effectiveCollapsed ? "justify-center px-0" : ""

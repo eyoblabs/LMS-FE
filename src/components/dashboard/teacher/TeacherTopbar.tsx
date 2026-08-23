@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Search, Sun, Moon, Wifi, Bell, ChevronDown, Menu, User, Settings, LogOut } from "lucide-react";
+import { Search, Sun, Moon, Wifi, Bell, ChevronDown, Menu, User, Settings, LogOut, HelpCircle } from "lucide-react";
 import { TeacherView } from "@/data/data";
 import { TeacherGlobalSearch } from "./TeacherGlobalSearch";
+import { TeacherHelpCenter } from "./help/TeacherHelpCenter";
 import { useAuthStore } from "@/stores/authStore";
+import { useTeacherSettingsStore } from "@/stores/teacher";
 import { useRouter } from "next/navigation";
 
 interface TeacherTopbarProps {
@@ -25,7 +27,9 @@ export function TeacherTopbar({
   const [lang, setLang] = useState<"EN" | "AM">("EN");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const { user, logout } = useAuthStore();
+  const { unreadCount } = useTeacherSettingsStore();
   const router = useRouter();
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -115,12 +119,14 @@ export function TeacherTopbar({
         </div>
       </div>
 
-      {/* CENTER SEARCH BAR */}
-      <TeacherGlobalSearch
-        className="w-[360px] max-w-full hidden md:block"
-        placeholder="Search courses, students, lessons..."
-        onSelectView={onSelectView}
-      />
+        {/* CENTER SEARCH BAR */}
+        <div data-tour="global-search" className="hidden md:block">
+          <TeacherGlobalSearch
+            className="w-[360px] max-w-full"
+            placeholder="Search courses, students, lessons..."
+            onSelectView={onSelectView}
+          />
+        </div>
 
       {/* TOP RIGHT CONTROLS */}
       <div className="flex items-center gap-2 sm:gap-3">
@@ -133,6 +139,18 @@ export function TeacherTopbar({
           aria-expanded={isMobileSearchOpen}
         >
           <Search className="w-3.5 h-3.5" />
+        </button>
+
+        {/* HELP CENTER */}
+        <button
+          type="button"
+          data-tour="help-button"
+          className="w-8 h-8 rounded-full border border-[#E8E6DC] bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+          onClick={() => setIsHelpOpen(true)}
+          title="Help center"
+          aria-label="Open help center"
+        >
+          <HelpCircle className="w-3.5 h-3.5" />
         </button>
 
         {/* THEME TOGGLE */}
@@ -164,7 +182,7 @@ export function TeacherTopbar({
             }`}
             onClick={() => setLang("AM")}
           >
-            አማ
+            áŠ áˆ›
           </button>
         </div>
 
@@ -176,12 +194,15 @@ export function TeacherTopbar({
         {/* NOTIFICATIONS BELL */}
         <button
           type="button"
+          data-tour="notifications-bell"
           className="relative w-8 h-8 rounded-full bg-white border border-[#E8E6DC] flex items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
           onClick={() => onSelectView("notifications")}
           aria-label="Notifications"
         >
           <Bell className="w-3.5 h-3.5" />
-          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />
+          )}
         </button>
 
         {/* USER PROFILE AVATAR DROPDOWN */}
@@ -256,6 +277,8 @@ export function TeacherTopbar({
         </div>
       </div>
     </header>
+
+      <TeacherHelpCenter open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
 
     {/* MOBILE EXPANDED SEARCH BAR */}
     {isMobileSearchOpen && (

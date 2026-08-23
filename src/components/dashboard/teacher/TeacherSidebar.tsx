@@ -71,6 +71,7 @@ export function TeacherSidebar({
       iconEl={iconEl}
       lbl={lbl}
       badge={bdg}
+      dataTour={`nav-${vKey}`}
       currentView={currentView}
       effectiveCollapsed={effectiveCollapsed}
       onSelectView={onSelectView}
@@ -112,7 +113,7 @@ export function TeacherSidebar({
       />
 
       {/* Navigation Groups */}
-      <div className="nav-container flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3 space-y-4">
+      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3 space-y-4">
         {/* OVERVIEW */}
         <div>
           {!effectiveCollapsed && (
@@ -168,7 +169,7 @@ export function TeacherSidebar({
               COMMUNICATION
             </div>
           )}
-          {renderNav("notifications", <Bell className="w-4 h-4" />, "Notifications", unreadCount || 5)}
+          {renderNav("notifications", <Bell className="w-4 h-4" />, "Notifications", unreadCount)}
           {renderNav("messages", <MessageSquare className="w-4 h-4" />, "Messages")}
           {renderNav("forums", <MessageCircle className="w-4 h-4" />, "Course Forums")}
         </div>

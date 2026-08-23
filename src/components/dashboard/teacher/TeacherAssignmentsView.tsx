@@ -112,6 +112,7 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
           type="button"
           className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
           onClick={() => setCreateOpen(true)}
+          data-tour="create-assignment-btn"
         >
           <Plus className="w-4 h-4" />
           Create Assignment

@@ -116,6 +116,7 @@ export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewPr
         <button
           type="button"
           className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
+          data-tour="schedule-live-btn"
           onClick={() => setScheduleOpen(true)}
         >
           <Plus className="w-4 h-4" />
