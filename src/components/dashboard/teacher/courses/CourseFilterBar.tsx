@@ -2,6 +2,7 @@
 
 import React from "react";
 import { SlidersHorizontal } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export type StatusTabKey =
   | "All Courses"
@@ -33,20 +34,22 @@ export function CourseFilterBar({
   onTabChange,
   onPillChange,
 }: CourseFilterBarProps) {
+  const { t } = useI18n();
+
   const tabs: { key: StatusTabKey; label: string }[] = [
-    { key: "All Courses", label: `All Courses (${tabCounts["All Courses"]})` },
-    { key: "Drafts", label: `Drafts (${tabCounts.Drafts})` },
-    { key: "Under Review", label: `Under Review (${tabCounts["Under Review"]})` },
-    { key: "Needs Revision", label: `Needs Revision (${tabCounts["Needs Revision"]})` },
-    { key: "Published", label: `Published (${tabCounts.Published})` },
-    { key: "Archived", label: `Archived (${tabCounts.Archived})` },
+    { key: "All Courses", label: `${t("courses.tabAll")} (${tabCounts["All Courses"]})` },
+    { key: "Drafts", label: `${t("courses.tabDrafts")} (${tabCounts.Drafts})` },
+    { key: "Under Review", label: `${t("courses.tabUnderReview")} (${tabCounts["Under Review"]})` },
+    { key: "Needs Revision", label: `${t("courses.tabNeedsRevision")} (${tabCounts["Needs Revision"]})` },
+    { key: "Published", label: `${t("courses.tabPublished")} (${tabCounts.Published})` },
+    { key: "Archived", label: `${t("courses.tabArchived")} (${tabCounts.Archived})` },
   ];
 
   const pills: { key: FilterPillKey; label: string }[] = [
-    { key: "long-term", label: "Long-Term Programs" },
-    { key: "short", label: "Short Courses" },
-    { key: "self-service", label: "Self-Service" },
-    { key: "assisted", label: "Assisted (Gemgami)" },
+    { key: "long-term", label: t("courses.pillLongTerm") },
+    { key: "short", label: t("courses.pillShort") },
+    { key: "self-service", label: t("courses.pillSelfService") },
+    { key: "assisted", label: t("courses.pillAssisted") },
   ];
 
   return (
@@ -81,7 +84,7 @@ export function CourseFilterBar({
           }`}
         >
           <SlidersHorizontal className="w-3 h-3" />
-          Filters
+          {t("courses.filters")}
         </button>
 
         {pills.map((p) => (

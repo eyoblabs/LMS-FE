@@ -5,6 +5,7 @@ import { Plus, AlertTriangle } from "lucide-react";
 import { useTeacherCoursesStore } from "@/stores/teacher";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { stageFromCourseStatus } from "./courses/courseLifecycle";
 import { CourseBuilderHeader } from "./course-builder/CourseBuilderHeader";
 import { CourseBuilderWorkflowStepper } from "./course-builder/CourseBuilderWorkflowStepper";
 import { CourseBuilderHorizontalTabs, BuilderTabKey } from "./course-builder/CourseBuilderHorizontalTabs";
@@ -29,6 +30,7 @@ export function TeacherCourseBuilder({
   const [courseError, setCourseError] = useState<string | null>(null);
   const [lessonToDelete, setLessonToDelete] = useState<string | null>(null);
   const [isDeletePending, setIsDeletePending] = useState(false);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
 
   const {
     courseDetail,
@@ -66,6 +68,7 @@ export function TeacherCourseBuilder({
       title: courseDetail.title || prev.title,
       titleAmharic: courseDetail.titleAmharic || prev.titleAmharic,
     }));
+    setThumbnailUrl(courseDetail.thumbnail ?? null);
   }
 
   const handleSaveCourse = async () => {
@@ -146,7 +149,7 @@ export function TeacherCourseBuilder({
         onSave={handleSaveCourse}
         onSubmitForReview={onSubmitForReview}
       />
-      <CourseBuilderWorkflowStepper currentStage="published" />
+      <CourseBuilderWorkflowStepper currentStage={stageFromCourseStatus(courseDetail?.status)} />
       <CourseBuilderHorizontalTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
       {courseError && (
@@ -158,6 +161,9 @@ export function TeacherCourseBuilder({
 
       {activeTab === "Basic Information" && (
         <BasicInfoTabContent
+          courseId={courseId}
+          thumbnailUrl={thumbnailUrl}
+          onThumbnailChange={setThumbnailUrl}
           title={form.title}
           titleAmharic={form.titleAmharic}
           description={form.description}

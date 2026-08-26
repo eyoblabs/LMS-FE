@@ -11,11 +11,13 @@ import {
   TeacherModals,
   NotificationsSocketBridge,
   CourseReviewBanner,
+  ConnectionStatusBanner,
   TeacherProductTour,
   AiChatWidget,
 } from "@/components/dashboard/teacher";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { TeacherView } from "@/data/data";
+import { LanguageProvider } from "@/i18n";
 
 const TEACHER_PORTAL_ROLES = ["teacher", "admin"] as const;
 
@@ -34,7 +36,6 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [wizardStep, setWizardStep] = useState(0);
-  const [darkMode, setDarkMode] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const wasMobile = useRef(false);
 
@@ -111,7 +112,11 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
 
   return (
-    <div className={`portal-shell ${darkMode ? "portal-dark" : ""}`}>
+    <LanguageProvider>
+      <div className="portal-shell">
+        {/* OFFLINE / ONLINE INDICATOR */}
+        <ConnectionStatusBanner />
+
       {/* DESKTOP SIDEBAR */}
       {!isMobile && (
         <TeacherSidebar
@@ -150,8 +155,6 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
         {/* TOPBAR */}
         <TeacherTopbar
           currentView={currentView}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode((d) => !d)}
           onSelectView={handleSelectView}
           onToggleMobileSidebar={() => toggleSidebar()}
         />
@@ -196,6 +199,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
       {/* FLOATING AI CHATBOT */}
       <AiChatWidget />
-    </div>
+      </div>
+    </LanguageProvider>
   );
 }

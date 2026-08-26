@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { useTeacherLiveClassesStore, useTeacherSettingsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { TeacherView } from "@/data/data";
 
 interface TeacherSchedulePanelProps {
@@ -12,6 +13,7 @@ interface TeacherSchedulePanelProps {
 export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps) => {
   const { liveClasses, fetchLiveClasses } = useTeacherLiveClassesStore();
   const notifications = useTeacherSettingsStore((s) => s.notifications);
+  const { t, language } = useI18n();
 
   useEffect(() => {
     fetchLiveClasses();
@@ -34,16 +36,16 @@ export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps
       <div className="panel-heading flex justify-between items-center mb-4">
         <div>
           <span className="dash-eyebrow text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-            TODAY&rsquo;S SCHEDULE
+            {t("dash.todaysSchedule")}
           </span>
-          <h3 className="text-base font-bold font-bricolage text-[#292907]">Live classes</h3>
+          <h3 className="text-base font-bold font-bricolage text-[#292907]">{t("dash.liveClassesPanel")}</h3>
         </div>
         <button
           type="button"
           className="text-xs font-bold text-[#52683B] hover:underline"
           onClick={() => onSelectView("live-classes")}
         >
-          View calendar →
+          {t("dash.viewCalendar")} →
         </button>
       </div>
 
@@ -71,7 +73,10 @@ export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps
             <b className="font-bricolage text-sm text-[#292907] block mt-1">{firstClass.title}</b>
             {firstClass.attendees && firstClass.attendees.length > 0 && (
               <p className="text-xs text-[#737669] mt-0.5">
-                {firstClass.attendees.length} participant{firstClass.attendees.length === 1 ? "" : "s"}
+                {t("dash.participants", {
+                  n: firstClass.attendees.length,
+                  s: firstClass.attendees.length === 1 ? "" : "s",
+                })}
               </p>
             )}
             {firstClass.attendees && firstClass.attendees.length > 0 && (
@@ -91,32 +96,32 @@ export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps
             className="cta px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] transition-colors self-end sm:self-center"
             onClick={() => onSelectView("live-classes")}
           >
-            Join Room
+            {t("dash.joinRoom")}
           </button>
         </div>
       ) : (
         <div className="border border-dashed border-[#D6DCBF] rounded-xl p-6 text-center mb-3">
-          <p className="text-xs font-semibold text-[#292907]">No upcoming live classes</p>
-          <p className="text-xs text-[#77796E] mt-1">
-            Sessions you schedule will appear here.
-          </p>
+          <p className="text-xs font-semibold text-[#292907]">{t("dash.noLiveClasses")}</p>
+          <p className="text-xs text-[#77796E] mt-1">{t("dash.sessionsAppearHere")}</p>
         </div>
       )}
 
       {/* RECENT ACTIVITY */}
       <div className="mt-6 pt-4 border-t border-[#EFEEE7]">
         <div className="flex justify-between items-center mb-3">
-          <h4 className="font-bold text-xs uppercase tracking-wider text-[#66705B]">Recent Activity</h4>
-          <span className="text-[10px] text-gray-400 font-semibold">Realtime feed</span>
+          <h4 className="font-bold text-xs uppercase tracking-wider text-[#66705B]">{t("dash.recentActivity")}</h4>
+          <span className="text-[10px] text-gray-400 font-semibold">{t("dash.realtimeFeed")}</span>
         </div>
         {recentActivity.length === 0 ? (
-          <p className="text-xs text-[#77796E] py-2">No recent activity yet.</p>
+          <p className="text-xs text-[#77796E] py-2">{t("dash.noRecentActivity")}</p>
         ) : (
           <div className="space-y-3">
             {recentActivity.map((act) => (
               <div key={act.id} className="flex justify-between items-center gap-4 text-xs">
                 <span className="text-[#292907] font-medium truncate">{act.title}</span>
-                <span className="text-[10px] text-gray-400 shrink-0">{act.time}</span>
+                <span className="text-[10px] text-gray-400 shrink-0">
+                  {language === "am" ? act.time : act.time}
+                </span>
               </div>
             ))}
           </div>

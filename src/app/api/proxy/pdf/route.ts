@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ENV } from '@/lib/env';
 
 export const GET = async (req: NextRequest) => {
   const url = req.nextUrl.searchParams.get('url');
@@ -7,9 +8,15 @@ export const GET = async (req: NextRequest) => {
   }
 
   try {
+    // Relative media paths resolve against the backend; absolute https URLs
+    // (e.g. Cloudflare R2 presigned links) pass through untouched.
     const targetUrl = url.startsWith('/')
-      ? `http://localhost:8000${url}`
+      ? `${ENV.backendUrl}${url}`
       : url;
+
+    if (!/^https?:\/\//i.test(targetUrl)) {
+      return NextResponse.json({ error: 'Invalid url param' }, { status: 400 });
+    }
 
     const res = await fetch(targetUrl);
     if (!res.ok) {

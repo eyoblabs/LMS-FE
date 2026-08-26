@@ -85,7 +85,7 @@ export function StudentDetailPanel({ student, onClose }: StudentDetailPanelProps
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[99999] flex justify-end transition-all duration-300 ${
+      className={`overlay-scope fixed inset-0 z-[99999] flex justify-end transition-all duration-300 ${
         mounted ? "opacity-100" : "opacity-0"
       }`}
       onClick={onClose}

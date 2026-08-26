@@ -3,7 +3,9 @@
 import { Inbox, Plus } from "lucide-react";
 import { TeacherView, TeacherModal } from "@/data/data";
 import { useAuthStore } from "@/stores/authStore";
+import { useI18n } from "@/i18n";
 import { TeacherKpiGrid } from "./TeacherKpiGrid";
+import { LiturgicalTodayCard } from "./LiturgicalTodayCard";
 import { TeacherSchedulePanel } from "./TeacherSchedulePanel";
 import { TeacherStudentProgressCard } from "./TeacherStudentProgressCard";
 import { TeacherSubmissionsCard } from "./TeacherSubmissionsCard";
@@ -18,27 +20,19 @@ export const TeacherDashboardOverview = ({
   onOpenModal,
 }: TeacherDashboardOverviewProps) => {
   const { user } = useAuthStore();
+  const { t } = useI18n();
   const teacherName = user?.name || (user?.email ? user.email.split("@")[0] : "Teacher");
-  const todayFormatted = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).toUpperCase();
 
   return (
     <div className="content p-4 sm:p-6 space-y-6">
       {/* HERO WELCOME HEADER MATCHING FIGMA DESIGN */}
       <section className="dashboard-hero flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <span className="text-[11px] tracking-wider font-bold text-[#6A7365] block mb-1 uppercase">
-            {todayFormatted}
-          </span>
           <h1 className="text-3xl sm:text-4xl font-bold font-bricolage text-[#1E271B] flex items-center gap-2">
             Selam, {teacherName} <span className="text-brand-gold text-2xl font-normal">✦</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#6A7365] mt-1">
-            Here’s the learning activity you’re guiding today.
+            {t("dash.heroSubtitle")}
           </p>
         </div>
 
@@ -49,7 +43,7 @@ export const TeacherDashboardOverview = ({
             onClick={() => onSelectView("notifications")}
           >
             <Inbox className="w-4 h-4 text-[#292907]" />
-            Inbox
+            {t("dash.inbox")}
           </button>
           <button
             type="button"
@@ -57,10 +51,13 @@ export const TeacherDashboardOverview = ({
             onClick={() => onOpenModal("create")}
           >
             <Plus className="w-4 h-4" />
-            Create course
+            {t("dash.createCourse")}
           </button>
         </div>
       </section>
+
+      {/* TODAY IN THE LITURGICAL CALENDAR */}
+      <LiturgicalTodayCard onSelectView={onSelectView} />
 
       {/* 4 KPI CARDS GRID */}
       <TeacherKpiGrid />

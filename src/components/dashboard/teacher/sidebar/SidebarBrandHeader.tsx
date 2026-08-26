@@ -21,7 +21,7 @@ export function SidebarBrandHeader({
 
   return (
     <div
-      className={`brand flex items-center border-b border-[#F2F1EA] ${
+      className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] ${
         effectiveCollapsed ? "justify-center pt-12 pb-4 px-0" : "justify-between px-3 pt-12 pb-4"
       }`}
     >
@@ -43,7 +43,7 @@ export function SidebarBrandHeader({
 
         {(!effectiveCollapsed || isMobile) && (
           <div className="brand-text overflow-hidden whitespace-nowrap">
-            <b className="font-bricolage text-sm text-[#292907] block leading-tight tracking-tight">
+            <b className="font-bricolage text-sm text-[#292907] dark:text-[#ECE9DD] block leading-tight tracking-tight">
               {userName}
             </b>
           </div>
@@ -55,7 +55,7 @@ export function SidebarBrandHeader({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="p-1.5 rounded-lg text-[#77796E] hover:text-[#292907] hover:bg-[#FAF9F3] transition-colors ml-auto cursor-pointer"
+          className="p-1.5 rounded-lg text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors ml-auto cursor-pointer"
           title="Close menu"
         >
           <X className="w-5 h-5" />

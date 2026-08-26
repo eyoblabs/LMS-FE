@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 import { TeacherAssignment } from "@/types/teacher";
 
 export interface AssignmentCardData {
@@ -20,6 +21,7 @@ interface AssignmentCardItemProps {
 }
 
 export function AssignmentCardItem({ card, onOpenGrading }: AssignmentCardItemProps) {
+  const { t } = useI18n();
   return (
     <div className="bg-white border border-[#E8E6DC] rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-[#D6DCBF] transition-all shadow-xs">
       <div>
@@ -35,7 +37,7 @@ export function AssignmentCardItem({ card, onOpenGrading }: AssignmentCardItemPr
         <div className="flex items-center justify-between text-xs text-[#565950]">
           <span>{card.dueText}</span>
           <span className="font-semibold">
-            {card.submittedCount}/{card.totalStudents} submitted
+            {t("assignments.submittedCount", { n: card.submittedCount, m: card.totalStudents })}
           </span>
         </div>
       </div>
@@ -46,7 +48,7 @@ export function AssignmentCardItem({ card, onOpenGrading }: AssignmentCardItemPr
           className="px-4 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
           onClick={() => onOpenGrading(card.raw)}
         >
-          Review Submissions & Grade
+          {t("assignments.reviewCta")}
         </button>
       </div>
     </div>

@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import { TeacherModal } from "@/data/data";
 import { useTeacherQuizzesStore, useTeacherCoursesStore } from "@/stores/teacher";
 import { TeacherQuiz } from "@/types/teacher";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { QuizCard } from "./quizzes/types";
+import { QuizCard, QuizQuestion, QUESTION_TYPE_TO_BACKEND } from "./quizzes/types";
 import { QuizCardItem } from "./quizzes/QuizCardItem";
 import { QuizBuilderModal } from "./quizzes/QuizBuilderModal";
 import { ManageQuizModal } from "./quizzes/ManageQuizModal";
@@ -64,10 +65,39 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
       lessonId: string;
       title: string;
       timeLimit: string;
+      questions: Pick<QuizQuestion, "type" | "prompt" | "options">[];
     }
   ) => {
     const targetCourse = payload.courseId || (courses[0]?.id ?? "");
     const targetLesson = payload.lessonId || "default-lesson";
+
+    // Map builder questions to the backend contract; validate before saving.
+    const questions = payload.questions
+      .filter((q) => q.prompt.trim())
+      .map((q) => ({
+        text: q.prompt.trim(),
+        question_type: QUESTION_TYPE_TO_BACKEND[q.type],
+        choices: q.options
+          .map((o) => ({ text: o.text.trim(), is_correct: o.isCorrect }))
+          .filter((c) => c.text),
+      }));
+
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+      const choiceBased = q.question_type === "mcq" || q.question_type === "true_false";
+      if (choiceBased && (!q.choices || q.choices.length < 2)) {
+        toast.error(`Question ${i + 1}: fill at least 2 answer choices.`, { duration: 6000 });
+        return;
+      }
+      if (
+        choiceBased &&
+        q.choices &&
+        q.choices.filter((c) => c.is_correct).length !== 1
+      ) {
+        toast.error(`Question ${i + 1}: mark exactly one correct answer.`, { duration: 6000 });
+        return;
+      }
+    }
 
     await createQuiz(targetCourse, {
       lesson: targetLesson,
@@ -76,7 +106,9 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
       passing_score: 60,
       max_attempts: 3,
       randomize_order: false,
+      ...(questions.length > 0 ? { questions } : {}),
     });
+    void fetchQuizzes();
     setCreateOpen(false);
   };
 

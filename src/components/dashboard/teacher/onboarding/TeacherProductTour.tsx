@@ -43,6 +43,11 @@ const STEPS: TourStep[] = [
     body: "Attach quizzes to any course lesson, set a passing score and time limit. Attempts & analytics appear under each quiz.",
   },
   {
+    selector: '[data-tour="ai-assistant-launcher"]',
+    title: "Let AI do the heavy lifting ✦",
+    body: "Open the assistant and switch to Quiz Generator — pick a course, lesson and topic, and AI drafts a full quiz saved straight to My Quizzes.",
+  },
+  {
     path: "/dashboard/teacher/assignments",
     selector: '[data-tour="create-assignment-btn"]',
     title: "Assign work & grade it",

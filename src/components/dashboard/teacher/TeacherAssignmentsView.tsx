@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherAssignmentsStore, useTeacherCoursesStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { TeacherAssignment } from "@/types/teacher";
 import { AssignmentCardItem, AssignmentCardData } from "./assignments/AssignmentCardItem";
 import { AssignmentGradingModal } from "./assignments/AssignmentGradingModal";
@@ -17,6 +18,7 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [gradingAssignment, setGradingAssignment] = useState<TeacherAssignment | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const { t } = useI18n();
 
   const {
     assignments: apiAssignments,
@@ -40,7 +42,7 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
       id: a.id,
       title: a.title,
       courseTitle: a.courseTitle || "Enrolled Course",
-      dueText: a.dueDate ? `Due ${new Date(a.dueDate).toLocaleDateString()}` : "No due date",
+      dueText: a.dueDate ? t("assignments.due", { d: new Date(a.dueDate).toLocaleDateString() }) : t("assignments.noDueDate"),
       submittedCount: a.submittedCount || 0,
       totalStudents: a.totalStudents || 30,
       status: (a.status === "Draft" || a.status === "Closed" ? a.status : "Active") as AssignmentCardData["status"],
@@ -60,10 +62,10 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Assignments & Homework
+            {t("assignments.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Create assignments, review submissions, and enter grades for your students.
+            {t("assignments.subtitle")}
           </p>
         </div>
         <button
@@ -73,7 +75,7 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
           data-tour="create-assignment-btn"
         >
           <Plus className="w-4 h-4" />
-          Create Assignment
+          {t("assignments.create")}
         </button>
       </section>
 
@@ -92,9 +94,9 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
 
       {!isLoading && cardsToDisplay.length === 0 && (
         <div className="bg-white border border-[#E8E6DC] rounded-2xl p-10 text-center">
-          <p className="text-sm font-bold font-bricolage text-[#292907]">No assignments yet</p>
+          <p className="text-sm font-bold font-bricolage text-[#292907]">{t("assignments.noAssignmentsTitle")}</p>
           <p className="text-xs text-[#77796E] mt-1.5">
-            Create your first assignment to start collecting submissions from your students.
+            {t("assignments.noAssignmentsBody")}
           </p>
         </div>
       )}

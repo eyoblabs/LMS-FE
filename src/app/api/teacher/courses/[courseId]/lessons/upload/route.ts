@@ -41,8 +41,6 @@ export const POST = async (
 
     if (backendRes.status === 401) {
       const response = NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 

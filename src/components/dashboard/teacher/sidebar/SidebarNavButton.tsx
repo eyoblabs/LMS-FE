@@ -59,11 +59,11 @@ export function SidebarNavButton({
         effectiveCollapsed ? "justify-center px-0" : ""
       } ${
         active
-          ? "bg-[#283C25] text-white font-bold shadow-xs"
-          : "text-[#38452E] font-medium hover:bg-[#FAF9F3] hover:text-[#292907]"
+          ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
+          : "text-[#38452E] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
       }`}
     >
-      <span className={`shrink-0 ${active ? "text-white" : "text-[#5A6B52]"}`}>
+      <span className={`shrink-0 ${active ? "text-white" : "text-[#5A6B52] dark:text-[#93A085]"}`}>
         {iconEl}
       </span>
       {!effectiveCollapsed && (

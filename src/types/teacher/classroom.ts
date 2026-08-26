@@ -60,6 +60,12 @@ export interface TeacherQuiz {
   status: "Published" | "Draft";
 }
 
+export interface TeacherQuizQuestionPayload {
+  text: string;
+  question_type: "mcq" | "true_false" | "short";
+  choices?: { text: string; is_correct: boolean }[];
+}
+
 export interface TeacherQuizPayload {
   lesson: string;
   title: string;
@@ -68,6 +74,7 @@ export interface TeacherQuizPayload {
   passing_score?: number;
   max_attempts?: number;
   randomize_order?: boolean;
+  questions?: TeacherQuizQuestionPayload[];
 }
 
 export interface TeacherAttempt {

@@ -13,6 +13,8 @@ interface TeacherSettingsState {
   error: string | null;
   fetchSettings: () => Promise<void>;
   updateSettings: (newSettings: Partial<TeacherSettings>) => Promise<void>;
+  /** Persists only the language switch — no toast, used by the i18n toggle. */
+  changeLanguage: (newLanguage: TeacherSettings["language"]) => Promise<void>;
   fetchNotifications: () => Promise<void>;
   fetchUnreadCount: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
@@ -22,7 +24,7 @@ interface TeacherSettingsState {
 }
 
 export const useTeacherSettingsStore = create<TeacherSettingsState>()(
-  devtools((set) => ({
+  devtools((set, get) => ({
     settings: null,
     notifications: [],
     unreadCount: 0,
@@ -50,6 +52,22 @@ export const useTeacherSettingsStore = create<TeacherSettingsState>()(
       } catch (err: unknown) {
         set({ error: 'Failed to update settings' });
         notifyError(err, 'Failed to save your settings. Please try again.');
+      }
+    },
+
+    changeLanguage: async (newLanguage) => {
+      const prev = get().settings;
+      // Optimistic — the language toggle must feel instant.
+      set((state) => ({
+        settings: state.settings ? { ...state.settings, language: newLanguage } : state.settings,
+      }));
+      try {
+        await axiosInstance.patch<TeacherSettings>('/api/teacher/settings', { language: newLanguage });
+        set({ error: null });
+      } catch (err: unknown) {
+        // Roll back on failure so UI matches what the server actually has.
+        if (prev) set({ settings: prev });
+        notifyError(err, 'Could not save your language preference.');
       }
     },
 

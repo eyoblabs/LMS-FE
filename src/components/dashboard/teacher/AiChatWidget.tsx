@@ -77,9 +77,10 @@ export function AiChatWidget() {
     <>
       {/* Launcher Button */}
       {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
+<button
+type="button"
+data-tour="ai-assistant-launcher"
+onClick={() => setOpen(true)}
           aria-label="Open AI Assistant"
           className="ai-chat-launcher group fixed bottom-5 right-5 z-50 cursor-pointer"
         >

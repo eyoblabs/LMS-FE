@@ -1,11 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
+import { ImagePlus, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 interface BasicInfoTabContentProps {
+  courseId?: string;
   title: string;
   titleAmharic: string;
   description: string;
@@ -13,6 +16,8 @@ interface BasicInfoTabContentProps {
   targetAudience: string;
   seoTitle: string;
   seoKeywords: string;
+  thumbnailUrl?: string | null;
+  onThumbnailChange?: (url: string) => void;
   onTitleChange: (val: string) => void;
   onTitleAmharicChange: (val: string) => void;
   onDescriptionChange: (val: string) => void;
@@ -22,7 +27,10 @@ interface BasicInfoTabContentProps {
   onSeoKeywordsChange: (val: string) => void;
 }
 
+const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+
 export const BasicInfoTabContent = ({
+  courseId,
   title,
   titleAmharic,
   description,
@@ -30,6 +38,8 @@ export const BasicInfoTabContent = ({
   targetAudience,
   seoTitle,
   seoKeywords,
+  thumbnailUrl,
+  onThumbnailChange,
   onTitleChange,
   onTitleAmharicChange,
   onDescriptionChange,
@@ -38,6 +48,60 @@ export const BasicInfoTabContent = ({
   onSeoTitleChange,
   onSeoKeywordsChange,
 }: BasicInfoTabContentProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(thumbnailUrl ?? null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const previewSrc = previewUrl || thumbnailUrl || null;
+
+  const handleReplaceClick = () => {
+    if (!courseId) {
+      toast.error("Save the course first — thumbnails attach to a saved course.");
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !courseId) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Only JPG, PNG, or WebP images are allowed.");
+      return;
+    }
+    if (file.size > MAX_THUMBNAIL_BYTES) {
+      toast.error("Image must be 5MB or smaller.");
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(`/api/teacher/courses/${courseId}/thumbnail`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        toast.error(data?.error || "Failed to upload the thumbnail. Please try again.", {
+          duration: 6000,
+        });
+        return;
+      }
+      const url: string = data?.thumbnail ?? "";
+      setPreviewUrl(url);
+      onThumbnailChange?.(url);
+      toast.success("Thumbnail updated.");
+    } catch {
+      toast.error("Failed to upload the thumbnail. Please try again.", { duration: 6000 });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Left Column (2 Cols) */}
@@ -105,14 +169,35 @@ export const BasicInfoTabContent = ({
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-[#38452E]">Thumbnail</Label>
             <div className="h-40 rounded-xl bg-[#233520] border border-[#C9D1B9] flex items-center justify-center relative overflow-hidden">
-              <span className="text-white/40 text-xs font-bold">Course Thumbnail</span>
+              {previewSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={previewSrc} alt="Course thumbnail" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-white/40 text-xs font-bold">Course Thumbnail</span>
+              )}
+              {isUploading && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                  <Loader2 className="w-5 h-5 animate-spin text-white" />
+                </div>
+              )}
             </div>
             <button
               type="button"
-              className="w-full mt-2 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+              onClick={handleReplaceClick}
+              disabled={isUploading}
+              className="w-full mt-2 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
             >
+              <ImagePlus className="w-4 h-4" />
               Replace image
             </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <p className="text-[10px] text-[#A1A397]">JPG, PNG or WebP · max 5MB · 1280×720 recommended</p>
           </div>
 
           <div className="space-y-1.5">

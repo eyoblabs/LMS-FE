@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
@@ -7,7 +7,7 @@ interface BackendCertificate {
   id: string;
   student?: string;
   course?: string;
-  // camelCase — the backend's CamelCaseJSONRenderer emits camelCase keys
+  // camelCase â€” the backend's CamelCaseJSONRenderer emits camelCase keys
   studentName?: string;
   courseTitle?: string;
   certificateNumber?: string;
@@ -50,8 +50,6 @@ export const GET = async (req: NextRequest) => {
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -66,3 +64,4 @@ export const GET = async (req: NextRequest) => {
     return NextResponse.json([]);
   }
 };
+

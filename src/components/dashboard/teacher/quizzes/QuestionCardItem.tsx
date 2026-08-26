@@ -2,18 +2,20 @@
 
 import React from "react";
 import { Trash2, X, Mic } from "lucide-react";
-import { QuizQuestion } from "./types";
+import { QUESTION_TYPES, QuizQuestion } from "./types";
 
 interface QuestionCardItemProps {
   question: QuizQuestion;
   index: number;
   totalQuestions: number;
   onRemove: () => void;
+  onChangeType: (type: QuizQuestion["type"]) => void;
   onUpdatePrompt: (text: string) => void;
   onAddOption: () => void;
   onRemoveOption: (optIdx: number) => void;
   onUpdateOptionText: (optIdx: number, text: string) => void;
   onSelectCorrectOption: (optIdx: number) => void;
+  onUpdateSampleAnswer: (text: string) => void;
 }
 
 export function QuestionCardItem({
@@ -21,11 +23,13 @@ export function QuestionCardItem({
   index,
   totalQuestions,
   onRemove,
+  onChangeType,
   onUpdatePrompt,
   onAddOption,
   onRemoveOption,
   onUpdateOptionText,
   onSelectCorrectOption,
+  onUpdateSampleAnswer,
 }: QuestionCardItemProps) {
   return (
     <div className="bg-[#FAFAF6] border border-[#E8E6DC] rounded-2xl p-5 relative shadow-xs space-y-3">
@@ -33,16 +37,31 @@ export function QuestionCardItem({
         <span className="text-xs font-bold text-[#38452E]">
           Question {index + 1}
         </span>
-        {totalQuestions > 1 && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="text-gray-400 hover:text-red-600 transition-colors p-1 cursor-pointer"
-            title="Remove question"
+        <div className="flex items-center gap-2">
+          {/* PER-QUESTION TYPE — switching re-renders the answer template */}
+          <select
+            value={question.type}
+            onChange={(e) => onChangeType(e.target.value as QuizQuestion["type"])}
+            aria-label={`Type for question ${index + 1}`}
+            className="px-2 py-1 rounded-lg border border-[#C9D1B9] bg-white text-[11px] font-bold text-[#38452E] focus:outline-none focus:ring-2 focus:ring-[#30402C] cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        )}
+            {QUESTION_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          {totalQuestions > 1 && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="text-gray-400 hover:text-red-600 transition-colors p-1 cursor-pointer"
+              title="Remove question"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Question Input Prompt */}
@@ -112,27 +131,27 @@ export function QuestionCardItem({
         </div>
       )}
 
-      {/* Essay / Short Answer */}
-      {(question.type === "Essay" || question.type === "Short Answer") && (
-        <div className="pt-1">
+      {/* Essay / Short Answer / Audio / Oral — sample answer & rubric */}
+      {question.options.length === 0 && (
+        <div className="pt-1 space-y-2">
           <textarea
             rows={2}
+            value={question.sampleAnswer ?? ""}
+            onChange={(e) => onUpdateSampleAnswer(e.target.value)}
             placeholder="Optional sample answer or grading rubric notes..."
             className="w-full px-3 py-2 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] resize-none"
           />
-        </div>
-      )}
-
-      {/* Audio / Oral Exam */}
-      {(question.type === "Audio Question" || question.type === "Oral Examination") && (
-        <div className="border border-dashed border-[#A8B497] bg-[#F6F8EF] rounded-xl p-4 text-center pt-2">
-          <Mic className="w-6 h-6 text-[#567440] mx-auto mb-1" />
-          <span className="text-xs font-bold text-[#30402C] block">
-            Audio recording & oral evaluation prompt enabled
-          </span>
-          <small className="text-[10px] text-[#76786D]">
-            Students will respond with direct voice recordings during the exam.
-          </small>
+          {(question.type === "Audio Question" || question.type === "Oral Examination") && (
+            <div className="border border-dashed border-[#A8B497] bg-[#F6F8EF] rounded-xl p-4 text-center">
+              <Mic className="w-6 h-6 text-[#567440] mx-auto mb-1" />
+              <span className="text-xs font-bold text-[#30402C] block">
+                Audio recording & oral evaluation prompt enabled
+              </span>
+              <small className="text-[10px] text-[#76786D]">
+                Students will respond with direct voice recordings during the exam.
+              </small>
+            </div>
+          )}
         </div>
       )}
     </div>

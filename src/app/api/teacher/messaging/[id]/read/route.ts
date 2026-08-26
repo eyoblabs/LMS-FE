@@ -20,8 +20,6 @@ export const PATCH = async (
 
     if (res.status === 401) {
       const r = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      r.cookies.delete(ENV.jwtCookieName);
-      r.cookies.delete(ENV.refreshTokenCookieName);
       return r;
     }
 

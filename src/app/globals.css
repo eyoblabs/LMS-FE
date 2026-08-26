@@ -7,10 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
-  --font-mono: var(--font-geist-mono, ui-monospace, SFMono-Regular, monospace);
-  --font-bricolage: var(--font-bricolage, "Bricolage Grotesque", sans-serif);
-  --font-manrope: var(--font-manrope, "Manrope", sans-serif);
+  --font-sans: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif), var(--font-noto-ethiopic);
+  --font-mono: var(--font-geist-mono, ui-monospace, SFMono-Regular, monospace), var(--font-noto-ethiopic);
+  --font-bricolage: var(--font-bricolage, "Bricolage Grotesque"), var(--font-noto-ethiopic), sans-serif;
+  --font-manrope: var(--font-manrope, "Manrope"), var(--font-noto-ethiopic), sans-serif;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -2369,4 +2369,548 @@
     background: rgba(255, 254, 250, 0.95) !important;
     border-color: rgba(232, 230, 220, 0.5) !important;
   }
+}
+/* Liturgical card - slowly drifting parchment grade (subtle, reduced-motion aware) */
+.liturgical-card {
+  background-size: 220% 220%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liturgical-card {
+    animation: liturgical-drift 11s ease-in-out infinite alternate;
+  }
+
+  .liturgical-card .liturgical-glow {
+    animation: liturgical-float 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes liturgical-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes liturgical-float {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-46px, 34px) scale(1.35);
+    opacity: 1;
+  }
+}
+
+/* Sheen that sweeps across the liturgical date panel */
+.liturgical-date-sheen {
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 60%
+  );
+  transform: translateX(-130%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liturgical-date-sheen {
+    animation: liturgical-sheen 9s ease-in-out infinite;
+  }
+}
+
+@keyframes liturgical-sheen {
+  0% {
+    transform: translateX(-130%);
+  }
+  60%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* ===================================================================
+   TEACHER PORTAL — DARK MODE
+   Driven by next-themes (`.dark` on <html>) via the shadcn ThemeToggle
+   in the teacher topbar. Scoped so the student portal is unaffected.
+   =================================================================== */
+
+/* Night manuscript palette — every var()-based portal rule follows these */
+.dark {
+  --parchment-50: #1b2018;
+  --parchment-100: #242b1f;
+  --parchment-200: #333a2e;
+  --ink-900: #ece9dd;
+  --ink-700: #c9ccbb;
+  --ink-500: #a8ab9d;
+  --ink-300: #6b7062;
+  --forest-100: #2a3322;
+  --maroon-100: #26301f;
+  --azure-100: #252e21;
+  --surface-0: #14180f;
+  --surface-1: #1e2318;
+  /* Dark glass equivalents of the light-mode glassmorphism tokens */
+  --glass-light: rgba(30, 35, 24, 0.75);
+  --glass-medium: rgba(38, 44, 31, 0.65);
+  --glass-deep: rgba(20, 24, 15, 0.55);
+}
+
+/* Explicit overrides for rules that hardcode light hexes */
+.dark :is(.portal-shell, .overlay-scope) {
+  color: var(--ink-900, #ece9dd);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .side {
+  background: #171c12 !important;
+  color: var(--ink-900, #ece9dd);
+  border-right-color: #333a2e !important;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .brand small,
+.dark :is(.portal-shell, .overlay-scope) .teacher-mini small {
+  color: #a8ab9d;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .brand-text b {
+  color: #ece9dd;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .nav {
+  color: #c9ccbb;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .nav:hover {
+  background: #242b1f;
+  color: #ece9dd;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .nav.active {
+  background: #3a4a31;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .nav i {
+  color: #93a085;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .nav:hover i {
+  color: #ece9dd;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .teacher-mini {
+  border-top-color: #2a2f22;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .topbar {
+  background: var(--parchment-50, #1b2018);
+  border-bottom-color: var(--parchment-200, #333a2e);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .crumb span {
+  color: #5a604f;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .primary {
+  background: var(--forest-600, #40572d);
+  border-color: #4a6335;
+  box-shadow: 0 2px 0 #10140b;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .primary:hover {
+  background: #4d6738;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .secondary,
+.dark :is(.portal-shell, .overlay-scope) .soft-btn {
+  border-color: #3a4132;
+  background: var(--parchment-50, #1b2018);
+  color: #c9ccbb;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .kpi,
+.dark :is(.portal-shell, .overlay-scope) .panel {
+  background: var(--glass-light);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .kpi:hover {
+  background: var(--glass-medium);
+  border-color: rgba(217, 164, 65, 0.35);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .kpi-icon {
+  background: var(--forest-100, #2a3322);
+  color: #a3c287;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .kpi-icon.amber {
+  background: #38301a;
+  color: #d9a441;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .class-card {
+  border-color: #2c3324;
+  background: linear-gradient(100deg, #20261a, #1b2115);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .review-banner {
+  background: #232b1c;
+  border-color: #35402a;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .review-banner p {
+  color: #a8ab9d;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .course-table {
+  background: var(--glass-light);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .course-table th {
+  background: rgba(36, 43, 31, 0.6);
+  color: #a8ab9d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .course-table td {
+  border-top-color: #2a2f22;
+  color: #b6b9aa;
+}
+
+.dark :is(.portal-shell, .overlay-scope) .modal,
+.dark :is(.portal-shell, .overlay-scope) .drawer {
+  background: var(--glass-light);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dark :is(.portal-shell, .overlay-scope) .wizard input,
+.dark :is(.portal-shell, .overlay-scope) .wizard textarea {
+  border-color: #3a4132;
+  background: #14180f;
+  color: var(--ink-900, #ece9dd);
+}
+
+@supports not (backdrop-filter: blur(10px)) {
+  .dark :is(.portal-shell, .overlay-scope) .kpi,
+  .dark :is(.portal-shell, .overlay-scope) .panel,
+  .dark :is(.portal-shell, .overlay-scope) .course-table,
+  .dark :is(.portal-shell, .overlay-scope) .feature-main,
+  .dark :is(.portal-shell, .overlay-scope) .feature-side,
+  .dark :is(.portal-shell, .overlay-scope) .empty-inline,
+  .dark :is(.portal-shell, .overlay-scope) .modal,
+  .dark :is(.portal-shell, .overlay-scope) .topbar {
+    background: rgba(23, 28, 18, 0.97) !important;
+    border-color: rgba(51, 58, 46, 0.6) !important;
+  }
+}
+
+/* ── Dark mode catch-all sweep ─────────────────────────────────────
+   Many teacher views hardcode light utilities (bg-white, parchment
+   hexes, ink text). Force them dark / light so nothing stays unreadable.
+   Attribute matching catches hover:/focus: variants of the same value. */
+
+/* Light surfaces -> dark surface */
+.dark :is(.portal-shell, .overlay-scope) .bg-white,
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FBFAF5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fbfaf5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F8F7F0]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f8f7f0]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FFFEFA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fffefa]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FAF9F3]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#faf9f3]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FAFBF6]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fafbf6]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F0F1E7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f0f1e7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F5F4EE]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f5f4ee]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#EFEEE7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#efeee7]"],
+.dark :is(.portal-shell, .overlay-scope) .bg-gray-50,
+.dark :is(.portal-shell, .overlay-scope) .bg-gray-100 {
+  background-color: var(--surface-1, #1e2318) !important;
+}
+
+/* Hover states of light surfaces -> slightly lighter dark */
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-white"]:hover,
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-gray-50"]:hover,
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-gray-100"]:hover,
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-[#FAF9F3]"]:hover,
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-[#faf9f3]"]:hover,
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-[#F5F4EE]"]:hover,
+.dark :is(.portal-shell, .overlay-scope) [class*="hover:bg-[#f5f4ee]"]:hover {
+  background-color: #2b3325 !important;
+}
+
+/* Ink & dark-gray text -> warm white */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#1E271B]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#1e271b]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#38452E]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#38452e]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#465045]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#435b32]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#435B32]"],
+.dark :is(.portal-shell, .overlay-scope) .text-black,
+.dark :is(.portal-shell, .overlay-scope) .text-gray-900,
+.dark :is(.portal-shell, .overlay-scope) .text-gray-800,
+.dark :is(.portal-shell, .overlay-scope) .text-gray-700 {
+  color: #f2f0e6 !important;
+}
+
+/* Mid-gray secondary text -> soft parchment */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#737669]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#77796E]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#77796e]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#66705d]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#66705D]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#6A7365]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#6a7365]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#5A6B52]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#5a6b52]"],
+.dark :is(.portal-shell, .overlay-scope) .text-gray-600,
+.dark :is(.portal-shell, .overlay-scope) .text-gray-500 {
+  color: #c9ccbb !important;
+}
+
+/* Keep ink text on gold accents readable (avatars, gold buttons) */
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#D9A441]"] [class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#D9A441]"][class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#d9a441]"] [class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#d9a441]"][class*="text-[#292907]"] {
+  color: #292907 !important;
+}
+
+/* Gold highlight pills / search marks -> night-gold chip */
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F1DFAF]"][class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f1dfaf]"][class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F1DFAF]"] [class*="text-[#292907]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f1dfaf]"] [class*="text-[#292907]"] {
+  background-color: #3a3018 !important;
+  color: #f1dfaf !important;
+}
+
+/* ── Deep-analysis sweep: remaining hardcoded light surfaces ── */
+
+/* Parchment / paper / off-white surfaces -> dark surface */
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FCFCFA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fcfcfa]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FAFAF6]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fafaf6]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FAFAF5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fafaf5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FAFBF5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fafbf5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FBFBF5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fbfbf5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FCFBF7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fcfbf7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F7F8F1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f7f8f1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F1F0EA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f1f0ea]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F0EFEA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f0efea]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#EBEAE4]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#ebeae4]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E3E2D8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e3e2d8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E8E6DC]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e8e6dc]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#D8D8CC]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#d8d8cc]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#DFDEDA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#dfdeda]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F2F1EA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f2f1ea]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E3E5D8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e3e5d8]"] {
+  background-color: var(--surface-1, #1e2318) !important;
+}
+
+/* Sage / green-tinted surfaces -> deep moss (status chips, spotlight card) */
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#EFF2E5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#eff2e5]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#EFF4EA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#eff4ea]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F4F6ED]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f4f6ed]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F0F3E8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f0f3e8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F6F8EF]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f6f8ef]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E9EEE1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e9eee1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E6EAD7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e6ead7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E4ECD8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e4ecd8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E6ECD9]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e6ecd9]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E8EADC]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e8eadc]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E3EBE1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e3ebe1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#E0ECD7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#e0ecd7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#D4E5C8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#d4e5c8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#D6DCBF]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#d6dcbf]"] {
+  background-color: #24301d !important;
+}
+
+/* Error / danger tinted surfaces -> deep rust */
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F8E3E3]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f8e3e3]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FDF3F1]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fdf3f1]"] {
+  background-color: #38201c !important;
+}
+
+/* Amber / warning tinted surfaces -> deep bronze */
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F6E9C6]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f6e9c6]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FDF6E2]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fdf6e2]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FBF4E4]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fbf4e4]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F8EFCF]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f8efcf]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F5ECCB]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f5eccb]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#F1E7CC]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#f1e7cc]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#EBE2C8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#ebe2c8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#FBF0D9]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="bg-[#fbf0d9]"] {
+  background-color: #38301a !important;
+}
+
+/* Light parchment GRADIENTS (live-session schedule cards) -> night moss.
+   Gradients are background-image so bg-color sweeps cannot touch them. */
+.dark :is(.portal-shell, .overlay-scope) .live-session {
+  background-image: linear-gradient(100deg, #21281b, #1a2014) !important;
+  border-color: #333a2e !important;
+}
+.dark :is(.portal-shell, .overlay-scope) [class*="from-[#FDFDF7]"] {
+  --tw-gradient-from: #21281b;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.dark :is(.portal-shell, .overlay-scope) [class*="to-[#F5F7EC]"] {
+  --tw-gradient-to: #1a2014;
+}
+
+/* Light borders -> dark hairline */
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#E8E6DC]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#e8e6dc]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#D8D8CC]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#d8d8cc]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#EFEEE7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#efeee7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#F2F1EA]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#f2f1ea]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#E3E5D8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#e3e5d8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#D6DCBF]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#d6dcbf]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#C8D8B8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#c8d8b8]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#F0C8C0]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#f0c8c0]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#E0E2D7]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="border-[#e0e2d7]"],
+.dark :is(.portal-shell, .overlay-scope) .border-gray-200,
+.dark :is(.portal-shell, .overlay-scope) .border-gray-100,
+.dark :is(.portal-shell, .overlay-scope) .border-gray-300 {
+  border-color: #333a2e !important;
+}
+
+/* ── Text remaps: every remaining ink/gray/green/red/amber tone ── */
+
+/* Primary ink variants -> warm white */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#1C1D17]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#283C25]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#35462C]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#4A4C40]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#565950]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#606356]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#6C6C64]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#70736A]"] {
+  color: #f2f0e6 !important;
+}
+
+/* Secondary gray-ink -> soft parchment */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#73766D]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#76786D]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#768070]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#7C8076]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#7B8175]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#69725E]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#66705B]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#A1A397]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#A6A89B]"],
+.dark :is(.portal-shell, .overlay-scope) .text-gray-400,
+.dark :is(.portal-shell, .overlay-scope) .text-gray-300 {
+  color: #c9ccbb !important;
+}
+
+/* Forest-green text -> luminous sage */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#477337]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#556B3A]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#40572D]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#30402C]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#567440]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#57743F]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#5F8744]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#52683B]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#536E3C]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#3E5C38]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#4F6B37]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#3B6B30]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#657A4F]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#425537]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#67834B]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#42563A]"] {
+  color: #a9c79b !important;
+}
+
+/* Danger-red text -> soft coral */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#A33A2C]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#A03527]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#5A1807]"] {
+  color: #e0968a !important;
+}
+
+/* Amber / gold-brown text -> luminous gold */
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#916818]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#856519]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#B58127]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#B8860B]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#8A6A1F]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#8A7B55]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#6b531a]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#6B5A20]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#8C6B22]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#A67C1E]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#7A5A16]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#7d6f4e]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#8A5F32]"],
+.dark :is(.portal-shell, .overlay-scope) [class*="text-[#6B5526]"] {
+  color: #d9b96a !important;
 }

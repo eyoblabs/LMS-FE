@@ -17,7 +17,7 @@ export function SidebarFooterProfile({
   onToggleCollapse,
 }: SidebarFooterProfileProps) {
   return (
-    <div className="side-bottom py-3 border-t border-[#F2F1EA] px-2.5 flex items-center justify-between mt-auto">
+    <div className="side-bottom py-3 border-t border-[#F2F1EA] dark:border-[#2A2F22] px-2.5 flex items-center justify-between mt-auto">
       <div
         className={`teacher-mini flex items-center ${
           effectiveCollapsed ? "justify-center" : "gap-2.5"
@@ -31,10 +31,10 @@ export function SidebarFooterProfile({
         </div>
         {!effectiveCollapsed && (
           <div className="overflow-hidden whitespace-nowrap">
-            <b className="text-xs text-[#292907] block font-bold truncate max-w-[110px]">
+            <b className="text-xs text-[#292907] dark:text-[#ECE9DD] block font-bold truncate max-w-[110px]">
               {teacherName}
             </b>
-            <small className="text-[10px] text-[#77796E] block">Teacher</small>
+            <small className="text-[10px] text-[#77796E] dark:text-[#A8AB9D] block">Teacher</small>
           </div>
         )}
       </div>
@@ -44,7 +44,7 @@ export function SidebarFooterProfile({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className={`p-1.5 rounded-lg text-[#77796E] hover:text-[#292907] hover:bg-[#FAF9F3] transition-colors cursor-pointer ${
+          className={`p-1.5 rounded-lg text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors cursor-pointer ${
             effectiveCollapsed ? "hidden" : "ml-auto"
           }`}
           title={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}

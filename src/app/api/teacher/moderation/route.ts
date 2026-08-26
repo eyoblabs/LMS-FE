@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
@@ -61,8 +61,6 @@ export const GET = async (req: NextRequest) => {
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -114,8 +112,6 @@ export const POST = async (req: NextRequest) => {
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -133,3 +129,4 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 };
+

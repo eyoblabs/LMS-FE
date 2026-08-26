@@ -19,6 +19,7 @@ import {
   TeacherCourseBuilder,
   TeacherModals,
   CourseReviewBanner,
+  ConnectionStatusBanner,
   TeacherDashboardSkeleton,
   TeacherSectionSkeleton,
   TeacherProgressInsightsView,
@@ -42,7 +43,6 @@ export default function TeacherPortalShell() {
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
   const [wizardStep, setWizardStep] = useState(0);
-  const [darkMode, setDarkMode] = useState(false);
   const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -152,7 +152,10 @@ export default function TeacherPortalShell() {
   const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
 
   return (
-    <div className={`portal-shell ${darkMode ? "portal-dark" : ""}`}>
+    <div className="portal-shell">
+      {/* OFFLINE / ONLINE INDICATOR */}
+      <ConnectionStatusBanner />
+
       {/* DESKTOP SIDEBAR */}
       {!isMobile && (
         <div className="z-30">
@@ -195,8 +198,6 @@ export default function TeacherPortalShell() {
         {/* TOPBAR */}
         <TeacherTopbar
           currentView={view}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode((d) => !d)}
           onSelectView={handleSelectView}
           onToggleMobileSidebar={() => toggleSidebar()}
         />

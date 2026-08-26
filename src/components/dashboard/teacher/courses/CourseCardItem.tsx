@@ -1,8 +1,15 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { MoreVertical, LayoutTemplate, Eye, BarChart2, Trash2 } from "lucide-react";
-import { Course } from "@/types/teacher";
+import Image from "next/image";
+import { MoreVertical, LayoutTemplate, Eye, BarChart2, Trash2, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
+import {
+  LIFECYCLE_STAGES,
+  stageFromCourseStatus,
+  statusChipClass,
+} from "./courseLifecycle";
 
 export interface CourseCardData {
   id: string;
@@ -15,7 +22,9 @@ export interface CourseCardData {
   studentsCount: number;
   updatedTimeAgo: string;
   progressPercent?: number;
-  bannerColor?: string;
+  /** Tailwind background class used when no thumbnail exists. */
+  bannerClass?: string;
+  thumbnail?: string;
 }
 
 interface CourseCardItemProps {
@@ -50,21 +59,35 @@ export function CourseCardItem({
     };
   }, [menuOpen]);
 
-  const statusBadge = {
-    Published: "bg-[#E0ECD7] text-[#477337]",
-    "Under Review": "bg-[#F6E9C6] text-[#916818]",
-    Draft: "bg-[#EBEAE4] text-[#6C6C64]",
-    "Needs Revision": "bg-[#FCE3CF] text-[#9A5016]",
-    Archived: "bg-[#EBEAE4] text-[#6C6C64]",
-  }[course.status];
+  const currentStage = stageFromCourseStatus(course.status);
+  const currentIdx = LIFECYCLE_STAGES.findIndex((s) => s.key === currentStage);
+  const { t } = useI18n();
 
   return (
     <div className="bg-white border border-[#E8E6DC] rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#D6DCBF] hover:shadow-md transition-all relative">
-      {/* Top Banner */}
+      {/* Top Banner — real thumbnail from R2 when present, brand color fallback */}
       <div
-        className="h-32 sm:h-36 relative p-4 flex justify-between items-start"
-        style={{ backgroundColor: course.bannerColor || "#2D3F28" }}
+        className={cn(
+          "relative h-32 sm:h-36 overflow-hidden",
+          !course.thumbnail && (course.bannerClass ?? "bg-[#2D3F28]")
+        )}
       >
+        {course.thumbnail && (
+          <>
+            <Image
+              src={course.thumbnail}
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, 33vw"
+              className="object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-linear-to-t from-[#141C10]/60 to-[#141C10]/10"
+            />
+          </>
+        )}
+        <div className="relative h-full p-4 flex justify-between items-start">
         <span className="px-3 py-1 bg-white text-[#292907] text-[11px] font-bold rounded-full shadow-xs">
           {course.type}
         </span>
@@ -94,7 +117,7 @@ export function CourseCardItem({
                 }}
               >
                 <LayoutTemplate className="w-4 h-4 text-[#77796E]" />
-                Open builder
+                {t("courses.menuOpenBuilder")}
               </button>
               <button
                 type="button"
@@ -105,7 +128,7 @@ export function CourseCardItem({
                 }}
               >
                 <Eye className="w-4 h-4 text-[#77796E]" />
-                Preview
+                {t("courses.menuPreview")}
               </button>
               <button
                 type="button"
@@ -116,7 +139,7 @@ export function CourseCardItem({
                 }}
               >
                 <BarChart2 className="w-4 h-4 text-[#77796E]" />
-                Analytics
+                {t("courses.menuAnalytics")}
               </button>
               <div className="border-t border-[#F2F1EA] my-1" />
               <button
@@ -128,33 +151,75 @@ export function CourseCardItem({
                 }}
               >
                 <Trash2 className="w-4 h-4 text-[#A33A2C]" />
-                Archive course
+                {t("courses.menuArchive")}
               </button>
             </div>
           )}
+        </div>
         </div>
       </div>
 
       {/* Card Body */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
         <div>
-          <h3
-            className="font-bold text-sm sm:text-base font-bricolage text-[#292907] leading-snug hover:text-[#30402C] cursor-pointer"
-            onClick={() => onOpenBuilder(course.id)}
-          >
-            {course.title}
+          <h3 className="font-bricolage text-sm sm:text-base leading-snug">
+            <button
+              type="button"
+              onClick={() => onOpenBuilder(course.id)}
+              className="group inline-flex items-start gap-1 text-left font-bold text-[#292907] hover:text-[#30402C] underline decoration-[#D9A441]/0 hover:decoration-[#D9A441] underline-offset-4 decoration-2 transition-colors cursor-pointer"
+              title={t("courses.openInBuilder")}
+            >
+              {course.title}
+              <ArrowUpRight
+                className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#B58127] opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                aria-hidden="true"
+              />
+            </button>
           </h3>
           <p className="text-xs text-[#77796E] font-medium mt-1">
             {course.delivery} · {course.categoryName}
           </p>
         </div>
 
-        {/* Status Badge & Setup progress */}
+        {/* Status Badge & pipeline progress */}
         <div className="space-y-2 pt-1">
-          <div className="flex items-center">
-            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadge}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusChipClass(course.status)}`}>
               ● {course.status}
             </span>
+          </div>
+
+          {/* Lifecycle dots: Draft · Submit · Review · Revision · Approved · Published */}
+          <div
+            className="flex items-center"
+            role="img"
+            aria-label={`Publishing progress: ${course.status}`}
+            title={LIFECYCLE_STAGES.map((s, i) =>
+              i < currentIdx ? `✓ ${s.label}` : i === currentIdx ? `● ${s.label} (current)` : s.label
+            ).join("  →  ")}
+          >
+            {LIFECYCLE_STAGES.map((stage, idx) => (
+              <React.Fragment key={stage.key}>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={`h-px flex-1 ${idx <= currentIdx ? "bg-[#526B43]" : "bg-[#E3E5D8]"}`}
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`rounded-full transition-all ${
+                    idx < currentIdx
+                      ? "w-2 h-2 bg-[#526B43]"
+                      : idx === currentIdx
+                      ? stage.key === "revision"
+                        ? "w-2.5 h-2.5 bg-[#BF6A50] ring-4 ring-[#BF6A50]/15"
+                        : "w-2.5 h-2.5 bg-[#D9A441] ring-4 ring-[#D9A441]/20"
+                      : "w-2 h-2 bg-[#D8D8CC]"
+                  }`}
+                />
+              </React.Fragment>
+            ))}
           </div>
 
           {course.status === "Draft" && course.progressPercent !== undefined && (
@@ -175,10 +240,13 @@ export function CourseCardItem({
 
         {/* Footer */}
         <div className="flex items-center justify-between text-xs text-[#77796E] pt-3 border-t border-[#F2F1EA]">
-          <span>{course.studentsCount} students</span>
+          <span>
+            {course.studentsCount} {t("courses.students")}
+          </span>
           <span>{course.updatedTimeAgo}</span>
         </div>
       </div>
     </div>
   );
 }
+

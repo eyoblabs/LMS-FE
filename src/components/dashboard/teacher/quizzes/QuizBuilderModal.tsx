@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { Course } from "@/types/teacher";
-import { QuestionType, QuizQuestion } from "./types";
+import { QuestionType, QuizQuestion, buildOptionsForType } from "./types";
 import { QuestionTypeTabs } from "./QuestionTypeTabs";
 import { QuestionCardItem } from "./QuestionCardItem";
 import { QuizBuilderTopFields } from "./QuizBuilderTopFields";
@@ -58,20 +58,27 @@ export function QuizBuilderModal({
       id: newId,
       type: selectedQuestionType,
       prompt: "",
-      options:
-        selectedQuestionType === "Multiple Choice"
-          ? [
-              { id: `opt-${crypto.randomUUID()}-1`, text: "Option 1", isCorrect: true },
-              { id: `opt-${crypto.randomUUID()}-2`, text: "Option 2", isCorrect: false },
-            ]
-          : selectedQuestionType === "True/False"
-          ? [
-              { id: `opt-${crypto.randomUUID()}-t`, text: "True", isCorrect: true },
-              { id: `opt-${crypto.randomUUID()}-f`, text: "False", isCorrect: false },
-            ]
-          : [],
+      options: buildOptionsForType(selectedQuestionType),
+      sampleAnswer: "",
     };
     setQuestions([...questions, newQ]);
+  };
+
+  // Re-renders this question's answer template when its type changes.
+  const changeQuestionType = (qIndex: number, type: QuestionType) => {
+    setQuestions((prev) =>
+      prev.map((q, i) =>
+        i === qIndex
+          ? { ...q, type, options: buildOptionsForType(type) }
+          : q
+      )
+    );
+  };
+
+  const updateSampleAnswer = (qIndex: number, text: string) => {
+    setQuestions((prev) =>
+      prev.map((q, i) => (i === qIndex ? { ...q, sampleAnswer: text } : q))
+    );
   };
 
   const removeQuestion = (qIndex: number) => {
@@ -162,6 +169,10 @@ export function QuizBuilderModal({
             selectedType={selectedQuestionType}
             onSelectType={setSelectedQuestionType}
           />
+          <p className="-mt-3 text-[11px] text-[#A1A397]">
+            Sets the type for the next question you add. Each card below can be switched
+            individually.
+          </p>
 
           {/* Dynamic Questions List */}
           <div className="space-y-4">
@@ -172,11 +183,13 @@ export function QuizBuilderModal({
                 index={qIdx}
                 totalQuestions={questions.length}
                 onRemove={() => removeQuestion(qIdx)}
+                onChangeType={(type) => changeQuestionType(qIdx, type)}
                 onUpdatePrompt={(text) => updateQuestionPrompt(qIdx, text)}
                 onAddOption={() => addOption(qIdx)}
                 onRemoveOption={(optIdx) => removeOption(qIdx, optIdx)}
                 onUpdateOptionText={(optIdx, text) => updateOptionText(qIdx, optIdx, text)}
                 onSelectCorrectOption={(optIdx) => selectCorrectOption(qIdx, optIdx)}
+                onUpdateSampleAnswer={(text) => updateSampleAnswer(qIdx, text)}
               />
             ))}
 

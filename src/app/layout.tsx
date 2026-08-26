@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Bricolage_Grotesque, Manrope, Pacifico } from "next/font/google";
+import { Geist, Geist_Mono, Bricolage_Grotesque, Manrope, Pacifico, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import GoogleProvider from "@/components/GoogleProvider";
 import { AuthProvider } from "@/components/AuthProvider";
@@ -32,6 +32,14 @@ const pacifico = Pacifico({
   subsets: ["latin"],
 });
 
+// Ethiopic glyphs — appended as fallback in every font stack so Amharic
+// renders consistently everywhere without per-component font switching.
+const notoEthiopic = Noto_Sans_Ethiopic({
+  variable: "--font-noto-ethiopic",
+  subsets: ["ethiopic"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Orthodox Learning Management System",
   description: "Access authentic Orthodox learning anytime, anywhere with courses, live classes, and certification.",
@@ -49,7 +57,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${manrope.variable} ${pacifico.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${manrope.variable} ${pacifico.variable} ${notoEthiopic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

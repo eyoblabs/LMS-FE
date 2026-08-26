@@ -1,35 +1,33 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Search, Sun, Moon, Wifi, Bell, ChevronDown, Menu, User, Settings, LogOut, HelpCircle } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, User, Settings, LogOut, HelpCircle } from "lucide-react";
 import { TeacherView } from "@/data/data";
 import { TeacherGlobalSearch } from "./TeacherGlobalSearch";
 import { TeacherHelpCenter } from "./help/TeacherHelpCenter";
 import { useAuthStore } from "@/stores/authStore";
 import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { useRouter } from "next/navigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface TeacherTopbarProps {
   currentView: TeacherView;
-  darkMode: boolean;
-  onToggleDarkMode: () => void;
   onSelectView: (view: TeacherView) => void;
   onToggleMobileSidebar?: () => void;
 }
 
 export function TeacherTopbar({
   currentView,
-  darkMode,
-  onToggleDarkMode,
   onSelectView,
   onToggleMobileSidebar,
 }: TeacherTopbarProps) {
-  const [lang, setLang] = useState<"EN" | "AM">("EN");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const { user, logout } = useAuthStore();
   const { unreadCount } = useTeacherSettingsStore();
+  const { language, setLanguage, t } = useI18n();
   const router = useRouter();
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -42,24 +40,24 @@ export function TeacherTopbar({
     .toUpperCase() || "DT";
 
   const viewTitles: Record<TeacherView, string> = {
-    dashboard: "Overview",
-    courses: "My Courses",
-    assignments: "Assignments",
-    quizzes: "Quizzes",
-    students: "Student Management",
-    "live-classes": "Live Classes",
-    analytics: "Learning Analytics",
-    reports: "Reports",
-    notifications: "Notifications",
-    profile: "Profile & Settings",
-    "progress-insights": "Progress Insights",
-    cohorts: "Cohorts",
-    certificates: "Certificates",
-    moderation: "Moderation",
-    "audio-feedback": "Audio Feedback",
-    fees: "Course Fees",
-    messages: "Messages",
-    forums: "Course Forums",
+    dashboard: t("titles.dashboard"),
+    courses: t("titles.courses"),
+    assignments: t("titles.assignments"),
+    quizzes: t("titles.quizzes"),
+    students: t("titles.students"),
+    "live-classes": t("titles.liveClasses"),
+    analytics: t("titles.analytics"),
+    reports: t("titles.reports"),
+    notifications: t("titles.notifications"),
+    profile: t("titles.profile"),
+    "progress-insights": t("titles.progressInsights"),
+    cohorts: t("titles.cohorts"),
+    certificates: t("titles.certificates"),
+    moderation: t("titles.moderation"),
+    "audio-feedback": t("titles.audioFeedback"),
+    fees: t("titles.fees"),
+    messages: t("titles.messages"),
+    forums: t("titles.forums"),
   };
 
   // Close dropdown on outside click
@@ -98,7 +96,7 @@ export function TeacherTopbar({
 
   return (
     <>
-    <header className="topbar relative z-25 flex items-center justify-between px-4 sm:px-8 py-3 bg-[#FBFAF5] border-b border-[#E8E6DC] transition-colors">
+    <header className="topbar relative z-25 flex items-center justify-between px-4 sm:px-8 py-3 bg-[#FBFAF5] dark:bg-[#1B2018] border-b border-[#E8E6DC] dark:border-[#333A2E] transition-colors">
       {/* LEFT: MOBILE TOGGLE & BREADCRUMB */}
       <div className="flex items-center gap-3">
         {onToggleMobileSidebar && (
@@ -112,10 +110,10 @@ export function TeacherTopbar({
           </button>
         )}
 
-        <div className="crumb text-xs text-[#737669] truncate min-w-0 max-w-[150px] sm:max-w-none">
-          <span className="hidden sm:inline">Teacher portal</span>
-          <span className="hidden sm:inline mx-1.5 text-gray-300">/</span>
-          <b className="text-[#292907] font-bold">{viewTitles[currentView] || "Overview"}</b>
+        <div className="crumb text-xs text-[#737669] dark:text-[#A8AB9D] truncate min-w-0 max-w-[150px] sm:max-w-none">
+          <span className="hidden sm:inline">{t("topbar.portal")}</span>
+          <span className="hidden sm:inline mx-1.5 text-gray-300 dark:text-[#4A5142]">/</span>
+          <b className="text-[#292907] dark:text-[#ECE9DD] font-bold">{viewTitles[currentView] || t("titles.dashboard")}</b>
         </div>
       </div>
 
@@ -123,7 +121,7 @@ export function TeacherTopbar({
         <div data-tour="global-search" className="hidden md:block">
           <TeacherGlobalSearch
             className="w-[360px] max-w-full"
-            placeholder="Search courses, students, lessons..."
+            placeholder={t("topbar.searchPlaceholder")}
             onSelectView={onSelectView}
           />
         </div>
@@ -133,7 +131,7 @@ export function TeacherTopbar({
         {/* MOBILE SEARCH */}
         <button
           type="button"
-          className="md:hidden w-8 h-8 rounded-full border border-[#E8E6DC] bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+          className="md:hidden w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
           onClick={() => setIsMobileSearchOpen((prev) => !prev)}
           aria-label="Search"
           aria-expanded={isMobileSearchOpen}
@@ -145,7 +143,7 @@ export function TeacherTopbar({
         <button
           type="button"
           data-tour="help-button"
-          className="w-8 h-8 rounded-full border border-[#E8E6DC] bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
           onClick={() => setIsHelpOpen(true)}
           title="Help center"
           aria-label="Open help center"
@@ -153,49 +151,38 @@ export function TeacherTopbar({
           <HelpCircle className="w-3.5 h-3.5" />
         </button>
 
-        {/* THEME TOGGLE */}
-        <button
-          type="button"
-          className="w-8 h-8 rounded-full border border-[#E8E6DC] bg-white flex items-center justify-center text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
-          onClick={onToggleDarkMode}
-          title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          aria-label="Toggle theme"
-        >
-          {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-500" /> : <Moon className="w-3.5 h-3.5 text-gray-600" />}
-        </button>
+        {/* THEME TOGGLE — shadcn (light / dark / system) */}
+        <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
 
-        {/* LANGUAGE TOGGLE */}
-        <div className="hidden sm:flex items-center bg-[#F0F1E7] p-0.5 rounded-full border border-[#E8E6DC]">
+        {/* LANGUAGE TOGGLE — persists to teacher settings */}
+        <div className="hidden sm:flex items-center bg-[#F0F1E7] dark:bg-[#242B1F] p-0.5 rounded-full border border-[#E8E6DC] dark:border-[#333A2E]">
           <button
             type="button"
             className={`px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-              lang === "EN" ? "bg-[#F1DFAF] text-[#292907]" : "text-gray-600 hover:text-gray-900"
+              language === "en" ? "bg-[#F1DFAF] dark:bg-[#3A4230] dark:text-[#F1DFAF] text-[#292907]" : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
             }`}
-            onClick={() => setLang("EN")}
+            onClick={() => setLanguage("en")}
+            aria-pressed={language === "en"}
           >
             EN
           </button>
           <button
             type="button"
             className={`px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-              lang === "AM" ? "bg-[#F1DFAF] text-[#292907]" : "text-gray-600 hover:text-gray-900"
+              language === "am" ? "bg-[#F1DFAF] dark:bg-[#3A4230] dark:text-[#F1DFAF] text-[#292907]" : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
             }`}
-            onClick={() => setLang("AM")}
+            onClick={() => setLanguage("am")}
+            aria-pressed={language === "am"}
           >
-            áŠ áˆ›
+            አማ
           </button>
-        </div>
-
-        {/* WIFI SIGNAL INDICATOR */}
-        <div className="w-8 h-8 rounded-full bg-white border border-[#E8E6DC] hidden sm:flex items-center justify-center text-gray-600">
-          <Wifi className="w-3.5 h-3.5" />
         </div>
 
         {/* NOTIFICATIONS BELL */}
         <button
           type="button"
           data-tour="notifications-bell"
-          className="relative w-8 h-8 rounded-full bg-white border border-[#E8E6DC] flex items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+          className="relative w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
           onClick={() => onSelectView("notifications")}
           aria-label="Notifications"
         >
@@ -209,7 +196,7 @@ export function TeacherTopbar({
         <div className="relative" ref={profileRef}>
           <button
             type="button"
-            className={`flex items-center gap-1 bg-white border border-[#E8E6DC] rounded-full p-1 pl-1 pr-2.5 cursor-pointer hover:bg-gray-50 transition-colors ${
+            className={`flex items-center gap-1 bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] rounded-full p-1 pl-1 pr-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors ${
               isProfileOpen ? "ring-2 ring-[#7B9860]/40" : ""
             }`}
             onClick={() => setIsProfileOpen((prev) => !prev)}
@@ -222,7 +209,7 @@ export function TeacherTopbar({
               {userInitials}
             </div>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-gray-500 transition-transform duration-200 ${
+              className={`w-3.5 h-3.5 text-gray-500 dark:text-[#A8AB9D] transition-transform duration-200 ${
                 isProfileOpen ? "rotate-180" : ""
               }`}
             />
@@ -231,37 +218,37 @@ export function TeacherTopbar({
           {/* DROPDOWN MENU */}
           {isProfileOpen && (
             <div
-              className="absolute right-0 top-[calc(100%+8px)] w-48 bg-white border border-[#E8E6DC] rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+              className="absolute right-0 top-[calc(100%+8px)] w-48 bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
               role="menu"
               aria-label="User menu"
             >
               <button
                 type="button"
                 role="menuitem"
-                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#292907] hover:bg-[#F5F4EE] transition-colors cursor-pointer"
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F5F4EE] dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
                 onClick={() => {
                   setIsProfileOpen(false);
                   onSelectView("profile");
                 }}
               >
-                <User className="w-4 h-4 text-[#737669]" />
-                My Profile
+                <User className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
+                {t("topbar.myProfile")}
               </button>
 
               <button
                 type="button"
                 role="menuitem"
-                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#292907] hover:bg-[#F5F4EE] transition-colors cursor-pointer"
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F5F4EE] dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
                 onClick={() => {
                   setIsProfileOpen(false);
                   onSelectView("profile");
                 }}
               >
-                <Settings className="w-4 h-4 text-[#737669]" />
-                Settings
+                <Settings className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
+                {t("topbar.settings")}
               </button>
 
-              <div className="my-1.5 border-t border-[#E8E6DC]" />
+              <div className="my-1.5 border-t border-[#E8E6DC] dark:border-[#333A2E]" />
 
               <button
                 type="button"
@@ -270,7 +257,7 @@ export function TeacherTopbar({
                 onClick={handleSignOut}
               >
                 <LogOut className="w-4 h-4 text-red-500" />
-                Sign out
+                {t("topbar.signOut")}
               </button>
             </div>
           )}
@@ -282,10 +269,10 @@ export function TeacherTopbar({
 
     {/* MOBILE EXPANDED SEARCH BAR */}
     {isMobileSearchOpen && (
-      <div className="md:hidden px-4 pb-3 bg-[#FBFAF5] border-b border-[#E8E6DC]">
+      <div className="md:hidden px-4 pb-3 bg-[#FBFAF5] dark:bg-[#1B2018] border-b border-[#E8E6DC] dark:border-[#333A2E]">
         <TeacherGlobalSearch
           autoFocus
-          placeholder="Search courses, students, lessons..."
+          placeholder={t("topbar.searchPlaceholder")}
           onSelectView={onSelectView}
           onNavigate={() => setIsMobileSearchOpen(false)}
         />

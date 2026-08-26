@@ -23,8 +23,6 @@ export const POST = async () => {
         { error: res.data?.detail || res.data?.message || 'Session expired' },
         { status: 401 },
       );
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 

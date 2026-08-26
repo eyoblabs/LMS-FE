@@ -47,8 +47,6 @@ export const GET = async (req: NextRequest, { params }: { params: Promise<{ cour
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -82,8 +80,6 @@ export const POST = async (req: NextRequest, { params }: { params: Promise<{ cou
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 

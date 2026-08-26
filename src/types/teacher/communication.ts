@@ -128,7 +128,11 @@ export interface AiQuizQuestion {
 export interface AiQuizResult {
   success: boolean;
   quizId: string;
+  courseId?: string;
+  courseTitle?: string;
   title: string;
   questionCount: number;
+  timeLimitMinutes?: number;
+  passingScore?: number;
   questions: AiQuizQuestion[];
 }

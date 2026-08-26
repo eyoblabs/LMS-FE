@@ -6,6 +6,7 @@ import { ModalPortal } from "@/components/ui/modal";
 import { TeacherSubmission, TeacherAssignment } from "@/types/teacher";
 import { GradeSubmissionModal } from "./GradeSubmissionModal";
 import { timeAgo } from "@/lib/utils/teacherUtils";
+import { useI18n } from "@/i18n";
 
 interface AssignmentGradingModalProps {
   assignment: TeacherAssignment;
@@ -23,6 +24,7 @@ export function AssignmentGradingModal({
   onGradeSubmission,
 }: AssignmentGradingModalProps) {
   const [selectedSubmission, setSelectedSubmission] = useState<TeacherSubmission | null>(null);
+  const { t } = useI18n();
 
   return (
     <>
@@ -32,7 +34,7 @@ export function AssignmentGradingModal({
           <div className="px-6 py-4 border-b border-[#EFEEE7] flex items-center justify-between bg-[#FAFAF6] shrink-0">
             <div>
               <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-                SUBMISSIONS & GRADING
+                {t("assignments.submissionsGrading")}
               </span>
               <h2 className="text-base font-bold font-bricolage text-[#292907] truncate max-w-md">
                 {assignment.title}
@@ -55,7 +57,7 @@ export function AssignmentGradingModal({
               </div>
             ) : submissions.length === 0 ? (
               <div className="p-8 text-center text-xs text-[#77796E]">
-                No submissions found for this assignment.
+                {t("assignments.noSubmissions")}
               </div>
             ) : (
               <div className="divide-y divide-[#EFEEE7]">
@@ -78,17 +80,19 @@ export function AssignmentGradingModal({
                           <b className="text-xs text-[#292907] font-bold">{s.studentName}</b>
                           {timeAgo(s.submittedAt) && (
                             <>
-                              <span className="text-[10px] text-[#A1A397]">Submitted {timeAgo(s.submittedAt)}</span>
+                              <span className="text-[10px] text-[#A1A397]">
+                                {t("assignments.submitted", { t: timeAgo(s.submittedAt) })}
+                              </span>
                               {s.isLate && (
                                 <span className="px-1.5 py-0.5 rounded-full bg-[#F6E9C6] text-[#916818] text-[10px] font-bold">
-                                  Late
+                                  {t("assignments.late")}
                                 </span>
                               )}
                             </>
                           )}
                           {s.status === "graded" && s.score !== undefined && (
                             <span className="px-1.5 py-0.5 rounded-full bg-[#E0ECD7] text-[#477337] text-[10px] font-bold">
-                              Graded · {s.score}%
+                              {t("assignments.gradedChip", { s: s.score })}
                             </span>
                           )}
                         </div>

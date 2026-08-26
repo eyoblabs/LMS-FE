@@ -29,8 +29,6 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ courseId:
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -63,8 +61,6 @@ export async function DELETE(req: NextRequest, ctx: { params: Promise<{ courseId
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 

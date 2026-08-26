@@ -21,8 +21,6 @@ export const POST = async (req: NextRequest) => {
     const response = NextResponse.json({ success: true });
 
     // Clear cookies
-    response.cookies.delete(ENV.jwtCookieName);
-    response.cookies.delete(ENV.refreshTokenCookieName);
 
     return response;
   } catch (error: any) {

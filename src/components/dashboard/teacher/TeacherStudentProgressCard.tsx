@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import { ChartContainer, ChartConfig } from "@/components/ui/chart";
 import { useTeacherStudentsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { TeacherView } from "@/data/data";
 
 interface TeacherStudentProgressCardProps {
@@ -18,6 +19,7 @@ const progressChartConfig: ChartConfig = {
 
 export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgressCardProps) {
   const { students, isLoading, fetchStudents } = useTeacherStudentsStore();
+  const { t } = useI18n();
 
   useEffect(() => {
     fetchStudents();
@@ -42,13 +44,13 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
   return (
     <div className="card progress-spotlight bg-white border border-[#E8E6DC] rounded-xl p-5">
       <div className="panel-heading flex justify-between items-center mb-4">
-        <h3 className="text-base font-bold font-bricolage text-[#292907]">Student progress</h3>
+        <h3 className="text-base font-bold font-bricolage text-[#292907]">{t("dash.studentProgress")}</h3>
         <button
           type="button"
           className="text-xs font-bold text-[#52683B] hover:underline cursor-pointer"
           onClick={() => onSelectView("students")}
         >
-          All learners →
+          {t("dash.allLearners")} →
         </button>
       </div>
 
@@ -58,8 +60,8 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
         </div>
       ) : total === 0 ? (
         <div className="py-8 text-center">
-          <p className="text-xs font-semibold text-[#292907]">No enrolled learners yet</p>
-          <p className="text-xs text-[#77796E] mt-1">Progress will appear once students join your courses.</p>
+          <p className="text-xs font-semibold text-[#292907]">{t("dash.noLearnersTitle")}</p>
+          <p className="text-xs text-[#77796E] mt-1">{t("dash.noLearnersBody")}</p>
         </div>
       ) : (
         <>
@@ -90,7 +92,7 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
                 <b className="font-bricolage text-xl font-bold text-[#292907] leading-none">
                   {percentage}%
                 </b>
-                <span className="text-[9px] text-[#737669] block mt-0.5 font-semibold">on track</span>
+                <span className="text-[9px] text-[#737669] block mt-0.5 font-semibold">{t("dash.onTrackLabel")}</span>
               </div>
             </div>
 
@@ -98,17 +100,17 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
             <div className="space-y-2 text-xs text-[#737669]">
               <p className="flex items-center gap-2">
                 <span className="dot on w-2.5 h-2.5 rounded-full bg-[#708C50] inline-block shrink-0" />
-                <span>On track</span>
+                <span>{t("dash.onTrack")}</span>
                 <b className="text-[#292907] font-bold ml-auto pl-2">{buckets.onTrack}</b>
               </p>
               <p className="flex items-center gap-2">
                 <span className="dot watch w-2.5 h-2.5 rounded-full bg-[#D9A441] inline-block shrink-0" />
-                <span>Need support</span>
+                <span>{t("dash.needSupport")}</span>
                 <b className="text-[#292907] font-bold ml-auto pl-2">{buckets.needSupport}</b>
               </p>
               <p className="flex items-center gap-2">
                 <span className="dot risk w-2.5 h-2.5 rounded-full bg-[#BF6A50] inline-block shrink-0" />
-                <span>At risk</span>
+                <span>{t("dash.atRisk")}</span>
                 <b className="text-[#292907] font-bold ml-auto pl-2">{buckets.atRisk}</b>
               </p>
             </div>
@@ -121,7 +123,7 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
         className="student-attention w-full mt-4 bg-[#FBFAF5] border border-[#D8D8CC] text-[#40572D] text-xs font-bold py-2.5 px-3 rounded-lg flex items-center justify-between hover:bg-[#F5F3EB] transition-colors cursor-pointer"
         onClick={() => onSelectView("students")}
       >
-        <span>Review learners requiring attention</span>
+        <span>{t("dash.attentionCta")}</span>
         <b>→</b>
       </button>
     </div>

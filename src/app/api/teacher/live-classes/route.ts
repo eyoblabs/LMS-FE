@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
@@ -50,8 +50,6 @@ export const GET = async () => {
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -64,7 +62,7 @@ export const GET = async () => {
 
     const data = res.data;
     // The backend list can repeat a session when its queryset joins a
-    // multi-row relation (attendees) without distinct() — dedupe by id.
+    // multi-row relation (attendees) without distinct() â€” dedupe by id.
     const seenIds = new Set<string>();
     const results = (data?.results || []).filter((item: BackendLiveSession) => {
       if (seenIds.has(item.id)) return false;
@@ -100,8 +98,6 @@ export const POST = async (req: NextRequest) => {
 
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      response.cookies.delete(ENV.jwtCookieName);
-      response.cookies.delete(ENV.refreshTokenCookieName);
       return response;
     }
 
@@ -119,3 +115,4 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 };
+

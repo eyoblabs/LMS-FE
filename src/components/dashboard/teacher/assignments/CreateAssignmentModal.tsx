@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
+import { useI18n } from "@/i18n";
 import { Course } from "@/types/teacher";
 
 interface CreateAssignmentModalProps {
@@ -29,6 +30,7 @@ export function CreateAssignmentModal({
   const [description, setDescription] = useState("");
   const [totalPoints, setTotalPoints] = useState(100);
   const [dueDate, setDueDate] = useState("");
+  const { t } = useI18n();
 
   const handleCreate = async () => {
     if (!courseId || !title.trim() || !dueDate) return;
@@ -47,10 +49,10 @@ export function CreateAssignmentModal({
         <div className="px-6 py-4 border-b border-[#EFEEE7] flex items-center justify-between bg-[#FAFAF6] shrink-0">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-              NEW ASSIGNMENT
+              {t("assignments.newAssignment")}
             </span>
             <h2 className="text-base font-bold font-bricolage text-[#292907]">
-              Create an assignment
+              {t("assignments.createTitle")}
             </h2>
           </div>
           <button
@@ -64,13 +66,13 @@ export function CreateAssignmentModal({
 
         <div className="p-6 space-y-4 overflow-y-auto">
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Course</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("assignments.course")}</label>
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-sm bg-[#FCFCFA] focus:outline-none focus:ring-2 focus:ring-[#30402C]"
             >
-              <option value="">Select a course…</option>
+              <option value="">{t("assignments.selectCourse")}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -80,27 +82,27 @@ export function CreateAssignmentModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-              Assignment title
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Ge’ez Grammar Essay"
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">
+                {t("assignments.assignmentTitle")}
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={t("assignments.titlePlaceholder")}
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#30402C] bg-[#FCFCFA]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-              Instructions / Description
-            </label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Write detailed instructions for your students..."
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">
+                {t("assignments.instructions")}
+              </label>
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t("assignments.instructionsPlaceholder")}
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#30402C] bg-[#FCFCFA] resize-none"
             />
           </div>
@@ -108,7 +110,7 @@ export function CreateAssignmentModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-                Total points
+                {t("assignments.totalPoints")}
               </label>
               <input
                 type="number"
@@ -118,7 +120,7 @@ export function CreateAssignmentModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Due date</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("assignments.dueDate")}</label>
               <input
                 type="datetime-local"
                 value={dueDate}
@@ -135,7 +137,7 @@ export function CreateAssignmentModal({
             className="px-4 py-2 text-xs font-bold text-[#57743F] hover:bg-black/5 rounded-xl transition-colors cursor-pointer"
             onClick={onClose}
           >
-            Cancel
+            {t("assignments.cancel")}
           </button>
           <button
             type="button"
@@ -144,7 +146,7 @@ export function CreateAssignmentModal({
             onClick={handleCreate}
           >
             {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-            {creating ? "Creating..." : "Create Assignment"}
+            {creating ? t("assignments.creating") : t("assignments.createBtn")}
           </button>
         </div>
       </div>

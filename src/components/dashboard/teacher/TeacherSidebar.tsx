@@ -24,6 +24,7 @@ import {
 import { TeacherView } from "@/data/data";
 import { useAuthStore } from "@/stores/authStore";
 import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { SidebarBrandHeader } from "./sidebar/SidebarBrandHeader";
 import { SidebarNavButton } from "./sidebar/SidebarNavButton";
 import { SidebarFooterProfile } from "./sidebar/SidebarFooterProfile";
@@ -50,6 +51,7 @@ export function TeacherSidebar({
   const { user } = useAuthStore();
   const teacherName = user?.name || "Dawit Tesfaye";
   const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
+  const { t } = useI18n();
 
   useEffect(() => {
     fetchUnreadCount();
@@ -118,81 +120,81 @@ export function TeacherSidebar({
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              OVERVIEW
+              {t("navGroups.overview")}
             </div>
           )}
-          {renderNav("dashboard", <LayoutDashboard className="w-4 h-4" />, "Dashboard")}
+          {renderNav("dashboard", <LayoutDashboard className="w-4 h-4" />, t("nav.dashboard"))}
         </div>
 
         {/* COURSES */}
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              COURSES
+              {t("navGroups.courses")}
             </div>
           )}
-          {renderNav("courses", <BookOpen className="w-4 h-4" />, "My Courses")}
-          {renderNav("live-classes", <Video className="w-4 h-4" />, "Live Classes", 2)}
-          {renderNav("assignments", <FileText className="w-4 h-4" />, "Assignments", 7)}
-          {renderNav("quizzes", <HelpCircle className="w-4 h-4" />, "Quizzes")}
+          {renderNav("courses", <BookOpen className="w-4 h-4" />, t("nav.myCourses"))}
+          {renderNav("live-classes", <Video className="w-4 h-4" />, t("nav.liveClasses"), 2)}
+          {renderNav("assignments", <FileText className="w-4 h-4" />, t("nav.assignments"), 7)}
+          {renderNav("quizzes", <HelpCircle className="w-4 h-4" />, t("nav.quizzes"))}
         </div>
 
         {/* TRACKING & DELIVERY */}
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              TRACKING & DELIVERY
+              {t("navGroups.tracking")}
             </div>
           )}
-          {renderNav("progress-insights", <LineChart className="w-4 h-4" />, "Progress Insights")}
-          {renderNav("cohorts", <CalendarRange className="w-4 h-4" />, "Cohorts")}
-          {renderNav("certificates", <Award className="w-4 h-4" />, "Certificates")}
-          {renderNav("fees", <Wallet className="w-4 h-4" />, "Course Fees")}
+          {renderNav("progress-insights", <LineChart className="w-4 h-4" />, t("nav.progressInsights"))}
+          {renderNav("cohorts", <CalendarRange className="w-4 h-4" />, t("nav.cohorts"))}
+          {renderNav("certificates", <Award className="w-4 h-4" />, t("nav.certificates"))}
+          {renderNav("fees", <Wallet className="w-4 h-4" />, t("nav.courseFees"))}
         </div>
 
         {/* STUDENTS */}
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              STUDENTS
+              {t("navGroups.students")}
             </div>
           )}
-          {renderNav("students", <Users className="w-4 h-4" />, "Student Management")}
-          {renderNav("analytics", <BarChart3 className="w-4 h-4" />, "Learning Analytics")}
-          {renderNav("reports", <FileSpreadsheet className="w-4 h-4" />, "Reports")}
+          {renderNav("students", <Users className="w-4 h-4" />, t("nav.studentManagement"))}
+          {renderNav("analytics", <BarChart3 className="w-4 h-4" />, t("nav.analytics"))}
+          {renderNav("reports", <FileSpreadsheet className="w-4 h-4" />, t("nav.reports"))}
         </div>
 
         {/* COMMUNICATION */}
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              COMMUNICATION
+              {t("navGroups.communication")}
             </div>
           )}
-          {renderNav("notifications", <Bell className="w-4 h-4" />, "Notifications", unreadCount)}
-          {renderNav("messages", <MessageSquare className="w-4 h-4" />, "Messages")}
-          {renderNav("forums", <MessageCircle className="w-4 h-4" />, "Course Forums")}
+          {renderNav("notifications", <Bell className="w-4 h-4" />, t("nav.notifications"), unreadCount)}
+          {renderNav("messages", <MessageSquare className="w-4 h-4" />, t("nav.messages"))}
+          {renderNav("forums", <MessageCircle className="w-4 h-4" />, t("nav.forums"))}
         </div>
 
         {/* QUALITY */}
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              QUALITY
+              {t("navGroups.quality")}
             </div>
           )}
-          {renderNav("audio-feedback", <Mic className="w-4 h-4" />, "Audio Feedback")}
-          {renderNav("moderation", <ShieldCheck className="w-4 h-4" />, "Moderation")}
+          {renderNav("audio-feedback", <Mic className="w-4 h-4" />, t("nav.audioFeedback"))}
+          {renderNav("moderation", <ShieldCheck className="w-4 h-4" />, t("nav.moderation"))}
         </div>
 
         {/* ACCOUNT */}
         <div>
           {!effectiveCollapsed && (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
-              ACCOUNT
+              {t("navGroups.account")}
             </div>
           )}
-          {renderNav("profile", <Settings className="w-4 h-4" />, "Settings & Profile")}
+          {renderNav("profile", <Settings className="w-4 h-4" />, t("nav.settingsProfile"))}
         </div>
       </div>
 

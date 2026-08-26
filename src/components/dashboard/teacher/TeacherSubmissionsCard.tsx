@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useTeacherAnalyticsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { TeacherView } from "@/data/data";
 
 interface TeacherSubmissionsCardProps {
@@ -10,6 +11,7 @@ interface TeacherSubmissionsCardProps {
 
 export function TeacherSubmissionsCard({ onSelectView }: TeacherSubmissionsCardProps) {
   const { analytics, fetchAnalytics } = useTeacherAnalyticsStore();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!analytics) {
@@ -28,17 +30,17 @@ export function TeacherSubmissionsCard({ onSelectView }: TeacherSubmissionsCardP
         </span>
         <h3 className="text-base font-bold font-bricolage text-[#292907] mt-1">
           {pending === null
-            ? "Checking submissions…"
+            ? t("dash.checkingSubmissions")
             : pending === 0
-            ? "You're all caught up"
-            : `${pending} submission${pending === 1 ? "" : "s"} waiting`}
+            ? t("dash.allCaughtUp")
+            : t("dash.submissionsWaiting", { n: pending, s: pending === 1 ? "" : "s" })}
         </h3>
         <p className="text-xs text-[#69725E] mt-1">
           {dueToday === null
             ? ""
             : dueToday > 0
-            ? `${dueToday} review${dueToday === 1 ? " is" : "s are"} due today.`
-            : "Nothing is due today."}
+            ? t("dash.reviewsDueToday", { n: dueToday, s: dueToday === 1 ? "" : "s" })
+            : t("dash.nothingDueToday")}
         </p>
       </div>
       <button
@@ -46,7 +48,7 @@ export function TeacherSubmissionsCard({ onSelectView }: TeacherSubmissionsCardP
         className="btn btn-primary w-full py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-lg hover:bg-[#42563A] text-center transition-colors"
         onClick={() => onSelectView("assignments")}
       >
-        Start reviewing →
+        {t("dash.startReviewing")} →
       </button>
     </div>
   );
