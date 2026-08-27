@@ -12,6 +12,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recha
 import { ChartContainer, ChartConfig } from "@/components/ui/chart";
 import { useTeacherAnalyticsStore } from "@/stores/teacher";
 import { useTeacherUIStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 
 const engagementChartConfig: ChartConfig = {
   engagement: {
@@ -26,6 +27,7 @@ const engagementChartData = teacherEngagementData.map((val, idx) => ({
 }));
 
 export const TeacherAnalyticsView = () => {
+  const { t } = useI18n();
   const { analytics, isLoading, fetchAnalytics } = useTeacherAnalyticsStore();
   const { setView } = useTeacherUIStore();
 
@@ -35,10 +37,10 @@ export const TeacherAnalyticsView = () => {
 
   const kpisToDisplay = analytics
     ? [
-      { label: "Active Courses", value: analytics.activeCourses.toString(), delta: "+1 this mo.", iconBg: "#EEF1E5", iconColor: "#477337" },
-      { label: "Total Students", value: analytics.totalStudents.toString(), delta: "+12% growth", iconBg: "#F6E9C6", iconColor: "#916818" },
-      { label: "Average Rating", value: `${analytics.averageRating} / 5`, delta: "Stable", iconBg: "#E3E7F4", iconColor: "#2F4A96" },
-      { label: "Est. Revenue (ETB)", value: `${analytics.totalRevenue}`, delta: "+5%", iconBg: "#EBEAE4", iconColor: "#6C6C64" },
+      { label: t("analytics.kpiActiveCourses"), value: analytics.activeCourses.toString(), delta: t("analytics.kpiActiveCoursesDelta"), iconBg: "#EEF1E5", iconColor: "#477337" },
+      { label: t("analytics.kpiTotalStudents"), value: analytics.totalStudents.toString(), delta: t("analytics.kpiTotalStudentsDelta"), iconBg: "#F6E9C6", iconColor: "#916818" },
+      { label: t("analytics.kpiAvgRating"), value: `${analytics.averageRating} / 5`, delta: t("analytics.kpiAvgRatingDelta"), iconBg: "#E3E7F4", iconColor: "#2F4A96" },
+      { label: t("analytics.kpiRevenue"), value: `${analytics.totalRevenue}`, delta: t("analytics.kpiRevenueDelta"), iconBg: "#EBEAE4", iconColor: "#6C6C64" },
     ]
     : fallbackKpis;
 
@@ -48,18 +50,18 @@ export const TeacherAnalyticsView = () => {
       <section className="analytics-head flex justify-between items-end mb-6 pb-6 border-b border-[#E8E6DC]">
         <div>
           <span className="dash-eyebrow text-xs font-bold text-[#66705B] uppercase block">
-            LEARNING HEALTH
+            {t("analytics.eyebrow")}
           </span>
-          <h1 className="text-3xl font-bold font-bricolage text-[#292907]">Learning Analytics</h1>
+          <h1 className="text-3xl font-bold font-bricolage text-[#292907]">{t("analytics.title")}</h1>
           <p className="text-xs text-[#737669] mt-1">
-            A clear view of completion, engagement, and the lessons that need attention.
+            {t("analytics.subtitle")}
           </p>
         </div>
         <button
           type="button"
           className="analytics-filter px-3 py-2 border border-[#D8D8CC] rounded-lg bg-white text-xs font-bold text-[#40572D] flex items-center gap-2 hover:bg-gray-50"
         >
-          All courses <span>⌄</span>
+          {t("analytics.filterAllCourses")} <span>⌄</span>
         </button>
       </section>
 
@@ -93,14 +95,14 @@ export const TeacherAnalyticsView = () => {
           <div className="flex justify-between items-start mb-6">
             <div>
               <h3 className="font-bold text-base font-bricolage text-[#292907]">
-                Engagement over time
+                {t("analytics.engagementTitle")}
               </h3>
               <p className="text-xs text-[#737669] mt-0.5">
-                Active learning moments across the last seven weeks
+                {t("analytics.engagementSubtitle")}
               </p>
             </div>
             <span className="text-[10px] font-bold text-[#657A4F] bg-[#E9EEE1] px-2.5 py-1 rounded-full uppercase">
-              LAST 7 WEEKS
+              {t("analytics.last7Weeks")}
             </span>
           </div>
           <div className="h-52 w-full pt-2">
@@ -119,9 +121,9 @@ export const TeacherAnalyticsView = () => {
         <article className="card bg-white border border-[#E8E6DC] rounded-xl p-6">
           <div className="mb-6">
             <h3 className="font-bold text-base font-bricolage text-[#292907]">
-              Completion by course
+              {t("analytics.completionTitle")}
             </h3>
-            <p className="text-xs text-[#737669] mt-0.5">Where learners are moving forward</p>
+            <p className="text-xs text-[#737669] mt-0.5">{t("analytics.completionSubtitle")}</p>
           </div>
           <div className="space-y-4">
             {teacherCourseCompletion.map((c, idx) => (
@@ -144,10 +146,10 @@ export const TeacherAnalyticsView = () => {
         <div className="flex justify-between items-center mb-4">
           <div>
             <h3 className="font-bold text-base font-bricolage text-[#292907]">
-              Lessons with the highest drop-off
+              {t("analytics.dropoffTitle")}
             </h3>
             <p className="text-xs text-[#737669] mt-0.5">
-              Use these signals to improve lesson flow or provide additional support.
+              {t("analytics.dropoffSubtitle")}
             </p>
           </div>
           <button
@@ -155,7 +157,7 @@ export const TeacherAnalyticsView = () => {
             className="text-xs font-bold text-[#52683B] hover:underline cursor-pointer"
             onClick={() => setView("reports")}
           >
-            View detailed report →
+            {t("analytics.viewReport")}
           </button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

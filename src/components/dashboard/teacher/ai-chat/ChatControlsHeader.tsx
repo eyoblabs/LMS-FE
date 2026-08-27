@@ -3,6 +3,7 @@
 import React from "react";
 import { RefreshCw, Trash2, X } from "lucide-react";
 import { AiAgentType, AiConversation } from "@/types/teacher";
+import { useI18n, TranslationKey } from "@/i18n";
 
 interface ChatControlsHeaderProps {
   agentType: AiAgentType;
@@ -17,9 +18,9 @@ interface ChatControlsHeaderProps {
   onRequestDelete: () => void;
 }
 
-const agentOptions: { value: AiAgentType; label: string; hint: string }[] = [
-  { value: "THEOLOGICAL_REASONER", label: "Theology Assistant", hint: "Scripture, church fathers, liturgy" },
-  { value: "GEEZ_TRANSLATOR", label: "Ge'ez Language", hint: "Grammar, translation, morphology" },
+const agentOptions: { value: AiAgentType; labelKey: TranslationKey; hintKey: TranslationKey }[] = [
+  { value: "THEOLOGICAL_REASONER", labelKey: "aiChat.agentTheology", hintKey: "aiChat.agentTheologyHint" },
+  { value: "GEEZ_TRANSLATOR", labelKey: "aiChat.agentGeez", hintKey: "aiChat.agentGeezHint" },
 ];
 
 export function ChatControlsHeader({
@@ -34,6 +35,7 @@ export function ChatControlsHeader({
   onCancelDelete,
   onRequestDelete,
 }: ChatControlsHeaderProps) {
+  const { t } = useI18n();
   return (
     <div className="px-3 py-2 border-b border-[#F2F1EA] bg-[#FCFBF7] shrink-0 space-y-2">
       <div className="flex items-center gap-2">
@@ -44,7 +46,7 @@ export function ChatControlsHeader({
         >
           {agentOptions.map((a) => (
             <option key={a.value} value={a.value}>
-              {a.label}
+              {t(a.labelKey)}
             </option>
           ))}
         </select>
@@ -54,7 +56,7 @@ export function ChatControlsHeader({
           className="flex items-center gap-1 px-2 py-1.5 bg-[#30402C] text-white text-[11px] font-bold rounded-lg hover:bg-[#42563A] transition-colors cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" />
-          New chat
+          {t("aiChat.newChat")}
         </button>
       </div>
 
@@ -64,7 +66,7 @@ export function ChatControlsHeader({
           onChange={(e) => onSelectConversation(e.target.value === "new" ? null : e.target.value)}
           className="flex-1 min-w-0 px-2 py-1.5 border border-[#E8E6DC] rounded-lg text-[11px] font-semibold text-[#38452E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
         >
-          <option value="new">New chat</option>
+          <option value="new">{t("aiChat.newChat")}</option>
           {conversations.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title || "Untitled chat"}

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Users, TrendingUp, ClipboardList, BookOpen, Check } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherReportsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 
 interface TeacherReportsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -16,34 +17,35 @@ interface ReportCard {
   icon: React.ReactNode;
 }
 
-const reportsData: ReportCard[] = [
-  {
-    id: "rep-1",
-    title: "Attendance Report",
-    description: "Per-session attendance across all live classes",
-    icon: <Users className="w-4 h-4 text-[#556B3A]" />,
-  },
-  {
-    id: "rep-2",
-    title: "Student Progress Report",
-    description: "Module and lesson completion by student",
-    icon: <TrendingUp className="w-4 h-4 text-[#556B3A]" />,
-  },
-  {
-    id: "rep-3",
-    title: "Assignment Report",
-    description: "Submission and grading status across assignments",
-    icon: <ClipboardList className="w-4 h-4 text-[#556B3A]" />,
-  },
-  {
-    id: "rep-4",
-    title: "Course Performance Report",
-    description: "Engagement, completion, and drop-off by course",
-    icon: <BookOpen className="w-4 h-4 text-[#556B3A]" />,
-  },
-];
-
 export function TeacherReportsView({ onOpenModal }: TeacherReportsViewProps) {
+  const { t } = useI18n();
+
+  const reportsData: ReportCard[] = [
+    {
+      id: "rep-1",
+      title: t("reports.attendanceTitle"),
+      description: t("reports.attendanceDesc"),
+      icon: <Users className="w-4 h-4 text-[#556B3A]" />,
+    },
+    {
+      id: "rep-2",
+      title: t("reports.studentProgressTitle"),
+      description: t("reports.studentProgressDesc"),
+      icon: <TrendingUp className="w-4 h-4 text-[#556B3A]" />,
+    },
+    {
+      id: "rep-3",
+      title: t("reports.assignmentTitle"),
+      description: t("reports.assignmentDesc"),
+      icon: <ClipboardList className="w-4 h-4 text-[#556B3A]" />,
+    },
+    {
+      id: "rep-4",
+      title: t("reports.coursePerformanceTitle"),
+      description: t("reports.coursePerformanceDesc"),
+      icon: <BookOpen className="w-4 h-4 text-[#556B3A]" />,
+    },
+  ];
   const [generatingId, setGeneratingId] = useState<string | null>(null);
   const [generatedIds, setGeneratedIds] = useState<string[]>([]);
   const { fetchReports } = useTeacherReportsStore();
@@ -65,10 +67,10 @@ export function TeacherReportsView({ onOpenModal }: TeacherReportsViewProps) {
       {/* HEADER SECTION */}
       <section className="mb-2">
         <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-          Reports
+          {t("reports.title")}
         </h1>
         <p className="text-xs text-[#77796E] mt-1">
-          Generate and export detailed performance, attendance, and analytics reports.
+          {t("reports.subtitle")}
         </p>
       </section>
 
@@ -104,13 +106,13 @@ export function TeacherReportsView({ onOpenModal }: TeacherReportsViewProps) {
                   }`}
                 >
                   {isGenerating ? (
-                    <span>Generating...</span>
+                    <span>{t("reports.generating")}</span>
                   ) : isDone ? (
                     <>
-                      <Check className="w-3.5 h-3.5" /> Download CSV
+                      <Check className="w-3.5 h-3.5" /> {t("reports.downloadCsv")}
                     </>
                   ) : (
-                    "Generate Report"
+                    t("reports.generateReport")
                   )}
                 </button>
               </div>

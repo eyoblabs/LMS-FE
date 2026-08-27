@@ -13,6 +13,7 @@ import {
   CourseReviewBanner,
   ConnectionStatusBanner,
   TeacherProductTour,
+  TeacherDashboardSkeleton,
   AiChatWidget,
 } from "@/components/dashboard/teacher";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -38,6 +39,26 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   const [wizardStep, setWizardStep] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const wasMobile = useRef(false);
+
+  // 3-phase post-login loading: splash (brand) → shimmer (skeleton) → ready
+  const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">("splash");
+  useEffect(() => {
+    if (!ready || !allowed) return;            // wait until auth resolves
+    // Phase 1: Brand Splash for 6 seconds
+    const splashTimer = setTimeout(() => {
+      setLoadingPhase("shimmer");
+    }, 6000);
+    return () => clearTimeout(splashTimer);
+  }, [ready, allowed]);
+
+  useEffect(() => {
+    if (loadingPhase !== "shimmer") return;
+    // Phase 2: Shimmer skeleton for 6 seconds
+    const shimmerTimer = setTimeout(() => {
+      setLoadingPhase("ready");
+    }, 6000);
+    return () => clearTimeout(shimmerTimer);
+  }, [loadingPhase]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -104,12 +125,47 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     router.push(targetRoute);
   };
 
-  if (!ready || !allowed) {
+  const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
+  const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
+
+  // Phase 1: Brand Splash (auth resolving + 2s branded screen)
+  if (!ready || !allowed || loadingPhase === "splash") {
     return <BrandSplash />;
   }
 
-  const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
-  const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
+  // Phase 2: Shimmer skeleton (2s dashboard skeleton with shimmer bars)
+  if (loadingPhase === "shimmer") {
+    return (
+      <LanguageProvider>
+        <div className="portal-shell">
+          <ConnectionStatusBanner />
+          {!isMobile && (
+            <TeacherSidebar
+              currentView={currentView}
+              onSelectView={handleSelectView}
+              isCollapsed={isSidebarCollapsed}
+              onToggleCollapse={() => toggleSidebar()}
+              onHoverChange={setIsSidebarHovered}
+            />
+          )}
+          <main
+            className="main transition-[margin-left] duration-300 min-h-screen"
+            style={{
+              marginLeft: `${sidebarWidth}px`,
+              width: `calc(100% - ${sidebarWidth}px)`,
+            }}
+          >
+            <TeacherTopbar
+              currentView={currentView}
+              onSelectView={handleSelectView}
+              onToggleMobileSidebar={() => toggleSidebar()}
+            />
+            <TeacherDashboardSkeleton />
+          </main>
+        </div>
+      </LanguageProvider>
+    );
+  }
 
   return (
     <LanguageProvider>

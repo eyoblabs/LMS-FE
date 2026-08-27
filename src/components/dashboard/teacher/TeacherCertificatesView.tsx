@@ -13,12 +13,14 @@ import { GenerateCertificateModal } from "./certificates/GenerateCertificateModa
 import { RevokeCertificateModal } from "./certificates/RevokeCertificateModal";
 import { CertificateRowItem } from "./certificates/CertificateRowItem";
 import { CertificatePreviewModal } from "./certificates/CertificatePreviewModal";
+import { useI18n } from "@/i18n";
 
 interface TeacherCertificatesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
 export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesViewProps) {
+  const { t } = useI18n();
   const [generateOpen, setGenerateOpen] = useState(false);
   const [revokeOpenFor, setRevokeOpenFor] = useState<{ id: string; name: string } | null>(null);
   const [previewCert, setPreviewCert] = useState<Certificate | null>(null);
@@ -62,17 +64,17 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold font-bricolage text-[#292907]">
-            Certificates &amp; Credentials
+            {t("certificates.title")}
           </h1>
           <p className="text-xs sm:text-sm text-[#77796E] mt-0.5">
-            Issue, verify, and revoke course completion certificates.
+            {t("certificates.subtitle")}
           </p>
         </div>
         <button
           onClick={() => (onOpenModal ? onOpenModal("create") : setGenerateOpen(true))}
           className="px-4 py-2.5 bg-linear-to-r from-[#D9A441] to-[#8C6B22] text-[#1C1D17] font-bold text-xs rounded-xl hover:opacity-95 shadow-md shadow-[#D9A441]/20 transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" /> Issue Certificate
+          <Plus className="w-4 h-4" /> {t("certificates.issueCta")}
         </button>
       </div>
 
@@ -88,15 +90,15 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
       <div className="bg-white rounded-2xl border border-[#E8E6DC] overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-[#EFEEE7] flex items-center justify-between">
           <h2 className="text-sm font-bold font-bricolage text-[#292907]">
-            Issued Certificates ({certificates.length})
+            {t("certificates.issuedHeader", { count: certificates.length })}
           </h2>
         </div>
 
         {isLoading ? (
-          <div className="p-8 text-center text-xs text-[#A1A397]">Loading certificates...</div>
+          <div className="p-8 text-center text-xs text-[#A1A397]">{t("certificates.loading")}</div>
         ) : certificates.length === 0 ? (
           <div className="p-8 text-center text-xs text-[#A1A397]">
-            No certificates issued yet. Click &quot;Issue Certificate&quot; to award a student.
+            {t("certificates.emptyState")}
           </div>
         ) : (
           <div className="divide-y divide-[#EFEEE7]">

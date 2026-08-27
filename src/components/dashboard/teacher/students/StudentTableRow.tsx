@@ -4,6 +4,7 @@ import React from "react";
 import { StudentAvatar } from "./StudentAvatar";
 import { ProgressBar } from "./ProgressBar";
 import { StudentRow } from "./StudentDetailPanel";
+import { useI18n } from "@/i18n";
 
 interface StudentTableRowProps {
   row: StudentRow;
@@ -20,6 +21,7 @@ export function StudentTableRow({
   onToggleSelect,
   onViewStudent,
 }: StudentTableRowProps) {
+  const { t } = useI18n();
   return (
     <tr
       className={`hover:bg-[#FAFBF5] transition-colors ${
@@ -53,7 +55,7 @@ export function StudentTableRow({
           className="px-4 py-1.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
           onClick={() => onViewStudent(row)}
         >
-          View
+          {t("common.view")}
         </button>
       </td>
     </tr>

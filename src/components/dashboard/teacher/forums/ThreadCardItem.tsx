@@ -3,6 +3,7 @@
 import React from "react";
 import { Lock, MessageSquare, Pin } from "lucide-react";
 import { ForumThreadSummary } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface ThreadCardItemProps {
   thread: ForumThreadSummary;
@@ -11,18 +12,23 @@ interface ThreadCardItemProps {
   onDelete: (thread: ForumThreadSummary) => void;
 }
 
-const formatActivity = (value?: string | null): string => {
-  if (!value) return "No replies yet";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return `Last activity ${date.toLocaleDateString()} at ${date.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  })}`;
-};
-
 export function ThreadCardItem({ thread, onOpen, onTogglePin, onDelete }: ThreadCardItemProps) {
-  const authorName = thread.author?.fullName || thread.author?.email || "Unknown";
+  const { t } = useI18n();
+
+  const formatActivity = (value?: string | null): string => {
+    if (!value) return t("forums.noReplies");
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return t("forums.lastActivity", {
+      date: date.toLocaleDateString(),
+      time: date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    });
+  };
+
+  const authorName = thread.author?.fullName || thread.author?.email || t("forums.fallbackAuthor");
 
   return (
     <div className="group bg-white border border-[#E8E6DC] rounded-2xl p-4 hover:border-[#D6DCBF] transition-all shadow-xs">
@@ -44,7 +50,7 @@ export function ThreadCardItem({ thread, onOpen, onTogglePin, onDelete }: Thread
               </span>
             </span>
             <span className="block mt-1 font-manrope text-xs text-[#77796E]">
-              by {authorName} · {thread.postCount} {thread.postCount === 1 ? "post" : "posts"}
+              {t("forums.byline", { author: authorName, count: thread.postCount, s: thread.postCount === 1 ? "" : "s" })}
             </span>
           </span>
         </button>
@@ -52,8 +58,8 @@ export function ThreadCardItem({ thread, onOpen, onTogglePin, onDelete }: Thread
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            aria-label={thread.isPinned ? "Unpin thread" : "Pin thread"}
-            title={thread.isPinned ? "Unpin" : "Pin to top"}
+            aria-label={thread.isPinned ? t("forums.unpinThread") : t("forums.pinThread")}
+            title={thread.isPinned ? t("forums.unpin") : t("forums.pinToTop")}
             onClick={() => onTogglePin(thread)}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               thread.isPinned
@@ -65,8 +71,8 @@ export function ThreadCardItem({ thread, onOpen, onTogglePin, onDelete }: Thread
           </button>
           <button
             type="button"
-            aria-label="Delete thread"
-            title="Delete thread"
+            aria-label={t("forums.deleteThread")}
+            title={t("forums.deleteThread")}
             onClick={() => onDelete(thread)}
             className="p-1.5 rounded-lg text-[#A1A397] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
           >
@@ -84,7 +90,7 @@ export function ThreadCardItem({ thread, onOpen, onTogglePin, onDelete }: Thread
           onClick={() => onOpen(thread)}
           className="font-manrope text-xs font-bold text-[#40572D] hover:underline cursor-pointer"
         >
-          Open thread →
+          {t("forums.openThread")}
         </button>
       </div>
     </div>

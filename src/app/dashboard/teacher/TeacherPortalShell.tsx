@@ -95,7 +95,7 @@ export default function TeacherPortalShell() {
     loadingTimer.current = setTimeout(() => {
       setIsDashboardLoading(false);
       loadingTimer.current = null;
-    }, 1200);
+    }, 12000);
     return () => {
       if (loadingTimer.current) clearTimeout(loadingTimer.current);
       loadingTimer.current = null;

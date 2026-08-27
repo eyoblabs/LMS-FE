@@ -8,6 +8,7 @@ import {
   useTeacherCoursesStore,
 } from "@/stores/teacher";
 import { AiAgentType } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 import { AiWidgetHeader } from "./ai-chat/AiWidgetHeader";
 import { AiWidgetTabs, WidgetTab } from "./ai-chat/AiWidgetTabs";
 import { ChatMessagesTab } from "./ai-chat/ChatMessagesTab";
@@ -37,6 +38,7 @@ function RobotFace({ className }: { className?: string }) {
 }
 
 export function AiChatWidget() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<WidgetTab>("chat");
   const [agentType, setAgentType] = useState<AiAgentType>("THEOLOGICAL_REASONER");
@@ -81,7 +83,7 @@ export function AiChatWidget() {
 type="button"
 data-tour="ai-assistant-launcher"
 onClick={() => setOpen(true)}
-          aria-label="Open AI Assistant"
+          aria-label={t("aiChat.openAssistant")}
           className="ai-chat-launcher group fixed bottom-5 right-5 z-50 cursor-pointer"
         >
           <span className="relative flex items-center justify-center w-14 h-14 rounded-full bg-linear-to-br from-[#F0C75E] via-[#D9A441] to-[#8C6B22] shadow-lg shadow-[#D9A441]/40 overflow-hidden transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-[#D9A441]/60">

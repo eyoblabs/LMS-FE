@@ -1,82 +1,84 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
+import type { TranslationKey } from "@/i18n/types";
 
-interface TourStep {
+interface TourStepConfig {
   /** Route to navigate to before highlighting. */
   path?: string;
   /** CSS selector of the element to spotlight. Omit for a centered card. */
   selector?: string;
-  title: string;
-  body: string;
+  titleKey: TranslationKey;
+  bodyKey: TranslationKey;
 }
 
-const STEPS: TourStep[] = [
+const STEP_CONFIGS: TourStepConfig[] = [
   {
-    title: "Welcome to Gubaye ✦",
-    body: "A quick guided tour of your teacher portal — we'll walk you to each section and show you what it does. Replay anytime from Help.",
+    titleKey: "onboarding.welcomeTitle",
+    bodyKey: "onboarding.welcomeBody",
   },
   {
     selector: '[data-tour="sidebar-nav"]',
-    title: "Everything lives in the sidebar",
-    body: "Courses, live classes, assignments, quizzes, forums, fees — every section of your portal is one click away here.",
+    titleKey: "onboarding.sidebarTitle",
+    bodyKey: "onboarding.sidebarBody",
   },
   {
     path: "/dashboard/teacher/courses",
     selector: '[data-tour="create-course-btn"]',
-    title: "Create a course here",
-    body: "This wizard starts your first course. It's saved as a draft, you add lessons and upload videos in the builder, then submit for review.",
+    titleKey: "onboarding.createCourseTitle",
+    bodyKey: "onboarding.createCourseBody",
   },
   {
     path: "/dashboard/teacher/live-classes",
     selector: '[data-tour="schedule-live-btn"]',
-    title: "Schedule live classes",
-    body: "Pick a course, set the date and time, and go live with one click. Students join from their own portal.",
+    titleKey: "onboarding.scheduleLiveTitle",
+    bodyKey: "onboarding.scheduleLiveBody",
   },
   {
     path: "/dashboard/teacher/quizzes",
     selector: '[data-tour="create-quiz-btn"]',
-    title: "Build auto-scored quizzes",
-    body: "Attach quizzes to any course lesson, set a passing score and time limit. Attempts & analytics appear under each quiz.",
+    titleKey: "onboarding.quizzesTitle",
+    bodyKey: "onboarding.quizzesBody",
   },
   {
     selector: '[data-tour="ai-assistant-launcher"]',
-    title: "Let AI do the heavy lifting ✦",
-    body: "Open the assistant and switch to Quiz Generator — pick a course, lesson and topic, and AI drafts a full quiz saved straight to My Quizzes.",
+    titleKey: "onboarding.aiTitle",
+    bodyKey: "onboarding.aiBody",
   },
   {
     path: "/dashboard/teacher/assignments",
     selector: '[data-tour="create-assignment-btn"]',
-    title: "Assign work & grade it",
-    body: "Collect student submissions here. When you enter a grade, the student is notified instantly.",
+    titleKey: "onboarding.assignmentsTitle",
+    bodyKey: "onboarding.assignmentsBody",
   },
   {
     path: "/dashboard/teacher/forums",
     selector: '[data-tour="forums-new-thread"]',
-    title: "Start discussions in Course Forums",
-    body: "Every course has its own forum. Post discussion threads, answer questions, and pin or lock threads to keep them tidy.",
+    titleKey: "onboarding.forumsTitle",
+    bodyKey: "onboarding.forumsBody",
   },
   {
     selector: '[data-tour="notifications-bell"]',
-    title: "Real-time notifications",
-    body: "Forum replies, grades, and alerts reach you instantly — the red dot means something unread is waiting.",
+    titleKey: "onboarding.notificationsTitle",
+    bodyKey: "onboarding.notificationsBody",
   },
   {
     selector: '[data-tour="global-search"]',
-    title: "Find anything, fast",
-    body: "Search across courses, students, lessons, quizzes, and live classes from anywhere in the portal.",
+    titleKey: "onboarding.searchTitle",
+    bodyKey: "onboarding.searchBody",
   },
   {
     selector: '[data-tour="help-button"]',
-    title: "Stuck? Open Help",
-    body: "Step-by-step guides for every flow — creating courses, uploading videos, grading — plus you can replay this tour anytime.",
+    titleKey: "onboarding.helpTitle",
+    bodyKey: "onboarding.helpBody",
   },
   {
-    title: "You're all set 🎉",
-    body: "That's the tour! Start by creating your first course — and remember, the ? button in the top bar has detailed guides whenever you need them.",
+    titleKey: "onboarding.readyTitle",
+    bodyKey: "onboarding.readyBody",
   },
 ];
 
@@ -100,8 +102,18 @@ const FIND_TIMEOUT_MS = 5000;
  * `gubaye:start-tour` window event.
  */
 export function TeacherProductTour() {
+  const { t } = useI18n();
   const userId = useAuthStore((s) => s.user?.id);
   const router = useRouter();
+
+  const steps = useMemo(() => {
+    return STEP_CONFIGS.map((cfg) => ({
+      path: cfg.path,
+      selector: cfg.selector,
+      title: t(cfg.titleKey),
+      body: t(cfg.bodyKey),
+    }));
+  }, [t]);
 
   const [stepIndex, setStepIndex] = useState(-1);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -154,7 +166,8 @@ export function TeacherProductTour() {
   // Navigate + measure the spotlight target for the current step.
   useEffect(() => {
     if (stepIndex < 0) return;
-    const step = STEPS[stepIndex];
+    const step = steps[stepIndex];
+    if (!step) return;
     let cancelled = false;
     let rafId = 0;
 
@@ -222,7 +235,7 @@ export function TeacherProductTour() {
       window.removeEventListener("resize", onMove);
       window.removeEventListener("scroll", onMove, true);
     };
-  }, [stepIndex, close]);
+  }, [stepIndex, steps, close]);
 
   // Bridge for self-referencing reconnect/navigation inside callbacks.
   useEffect(() => {
@@ -235,7 +248,7 @@ export function TeacherProductTour() {
   }, []);
 
   const next = () => {
-    if (stepIndex >= STEPS.length - 1) {
+    if (stepIndex >= steps.length - 1) {
       close();
       return;
     }
@@ -257,8 +270,9 @@ export function TeacherProductTour() {
 
   if (stepIndex < 0) return null;
 
-  const step = STEPS[stepIndex];
-  const isLast = stepIndex === STEPS.length - 1;
+  const step = steps[stepIndex];
+  if (!step) return null;
+  const isLast = stepIndex === steps.length - 1;
   const isFirst = stepIndex === 0;
 
   const tooltipWidth = 360;
@@ -311,31 +325,31 @@ export function TeacherProductTour() {
         role="dialog"
         aria-modal="true"
         aria-label={step.title}
-        className="fixed z-[100002] bg-white rounded-2xl shadow-2xl p-5 animate-fadeIn"
+        className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn"
         style={tooltipStyle}
       >
         {/* DOT CHAIN with descriptors */}
-        <div className="flex items-center mb-3" role="tablist" aria-label="Tour steps">
-          {STEPS.map((s, i) => (
+        <div className="flex items-center mb-3" role="tablist" aria-label={t("onboarding.tourStepsLabel")}>
+          {steps.map((s, i) => (
             <React.Fragment key={i}>
               {i > 0 && (
                 <span
                   className={`flex-1 h-px transition-colors ${
-                    i <= stepIndex ? "bg-[#556B3A]" : "bg-[#E3E2D8]"
+                    i <= stepIndex ? "bg-[#556B3A] dark:bg-[#8AA36E]" : "bg-[#E3E2D8] dark:bg-[#2A3624]"
                   }`}
                 />
               )}
               <button
                 type="button"
                 onClick={() => goTo(i)}
-                title={`${i}. ${s.title}`}
-                aria-label={`Go to step ${i}: ${s.title}`}
+                title={t("onboarding.dotTitle", { n: i, title: s.title })}
+                aria-label={t("onboarding.goToStep", { n: i, title: s.title })}
                 className={`shrink-0 rounded-full transition-all cursor-pointer ${
                   i === stepIndex
-                    ? "w-3 h-3 bg-[#556B3A] ring-2 ring-[#D6DCBF]"
+                    ? "w-3 h-3 bg-[#556B3A] dark:bg-[#8AA36E] ring-2 ring-[#D6DCBF] dark:ring-[#40572D]"
                     : i < stepIndex
-                    ? "w-2 h-2 bg-[#8AA36E] hover:bg-[#556B3A]"
-                    : "w-2 h-2 bg-[#D8D8CC] hover:bg-[#B9BCA9]"
+                    ? "w-2 h-2 bg-[#8AA36E] dark:bg-[#556B3A] hover:bg-[#556B3A]"
+                    : "w-2 h-2 bg-[#D8D8CC] dark:bg-[#2A3624] hover:bg-[#B9BCA9]"
                 }`}
               />
             </React.Fragment>
@@ -343,33 +357,33 @@ export function TeacherProductTour() {
         </div>
 
         <div className="flex items-center justify-between mb-2">
-          <span className="font-manrope text-[11px] font-bold text-[#77796E]">
-            Step {stepIndex} of {STEPS.length - 2}
+          <span className="font-manrope text-[11px] font-bold text-[#77796E] dark:text-[#9CA3AF]">
+            {t("courseCreation.stepOf", { step: stepIndex, total: steps.length - 2 })}
           </span>
           <button
             type="button"
             onClick={close}
-            className="font-manrope text-xs text-[#A1A397] hover:text-[#292907] cursor-pointer"
+            className="font-manrope text-xs text-[#A1A397] dark:text-[#9CA3AF] hover:text-[#292907] dark:hover:text-[#F8F7F0] cursor-pointer"
           >
-            Skip tour
+            {t("onboarding.skipTour")}
           </button>
         </div>
 
-        <h3 className="font-bricolage text-base font-bold text-[#292907]">{step.title}</h3>
-        <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E]">{step.body}</p>
+        <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0]">{step.title}</h3>
+        <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E] dark:text-[#D1D5DB]">{step.body}</p>
 
         <div className="mt-4 flex items-center justify-between">
-          <span className="font-manrope text-[11px] text-[#A1A397] truncate pr-2">
-            {stepIndex > 0 && stepIndex < STEPS.length - 1 ? `📍 ${step.title}` : ""}
+          <span className="font-manrope text-[11px] text-[#A1A397] dark:text-[#9CA3AF] truncate pr-2">
+            {stepIndex > 0 && stepIndex < steps.length - 1 ? t("onboarding.stepLocation", { title: step.title }) : ""}
           </span>
           <div className="flex gap-2 shrink-0">
             {!isFirst && (
-              <Button variant="outline" size="sm" className="cursor-pointer" onClick={back}>
-                Back
+              <Button variant="outline" size="sm" className="cursor-pointer dark:border-[#2A3624] dark:text-[#D1D5DB] dark:hover:bg-[#202B1D]" onClick={back}>
+                {t("courseCreation.back")}
               </Button>
             )}
-            <Button size="sm" className="bg-[#30402C] hover:bg-[#42563A] cursor-pointer" onClick={next}>
-              {isLast ? "Finish" : "Next"}
+            <Button size="sm" className="bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white cursor-pointer" onClick={next}>
+              {isLast ? t("onboarding.finish") : t("onboarding.next")}
             </Button>
           </div>
         </div>

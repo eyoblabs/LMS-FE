@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface CourseBuilderHeaderProps {
   courseTitle: string;
@@ -15,7 +16,7 @@ interface CourseBuilderHeaderProps {
 
 export function CourseBuilderHeader({
   courseTitle,
-  categoryName = "ቅኔ ቤት",
+  categoryName = "\u1295\u1273\u1215\u122B",
   programType = "Long-Term Program",
   saving,
   onClose,
@@ -23,7 +24,8 @@ export function CourseBuilderHeader({
   onSave,
   onSubmitForReview,
 }: CourseBuilderHeaderProps) {
-  const displayTitle = courseTitle || "ቅኔ ቤት — Foundations of Qene Composition";
+  const { t } = useI18n();
+  const displayTitle = courseTitle || t("courseBuilder.fallbackTitle");
 
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-2 border-b border-[#E8E6DC]/40">
@@ -35,7 +37,7 @@ export function CourseBuilderHeader({
             onClick={onClose}
             className="hover:text-[#292907] transition-colors cursor-pointer"
           >
-            My Courses
+            {t("courseBuilder.myCourses")}
           </button>
           <span>/</span>
           <span className="text-[#292907] font-semibold truncate max-w-xs">{displayTitle}</span>
@@ -59,7 +61,7 @@ export function CourseBuilderHeader({
           onClick={onPreview}
           className="px-4 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer shadow-2xs"
         >
-          Preview
+          {t("courseBuilder.preview")}
         </button>
 
         <button
@@ -68,7 +70,7 @@ export function CourseBuilderHeader({
           onClick={onSave}
           className="px-4 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
         >
-          {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save Draft"}
+          {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("courseBuilder.saveDraft")}
         </button>
 
         <button
@@ -76,7 +78,7 @@ export function CourseBuilderHeader({
           onClick={onSubmitForReview}
           className="px-5 py-2.5 bg-[#233520] text-white font-bold text-xs rounded-xl hover:bg-[#30472C] transition-colors cursor-pointer shadow-xs"
         >
-          Submit for Review
+          {t("courseBuilder.submitForReview")}
         </button>
       </div>
     </div>

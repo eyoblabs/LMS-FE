@@ -2,12 +2,14 @@
 
 import React, { useState, useRef, useCallback } from "react";
 import { Mic, Square, Loader2 } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface VoiceRecorderProps {
   onRecordingComplete: (blob: Blob, duration: number) => void;
 }
 
 export const VoiceRecorder = ({ onRecordingComplete }: VoiceRecorderProps) => {
+  const { t } = useI18n();
   const [recording, setRecording] = useState(false);
   const [duration, setDuration] = useState(0);
   const [uploading, setUploading] = useState(false);
@@ -81,7 +83,7 @@ export const VoiceRecorder = ({ onRecordingComplete }: VoiceRecorderProps) => {
           onClick={startRecording}
           disabled={uploading}
           className="p-2 text-[#77796E] hover:text-[#30402C] hover:bg-[#F0F3E8] rounded-full transition-colors cursor-pointer disabled:opacity-50"
-          title="Record voice message"
+          title={t("messaging.recordVoice")}
         >
           {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
         </button>

@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Send, ArrowLeft, Loader2, Play, Pause, Download, Check, CheckCheck } from "lucide-react";
 import { MessagingMessage } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { FilePicker } from "./FilePicker";
 
@@ -45,6 +46,7 @@ export const MessageThread = ({
   onLoadMore,
   onUploadFile,
 }: MessageThreadProps) => {
+  const { t } = useI18n();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -134,7 +136,7 @@ export const MessageThread = ({
         </div>
         <div>
           <h3 className="text-sm font-bold text-[#292907]">{otherName}</h3>
-          {isTyping && <p className="text-[10px] text-[#5F8744] animate-pulse">typing...</p>}
+          {isTyping && <p className="text-[10px] text-[#5F8744] animate-pulse">{t("messaging.typing")}</p>}
         </div>
       </div>
 
@@ -157,13 +159,13 @@ export const MessageThread = ({
             disabled={isLoading}
             className="w-full py-2 text-xs text-[#77796E] hover:text-[#30402C] cursor-pointer"
           >
-            {isLoading ? "Loading..." : "Load older messages"}
+            {isLoading ? t("messaging.loading") : t("messaging.loadOlderMessages")}
           </button>
         )}
 
         {!isLoading && messages.length === 0 && (
           <div className="py-12 text-center text-xs text-[#77796E]">
-            No messages yet. Send the first message!
+            {t("messaging.threadEmpty")}
           </div>
         )}
 
@@ -199,7 +201,7 @@ export const MessageThread = ({
                   <div>
                     <img
                       src={msg.fileUrl}
-                      alt={msg.fileName || "Photo"}
+                      alt={msg.fileName || t("messaging.photoAlt")}
                       className="max-w-full rounded-lg cursor-pointer"
                       style={{ maxHeight: "300px" }}
                       onClick={() => window.open(msg.fileUrl, "_blank")}
@@ -227,7 +229,7 @@ export const MessageThread = ({
                         <Download className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold truncate">{msg.fileName || "File"}</p>
+                        <p className="text-xs font-bold truncate">{msg.fileName || t("messaging.fileFallback")}</p>
                         <p className={`text-[10px] ${isMine ? "text-white/60" : "text-[#A1A397]"}`}>
                           {formatFileSize(msg.fileSize)}
                         </p>
@@ -266,7 +268,7 @@ export const MessageThread = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message..."
+            placeholder={t("messaging.typeMessage")}
             className="flex-1 px-3 py-2.5 border border-[#E8E6DC] rounded-xl text-xs resize-none focus:outline-none focus:ring-2 focus:ring-[#5F8744] min-h-[38px] max-h-[120px]"
           />
           {/* Mobile: voice/file inline */}

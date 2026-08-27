@@ -10,12 +10,14 @@ import { CreateCohortModal } from "./cohorts/CreateCohortModal";
 import { CohortEnrollmentsModal } from "./cohorts/CohortEnrollmentsModal";
 import { CancelCohortModal } from "./cohorts/CancelCohortModal";
 import { CohortCardItem } from "./cohorts/CohortCardItem";
+import { useI18n } from "@/i18n";
 
 interface TeacherCohortsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
 export function TeacherCohortsView({ onOpenModal }: TeacherCohortsViewProps) {
+  const { t } = useI18n();
   const [createOpen, setCreateOpen] = useState(false);
   const [enrollOpenFor, setEnrollOpenFor] = useState<Cohort | null>(null);
   const [cancelOpenFor, setCancelOpenFor] = useState<Cohort | null>(null);
@@ -80,10 +82,10 @@ export function TeacherCohortsView({ onOpenModal }: TeacherCohortsViewProps) {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Cohorts
+            {t("cohorts.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Scheduled runs of your courses for groups of students.
+            {t("cohorts.subtitle")}
           </p>
         </div>
         <button
@@ -92,7 +94,7 @@ export function TeacherCohortsView({ onOpenModal }: TeacherCohortsViewProps) {
           onClick={() => setCreateOpen(true)}
         >
           <Plus className="w-4 h-4" />
-          Create Cohort
+          {t("cohorts.createCta")}
         </button>
       </section>
 
@@ -113,7 +115,7 @@ export function TeacherCohortsView({ onOpenModal }: TeacherCohortsViewProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {!isLoading && cohorts.length === 0 && (
           <div className="col-span-full py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
-            No cohorts yet. Create one to schedule a course run.
+            {t("cohorts.emptyState")}
           </div>
         )}
         {cohorts.map((cohort) => (

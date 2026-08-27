@@ -26,7 +26,7 @@ export function TeacherSubmissionsCard({ onSelectView }: TeacherSubmissionsCardP
     <div className="card review-spotlight bg-[#EFF2E5] border border-[#D6DCBF] rounded-xl p-5 flex flex-col justify-between gap-4">
       <div>
         <span className="dash-eyebrow text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-          REQUIRES YOUR INPUT
+          {t("dashboard.requiresYourInput")}
         </span>
         <h3 className="text-base font-bold font-bricolage text-[#292907] mt-1">
           {pending === null

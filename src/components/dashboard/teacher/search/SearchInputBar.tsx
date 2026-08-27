@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Search, X } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface SearchInputBarProps {
   query: string;
@@ -26,6 +27,7 @@ export function SearchInputBar({
   onKeyDown,
   onClear,
 }: SearchInputBarProps) {
+  const { t } = useI18n();
   return (
     <div className="relative">
       <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
@@ -49,7 +51,7 @@ export function SearchInputBar({
           type="button"
           onClick={onClear}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors cursor-pointer"
-          aria-label="Clear search"
+          aria-label={t("search.clearSearch")}
         >
           <X className="w-3 h-3" />
         </button>

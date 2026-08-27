@@ -3,6 +3,7 @@
 import React from "react";
 import { Search } from "lucide-react";
 import { MessagingConversation } from "@/types/teacher";
+import { useI18n, TranslationKey } from "@/i18n";
 
 interface ConversationListProps {
   conversations: MessagingConversation[];
@@ -20,24 +21,27 @@ const getInitials = (p: MessagingConversation["otherParticipant"]) => {
   return (first + last).toUpperCase() || p.email?.[0]?.toUpperCase() || "?";
 };
 
-const formatTime = (iso?: string) => {
+const formatTime = (iso: string | undefined, t: (key: TranslationKey, vars?: Record<string, string | number>) => string) => {
   if (!iso) return "";
   const d = new Date(iso);
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
   const diffDays = Math.floor(diffMs / 86400000);
   if (diffDays === 0) return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  if (diffDays === 1) return "Yesterday";
+  if (diffDays === 1) return t("messaging.yesterday");
   if (diffDays < 7) return d.toLocaleDateString([], { weekday: "short" });
   return d.toLocaleDateString([], { month: "short", day: "numeric" });
 };
 
-const lastMessagePreview = (msg: MessagingConversation["lastMessage"]) => {
-  if (!msg) return "No messages yet";
-  if (msg.messageType === "voice") return "🎤 Voice message";
-  if (msg.messageType === "photo") return "📷 Photo";
-  if (msg.messageType === "file") return `📎 ${msg.fileName || "File"}`;
-  return msg.content || "No messages yet";
+const lastMessagePreview = (
+  msg: MessagingConversation["lastMessage"],
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string
+) => {
+  if (!msg) return t("messaging.noMessagesYet");
+  if (msg.messageType === "voice") return t("messaging.voicePreview");
+  if (msg.messageType === "photo") return t("messaging.photoPreview");
+  if (msg.messageType === "file") return t("messaging.filePreview", { name: msg.fileName || t("messaging.fileFallback") });
+  return msg.content || t("messaging.noMessagesYet");
 };
 
 export const ConversationList = ({
@@ -48,6 +52,7 @@ export const ConversationList = ({
   onlineUsers,
   typingUsers,
 }: ConversationListProps) => {
+  const { t } = useI18n();
   const [search, setSearch] = React.useState("");
 
   const filtered = conversations.filter((c) => {
@@ -70,7 +75,7 @@ export const ConversationList = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A397]" />
           <input
             type="text"
-            placeholder="Search conversations..."
+            placeholder={t("messaging.searchConversations")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 border border-[#E8E6DC] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
@@ -88,7 +93,7 @@ export const ConversationList = ({
 
         {!isLoading && filtered.length === 0 && (
           <div className="py-12 text-center text-xs text-[#77796E]">
-            {search ? "No conversations found." : "No conversations yet."}
+            {search ? t("messaging.noConversationsFound") : t("messaging.noConversationsYet")}
           </div>
         )}
 
@@ -127,15 +132,15 @@ export const ConversationList = ({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold text-[#292907] truncate">
-                    {p ? [p.firstName, p.lastName].filter(Boolean).join(" ") || p.email : "Unknown"}
+                    {p ? [p.firstName, p.lastName].filter(Boolean).join(" ") || p.email : t("messaging.fallbackName")}
                   </span>
                   <span className="text-[10px] text-[#A1A397] shrink-0">
-                    {formatTime(conv.lastMessage?.createdAt || conv.updatedAt)}
+                    {formatTime(conv.lastMessage?.createdAt || conv.updatedAt, t)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 mt-0.5">
                   <span className={`text-xs truncate ${isTyping ? "text-[#5F8744] italic" : "text-[#77796E]"}`}>
-                    {isTyping ? "typing..." : lastMessagePreview(conv.lastMessage)}
+                    {isTyping ? t("messaging.typing") : lastMessagePreview(conv.lastMessage, t)}
                   </span>
                   {conv.unreadCount > 0 && (
                     <span className="shrink-0 min-w-5 h-5 flex items-center justify-center rounded-full bg-[#D9A441] text-white text-[10px] font-bold px-1.5">

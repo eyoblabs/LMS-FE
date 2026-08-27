@@ -8,8 +8,10 @@ import { ForumThreadSummary } from "@/types/teacher";
 import { ThreadCardItem } from "./forums/ThreadCardItem";
 import { ThreadDetailModal } from "./forums/ThreadDetailModal";
 import { NewThreadModal } from "./forums/NewThreadModal";
+import { useI18n } from "@/i18n";
 
 export function TeacherForumsView() {
+  const { t } = useI18n();
   const [courseId, setCourseId] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
@@ -79,10 +81,10 @@ export function TeacherForumsView() {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Course Forums
+            {t("forums.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Start discussions, answer questions, and moderate conversations for each course.
+            {t("forums.subtitle")}
           </p>
         </div>
         <button
@@ -93,7 +95,7 @@ export function TeacherForumsView() {
           className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="w-4 h-4" />
-          New Discussion
+           {t("forums.newDiscussion")}
         </button>
       </section>
 
@@ -102,10 +104,10 @@ export function TeacherForumsView() {
         <select
           value={courseId}
           onChange={(e) => setCourseId(e.target.value)}
-          aria-label="Select course forum"
+          aria-label={t("forums.selectCourseForum")}
           className="w-full sm:w-72 px-3 py-2.5 border border-[#E8E6DC] rounded-xl font-manrope text-sm text-[#292907] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
         >
-          {courses.length === 0 && <option value="">No courses yet</option>}
+          {courses.length === 0 && <option value="">{t("forums.noCourses")}</option>}
           {courses.map((course) => (
             <option key={course.id} value={course.id}>
               {course.title}
@@ -119,7 +121,7 @@ export function TeacherForumsView() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter by title or author…"
+            placeholder={t("forums.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-2.5 border border-[#E8E6DC] rounded-xl font-manrope text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
           />
         </div>
@@ -133,11 +135,11 @@ export function TeacherForumsView() {
       ) : visibleThreads.length === 0 ? (
         <div className="col-span-full py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-xl">
           <Pin className="w-6 h-6 mx-auto text-[#C9CBBD] mb-2" />
-          <p className="font-bricolage text-base font-semibold text-[#38452E]">No discussions yet</p>
+          <p className="font-bricolage text-base font-semibold text-[#38452E]">{t("forums.emptyTitle")}</p>
           <p className="text-xs text-[#77796E] mt-1">
             {searchQuery
-              ? "Nothing matches your filter."
-              : "Start the first discussion for this course."}
+              ? t("forums.emptyFilter")
+              : t("forums.emptyDefault")}
           </p>
         </div>
       ) : (

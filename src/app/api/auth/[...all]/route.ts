@@ -122,6 +122,12 @@ async function proxyAuthRequest(request: Request, method: string) {
     });
   }
 
+  if (pathname.endsWith('/logout') || targetPath.includes('/logout')) {
+    const authCookies = await cookies();
+    authCookies.delete('auth_access_token');
+    authCookies.delete('auth_refresh_token');
+  }
+
   if (response.status === 204) {
     return new Response(null, {
       status: 204,

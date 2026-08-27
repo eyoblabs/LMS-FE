@@ -8,6 +8,7 @@ import { TeacherJoinToken } from "@/types/teacher";
 import { LiveClass } from "@/types/teacher";
 import { ScheduleLiveClassModal } from "./live-classes/ScheduleLiveClassModal";
 import { JoinInfoModal } from "./live-classes/JoinInfoModal";
+import { useI18n } from "@/i18n";
 
 interface TeacherLiveClassesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -35,6 +36,7 @@ const statusBadgeStyles: Record<string, string> = {
 };
 
 export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<"Upcoming" | "Pending Approval" | "Completed" | "Cancelled">("Upcoming");
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [joinInfo, setJoinInfo] = useState<TeacherJoinToken | null>(null);
@@ -59,13 +61,13 @@ export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewPr
       ? apiSessions.map((s: LiveClass) => ({
           id: s.id,
           title: s.title,
-          timeText: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : "TBD",
+          timeText: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : t("liveClasses.tbd"),
           badgeText: s.status,
           badgeType: s.status === "Scheduled" ? "scheduled" : "completed",
           category: "Upcoming" as const,
           actions: [
             {
-              label: "Join Session",
+              label: t("liveClasses.joinSession"),
               variant: "primary" as const,
               onClick: async () => {
                 const info = await fetchJoinToken(s.id);
@@ -107,10 +109,10 @@ export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewPr
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Live Classes
+            {t("liveClasses.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Schedule, manage, and review live teaching sessions for your courses.
+            {t("liveClasses.subtitle")}
           </p>
         </div>
         <button
@@ -120,24 +122,29 @@ export function TeacherLiveClassesView({ onOpenModal }: TeacherLiveClassesViewPr
           onClick={() => setScheduleOpen(true)}
         >
           <Plus className="w-4 h-4" />
-          Schedule Live Class
+          {t("liveClasses.scheduleCta")}
         </button>
       </section>
 
       {/* Tabs */}
       <div className="border-b border-[#E8E6DC] flex gap-4 sm:gap-6 text-xs font-semibold overflow-x-auto">
-        {(["Upcoming", "Pending Approval", "Completed", "Cancelled"] as const).map((tab) => (
+        {([
+          { key: "Upcoming", label: t("liveClasses.tabUpcoming") },
+          { key: "Pending Approval", label: t("liveClasses.tabPendingApproval") },
+          { key: "Completed", label: t("liveClasses.tabCompleted") },
+          { key: "Cancelled", label: t("liveClasses.tabCancelled") },
+        ] as const).map((tab) => (
           <button
-            key={tab}
+            key={tab.key}
             type="button"
             className={`pb-3 whitespace-nowrap transition-colors cursor-pointer ${
-              activeTab === tab
+              activeTab === tab.key
                 ? "border-b-2 border-[#30402C] text-[#292907] font-bold"
                 : "text-[#77796E] hover:text-[#292907]"
             }`}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => setActiveTab(tab.key)}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>

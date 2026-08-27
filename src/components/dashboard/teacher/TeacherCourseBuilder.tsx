@@ -5,6 +5,7 @@ import { Plus, AlertTriangle } from "lucide-react";
 import { useTeacherCoursesStore } from "@/stores/teacher";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useI18n } from "@/i18n";
 import { stageFromCourseStatus } from "./courses/courseLifecycle";
 import { CourseBuilderHeader } from "./course-builder/CourseBuilderHeader";
 import { CourseBuilderWorkflowStepper } from "./course-builder/CourseBuilderWorkflowStepper";
@@ -24,6 +25,7 @@ export function TeacherCourseBuilder({
   onClose,
   onSubmitForReview,
 }: TeacherCourseBuilderProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<BuilderTabKey>("Basic Information");
   const [lessonDrawer, setLessonDrawer] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,7 +75,7 @@ export function TeacherCourseBuilder({
 
   const handleSaveCourse = async () => {
     if (!form.title.trim()) {
-      setCourseError("Course title is required");
+      setCourseError(t("courseBuilder.saveCourseToast"));
       return;
     }
     setSaving(true);
@@ -91,7 +93,7 @@ export function TeacherCourseBuilder({
         });
       }
     } catch {
-      setCourseError("Failed to save course. Please verify required fields.");
+      setCourseError(t("courseBuilder.saveFailedToast"));
     } finally {
       setSaving(false);
     }
@@ -99,7 +101,7 @@ export function TeacherCourseBuilder({
 
   const handleAddLessonSubmit = async (title: string, _type: string, duration: string) => {
     if (!courseId) {
-      toast.error("Please save course details first before adding curriculum lessons.");
+      toast.error(t("courseBuilder.saveFirstToast"));
       return;
     }
     await createLesson(courseId, {
@@ -184,14 +186,14 @@ export function TeacherCourseBuilder({
       {activeTab === "Modules & Lessons" && (
         <div className="space-y-4 max-w-4xl">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold font-bricolage text-[#292907]">Curriculum & Lessons</h3>
+            <h3 className="text-sm font-bold font-bricolage text-[#292907]">{t("courseBuilder.curriculumTitle")}</h3>
             <button
               type="button"
               className="flex items-center gap-1.5 px-3.5 py-2 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer"
               onClick={() => setLessonDrawer(true)}
             >
               <Plus className="w-3.5 h-3.5" />
-              Add Lesson
+              {t("courseBuilder.addLesson")}
             </button>
           </div>
           <CurriculumLessonList
@@ -206,7 +208,7 @@ export function TeacherCourseBuilder({
 
       {activeTab !== "Basic Information" && activeTab !== "Modules & Lessons" && (
         <div className="bg-white border border-[#E8E6DC] rounded-2xl p-8 text-center text-xs text-[#77796E] max-w-3xl">
-          Configure {activeTab} settings for this course.
+          {t("courseBuilder.configureTab", { tab: activeTab })}
         </div>
       )}
 
@@ -219,10 +221,10 @@ export function TeacherCourseBuilder({
 
       <ConfirmDialog
         open={!!lessonToDelete}
-        title="Delete this lesson?"
+        title={t("courseBuilder.deleteLessonTitle")}
         highlightText={lessons.find((l) => l.id === lessonToDelete)?.title}
-        message="The lesson and its uploaded content will be permanently removed. This action can't be undone."
-        confirmLabel="Delete lesson"
+        message={t("courseBuilder.deleteLessonMessage")}
+        confirmLabel={t("courseBuilder.deleteLessonConfirm")}
         isPending={isDeletePending}
         onConfirm={confirmDeleteLesson}
         onCancel={() => setLessonToDelete(null)}

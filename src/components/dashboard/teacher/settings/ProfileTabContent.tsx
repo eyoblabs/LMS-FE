@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import { X } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export function ProfileTabContent() {
+  const { t } = useI18n();
   const [profileTab, setProfileTab] = useState<"Teacher Information" | "Subjects" | "Availability">(
     "Teacher Information"
   );
@@ -12,6 +14,12 @@ export function ProfileTabContent() {
   const removeSubject = (sub: string) => {
     setSubjects((prev) => prev.filter((s) => s !== sub));
   };
+
+  const TAB_LABELS = {
+    "Teacher Information": t("settings.tabTeacherInformation"),
+    Subjects: t("settings.tabSubjects"),
+    Availability: t("settings.tabAvailability"),
+  } as const;
 
   return (
     <div className="space-y-6">
@@ -28,7 +36,7 @@ export function ProfileTabContent() {
             }`}
             onClick={() => setProfileTab(tab)}
           >
-            {tab}
+            {TAB_LABELS[tab]}
           </button>
         ))}
       </div>
@@ -37,7 +45,7 @@ export function ProfileTabContent() {
         <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-4 shadow-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">First name</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("settings.firstName")}</label>
               <input
                 type="text"
                 defaultValue="Meryem"
@@ -45,7 +53,7 @@ export function ProfileTabContent() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Last name</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("settings.lastName")}</label>
               <input
                 type="text"
                 defaultValue="Worku"
@@ -54,7 +62,7 @@ export function ProfileTabContent() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Email address</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("settings.emailAddress")}</label>
             <input
               type="email"
               defaultValue="meryem.worku@gubaye.org"
@@ -62,7 +70,7 @@ export function ProfileTabContent() {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Bio / Qualifications</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("settings.bioQualifications")}</label>
             <textarea
               rows={3}
               defaultValue="Senior Teacher in Qene & Ge'ez Language. Certified instructor at Gubaye platform."
@@ -74,7 +82,7 @@ export function ProfileTabContent() {
 
       {profileTab === "Subjects" && (
         <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-4 shadow-xs">
-          <label className="block text-xs font-bold text-[#38452E]">Taught subjects</label>
+          <label className="block text-xs font-bold text-[#38452E]">{t("settings.taughtSubjects")}</label>
           <div className="flex flex-wrap gap-2">
             {subjects.map((sub) => (
               <span
@@ -97,8 +105,8 @@ export function ProfileTabContent() {
 
       {profileTab === "Availability" && (
         <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-3 shadow-xs">
-          <h4 className="text-xs font-bold text-[#292907]">Teaching hours</h4>
-          <p className="text-xs text-[#77796E]">Monday – Friday: 9:00 AM – 5:00 PM (EAT)</p>
+          <h4 className="text-xs font-bold text-[#292907]">{t("settings.teachingHours")}</h4>
+          <p className="text-xs text-[#77796E]">{t("settings.teachingHoursText")}</p>
         </div>
       )}
     </div>

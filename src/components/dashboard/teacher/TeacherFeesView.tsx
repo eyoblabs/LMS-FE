@@ -8,6 +8,7 @@ import { FeeSchedule } from "@/types/teacher";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FeeScheduleModal, FeeFormState } from "./fees/FeeScheduleModal";
 import { FeeCardItem } from "./fees/FeeCardItem";
+import { useI18n } from "@/i18n";
 
 interface TeacherFeesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -16,6 +17,7 @@ interface TeacherFeesViewProps {
 const emptyForm: FeeFormState = { amount: "", currency: "ETB", dueDate: "", isActive: true };
 
 export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
+  const { t } = useI18n();
   const [courseId, setCourseId] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<FeeFormState>(emptyForm);
@@ -97,10 +99,10 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Course Fees
+            {t("fees.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Define enrollment fee schedules for your courses.
+            {t("fees.subtitle")}
           </p>
         </div>
         {courseId && (
@@ -110,20 +112,20 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
             onClick={openCreate}
           >
             <Plus className="w-4 h-4" />
-            Add Fee Schedule
+            {t("fees.addFeeCta")}
           </button>
         )}
       </section>
 
       {/* COURSE SELECTOR */}
       <div className="max-w-md">
-        <label className="block text-xs font-bold text-[#38452E] mb-1.5">Select Course</label>
+        <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("fees.selectCourseLabel")}</label>
         <select
           value={courseId}
           onChange={(e) => setCourseId(e.target.value)}
           className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C]"
         >
-          <option value="">Choose a course to manage fees…</option>
+          <option value="">{t("fees.selectCoursePlaceholder")}</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
@@ -149,7 +151,7 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {courseId && !isLoading && fees.length === 0 && (
           <div className="col-span-full py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
-            No fee schedules configured for this course yet.
+            {t("fees.emptyState")}
           </div>
         )}
         {fees.map((fee) => (
@@ -169,10 +171,10 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
 
       <ConfirmDialog
         open={!!feeToDelete}
-        title="Remove this fee schedule?"
+        title={t("fees.deleteTitle")}
         highlightText={feeToDelete ? `ETB ${feeToDelete.amount}` : undefined}
-        message="Students will no longer be charged this fee. This action can't be undone."
-        confirmLabel="Remove fee"
+        message={t("fees.deleteMessage")}
+        confirmLabel={t("fees.deleteConfirmLabel")}
         isPending={isDeletePending}
         onConfirm={confirmDelete}
         onCancel={() => setFeeToDelete(null)}

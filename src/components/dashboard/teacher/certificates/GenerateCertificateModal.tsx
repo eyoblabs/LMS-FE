@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { Course, Student } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface GenerateCertificateModalProps {
   students: Student[];
@@ -22,6 +23,7 @@ export function GenerateCertificateModal({
 }: GenerateCertificateModalProps) {
   const [studentId, setStudentId] = useState("");
   const [courseId, setCourseId] = useState("");
+  const { t } = useI18n();
 
   const handleGenerate = async () => {
     if (!studentId || !courseId) return;
@@ -34,9 +36,9 @@ export function GenerateCertificateModal({
         <div className="flex items-start justify-between mb-4">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-              GENERATE CERTIFICATE
+              {t("certificates.generateEyebrow")}
             </span>
-            <h2 className="text-lg font-bold font-bricolage text-[#292907]">Issue Certificate</h2>
+            <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("certificates.generateTitle")}</h2>
           </div>
           <button
             type="button"
@@ -48,13 +50,13 @@ export function GenerateCertificateModal({
         </div>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Student</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("certificates.studentLabel")}</label>
             <select
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
               className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             >
-              <option value="">Select a student…</option>
+              <option value="">{t("certificates.selectStudentPlaceholder")}</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.firstName} {s.lastName} ({s.email})
@@ -63,13 +65,13 @@ export function GenerateCertificateModal({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Completed course</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("certificates.completedCourseLabel")}</label>
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
               className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             >
-              <option value="">Select a course…</option>
+              <option value="">{t("certificates.selectCoursePlaceholder")}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -83,7 +85,7 @@ export function GenerateCertificateModal({
               className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors cursor-pointer"
               onClick={onClose}
             >
-              Cancel
+              {t("certificates.cancel")}
             </button>
             <button
               type="button"
@@ -92,7 +94,7 @@ export function GenerateCertificateModal({
               onClick={handleGenerate}
             >
               {isGenerating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              Generate & issue
+              {t("certificates.generateButton")}
             </button>
           </div>
         </div>

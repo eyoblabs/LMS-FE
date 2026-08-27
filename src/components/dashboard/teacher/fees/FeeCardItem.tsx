@@ -3,6 +3,7 @@
 import React from "react";
 import { Wallet, Pencil, Trash2 } from "lucide-react";
 import { FeeSchedule } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface FeeCardItemProps {
   fee: FeeSchedule;
@@ -11,6 +12,7 @@ interface FeeCardItemProps {
 }
 
 export function FeeCardItem({ fee, onEdit, onDelete }: FeeCardItemProps) {
+  const { t } = useI18n();
   const displayAmount = (fee.amount / 100).toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -28,7 +30,7 @@ export function FeeCardItem({ fee, onEdit, onDelete }: FeeCardItemProps) {
               <h3 className="font-bold text-base font-bricolage text-[#292907] leading-tight">
                 {displayAmount} {fee.currency || "ETB"}
               </h3>
-              <span className="text-[10px] text-[#77796E] uppercase font-bold">Fee schedule</span>
+              <span className="text-[10px] text-[#77796E] uppercase font-bold">{t("fees.name")}</span>
             </div>
           </div>
           <span
@@ -36,12 +38,12 @@ export function FeeCardItem({ fee, onEdit, onDelete }: FeeCardItemProps) {
               fee.isActive ? "bg-[#E0ECD7] text-[#477337]" : "bg-[#EBEAE4] text-[#6C6C64]"
             }`}
           >
-            {fee.isActive ? "Active" : "Inactive"}
+            {fee.isActive ? t("fees.statusActive") : t("fees.statusInactive")}
           </span>
         </div>
         {fee.dueDate && (
           <p className="text-xs text-[#77796E] font-medium mt-2">
-            Due date: {new Date(fee.dueDate).toLocaleDateString()}
+            {t("fees.dueDate", { date: new Date(fee.dueDate).toLocaleDateString() })}
           </p>
         )}
       </div>
@@ -53,7 +55,7 @@ export function FeeCardItem({ fee, onEdit, onDelete }: FeeCardItemProps) {
           onClick={() => onEdit(fee)}
         >
           <Pencil className="w-3 h-3" />
-          Edit
+          {t("fees.edit")}
         </button>
         <button
           type="button"
@@ -61,7 +63,7 @@ export function FeeCardItem({ fee, onEdit, onDelete }: FeeCardItemProps) {
           onClick={() => onDelete(fee)}
         >
           <Trash2 className="w-3 h-3" />
-          Delete
+          {t("fees.delete")}
         </button>
       </div>
     </div>

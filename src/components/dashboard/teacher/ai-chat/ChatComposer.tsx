@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Send, Loader2 } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface ChatComposerProps {
   draft: string;
@@ -16,6 +17,7 @@ export function ChatComposer({
   onDraftChange,
   onSend,
 }: ChatComposerProps) {
+  const { t } = useI18n();
   return (
     <div className="border-t border-[#F2F1EA] p-3 bg-white shrink-0">
       <div className="flex items-end gap-2">
@@ -28,7 +30,7 @@ export function ChatComposer({
               onSend();
             }
           }}
-          placeholder="Ask the assistant…"
+          placeholder={t("aiChat.askAssistant")}
           rows={1}
           className="flex-1 px-3.5 py-2.5 border border-[#E8E6DC] rounded-xl text-xs text-[#38452E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744] resize-none placeholder:text-[#A1A397] max-h-24"
         />

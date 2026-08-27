@@ -14,6 +14,7 @@ import { ModalPortal } from "@/components/ui/modal";
 import { PdfViewer } from "@/components/ui/pdf-viewer";
 import { Certificate } from "@/types/teacher";
 import { useTeacherCertificatesStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 
 interface CertificatePreviewModalProps {
   cert: Certificate;
@@ -25,6 +26,7 @@ export const CertificatePreviewModal = ({
   onClose,
 }: CertificatePreviewModalProps) => {
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
   const fetchCertificateDetail = useTeacherCertificatesStore(
     (s) => s.fetchCertificateDetail
   );
@@ -97,12 +99,12 @@ export const CertificatePreviewModal = ({
   const studentName =
     cert.studentName ||
     (typeof raw.student_name === "string" ? raw.student_name : null) ||
-    "Honorable Student";
+    t("certificates.fallbackStudentName");
 
   const courseTitle =
     cert.courseTitle ||
     (typeof raw.course_title === "string" ? raw.course_title : null) ||
-    "Sacred Tradition Course";
+    t("certificates.fallbackCourseTitle");
 
   const proxyPdfUrl = resolvedPdfUrl
     ? `/api/proxy/pdf?url=${encodeURIComponent(resolvedPdfUrl)}`
@@ -119,7 +121,7 @@ export const CertificatePreviewModal = ({
             </div>
             <div>
               <h2 className="text-base font-bold font-bricolage text-[#FAF9F3] tracking-wide">
-                Certificate of Completion
+                {t("certificates.completionTitle")}
               </h2>
               <p className="text-xs text-[#C5C4B8]">
                 {String(studentName)} · {String(courseTitle)}
@@ -133,11 +135,11 @@ export const CertificatePreviewModal = ({
                 href={proxyPdfUrl}
                 target="_blank"
                 rel="noreferrer"
-                title="Open PDF in new tab"
+                title={t("certificates.openPdfTitle")}
                 className="px-3.5 py-1.5 bg-[#23241C] border border-[#D9A441]/40 text-[#FAF9F3] font-bold text-xs rounded-xl hover:bg-[#323326] transition-all flex items-center gap-1 cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5 text-[#F0C75E]" />
-                <span className="hidden sm:inline">Open</span>
+                <span className="hidden sm:inline">{t("certificates.open")}</span>
               </a>
             )}
 
@@ -147,18 +149,18 @@ export const CertificatePreviewModal = ({
                 target="_blank"
                 rel="noreferrer"
                 download
-                title="Download PDF"
+                title={t("certificates.downloadPdfTitle")}
                 className="px-3.5 py-1.5 bg-linear-to-r from-[#D9A441] to-[#8C6B22] text-[#1C1D17] font-bold text-xs rounded-xl hover:opacity-95 shadow-md shadow-[#D9A441]/30 transition-all flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Download PDF</span>
+                <span className="hidden sm:inline">{t("certificates.downloadPdf")}</span>
               </a>
             )}
 
             <button
               type="button"
               onClick={handleCopyLink}
-              title="Copy Verification Link"
+              title={t("certificates.copyLinkTitle")}
               className="px-3.5 py-1.5 bg-[#23241C] border border-[#D9A441]/40 text-[#FAF9F3] font-bold text-xs rounded-xl hover:bg-[#323326] transition-all flex items-center gap-1 cursor-pointer"
             >
               {copied ? (
@@ -167,7 +169,7 @@ export const CertificatePreviewModal = ({
                 <LinkIcon className="w-3.5 h-3.5 text-[#F0C75E]" />
               )}
               <span className="hidden sm:inline">
-                {copied ? "Copied!" : "Verify Link"}
+                {copied ? t("certificates.copied") : t("certificates.verifyLink")}
               </span>
             </button>
 
@@ -188,23 +190,23 @@ export const CertificatePreviewModal = ({
           ) : fetchingDetail ? (
             <div className="flex flex-col items-center gap-3 py-16 text-[#C5C4B8]">
               <Loader2 className="w-8 h-8 animate-spin text-[#D9A441]" />
-              <p className="text-sm font-bold">Loading certificate details...</p>
+              <p className="text-sm font-bold">{t("certificates.loadingDetails")}</p>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3 py-16 text-[#C5C4B8] text-center px-4">
               <Loader2 className="w-8 h-8 animate-spin text-[#D9A441]" />
               <p className="text-sm font-bold">
-                Certificate PDF is being generated...
+                {t("certificates.generating")}
               </p>
               <p className="text-xs text-[#A1A397]">
-                Generating the official document in the backend.
+                {t("certificates.generatingOfficialDocument")}
               </p>
               {qrUrl && (
                 <div className="mt-4 p-3 bg-white rounded-lg shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={qrUrl}
-                    alt="Verification QR"
+                    alt={t("certificates.verificationQrAlt")}
                     className="w-24 h-24"
                   />
                 </div>

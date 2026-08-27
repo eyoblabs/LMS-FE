@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { X, Search, Loader2, MessageSquarePlus } from "lucide-react";
 import { MessagingContact } from "@/types/teacher";
 import { useTeacherMessagingStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 
 interface NewConversationDialogProps {
   open: boolean;
@@ -11,6 +12,7 @@ interface NewConversationDialogProps {
 }
 
 export const NewConversationDialog = ({ open, onClose }: NewConversationDialogProps) => {
+  const { t } = useI18n();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<MessagingContact | null>(null);
   const [creating, setCreating] = useState(false);
@@ -50,7 +52,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
     if (conv) {
       onClose();
     } else {
-      setCreateError("Failed to create conversation. Please try again.");
+      setCreateError(t("messaging.createFailed"));
     }
   };
 
@@ -67,7 +69,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E6DC]">
           <div className="flex items-center gap-2">
             <MessageSquarePlus className="w-5 h-5 text-[#30402C]" />
-            <h2 className="text-base font-bold text-[#292907]">New Conversation</h2>
+            <h2 className="text-base font-bold text-[#292907]">{t("messaging.newConversation")}</h2>
           </div>
           <button
             type="button"
@@ -84,7 +86,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A397]" />
             <input
               type="text"
-              placeholder="Search by name or email..."
+              placeholder={t("messaging.searchByNameEmail")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               autoFocus
@@ -103,14 +105,14 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
 
           {!isLoadingContacts && filtered.length === 0 && (
             <div className="py-8 text-center text-xs text-[#77796E]">
-              {search ? "No contacts found." : "No contacts available."}
+              {search ? t("messaging.noContactsFound") : t("messaging.noContactsAvailable")}
             </div>
           )}
 
           {teachers.length > 0 && (
             <div className="mb-3">
               <h3 className="text-[10px] font-bold text-[#A1A397] uppercase tracking-wider mb-2">
-                Teachers
+                {t("messaging.teachers")}
               </h3>
               {teachers.map((c) => (
                 <ContactItem
@@ -126,7 +128,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
           {students.length > 0 && (
             <div>
               <h3 className="text-[10px] font-bold text-[#A1A397] uppercase tracking-wider mb-2">
-                Students
+                {t("messaging.students")}
               </h3>
               {students.map((c) => (
                 <ContactItem
@@ -154,7 +156,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
             {creating ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <>Start conversation with {selected ? [selected.firstName, selected.lastName].filter(Boolean).join(" ") || selected.email : "..."}</>
+              <>{t("messaging.startConversationWith", { name: selected ? [selected.firstName, selected.lastName].filter(Boolean).join(" ") || selected.email || "..." : "..." })}</>
             )}
           </button>
         </div>

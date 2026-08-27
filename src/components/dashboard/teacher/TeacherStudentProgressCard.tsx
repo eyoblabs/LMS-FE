@@ -11,15 +11,15 @@ interface TeacherStudentProgressCardProps {
   onSelectView: (view: TeacherView) => void;
 }
 
-const progressChartConfig: ChartConfig = {
-  onTrack: { label: "On track", color: "#708C50" },
-  needSupport: { label: "Need support", color: "#D9A441" },
-  atRisk: { label: "At risk", color: "#BF6A50" },
-};
-
 export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgressCardProps) {
   const { students, isLoading, fetchStudents } = useTeacherStudentsStore();
   const { t } = useI18n();
+
+  const progressChartConfig: ChartConfig = {
+    onTrack: { label: t("dash.onTrack"), color: "#708C50" },
+    needSupport: { label: t("dash.needSupport"), color: "#D9A441" },
+    atRisk: { label: t("dash.atRisk"), color: "#BF6A50" },
+  };
 
   useEffect(() => {
     fetchStudents();
@@ -36,9 +36,9 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
   const percentage = total > 0 ? Math.round((buckets.onTrack / total) * 100) : 0;
 
   const donutData = [
-    { name: "On track", value: buckets.onTrack, fill: "#708C50" },
-    { name: "Need support", value: buckets.needSupport, fill: "#D9A441" },
-    { name: "At risk", value: buckets.atRisk, fill: "#BF6A50" },
+    { name: t("dash.onTrack"), value: buckets.onTrack, fill: "#708C50" },
+    { name: t("dash.needSupport"), value: buckets.needSupport, fill: "#D9A441" },
+    { name: t("dash.atRisk"), value: buckets.atRisk, fill: "#BF6A50" },
   ];
 
   return (

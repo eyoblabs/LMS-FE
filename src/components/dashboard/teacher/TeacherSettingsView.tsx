@@ -4,8 +4,10 @@ import React, { useState, useEffect } from "react";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { ProfileTabContent } from "./settings/ProfileTabContent";
 import { SettingsTabContent } from "./settings/SettingsTabContent";
+import { useI18n } from "@/i18n";
 
 export function TeacherSettingsView() {
+  const { t } = useI18n();
   const [mainTab, setMainTab] = useState<"Profile" | "Settings">("Profile");
 
   // Settings State
@@ -48,10 +50,10 @@ export function TeacherSettingsView() {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Settings & Profile
+            {t("settings.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Manage your personal information, permissions, and preferences.
+            {t("settings.subtitle")}
           </p>
         </div>
 
@@ -61,7 +63,7 @@ export function TeacherSettingsView() {
             className="px-5 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
             onClick={handleSave}
           >
-            {saved ? "✓ Saved" : "Save Changes"}
+            {saved ? t("settings.saved") : t("settings.saveChanges")}
           </button>
         )}
       </section>
@@ -79,7 +81,7 @@ export function TeacherSettingsView() {
             }`}
             onClick={() => setMainTab(tab)}
           >
-            {tab}
+            {tab === "Profile" ? t("settings.tabProfile") : t("settings.tabSettings")}
           </button>
         ))}
       </div>

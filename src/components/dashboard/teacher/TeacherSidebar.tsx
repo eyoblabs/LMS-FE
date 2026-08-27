@@ -49,9 +49,9 @@ export function TeacherSidebar({
   const [isHovered, setIsHovered] = useState(false);
   const effectiveCollapsed = isCollapsed && !isHovered;
   const { user } = useAuthStore();
-  const teacherName = user?.name || "Dawit Tesfaye";
-  const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
   const { t } = useI18n();
+  const teacherName = user?.name || t("common.defaultTeacherName");
+  const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
 
   useEffect(() => {
     fetchUnreadCount();
@@ -64,7 +64,7 @@ export function TeacherSidebar({
       .filter(Boolean)
       .slice(0, 2)
       .join("")
-      .toUpperCase() || "DT";
+      .toUpperCase() || t("common.defaultTeacherInitials");
 
   const renderNav = (vKey: TeacherView, iconEl: React.ReactNode, lbl: string, bdg?: number) => (
     <SidebarNavButton

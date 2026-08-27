@@ -5,6 +5,7 @@ import { Plus, X, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherModerationStore, useTeacherCoursesStore } from "@/stores/teacher";
 import { ModalPortal } from "@/components/ui/modal";
+import { useI18n } from "@/i18n";
 
 interface TeacherModerationViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -17,6 +18,7 @@ const statusStyles: Record<string, string> = {
 };
 
 export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProps) {
+  const { t } = useI18n();
   const [submitOpen, setSubmitOpen] = useState(false);
   const [contentType, setContentType] = useState("course");
   const [objectId, setObjectId] = useState("");
@@ -62,10 +64,10 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Moderation
+            {t("moderation.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Theological Approval Gate — submit content for review and track its status.
+            {t("moderation.subtitle")}
           </p>
         </div>
         <button
@@ -74,7 +76,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
           onClick={() => setSubmitOpen(true)}
         >
           <Plus className="w-4 h-4" />
-          Submit for Review
+          {t("moderation.submitCta")}
         </button>
       </section>
 
@@ -95,7 +97,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
       <div className="space-y-3">
         {!isLoading && queue.length === 0 && (
           <div className="py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl ">
-            No moderation submissions yet. Submit content to have it reviewed by the committee.
+            {t("moderation.emptyState")}
           </div>
         )}
         {queue.map((item) => (
@@ -109,19 +111,19 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
             <div className="flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xs font-bold font-bricolage text-[#292907] capitalize">
-                  {item.contentTypeName || "Content"} review
+                  {item.contentTypeName || t("moderation.fallbackContentType")} review
                 </h3>
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusStyles[item.status] || statusStyles.pending}`}>
                   {item.status}
                 </span>
               </div>
               <p className="text-[11px] text-[#A1A397]">
-                Submitted by {item.requesterName || "you"} ·{" "}
-                {item.createdAt ? new Date(item.createdAt).toLocaleString() : "recently"}
+                {t("moderation.submittedBy")}{item.requesterName || t("moderation.fallbackSubmittedBy")} ·{" "}
+                {item.createdAt ? new Date(item.createdAt).toLocaleString() : t("moderation.fallbackTime")}
               </p>
               {item.reviewerName && (
                 <p className="text-[11px] text-[#77796E]">
-                  Reviewed by {item.reviewerName}
+                  {t("moderation.reviewedBy")}{item.reviewerName}
                   {item.reviewedAt ? ` · ${new Date(item.reviewedAt).toLocaleString()}` : ""}
                 </p>
               )}
@@ -132,7 +134,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
               )}
               {item.digitalSignature && (
                 <p className="text-[10px] text-[#5F8744] font-mono break-all">
-                  Signature: {item.digitalSignature.slice(0, 40)}…
+                   {t("moderation.signatureLabel")}{item.digitalSignature.slice(0, 40)}…
                 </p>
               )}
             </div>
@@ -147,9 +149,9 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
             <div className="flex items-start justify-between mb-4">
               <div>
                 <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-                  MODERATION REQUEST
+                   {t("moderation.modalEyebrow")}
                 </span>
-                <h2 className="text-lg font-bold font-bricolage text-[#292907]">Submit content for review</h2>
+                <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("moderation.modalHeading")}</h2>
               </div>
               <button
                 type="button"
@@ -161,7 +163,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#38452E] mb-1.5">Content type</label>
+                <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("moderation.contentTypeLabel")}</label>
                 <select
                   value={contentType}
                   onChange={(e) => {
@@ -171,14 +173,14 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
                   }}
                   className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
                 >
-                  <option value="course">Course</option>
-                  <option value="lesson">Lesson</option>
+                   <option value="course">{t("moderation.optionCourse")}</option>
+                   <option value="lesson">{t("moderation.optionLesson")}</option>
                 </select>
               </div>
 
               {contentType === "lesson" && (
                 <div>
-                  <label className="block text-xs font-bold text-[#38452E] mb-1.5">Course</label>
+                  <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("moderation.courseLabel")}</label>
                   <select
                     value={selectedCourseId}
                     onChange={(e) => {
@@ -187,7 +189,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
                     }}
                     className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
                   >
-                    <option value="">Select a course…</option>
+                    <option value="">{t("moderation.selectCoursePlaceholder")}</option>
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>{c.title}</option>
                     ))}
@@ -197,7 +199,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
 
               <div>
                 <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-                  {contentType === "lesson" ? "Lesson" : "Course"}
+                  {contentType === "lesson" ? t("moderation.lessonLabel") : t("moderation.courseLabel")}
                 </label>
                 {contentType === "lesson" ? (
                   <select
@@ -206,7 +208,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
                     disabled={!selectedCourseId}
                     className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744] disabled:opacity-50"
                   >
-                    <option value="">Select a lesson…</option>
+                    <option value="">{t("moderation.selectLessonPlaceholder")}</option>
                     {(lessons || []).map((l) => (
                       <option key={l.id} value={l.id}>{l.title}</option>
                     ))}
@@ -217,7 +219,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
                     onChange={(e) => setObjectId(e.target.value)}
                     className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
                   >
-                    <option value="">Select a course…</option>
+                    <option value="">{t("moderation.selectCoursePlaceholderAlt")}</option>
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>{c.title}</option>
                     ))}
@@ -226,7 +228,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
               </div>
 
               <p className="text-[10px] text-[#A1A397]">
-                The committee will review the selected content for theological alignment.
+                {t("moderation.modalFooterText")}
               </p>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -234,7 +236,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
                   className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors"
                   onClick={() => setSubmitOpen(false)}
                 >
-                  Cancel
+                   {t("moderation.cancel")}
                 </button>
                 <button
                   type="button"
@@ -243,7 +245,7 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
                   onClick={handleSubmit}
                 >
                   {submitting && <Loader2 className="w-3.5 h-3.5 inline animate-spin mr-1" />}
-                  Submit for review
+                   {t("moderation.submitButton")}
                 </button>
               </div>
             </div>

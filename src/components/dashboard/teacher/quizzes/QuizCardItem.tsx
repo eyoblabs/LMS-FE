@@ -2,6 +2,7 @@
 
 import React from "react";
 import { QuizCard } from "./types";
+import { useI18n } from "@/i18n";
 
 interface QuizCardItemProps {
   quiz: QuizCard;
@@ -9,6 +10,11 @@ interface QuizCardItemProps {
 }
 
 export function QuizCardItem({ quiz, onManage }: QuizCardItemProps) {
+  const { t } = useI18n();
+  const statusLabel =
+    quiz.status === "Published"
+      ? t("quizzes.statusPublished")
+      : t("lifecycle.draft");
   return (
     <div className="bg-white border border-[#E8E6DC] rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-[#D6DCBF] transition-all shadow-xs">
       <div>
@@ -23,7 +29,7 @@ export function QuizCardItem({ quiz, onManage }: QuizCardItemProps) {
                 : "bg-[#EBEAE4] text-[#6C6C64]"
             }`}
           >
-            {quiz.status}
+            {statusLabel}
           </span>
         </div>
         <p className="text-xs text-[#77796E] font-medium">{quiz.subtitle}</p>
@@ -35,7 +41,7 @@ export function QuizCardItem({ quiz, onManage }: QuizCardItemProps) {
           className="px-3 py-1.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
           onClick={() => onManage(quiz.id)}
         >
-          Manage
+          {t("quizzes.manage")}
         </button>
       </div>
     </div>

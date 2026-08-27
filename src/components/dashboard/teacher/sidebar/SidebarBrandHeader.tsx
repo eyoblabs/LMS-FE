@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
+import { useI18n } from "@/i18n";
 
 interface SidebarBrandHeaderProps {
   effectiveCollapsed: boolean;
@@ -17,7 +18,8 @@ export function SidebarBrandHeader({
   isMobile = false,
   onToggleCollapse,
 }: SidebarBrandHeaderProps) {
-  const userName = useAuthStore((s) => s.user?.name ?? "Teacher");
+  const { t } = useI18n();
+  const userName = useAuthStore((s) => s.user?.name ?? t("common.teacher"));
 
   return (
     <div
@@ -28,13 +30,13 @@ export function SidebarBrandHeader({
       <Link
         href="/"
         className="flex items-center gap-3 overflow-hidden group hover:opacity-90 transition-opacity"
-        title="Go to LMS Home"
+        title={t("common.goToLmsHome")}
       >
         {/* Logo */}
         <div className="relative w-9 h-9 rounded-full bg-[#282906] shrink-0 flex items-center justify-center border border-[#D9A441]/40 overflow-hidden shadow-xs">
           <Image
             src="/assets/logo.png"
-            alt="Gubae LMS Logo"
+            alt={t("common.gubaeLmsLogo")}
             width={36}
             height={36}
             className="object-cover"
@@ -56,7 +58,7 @@ export function SidebarBrandHeader({
           type="button"
           onClick={onToggleCollapse}
           className="p-1.5 rounded-lg text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors ml-auto cursor-pointer"
-          title="Close menu"
+          title={t("common.closeMenu")}
         >
           <X className="w-5 h-5" />
         </button>

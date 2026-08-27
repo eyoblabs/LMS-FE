@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import type { TeacherView } from "@/data/data";
+import { useI18n } from "@/i18n";
 
 const DISMISSED_KEY = "gubaye-review-banner-dismissed-id";
 const REVIEW_KEYWORDS = /review|revis|gemgami|approv|publish/i;
@@ -23,6 +24,7 @@ interface CourseReviewBannerProps {
  *    (dismissal persists per-notification across reloads).
  */
 export function CourseReviewBanner({ onSelectView }: CourseReviewBannerProps) {
+  const { t } = useI18n();
   const notifications = useTeacherSettingsStore((s) => s.notifications);
   const fetchNotifications = useTeacherSettingsStore((s) => s.fetchNotifications);
   const [dismissedId, setDismissedId] = useState<string | null>(null);
@@ -86,7 +88,7 @@ export function CourseReviewBanner({ onSelectView }: CourseReviewBannerProps) {
           <b className="text-gray-900 font-bold">{latest.title}</b>
           <p className="text-gray-600 hidden sm:block">
             {latest.description}
-            {moreCount > 0 && ` (+${moreCount} more update${moreCount > 1 ? "s" : ""})`}
+            {moreCount > 0 && t("dashboard.moreUpdates", { n: moreCount, s: moreCount > 1 ? "s" : "" })}
           </p>
         </div>
       </div>
@@ -96,11 +98,11 @@ export function CourseReviewBanner({ onSelectView }: CourseReviewBannerProps) {
           className="font-bold text-[#40572D] hover:underline cursor-pointer"
           onClick={() => onSelectView?.("courses")}
         >
-          View course
+          {t("courseReviewBanner.viewCourse")}
         </button>
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t("common.dismiss")}
           className="text-gray-500 text-lg hover:text-gray-700 cursor-pointer"
           onClick={dismiss}
         >

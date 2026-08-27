@@ -8,7 +8,6 @@ import { TeacherHelpCenter } from "./help/TeacherHelpCenter";
 import { useAuthStore } from "@/stores/authStore";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
-import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface TeacherTopbarProps {
@@ -28,16 +27,15 @@ export function TeacherTopbar({
   const { user, logout } = useAuthStore();
   const { unreadCount } = useTeacherSettingsStore();
   const { language, setLanguage, t } = useI18n();
-  const router = useRouter();
   const profileRef = useRef<HTMLDivElement>(null);
 
-  const userInitials = (user?.name || "Dawit Tesfaye")
+  const userInitials = (user?.name || t("common.defaultTeacherName"))
     .split(" ")
     .map((n) => n[0])
     .filter(Boolean)
     .slice(0, 2)
     .join("")
-    .toUpperCase() || "DT";
+    .toUpperCase() || t("common.defaultTeacherInitials");
 
   const viewTitles: Record<TeacherView, string> = {
     dashboard: t("titles.dashboard"),
@@ -91,7 +89,7 @@ export function TeacherTopbar({
     } catch {
       // Even if backend logout fails, redirect to login
     }
-    router.replace("/login");
+    window.location.href = "/login";
   };
 
   return (
@@ -104,7 +102,7 @@ export function TeacherTopbar({
             type="button"
             className="md:hidden p-2 rounded-lg text-[#292907] hover:bg-gray-200/60 transition-colors"
             onClick={onToggleMobileSidebar}
-            aria-label="Toggle Sidebar Menu"
+            aria-label={t("topbar.toggleSidebar")}
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -133,7 +131,7 @@ export function TeacherTopbar({
           type="button"
           className="md:hidden w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
           onClick={() => setIsMobileSearchOpen((prev) => !prev)}
-          aria-label="Search"
+          aria-label={t("topbar.search")}
           aria-expanded={isMobileSearchOpen}
         >
           <Search className="w-3.5 h-3.5" />
@@ -145,8 +143,8 @@ export function TeacherTopbar({
           data-tour="help-button"
           className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
           onClick={() => setIsHelpOpen(true)}
-          title="Help center"
-          aria-label="Open help center"
+          title={t("help.title")}
+          aria-label={t("topbar.helpCenter")}
         >
           <HelpCircle className="w-3.5 h-3.5" />
         </button>
@@ -184,7 +182,7 @@ export function TeacherTopbar({
           data-tour="notifications-bell"
           className="relative w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
           onClick={() => onSelectView("notifications")}
-          aria-label="Notifications"
+          aria-label={t("topbar.notifications")}
         >
           <Bell className="w-3.5 h-3.5" />
           {unreadCount > 0 && (
@@ -200,8 +198,8 @@ export function TeacherTopbar({
               isProfileOpen ? "ring-2 ring-[#7B9860]/40" : ""
             }`}
             onClick={() => setIsProfileOpen((prev) => !prev)}
-            title="User menu"
-            aria-label="Open user menu"
+            title={t("topbar.userMenu")}
+            aria-label={t("common.openUserMenu")}
             aria-expanded={isProfileOpen}
             aria-haspopup="true"
           >
@@ -220,7 +218,7 @@ export function TeacherTopbar({
             <div
               className="absolute right-0 top-[calc(100%+8px)] w-48 bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
               role="menu"
-              aria-label="User menu"
+              aria-label={t("topbar.userMenu")}
             >
               <button
                 type="button"

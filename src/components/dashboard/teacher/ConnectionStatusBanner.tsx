@@ -4,12 +4,14 @@ import React, { useEffect, useRef } from "react";
 import { WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useI18n } from "@/i18n";
 
 /**
  * Production-style connectivity indicator: a non-blocking banner while the
  * user is offline, and a confirmation toast the moment they're back.
  */
 export function ConnectionStatusBanner() {
+  const { t } = useI18n();
   const isOnline = useOnlineStatus();
   const wasOffline = useRef(false);
 
@@ -18,11 +20,11 @@ export function ConnectionStatusBanner() {
       wasOffline.current = true;
     } else if (wasOffline.current) {
       wasOffline.current = false;
-      toast.success("Back online", {
-        description: "Your connection is restored.",
+      toast.success(t("common.backOnline"), {
+        description: t("common.connectionRestored"),
       });
     }
-  }, [isOnline]);
+  }, [isOnline, t]);
 
   if (isOnline) return null;
 
@@ -32,7 +34,7 @@ export function ConnectionStatusBanner() {
       className="fixed top-0 left-0 right-0 z-[60] bg-[#7A2E1E] text-white text-xs font-semibold flex items-center justify-center gap-2 py-1.5 px-4 shadow-md animate-fadeIn"
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>You&apos;re offline — some features may not work until your connection returns.</span>
+      <span>{t("common.offlineMessage")}</span>
     </div>
   );
 }

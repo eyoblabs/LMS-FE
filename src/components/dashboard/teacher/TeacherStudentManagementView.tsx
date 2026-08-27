@@ -6,6 +6,7 @@ import { useTeacherStudentsStore } from "@/stores/teacher";
 import { StudentDetailPanel, StudentRow } from "./students/StudentDetailPanel";
 import { StudentTableHeader } from "./students/StudentTableHeader";
 import { StudentTableRow } from "./students/StudentTableRow";
+import { useI18n } from "@/i18n";
 
 const AVATAR_COLORS = [
   "bg-[#293728] text-white",
@@ -81,6 +82,7 @@ const fallbackStudents: StudentRow[] = [
 type TabKey = "All" | "Qene Composition" | "Ge'ez Language L1" | "At Risk";
 
 export function TeacherStudentManagementView() {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<TabKey>("All");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [viewingStudent, setViewingStudent] = useState<StudentRow | null>(null);
@@ -97,13 +99,13 @@ export function TeacherStudentManagementView() {
           name: `${s.firstName} ${s.lastName}`.trim() || s.email,
           initials: `${s.firstName?.[0] || "S"}${s.lastName?.[0] || "T"}`.toUpperCase(),
           avatarBg: AVATAR_COLORS[i % AVATAR_COLORS.length],
-          course: "Enrolled Course",
+          course: t("students.fallbackCourse"),
           progress: s.progress || 0,
           attendance: "100%",
           grade: "A",
           lastActivity: s.lastActive
             ? new Date(s.lastActive).toLocaleDateString()
-            : "Recently",
+            : t("students.fallbackRecently"),
           category: "All",
         }))
       : fallbackStudents;
@@ -133,10 +135,10 @@ export function TeacherStudentManagementView() {
   };
 
   const tabs: { label: string; key: TabKey }[] = [
-    { label: `All Students (${tabCounts.All})`, key: "All" },
-    { label: `Qene Composition (${tabCounts["Qene Composition"]})`, key: "Qene Composition" },
-    { label: `Ge'ez Language L1 (${tabCounts["Ge'ez Language L1"]})`, key: "Ge'ez Language L1" },
-    { label: `At Risk (${tabCounts["At Risk"]})`, key: "At Risk" },
+    { label: t("students.tabAll", { count: tabCounts.All }), key: "All" },
+    { label: t("students.tabQeneComposition", { count: tabCounts["Qene Composition"] }), key: "Qene Composition" },
+    { label: t("students.tabGeezLanguage", { count: tabCounts["Ge'ez Language L1"] }), key: "Ge'ez Language L1" },
+    { label: t("students.tabAtRisk", { count: tabCounts["At Risk"] }), key: "At Risk" },
   ];
 
   return (
@@ -145,10 +147,10 @@ export function TeacherStudentManagementView() {
       <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight italic">
-            Student Management
+            {t("students.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Monitor progress, attendance, and grades for every enrolled student.
+            {t("students.subtitle")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -157,14 +159,14 @@ export function TeacherStudentManagementView() {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
           >
             <Filter className="w-3.5 h-3.5" />
-            Filter
+            {t("students.filter")}
           </button>
           <button
             type="button"
             className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Export CSV
+            {t("students.exportCsv")}
           </button>
         </div>
       </section>

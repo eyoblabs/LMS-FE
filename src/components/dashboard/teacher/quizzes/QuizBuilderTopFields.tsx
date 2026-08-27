@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Course } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface QuizBuilderTopFieldsProps {
   courses: Course[];
@@ -28,12 +29,13 @@ export function QuizBuilderTopFields({
   timeLimit,
   setTimeLimit,
 }: QuizBuilderTopFieldsProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-4">
       {courses.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1">Course</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1">{t("quizzes.fallbackCourse")}</label>
             <select
               value={courseId}
               onChange={(e) => {
@@ -42,7 +44,7 @@ export function QuizBuilderTopFields({
               }}
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C]"
             >
-              <option value="">Select a course…</option>
+              <option value="">{t("moderation.selectCoursePlaceholder")}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -51,7 +53,7 @@ export function QuizBuilderTopFields({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1">Lesson</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1">{t("moderation.lessonLabel")}</label>
             <select
               value={lessonId}
               onChange={(e) => setLessonId(e.target.value)}
@@ -59,7 +61,7 @@ export function QuizBuilderTopFields({
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] disabled:bg-gray-50 disabled:opacity-50"
             >
               <option value="">
-                {courseId ? "Select a lesson…" : "Select course first"}
+                {courseId ? t("quizzes.selectLesson") : t("quizzes.selectCourseFirst")}
               </option>
               {selectedCourseLessons.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -74,19 +76,19 @@ export function QuizBuilderTopFields({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-            Quiz title
+            {t("quizzes.titleLabel")}
           </label>
           <input
             type="text"
             value={quizTitle}
             onChange={(e) => setQuizTitle(e.target.value)}
-            placeholder="e.g. Qene Meter Quiz"
+            placeholder={t("quizzes.titlePlaceholder")}
             className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] placeholder-[#A1A397]"
           />
         </div>
         <div>
           <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-            Time limit (minutes)
+            {t("quizzes.timeLimitMinutes")}
           </label>
           <input
             type="number"

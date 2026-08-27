@@ -8,6 +8,7 @@ import { useMessagingSocket } from "@/hooks/useMessagingSocket";
 import { ConversationList } from "./messaging/ConversationList";
 import { MessageThread } from "./messaging/MessageThread";
 import { NewConversationDialog } from "./messaging/NewConversationDialog";
+import { useI18n } from "@/i18n";
 
 let audioCtx: AudioContext | null = null;
 
@@ -44,6 +45,7 @@ function playNotificationDing() {
 }
 
 export const TeacherMessagingView = () => {
+  const { t } = useI18n();
   const [showNewConvo, setShowNewConvo] = React.useState(false);
   const { user } = useAuthStore();
   const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -191,7 +193,7 @@ export const TeacherMessagingView = () => {
   const otherName = activeConvo?.otherParticipant
     ? [activeConvo.otherParticipant.firstName, activeConvo.otherParticipant.lastName]
         .filter(Boolean)
-        .join(" ") || activeConvo.otherParticipant.email || "Unknown"
+        .join(" ") || activeConvo.otherParticipant.email || t("messaging.fallbackName")
     : "";
 
   const isOtherTyping = activeConversationId && typingUsers[activeConversationId]
@@ -206,7 +208,7 @@ export const TeacherMessagingView = () => {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Messages
+            {t("messaging.title")}
             {totalUnread > 0 && (
               <span className="ml-2 inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-[#D9A441] text-white text-xs font-bold">
                 {totalUnread}
@@ -215,9 +217,9 @@ export const TeacherMessagingView = () => {
           </h1>
           <p className="text-xs text-[#77796E] mt-1 flex items-center gap-1.5">
             {connected ? (
-              <><Wifi className="w-3 h-3 text-green-500" /> Connected</>
+              <><Wifi className="w-3 h-3 text-green-500" /> {t("messaging.connected")}</>
             ) : (
-              <><WifiOff className="w-3 h-3 text-[#A1A397]" /> Reconnecting...</>
+              <><WifiOff className="w-3 h-3 text-[#A1A397]" /> {t("messaging.reconnecting")}</>
             )}
           </p>
         </div>
@@ -226,7 +228,7 @@ export const TeacherMessagingView = () => {
             type="button"
             onClick={toggleSound}
             className="p-2.5 border border-[#E8E6DC] rounded-lg hover:bg-[#FAFAF5] transition-colors cursor-pointer text-[#77796E]"
-            title={soundEnabled ? "Mute notifications" : "Unmute notifications"}
+            title={soundEnabled ? t("messaging.muteNotifications") : t("messaging.unmuteNotifications")}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
@@ -236,7 +238,7 @@ export const TeacherMessagingView = () => {
             className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white text-xs font-bold rounded-lg hover:bg-[#42563A] transition-colors cursor-pointer"
           >
             <MessageSquarePlus className="w-4 h-4" />
-            New Conversation
+            {t("messaging.newConversation")}
           </button>
         </div>
       </section>
@@ -286,8 +288,8 @@ export const TeacherMessagingView = () => {
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-[#A1A397]">
               <MessageSquare className="w-12 h-12 mb-3 opacity-30" />
-              <p className="text-sm font-bold">Select a conversation</p>
-              <p className="text-xs mt-1">or start a new one</p>
+              <p className="text-sm font-bold">{t("messaging.selectConversation")}</p>
+              <p className="text-xs mt-1">{t("messaging.orStartNew")}</p>
             </div>
           )}
         </div>

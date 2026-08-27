@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { useTeacherCoursesStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 import { WizardStepperHeader } from "./WizardStepperHeader";
 import { Step1Method } from "./Step1Method";
 import { Step2ProgramType } from "./Step2ProgramType";
@@ -21,6 +22,7 @@ export function CreateCourseWizardModal({
   onClose,
   onSuccess,
 }: CreateCourseWizardModalProps) {
+  const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(true);
@@ -84,7 +86,7 @@ export function CreateCourseWizardModal({
 
   return (
     <ModalPortal onClose={onClose}>
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-scaleUp">
+      <div className="bg-white dark:bg-[#151C12] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-scaleUp">
         {/* Wizard Stepper Header */}
         <WizardStepperHeader
           currentStep={Math.min(step, 5)}
@@ -92,7 +94,7 @@ export function CreateCourseWizardModal({
         />
 
         {/* Wizard Step Body */}
-        <div className="p-6 flex-1 overflow-y-auto min-h-0">
+        <div className="p-6 flex-1 overflow-y-auto min-h-0 bg-white dark:bg-[#151C12]">
           {step === 1 && (
             <Step1Method
               value={formData.method}
@@ -150,32 +152,32 @@ export function CreateCourseWizardModal({
         </div>
 
         {/* Wizard Footer */}
-        <div className="p-6 py-4 bg-[#FAFAF6] border-t border-[#EFEEE7] flex items-center justify-end gap-3 shrink-0">
+        <div className="p-6 py-4 bg-[#FAFAF6] dark:bg-[#10150E] border-t border-[#EFEEE7] dark:border-[#2A3624] flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
-            className="px-5 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-white dark:bg-[#1A2217] border border-[#D8D8CC] dark:border-[#2A3624] text-[#38452E] dark:text-[#D1D5DB] font-bold text-xs rounded-xl hover:bg-gray-100 dark:hover:bg-[#222E1F] transition-colors cursor-pointer"
             onClick={handleBack}
           >
-            {step === 1 ? "Cancel" : "Back"}
+            {step === 1 ? t("courseCreation.cancel") : t("courseCreation.back")}
           </button>
 
           {step < 6 ? (
             <button
               type="button"
-              className="px-6 py-2.5 bg-[#283C25] text-white font-bold text-xs rounded-xl hover:bg-[#385233] transition-colors cursor-pointer shadow-xs"
+              className="px-6 py-2.5 bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
               onClick={handleNext}
             >
-              Continue
+              {t("courseCreation.continue")}
             </button>
           ) : (
             <button
               type="button"
               disabled={submitting || !confirmed}
-              className="px-6 py-2.5 bg-[#283C25] text-white font-bold text-xs rounded-xl hover:bg-[#385233] transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-6 py-2.5 bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shadow-xs"
               onClick={handleSubmit}
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {submitting ? "Creating..." : "Submit Course"}
+              {submitting ? t("courseCreation.creating") : t("courseCreation.submitCourse")}
             </button>
           )}
         </div>

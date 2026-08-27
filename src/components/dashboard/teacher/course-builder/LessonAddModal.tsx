@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { teacherLessonTypes } from "@/data/data";
+import { useI18n } from "@/i18n";
 
 interface LessonAddModalProps {
   onClose: () => void;
@@ -11,6 +12,7 @@ interface LessonAddModalProps {
 }
 
 export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [type, setType] = useState("Video lesson");
   const [duration, setDuration] = useState("");
@@ -29,9 +31,9 @@ export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
         <div className="flex items-start justify-between mb-4">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-              NEW LESSON
+              {t("courseBuilder.lessonNew")}
             </span>
-            <h2 className="text-lg font-bold font-bricolage text-[#292907]">Add a lesson</h2>
+            <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("courseBuilder.lessonAddTitle")}</h2>
           </div>
           <button
             type="button"
@@ -43,7 +45,7 @@ export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
         </div>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Lesson title</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("courseBuilder.lessonTitleLabel")}</label>
             <input
               type="text"
               value={title}
@@ -53,7 +55,7 @@ export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Lesson type</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("courseBuilder.lessonTypeLabel")}</label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
@@ -68,7 +70,7 @@ export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
           </div>
           <div>
             <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-              Estimated duration (minutes)
+              {t("courseBuilder.lessonDurationLabel")}
             </label>
             <input
               type="number"
@@ -84,7 +86,7 @@ export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
               className="px-4 py-2 border border-[#D8D8CC] rounded-xl text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors cursor-pointer"
               onClick={onClose}
             >
-              Cancel
+              {t("teacherModals.cancel")}
             </button>
             <button
               type="button"
@@ -93,7 +95,7 @@ export const LessonAddModal = ({ onClose, onSubmit }: LessonAddModalProps) => {
               onClick={handleAdd}
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              Add lesson
+              {t("courseBuilder.addLesson")}
             </button>
           </div>
         </div>

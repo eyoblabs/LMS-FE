@@ -3,6 +3,7 @@
 import React from "react";
 import { Award, ExternalLink, Eye } from "lucide-react";
 import { Certificate } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface CertificateRowItemProps {
   cert: Certificate;
@@ -15,6 +16,7 @@ export function CertificateRowItem({
   onOpenPreview,
   onOpenRevoke,
 }: CertificateRowItemProps) {
+  const { t } = useI18n();
   return (
     <div className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#FAFBF5] transition-colors">
       <div
@@ -26,11 +28,10 @@ export function CertificateRowItem({
         </div>
         <div className="min-w-0">
           <b className="text-xs text-[#292907] block truncate group-hover:text-[#30402C] transition-colors">
-            {cert.studentName || "Student"} — {cert.courseTitle || "Course"}
+            {cert.studentName || t("certificates.fallbackStudent")} — {cert.courseTitle || t("certificates.fallbackCourse")}
           </b>
           <span className="text-[10px] text-[#A1A397] block truncate">
-            Issued {cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString() : "Recently"} · Code:{" "}
-            {cert.certificateNumber || cert.id}
+            {t("certificates.issuedOn", { date: cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString() : t("certificates.fallbackRecently") })} · {t("certificates.code", { code: cert.certificateNumber || cert.id })}
           </span>
         </div>
       </div>
@@ -42,7 +43,7 @@ export function CertificateRowItem({
           className="px-3 py-1.5 bg-[#FAF9F3] border border-[#D9A441]/50 text-[#5A1807] font-bold text-xs rounded-md hover:bg-[#F6E9C6] transition-colors flex items-center gap-1 cursor-pointer"
         >
           <Eye className="w-3.5 h-3.5" />
-          View
+          {t("certificates.view")}
         </button>
 
         {cert.pdfUrl && (
@@ -53,7 +54,7 @@ export function CertificateRowItem({
             className="px-3 py-1.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-md hover:bg-gray-50 transition-colors inline-flex items-center gap-1"
           >
             <ExternalLink className="w-3 h-3" />
-            PDF
+            {t("certificates.pdf")}
           </a>
         )}
 
@@ -64,11 +65,11 @@ export function CertificateRowItem({
             onClick={() =>
               onOpenRevoke({
                 id: cert.id,
-                name: `${cert.studentName || "Student"}'s certificate`,
+                name: `${cert.studentName || t("certificates.fallbackStudent")}'s certificate`,
               })
             }
           >
-            Revoke
+            {t("certificates.revoke")}
           </button>
         )}
       </div>

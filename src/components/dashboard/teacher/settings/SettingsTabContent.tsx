@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 
 interface SettingsTabContentProps {
   notifications: {
@@ -15,44 +16,46 @@ interface SettingsTabContentProps {
   setLang: (lang: "English" | "አማርኛ") => void;
 }
 
-const permissionsList = [
-  { label: "Create and edit courses", status: "Allowed", type: "allowed" as const },
-  { label: "Manage modules and lessons", status: "Allowed", type: "allowed" as const },
-  { label: "Grade assignments and quizzes", status: "Allowed", type: "allowed" as const },
-  { label: "Schedule live classes", status: "Allowed", type: "allowed" as const },
-  { label: "Message and moderate students", status: "Allowed", type: "allowed" as const },
-  { label: "Submit courses for review", status: "Allowed", type: "allowed" as const },
-  {
-    label: "Publish course directly",
-    status: "Restricted — requires Gemgami approval",
-    type: "restricted" as const,
-  },
-];
-
 export function SettingsTabContent({
   notifications,
   toggleNotif,
   lang,
   setLang,
 }: SettingsTabContentProps) {
+  const { t } = useI18n();
+
+  const permissionsList = [
+    { label: "settings.permCreateEditCourses", status: "settings.permAllowed", type: "allowed" as const },
+    { label: "settings.permManageModulesLessons", status: "settings.permAllowed", type: "allowed" as const },
+    { label: "settings.permGradeAssignmentsQuizzes", status: "settings.permAllowed", type: "allowed" as const },
+    { label: "settings.permScheduleLiveClasses", status: "settings.permAllowed", type: "allowed" as const },
+    { label: "settings.permMessageModerateStudents", status: "settings.permAllowed", type: "allowed" as const },
+    { label: "settings.permSubmitCoursesForReview", status: "settings.permAllowed", type: "allowed" as const },
+    {
+      label: "settings.permPublishDirectly",
+      status: "settings.permRestrictedGemgamiApproval",
+      type: "restricted" as const,
+    },
+  ] as const;
+
   return (
     <div className="space-y-6">
       {/* Notifications */}
       <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-4 shadow-xs">
-        <h3 className="text-sm font-bold font-bricolage text-[#292907]">Notification preferences</h3>
+        <h3 className="text-sm font-bold font-bricolage text-[#292907]">{t("settings.notificationPreferences")}</h3>
         <div className="space-y-3">
-          {[
-            { key: "submissions", label: "Student assignment submissions" },
-            { key: "reviews", label: "Course moderation & review updates" },
-            { key: "reminders", label: "Upcoming live class reminders" },
-            { key: "messages", label: "Direct student messages" },
-            { key: "digest", label: "Weekly activity email digest" },
-          ].map((item) => (
+          {([
+            { key: "submissions", label: "settings.notificationSubmissions" },
+            { key: "reviews", label: "settings.notificationReviews" },
+            { key: "reminders", label: "settings.notificationReminders" },
+            { key: "messages", label: "settings.notificationMessages" },
+            { key: "digest", label: "settings.notificationDigest" },
+          ] as const).map((item) => (
             <label
               key={item.key}
               className="flex items-center justify-between text-xs font-medium text-[#38452E] cursor-pointer"
             >
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
               <input
                 type="checkbox"
                 checked={notifications[item.key as keyof typeof notifications]}
@@ -66,7 +69,7 @@ export function SettingsTabContent({
 
       {/* Language */}
       <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-3 shadow-xs">
-        <h3 className="text-sm font-bold font-bricolage text-[#292907]">Display language</h3>
+        <h3 className="text-sm font-bold font-bricolage text-[#292907]">{t("settings.displayLanguage")}</h3>
         <div className="flex gap-3">
           {(["English", "አማርኛ"] as const).map((l) => (
             <button
@@ -87,14 +90,14 @@ export function SettingsTabContent({
 
       {/* Permissions */}
       <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-3 shadow-xs">
-        <h3 className="text-sm font-bold font-bricolage text-[#292907]">Role & permissions</h3>
+        <h3 className="text-sm font-bold font-bricolage text-[#292907]">{t("settings.roleAndPermissions")}</h3>
         <div className="space-y-2">
           {permissionsList.map((perm) => (
             <div
               key={perm.label}
               className="flex items-center justify-between py-2 border-b border-[#F2F1EA] last:border-0 text-xs"
             >
-              <span className="text-[#565950] font-medium">{perm.label}</span>
+              <span className="text-[#565950] font-medium">{t(perm.label)}</span>
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                   perm.type === "allowed"
@@ -102,7 +105,7 @@ export function SettingsTabContent({
                     : "bg-[#F6E9C6] text-[#916818]"
                 }`}
               >
-                {perm.status}
+                {t(perm.status)}
               </span>
             </div>
           ))}

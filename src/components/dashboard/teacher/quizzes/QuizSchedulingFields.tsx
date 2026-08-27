@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 
 interface QuizSchedulingFieldsProps {
   scheduleDate: string;
@@ -15,9 +16,10 @@ export function QuizSchedulingFields({
   scheduleTime,
   setScheduleTime,
 }: QuizSchedulingFieldsProps) {
+  const { t } = useI18n();
   return (
     <div className="pt-2 border-t border-[#E8E6DC] space-y-2">
-      <label className="block text-xs font-bold text-[#38452E]">Scheduling</label>
+      <label className="block text-xs font-bold text-[#38452E]">{t("quizzes.scheduling")}</label>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input
           type="date"

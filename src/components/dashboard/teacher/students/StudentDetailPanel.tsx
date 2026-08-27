@@ -5,6 +5,9 @@ import { createPortal } from "react-dom";
 import { X, FileText, CheckCircle2, Mic, AlertTriangle } from "lucide-react";
 import { StudentAvatar } from "./StudentAvatar";
 import { ProgressBar } from "./ProgressBar";
+import { useI18n, TranslationKey } from "@/i18n";
+
+type TFunction = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
 export interface StudentRow {
   id: string;
@@ -32,38 +35,35 @@ interface ActivityItem {
   time: string;
 }
 
-const mockModules = [
-  { name: "Module 1 — Introduction", percent: 100 },
-  { name: "Module 2 — Practice", percent: 82 },
-  { name: "Module 3 — Advanced", percent: 40 },
-];
-
-const mockActivities: ActivityItem[] = [
-  {
-    icon: <FileText className="w-3.5 h-3.5 text-[#567440]" />,
-    text: "Bereket Assefa submitted the Qene Meter written assignment",
-    time: "12 min ago",
-  },
-  {
-    icon: <CheckCircle2 className="w-3.5 h-3.5 text-[#567440]" />,
-    text: 'Committee approved "Ge\'ez Language — Level 1"',
-    time: "1 hour ago",
-  },
-  {
-    icon: <Mic className="w-3.5 h-3.5 text-[#8A5F32]" />,
-    text: "You recorded voice feedback for Hiwot Girma's oral exam",
-    time: "3 hours ago",
-  },
-  {
-    icon: <AlertTriangle className="w-3.5 h-3.5 text-[#D9A441]" />,
-    text: 'ስነ ምግባር — "Christian Ethics" returned for revision by Gemgami',
-    time: "Yesterday",
-  },
-];
-
 const emptySubscribe = () => () => {};
 
+function getMockActivities(t: TFunction): ActivityItem[] {
+  return [
+    {
+      icon: <FileText className="w-3.5 h-3.5 text-[#567440]" />,
+      text: t("students.activitySubmittedAssignment"),
+      time: t("students.minutesAgo", { n: 12 }),
+    },
+    {
+      icon: <CheckCircle2 className="w-3.5 h-3.5 text-[#567440]" />,
+      text: t("students.activityCommitteeApproved"),
+      time: t("students.hoursAgo", { n: 1 }),
+    },
+    {
+      icon: <Mic className="w-3.5 h-3.5 text-[#8A5F32]" />,
+      text: t("students.activityRecordedFeedback"),
+      time: t("students.hoursAgo", { n: 3 }),
+    },
+    {
+      icon: <AlertTriangle className="w-3.5 h-3.5 text-[#D9A441]" />,
+      text: t("students.activityReturnedRevision"),
+      time: t("common.yesterday"),
+    },
+  ];
+}
+
 export function StudentDetailPanel({ student, onClose }: StudentDetailPanelProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<DetailTab>("Progress");
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -71,6 +71,12 @@ export function StudentDetailPanel({ student, onClose }: StudentDetailPanelProps
     () => false
   );
   const tabs: DetailTab[] = ["Progress", "Attendance", "Grades", "Timeline"];
+  const tabLabels: Record<DetailTab, string> = {
+    Progress: t("students.tabProgress"),
+    Attendance: t("students.tabAttendance"),
+    Grades: t("students.tabGrades"),
+    Timeline: t("students.tabTimeline"),
+  };
   const attendanceNum = parseInt(student.attendance) || 0;
 
   useEffect(() => {
@@ -134,7 +140,7 @@ export function StudentDetailPanel({ student, onClose }: StudentDetailPanelProps
                   : "text-[#77796E] hover:text-[#292907]"
               }`}
             >
-              {tab}
+              {tabLabels[tab]}
             </button>
           ))}
         </div>
@@ -165,17 +171,23 @@ export function StudentDetailPanel({ student, onClose }: StudentDetailPanelProps
 
 /* ─── Progress Tab ─── */
 function ProgressTabContent({ progress, attendance }: { progress: number; attendance: number }) {
+  const { t } = useI18n();
+  const modules = [
+    { name: t("students.moduleIntroduction"), percent: 100 },
+    { name: t("students.modulePractice"), percent: 82 },
+    { name: t("students.moduleAdvanced"), percent: 40 },
+  ];
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <StatCard label="Overall Progress" value={`${progress}%`} />
-        <StatCard label="Attendance" value={`${attendance}%`} />
+        <StatCard label={t("students.overallProgress")} value={`${progress}%`} />
+        <StatCard label={t("students.attendance")} value={`${attendance}%`} />
       </div>
 
       <div>
-        <h4 className="text-xs font-bold text-[#292907] mb-3">Module completion</h4>
+        <h4 className="text-xs font-bold text-[#292907] mb-3">{t("students.moduleCompletion")}</h4>
         <div className="space-y-2.5">
-          {mockModules.map((mod) => (
+          {modules.map((mod) => (
             <div key={mod.name} className="flex items-center justify-between gap-3">
               <span className="text-xs text-[#565950] truncate flex-1">{mod.name}</span>
               <span className="text-xs font-bold text-[#292907] w-10 text-right">
@@ -193,18 +205,20 @@ function ProgressTabContent({ progress, attendance }: { progress: number; attend
 
 /* ─── Attendance Tab ─── */
 function AttendanceTabContent({ attendance }: { attendance: number }) {
-  const weeks = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"];
+  const { t } = useI18n();
+  const weeks = [1, 2, 3, 4, 5, 6];
   return (
     <>
-      <StatCard label="Overall Attendance" value={`${attendance}%`} />
+      <StatCard label={t("students.overallAttendance")} value={`${attendance}%`} />
       <div>
-        <h4 className="text-xs font-bold text-[#292907] mb-3">Weekly breakdown</h4>
+        <h4 className="text-xs font-bold text-[#292907] mb-3">{t("students.weeklyBreakdown")}</h4>
         <div className="space-y-2">
           {weeks.map((week, i) => {
             const val = Math.max(50, Math.min(100, attendance + (i % 2 === 0 ? 5 : -8)));
+            const weekLabel = t("students.week", { n: week });
             return (
-              <div key={week} className="flex items-center gap-3">
-                <span className="text-xs text-[#77796E] w-14">{week}</span>
+              <div key={weekLabel} className="flex items-center gap-3">
+                <span className="text-xs text-[#77796E] w-14">{weekLabel}</span>
                 <div className="flex-1">
                   <ProgressBar value={val} showLabel />
                 </div>
@@ -219,17 +233,18 @@ function AttendanceTabContent({ attendance }: { attendance: number }) {
 
 /* ─── Grades Tab ─── */
 function GradesTabContent({ grade }: { grade: string }) {
+  const { t } = useI18n();
   const gradeEntries = [
-    { label: "Qene Meter Quiz", score: "92%", grade: "A" },
-    { label: "Written Assignment", score: "78%", grade: "B+" },
-    { label: "Oral Examination", score: "85%", grade: "A-" },
-    { label: "Midterm", score: "70%", grade: "C" },
+    { label: t("students.gradeQeneMeterQuiz"), score: "92%", grade: "A" },
+    { label: t("students.gradeWrittenAssignment"), score: "78%", grade: "B+" },
+    { label: t("students.gradeOralExamination"), score: "85%", grade: "A-" },
+    { label: t("students.gradeMidterm"), score: "70%", grade: "C" },
   ];
   return (
     <>
-      <StatCard label="Current Grade" value={grade} />
+      <StatCard label={t("students.currentGrade")} value={grade} />
       <div>
-        <h4 className="text-xs font-bold text-[#292907] mb-3">Assessment breakdown</h4>
+        <h4 className="text-xs font-bold text-[#292907] mb-3">{t("students.assessmentBreakdown")}</h4>
         <div className="space-y-2">
           {gradeEntries.map((entry) => (
             <div
@@ -251,11 +266,13 @@ function GradesTabContent({ grade }: { grade: string }) {
 
 /* ─── Timeline Tab ─── */
 function TimelineTabContent() {
+  const { t } = useI18n();
+  const activities = getMockActivities(t);
   return (
     <div>
-      <h4 className="text-xs font-bold text-[#292907] mb-3">Recent activity</h4>
+      <h4 className="text-xs font-bold text-[#292907] mb-3">{t("students.recentActivity")}</h4>
       <div className="space-y-3">
-        {mockActivities.map((act, i) => (
+        {activities.map((act, i) => (
           <div key={i} className="flex items-start gap-2.5">
             <div className="w-7 h-7 rounded-full bg-[#F0EFEA] flex items-center justify-center shrink-0 mt-0.5">
               {act.icon}
@@ -283,11 +300,13 @@ function StatCard({ label, value }: { label: string; value: string }) {
 
 /* ─── Recent Activity Section ─── */
 function RecentActivity() {
+  const { t } = useI18n();
+  const activities = getMockActivities(t);
   return (
     <div>
-      <h4 className="text-xs font-bold text-[#292907] mb-3">Recent activity</h4>
+      <h4 className="text-xs font-bold text-[#292907] mb-3">{t("students.recentActivity")}</h4>
       <div className="space-y-3">
-        {mockActivities.map((act, i) => (
+        {activities.map((act, i) => (
           <div key={i} className="flex items-start gap-2.5">
             <div className="w-7 h-7 rounded-full bg-[#F0EFEA] flex items-center justify-center shrink-0 mt-0.5">
               {act.icon}

@@ -11,12 +11,14 @@ import { QuizCard, QuizQuestion, QUESTION_TYPE_TO_BACKEND } from "./quizzes/type
 import { QuizCardItem } from "./quizzes/QuizCardItem";
 import { QuizBuilderModal } from "./quizzes/QuizBuilderModal";
 import { ManageQuizModal } from "./quizzes/ManageQuizModal";
+import { useI18n } from "@/i18n";
 
 interface TeacherQuizzesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
 export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
+  const { t } = useI18n();
   const {
     quizzes: apiQuizzes,
     attempts,
@@ -46,9 +48,9 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
     apiQuizzes?.map((q) => ({
       id: q.id,
       title: q.title,
-      subtitle: `${q.courseTitle || "Course"} · ${q.questionCount || 10} questions`,
+      subtitle: `${q.courseTitle || t("quizzes.fallbackCourse")} · ${q.questionCount || 10} ${t("quizzes.questions")}`,
       status: q.status || "Published",
-      attemptsText: `${q.attemptsCount || 0} attempts`,
+      attemptsText: `${q.attemptsCount || 0} ${t("audioFeedback.attempts")}`,
     })) || [];
 
   const handleOpenManage = (quizId: string) => {
@@ -86,7 +88,7 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
       const q = questions[i];
       const choiceBased = q.question_type === "mcq" || q.question_type === "true_false";
       if (choiceBased && (!q.choices || q.choices.length < 2)) {
-        toast.error(`Question ${i + 1}: fill at least 2 answer choices.`, { duration: 6000 });
+        toast.error(t("quizzes.questionFillChoicesToast", { n: i + 1 }), { duration: 6000 });
         return;
       }
       if (
@@ -94,14 +96,14 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
         q.choices &&
         q.choices.filter((c) => c.is_correct).length !== 1
       ) {
-        toast.error(`Question ${i + 1}: mark exactly one correct answer.`, { duration: 6000 });
+        toast.error(t("quizzes.questionMarkCorrectToast", { n: i + 1 }), { duration: 6000 });
         return;
       }
     }
 
     await createQuiz(targetCourse, {
       lesson: targetLesson,
-      title: payload.title.trim() || "Untitled Quiz",
+      title: payload.title.trim() || t("quizzes.untitledQuiz"),
       time_limit_minutes: Number(payload.timeLimit) || 20,
       passing_score: 60,
       max_attempts: 3,
@@ -157,10 +159,10 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Quizzes & Assessments
+            {t("quizzes.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Create quizzes, view attempt analytics, and grade auto-scored assessments.
+            {t("quizzes.subtitle")}
           </p>
         </div>
         <button
@@ -170,7 +172,7 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
           onClick={() => setCreateOpen(true)}
         >
           <Plus className="w-4 h-4" />
-          Create Quiz
+          {t("quizzes.createQuiz")}
         </button>
       </section>
 
@@ -183,16 +185,14 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
       {/* Grid */}
       {!isLoading && quizzesToDisplay.length === 0 ? (
         <div className="py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
-          <p className="font-bricolage text-base font-semibold text-[#38452E]">No quizzes yet</p>
+          <p className="font-bricolage text-base font-semibold text-[#38452E]">{t("quizzes.emptyTitle")}</p>
           {courses.length === 0 ? (
             <p className="text-xs text-[#77796E] mt-2 max-w-md mx-auto leading-relaxed">
-              Quizzes attach to a lesson inside one of your courses — create a course with at least
-              one lesson first, then come back here.
+              {t("quizzes.emptyDescNoCourses")}
             </p>
           ) : (
             <p className="text-xs text-[#77796E] mt-2 max-w-md mx-auto leading-relaxed">
-              Pick a course and lesson in the builder, set your time limit and passing score, then
-              publish when you are ready. New quizzes start as drafts.
+              {t("quizzes.emptyDescWithCourses")}
             </p>
           )}
           <button
@@ -201,7 +201,7 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
             className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Create quiz
+            {t("quizzes.createQuizCta")}
           </button>
         </div>
       ) : (
@@ -246,10 +246,10 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
 
       <ConfirmDialog
         open={isDeleteConfirmOpen && !!manageQuiz}
-        title="Delete this quiz?"
+        title={t("quizzes.deleteTitle")}
         highlightText={manageQuiz?.title}
-        message="Students will lose access to it, along with all questions and attempt records. This action can't be undone."
-        confirmLabel="Delete quiz"
+        message={t("quizzes.deleteMessage")}
+        confirmLabel={t("quizzes.deleteConfirmLabel")}
         isPending={isDeletePending}
         onConfirm={confirmDeleteQuiz}
         onCancel={() => setIsDeleteConfirmOpen(false)}

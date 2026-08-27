@@ -2,6 +2,7 @@
 
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
+import { useI18n } from "@/i18n";
 
 export interface FeeFormState {
   id?: string;
@@ -26,16 +27,17 @@ export const FeeScheduleModal = ({
   onChangeForm,
   onSave,
 }: FeeScheduleModalProps) => {
+  const { t } = useI18n();
   return (
     <ModalPortal onClose={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
         <div className="flex items-start justify-between mb-4">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-              {form.id ? "EDIT FEE SCHEDULE" : "NEW FEE SCHEDULE"}
+              {form.id ? t("fees.editEyebrow") : t("fees.newEyebrow")}
             </span>
             <h2 className="text-lg font-bold font-bricolage text-[#292907]">
-              {form.id ? "Edit Fee Schedule" : "Add Fee Schedule"}
+              {form.id ? t("fees.editFeeSchedule") : t("fees.addFeeCta")}
             </h2>
           </div>
           <button
@@ -49,19 +51,19 @@ export const FeeScheduleModal = ({
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Amount</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("fees.amount")}</label>
               <input
                 type="number"
                 step="0.01"
                 min={0}
                 value={form.amount}
                 onChange={(e) => onChangeForm({ ...form, amount: e.target.value })}
-                placeholder="e.g. 500"
+                placeholder={t("fees.amountPlaceholder")}
                 className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Currency</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("fees.currency")}</label>
               <select
                 value={form.currency}
                 onChange={(e) => onChangeForm({ ...form, currency: e.target.value })}
@@ -73,7 +75,7 @@ export const FeeScheduleModal = ({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Due Date (optional)</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("fees.dueDateOptional")}</label>
             <input
               type="date"
               value={form.dueDate}
@@ -88,7 +90,7 @@ export const FeeScheduleModal = ({
               onChange={(e) => onChangeForm({ ...form, isActive: e.target.checked })}
               className="rounded accent-[#30402C]"
             />
-            Active schedule
+            {t("fees.activeSchedule")}
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <button
@@ -96,7 +98,7 @@ export const FeeScheduleModal = ({
               className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors cursor-pointer"
               onClick={onClose}
             >
-              Cancel
+              {t("fees.cancel")}
             </button>
             <button
               type="button"
@@ -105,7 +107,7 @@ export const FeeScheduleModal = ({
               onClick={onSave}
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              Save schedule
+              {t("fees.saveSchedule")}
             </button>
           </div>
         </div>

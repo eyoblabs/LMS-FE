@@ -5,6 +5,7 @@ import { Lock, Pin, SendHorizontal, Trash2 } from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ForumPostItem, ForumThreadSummary } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface ThreadDetailModalProps {
   thread: ForumThreadSummary;
@@ -51,6 +52,7 @@ export function ThreadDetailModal({
   onReply,
   onDeleteReply,
 }: ThreadDetailModalProps) {
+  const { t } = useI18n();
   const [replyBody, setReplyBody] = useState("");
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -91,7 +93,7 @@ export function ThreadDetailModal({
 
   const renderBubble = (post: ForumPostItem) => {
     const isOwn = !!currentUserId && post.author?.id === currentUserId;
-    const authorName = post.author?.fullName || post.author?.email || "User";
+    const authorName = post.author?.fullName || post.author?.email || t("forums.fallbackPoster");
 
     return (
       <div key={post.id} className={`group flex items-end gap-2 ${isOwn ? "justify-end" : "justify-start"}`}>
@@ -118,8 +120,8 @@ export function ThreadDetailModal({
             </div>
             <button
               type="button"
-              aria-label="Delete reply"
-              title="Remove reply"
+              aria-label={t("forums.deleteReply")}
+              title={t("forums.removeReply")}
               disabled={isSubmitting}
               onClick={() => setPostToDelete(post.id)}
               className={`absolute -top-2 p-1 rounded-full bg-white border border-[#E8E6DC] text-[#A1A397] hover:text-red-600 hover:border-red-200 shadow-xs transition-opacity opacity-0 group-hover:opacity-100 disabled:opacity-50 cursor-pointer ${
@@ -135,7 +137,7 @@ export function ThreadDetailModal({
             }`}
           >
             {formatTimestamp(post.createdAt)}
-            {post.isEdited ? " · edited" : ""}
+            {post.isEdited ? t("forums.edited") : ""}
           </span>
         </div>
         {isOwn && (
@@ -160,14 +162,16 @@ export function ThreadDetailModal({
               {thread.title}
             </h2>
             <span className="font-manrope text-[11px] text-[#A1A397]">
-              {isLoading ? "Loading…" : `${posts.length} ${posts.length === 1 ? "message" : "messages"}`}
+              {isLoading
+                ? t("forums.loading")
+                : t("forums.messageCount", { count: posts.length, s: posts.length === 1 ? "" : "s" })}
             </span>
           </div>
           <div className="flex items-center gap-1">
             <button
               type="button"
-              aria-label={thread.isPinned ? "Unpin thread" : "Pin thread"}
-              title={thread.isPinned ? "Unpin" : "Pin to top"}
+              aria-label={thread.isPinned ? t("forums.unpinThread") : t("forums.pinThread")}
+              title={thread.isPinned ? t("forums.unpin") : t("forums.pinToTop")}
               onClick={() => onTogglePin(thread)}
               className={`p-2 rounded-lg transition-colors cursor-pointer ${
                 thread.isPinned
@@ -180,8 +184,8 @@ export function ThreadDetailModal({
             {!thread.isLocked && (
               <button
                 type="button"
-                aria-label="Lock thread"
-                title="Lock thread"
+                aria-label={t("forums.lockThread")}
+                title={t("forums.lockThread")}
                 onClick={() => onLock(thread.courseId, thread.id)}
                 className="p-2 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer"
               >
@@ -199,9 +203,9 @@ export function ThreadDetailModal({
             </div>
           ) : posts.length === 0 ? (
             <div className="py-14 text-center">
-              <p className="font-bricolage text-sm font-semibold text-[#38452E]">No messages yet</p>
+              <p className="font-bricolage text-sm font-semibold text-[#38452E]">{t("forums.noMessages")}</p>
               <p className="font-manrope text-xs text-[#77796E] mt-1">
-                Say something to get the discussion going.
+                {t("forums.noMessagesHint")}
               </p>
             </div>
           ) : (
@@ -209,7 +213,7 @@ export function ThreadDetailModal({
               {thread.isLocked && (
                 <div className="flex justify-center pb-1">
                   <span className="inline-flex items-center gap-1.5 font-manrope text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
-                    <Lock className="w-3 h-3" /> This thread is locked
+                    <Lock className="w-3 h-3" /> {t("forums.threadLocked")}
                   </span>
                 </div>
               )}
@@ -227,7 +231,7 @@ export function ThreadDetailModal({
                 value={replyBody}
                 onChange={(e) => setReplyBody(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Write a message…  (Enter to send, Shift+Enter for a new line)"
+                placeholder={t("forums.replyPlaceholder")}
                 rows={1}
                 maxLength={5000}
                 disabled={isSubmitting}
@@ -235,7 +239,7 @@ export function ThreadDetailModal({
               />
               <button
                 type="button"
-                aria-label="Send message"
+                aria-label={t("forums.sendMessage")}
                 disabled={isSubmitting || replyBody.trim().length < 2}
                 onClick={handleSubmitReply}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#30402C] text-white hover:bg-[#42563A] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
@@ -245,7 +249,7 @@ export function ThreadDetailModal({
             </div>
           ) : (
             <p className="text-center font-manrope text-xs text-[#77796E] py-2 bg-[#FAF9F3] rounded-xl">
-              Replying is disabled — this thread was locked by the instructor.
+              {t("forums.replyDisabled")}
             </p>
           )}
         </footer>
@@ -253,9 +257,9 @@ export function ThreadDetailModal({
 
       <ConfirmDialog
         open={!!postToDelete}
-        title="Remove this message?"
-        message="It will be permanently removed from the discussion."
-        confirmLabel="Remove"
+        title={t("forums.deleteReplyTitle")}
+        message={t("forums.deleteReplyMessage")}
+        confirmLabel={t("forums.deleteReplyConfirm")}
         isPending={isSubmitting}
         onConfirm={() => {
           if (postToDelete) onDeleteReply(postToDelete);

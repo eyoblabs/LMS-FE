@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
+import { useI18n } from "@/i18n";
 
 interface NewThreadModalProps {
   isSubmitting: boolean;
@@ -11,6 +12,7 @@ interface NewThreadModalProps {
 }
 
 export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadModalProps) {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
 
@@ -28,11 +30,11 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
         <div className="flex items-start justify-between mb-4">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-              NEW DISCUSSION
+              {t("forums.newDiscussion")}
             </span>
-            <h2 className="text-lg font-bold font-bricolage text-[#292907]">Start a thread</h2>
+            <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("forums.startThread")}</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer" aria-label="Close">
+          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer" aria-label={t("forums.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -40,7 +42,7 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
         <div className="space-y-4">
           <div>
             <label htmlFor="thread-title" className="block text-xs font-bold text-[#38452E] mb-1.5">
-              Title
+              {t("forums.threadTitle")}
             </label>
             <input
               id="thread-title"
@@ -48,13 +50,13 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               value={title}
               maxLength={255}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Week 3 — reading questions"
+              placeholder={t("forums.titlePlaceholder")}
               className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             />
           </div>
           <div>
             <label htmlFor="thread-body" className="block text-xs font-bold text-[#38452E] mb-1.5">
-              First post
+              {t("forums.firstPost")}
             </label>
             <textarea
               id="thread-body"
@@ -62,7 +64,7 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               rows={4}
               maxLength={5000}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Share the discussion prompt with your students…"
+              placeholder={t("forums.bodyPlaceholder")}
               className="w-full resize-none px-3 py-2.5 border border-[#E8E6DC] rounded-lg font-manrope text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             />
           </div>
@@ -74,7 +76,7 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               disabled={isSubmitting}
               className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors cursor-pointer"
             >
-              Cancel
+              {t("forums.cancel")}
             </button>
             <button
               type="button"
@@ -82,7 +84,7 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               onClick={handleSubmit}
               className="px-4 py-2 bg-[#30402C] text-white rounded-lg text-xs font-bold hover:bg-[#42563A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Post discussion
+              {t("forums.postDiscussion")}
             </button>
           </div>
         </div>

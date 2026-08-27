@@ -2,6 +2,16 @@
 
 import React from "react";
 import { QuestionType, QUESTION_TYPES } from "./types";
+import { useI18n, TranslationKey } from "@/i18n";
+
+const QUESTION_TYPE_LABEL_KEYS: Record<QuestionType, TranslationKey> = {
+  "Multiple Choice": "quizzes.questionTypeMultipleChoice",
+  "True/False": "quizzes.questionTypeTrueFalse",
+  Essay: "quizzes.questionTypeEssay",
+  "Short Answer": "quizzes.questionTypeShortAnswer",
+  "Audio Question": "quizzes.questionTypeAudio",
+  "Oral Examination": "quizzes.questionTypeOral",
+};
 
 interface QuestionTypeTabsProps {
   selectedType: QuestionType;
@@ -9,10 +19,11 @@ interface QuestionTypeTabsProps {
 }
 
 export function QuestionTypeTabs({ selectedType, onSelectType }: QuestionTypeTabsProps) {
+  const { t } = useI18n();
   return (
     <div>
       <label className="block text-xs font-bold text-[#38452E] mb-2">
-        Question type
+        {t("quizzes.questionTypeLabel")}
       </label>
       <div className="flex flex-wrap gap-2">
         {QUESTION_TYPES.map((type) => {
@@ -28,7 +39,7 @@ export function QuestionTypeTabs({ selectedType, onSelectType }: QuestionTypeTab
                   : "bg-white text-[#565950] border-[#E2E4D9] hover:bg-[#F6F7F0]"
               }`}
             >
-              {type}
+              {t(QUESTION_TYPE_LABEL_KEYS[type])}
             </button>
           );
         })}

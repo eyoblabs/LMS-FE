@@ -11,8 +11,8 @@ import {
   Video,
   CornerDownLeft,
 } from "lucide-react";
+import { useI18n } from "@/i18n";
 import {
-  SEARCH_KIND_LABELS,
   type SearchKind,
   type SearchRecord,
 } from "@/lib/search/teacherSearch";
@@ -38,6 +38,14 @@ const KIND_ICONS: Record<SearchKind, React.ReactNode> = {
   "live-class": <Video className="w-3.5 h-3.5" />,
 };
 
+const KIND_LABELS = {
+  course: "search.kindCourses",
+  student: "search.kindStudents",
+  assignment: "nav.assignments",
+  quiz: "nav.quizzes",
+  "live-class": "nav.liveClasses",
+} as const;
+
 interface SearchResultDropdownProps {
   rows: (GroupRow | ItemRow)[];
   safeActiveIndex: number;
@@ -59,22 +67,23 @@ export function SearchResultDropdown({
   onSelectResult,
   onSetActiveIndex,
 }: SearchResultDropdownProps) {
+  const { t } = useI18n();
   return (
     <div
       id="teacher-global-search-results"
       className="absolute left-0 right-0 top-[calc(100%+8px)] bg-white border border-[#E8E6DC] rounded-xl shadow-lg z-50 max-h-105 overflow-y-auto py-1"
       role="listbox"
-      aria-label="Search results"
+      aria-label={t("search.searchResultsLabel")}
     >
       {isDataLoading && flatResultsLength === 0 ? (
         <div className="flex items-center gap-2 px-4 py-6 text-xs text-[#737669]">
           <Loader2 className="w-4 h-4 animate-spin" />
-          Preparing search index…
+          {t("search.preparingIndex")}
         </div>
       ) : flatResultsLength === 0 ? (
         <div className="px-4 py-6 text-center">
-          <p className="text-xs font-medium text-[#737669]">No results for “{trimmedQuery}”</p>
-          <p className="mt-1 text-[10px] text-gray-400">Try a different keyword.</p>
+          <p className="text-xs font-medium text-[#737669]">{t("search.noResultsFor", { query: trimmedQuery })}</p>
+          <p className="mt-1 text-[10px] text-gray-400">{t("search.tryDifferentKeyword")}</p>
         </div>
       ) : (
         rows.map((row) => {
@@ -84,7 +93,7 @@ export function SearchResultDropdown({
                 key={`header-${row.kind}`}
                 className="px-4 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#A1A397]"
               >
-                {SEARCH_KIND_LABELS[row.kind]}
+                {t(KIND_LABELS[row.kind])}
               </div>
             );
           }

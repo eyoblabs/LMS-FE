@@ -61,7 +61,7 @@ export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps
             </b>
             {firstClass.durationMinutes > 0 && (
               <span className="text-[9px] text-[#7B8175] font-semibold mt-1 block uppercase">
-                {firstClass.durationMinutes} MIN
+                {firstClass.durationMinutes} {t("dashboard.minUnit")}
               </span>
             )}
           </div>

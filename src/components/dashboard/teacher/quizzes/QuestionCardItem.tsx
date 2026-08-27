@@ -3,6 +3,16 @@
 import React from "react";
 import { Trash2, X, Mic } from "lucide-react";
 import { QUESTION_TYPES, QuizQuestion } from "./types";
+import { useI18n, TranslationKey } from "@/i18n";
+
+const QUESTION_TYPE_LABEL_KEYS: Record<QuizQuestion["type"], TranslationKey> = {
+  "Multiple Choice": "quizzes.questionTypeMultipleChoice",
+  "True/False": "quizzes.questionTypeTrueFalse",
+  Essay: "quizzes.questionTypeEssay",
+  "Short Answer": "quizzes.questionTypeShortAnswer",
+  "Audio Question": "quizzes.questionTypeAudio",
+  "Oral Examination": "quizzes.questionTypeOral",
+};
 
 interface QuestionCardItemProps {
   question: QuizQuestion;
@@ -31,23 +41,24 @@ export function QuestionCardItem({
   onSelectCorrectOption,
   onUpdateSampleAnswer,
 }: QuestionCardItemProps) {
+  const { t } = useI18n();
   return (
     <div className="bg-[#FAFAF6] border border-[#E8E6DC] rounded-2xl p-5 relative shadow-xs space-y-3">
       <div className="flex items-center justify-between mb-1">
         <span className="text-xs font-bold text-[#38452E]">
-          Question {index + 1}
+          {t("quizzes.questionLabel", { n: index + 1 })}
         </span>
         <div className="flex items-center gap-2">
           {/* PER-QUESTION TYPE — switching re-renders the answer template */}
           <select
             value={question.type}
             onChange={(e) => onChangeType(e.target.value as QuizQuestion["type"])}
-            aria-label={`Type for question ${index + 1}`}
+            aria-label={t("quizzes.typeForQuestionLabel", { n: index + 1 })}
             className="px-2 py-1 rounded-lg border border-[#C9D1B9] bg-white text-[11px] font-bold text-[#38452E] focus:outline-none focus:ring-2 focus:ring-[#30402C] cursor-pointer"
           >
-            {QUESTION_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {QUESTION_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(QUESTION_TYPE_LABEL_KEYS[type])}
               </option>
             ))}
           </select>
@@ -56,7 +67,7 @@ export function QuestionCardItem({
               type="button"
               onClick={onRemove}
               className="text-gray-400 hover:text-red-600 transition-colors p-1 cursor-pointer"
-              title="Remove question"
+              title={t("quizzes.removeQuestion")}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -69,7 +80,7 @@ export function QuestionCardItem({
         type="text"
         value={question.prompt}
         onChange={(e) => onUpdatePrompt(e.target.value)}
-        placeholder="What are the eight classical types of Qene?"
+        placeholder={t("quizzes.promptPlaceholder")}
         className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] placeholder-[#A1A397]"
       />
 
@@ -89,7 +100,7 @@ export function QuestionCardItem({
                 type="text"
                 value={opt.text}
                 onChange={(e) => onUpdateOptionText(optIdx, e.target.value)}
-                placeholder={`Option ${optIdx + 1}`}
+                placeholder={t("quizzes.optionLabel", { n: optIdx + 1 })}
                 className="w-full px-3.5 py-2 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C]"
               />
               {question.options.length > 2 && (
@@ -108,7 +119,7 @@ export function QuestionCardItem({
             onClick={onAddOption}
             className="text-xs font-bold text-[#30402C] hover:text-[#42563A] pt-1 block cursor-pointer"
           >
-            + Add option
+            + {t("quizzes.addOption")}
           </button>
         </div>
       )}
@@ -138,17 +149,17 @@ export function QuestionCardItem({
             rows={2}
             value={question.sampleAnswer ?? ""}
             onChange={(e) => onUpdateSampleAnswer(e.target.value)}
-            placeholder="Optional sample answer or grading rubric notes..."
+            placeholder={t("quizzes.sampleAnswerPlaceholder")}
             className="w-full px-3 py-2 border border-[#C9D1B9] rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#30402C] resize-none"
           />
           {(question.type === "Audio Question" || question.type === "Oral Examination") && (
             <div className="border border-dashed border-[#A8B497] bg-[#F6F8EF] rounded-xl p-4 text-center">
               <Mic className="w-6 h-6 text-[#567440] mx-auto mb-1" />
               <span className="text-xs font-bold text-[#30402C] block">
-                Audio recording & oral evaluation prompt enabled
+                {t("quizzes.audioPromptEnabled")}
               </span>
               <small className="text-[10px] text-[#76786D]">
-                Students will respond with direct voice recordings during the exam.
+                {t("quizzes.audioPromptHint")}
               </small>
             </div>
           )}

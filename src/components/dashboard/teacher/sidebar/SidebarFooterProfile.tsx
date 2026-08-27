@@ -2,6 +2,7 @@
 
 import React from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface SidebarFooterProfileProps {
   teacherName: string;
@@ -16,6 +17,7 @@ export function SidebarFooterProfile({
   effectiveCollapsed,
   onToggleCollapse,
 }: SidebarFooterProfileProps) {
+  const { t } = useI18n();
   return (
     <div className="side-bottom py-3 border-t border-[#F2F1EA] dark:border-[#2A2F22] px-2.5 flex items-center justify-between mt-auto">
       <div
@@ -34,7 +36,7 @@ export function SidebarFooterProfile({
             <b className="text-xs text-[#292907] dark:text-[#ECE9DD] block font-bold truncate max-w-[110px]">
               {teacherName}
             </b>
-            <small className="text-[10px] text-[#77796E] dark:text-[#A8AB9D] block">Teacher</small>
+            <small className="text-[10px] text-[#77796E] dark:text-[#A8AB9D] block">{t("common.teacher")}</small>
           </div>
         )}
       </div>
@@ -47,7 +49,7 @@ export function SidebarFooterProfile({
           className={`p-1.5 rounded-lg text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors cursor-pointer ${
             effectiveCollapsed ? "hidden" : "ml-auto"
           }`}
-          title={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={effectiveCollapsed ? t("common.expandSidebar") : t("common.collapseSidebar")}
         >
           {effectiveCollapsed ? (
             <PanelLeftOpen className="w-4 h-4" />

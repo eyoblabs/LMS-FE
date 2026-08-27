@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Fuse, { FuseResult } from "fuse.js";
 import { TeacherView } from "@/data/data";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useI18n } from "@/i18n";
 import {
   useTeacherAssignmentsStore,
   useTeacherCoursesStore,
@@ -47,9 +48,11 @@ export function TeacherGlobalSearch({
   onSelectView,
   onNavigate,
   className = "",
-  placeholder = "Search courses, students, lessons...",
+  placeholder,
   autoFocus = false,
 }: TeacherGlobalSearchProps) {
+  const { t } = useI18n();
+  const resolvedPlaceholder = placeholder ?? t("topbar.searchPlaceholder");
   const { courses, isLoading: coursesLoading, fetchCourses } = useTeacherCoursesStore();
   const { students, isLoading: studentsLoading, fetchStudents } = useTeacherStudentsStore();
   const { liveClasses, isLoading: liveClassesLoading, fetchLiveClasses } =
@@ -162,7 +165,7 @@ export function TeacherGlobalSearch({
     <div ref={containerRef} className={`relative ${className}`}>
       <SearchInputBar
         query={query}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         autoFocus={autoFocus}
         showDropdown={showDropdown}
         safeActiveIndex={safeActiveIndex}

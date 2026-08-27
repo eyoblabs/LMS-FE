@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, Loader2, AlertTriangle } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
+import { useI18n } from "@/i18n";
 import { Course } from "@/types/teacher";
 
 interface ScheduleLiveClassModalProps {
@@ -21,6 +22,7 @@ export function ScheduleLiveClassModal({
   const [courseId, setCourseId] = useState("");
   const [title, setTitle] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const { t } = useI18n();
 
   const handleCreate = () => {
     if (!courseId || !title.trim()) return;
@@ -32,7 +34,7 @@ export function ScheduleLiveClassModal({
       <div className="bg-white rounded-2xl shadow-2xl border border-[#E0E2D7] w-full max-w-lg overflow-hidden animate-scaleUp max-h-[90vh] flex flex-col">
         {/* Modal Header */}
         <div className="px-6 py-5 border-b border-[#EFEEE7] flex items-center justify-between shrink-0">
-          <h2 className="text-xl font-bold font-bricolage text-[#292907]">Schedule Live Class</h2>
+          <h2 className="text-xl font-bold font-bricolage text-[#292907]">{t("liveClasses.scheduleCta")}</h2>
           <button
             type="button"
             className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] hover:bg-black/5 transition-colors cursor-pointer"
@@ -45,13 +47,13 @@ export function ScheduleLiveClassModal({
         {/* Modal Form Content */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Course</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("liveClasses.course")}</label>
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs bg-[#FCFCFA] focus:outline-none focus:ring-2 focus:ring-[#30402C]"
             >
-              <option value="">Select a course…</option>
+              <option value="">{t("liveClasses.selectCourse")}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -61,19 +63,19 @@ export function ScheduleLiveClassModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Session title</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("liveClasses.sessionTitle")}</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Module 6 — Recitation Workshop"
+              placeholder={t("liveClasses.sessionTitlePlaceholder")}
               className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#30402C] bg-[#FCFCFA] placeholder-[#A1A397]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Date</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("liveClasses.date")}</label>
               <input
                 type="date"
                 value={scheduledAt ? scheduledAt.split("T")[0] : ""}
@@ -89,7 +91,7 @@ export function ScheduleLiveClassModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Time</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("liveClasses.time")}</label>
               <input
                 type="time"
                 value={
@@ -112,7 +114,7 @@ export function ScheduleLiveClassModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-                Duration (minutes)
+                {t("liveClasses.durationMinutes")}
               </label>
               <input
                 type="number"
@@ -121,17 +123,17 @@ export function ScheduleLiveClassModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Module</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("liveClasses.module")}</label>
               <select
                 defaultValue="Module 3"
                 className="w-full px-3.5 py-2.5 border border-[#C9D1B9] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#30402C] bg-[#FCFCFA]"
               >
-                <option value="Module 1">Module 1</option>
-                <option value="Module 2">Module 2</option>
-                <option value="Module 3">Module 3</option>
-                <option value="Module 4">Module 4</option>
-                <option value="Module 5">Module 5</option>
-                <option value="Module 6">Module 6</option>
+                <option value="Module 1">{t("liveClasses.moduleOption", { n: 1 })}</option>
+                <option value="Module 2">{t("liveClasses.moduleOption", { n: 2 })}</option>
+                <option value="Module 3">{t("liveClasses.moduleOption", { n: 3 })}</option>
+                <option value="Module 4">{t("liveClasses.moduleOption", { n: 4 })}</option>
+                <option value="Module 5">{t("liveClasses.moduleOption", { n: 5 })}</option>
+                <option value="Module 6">{t("liveClasses.moduleOption", { n: 6 })}</option>
               </select>
             </div>
           </div>
@@ -143,7 +145,7 @@ export function ScheduleLiveClassModal({
                 defaultChecked
                 className="w-4 h-4 rounded accent-[#30402C] cursor-pointer"
               />
-              Enable recording
+              {t("liveClasses.enableRecording")}
             </label>
             <label className="flex items-center gap-2.5 text-xs font-semibold text-[#38452E] cursor-pointer">
               <input
@@ -151,27 +153,27 @@ export function ScheduleLiveClassModal({
                 defaultChecked
                 className="w-4 h-4 rounded accent-[#30402C] cursor-pointer"
               />
-              Allow student microphone access
+              {t("liveClasses.allowMic")}
             </label>
             <label className="flex items-center gap-2.5 text-xs font-semibold text-[#38452E] cursor-pointer">
               <input
                 type="checkbox"
                 className="w-4 h-4 rounded accent-[#30402C] cursor-pointer"
               />
-              Allow screen sharing by students
+              {t("liveClasses.allowScreenShare")}
             </label>
           </div>
 
           {/* Yellow Notice Card */}
           <div className="bg-[#FDF6E2] border border-[#F5E4B3] rounded-2xl p-6 relative overflow-hidden flex flex-col items-center text-center space-y-3 mt-4">
             <span className="text-[10px] font-bold text-[#A67C1E] uppercase tracking-wider absolute top-4 right-4">
-              Approval required
+              {t("liveClasses.approvalRequired")}
             </span>
             <div className="pt-2">
               <AlertTriangle className="w-24 h-24 text-[#D9A441] stroke-[1.5] mx-auto" />
             </div>
             <p className="text-xs font-medium text-[#6B5526] max-w-sm leading-relaxed">
-              New live sessions for Long-Term Programs require Gemgami approval before they appear to students.
+              {t("liveClasses.approvalNote")}
             </p>
           </div>
         </div>
@@ -183,7 +185,7 @@ export function ScheduleLiveClassModal({
             className="px-5 py-2.5 border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
             onClick={onClose}
           >
-            Cancel
+            {t("liveClasses.cancel")}
           </button>
           <button
             type="button"
@@ -192,7 +194,7 @@ export function ScheduleLiveClassModal({
             onClick={handleCreate}
           >
             {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-            {creating ? "Requesting..." : "Request Approval"}
+            {creating ? t("liveClasses.requesting") : t("liveClasses.requestApproval")}
           </button>
         </div>
       </div>

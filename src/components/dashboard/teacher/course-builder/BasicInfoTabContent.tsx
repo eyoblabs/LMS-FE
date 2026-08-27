@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/i18n";
 
 interface BasicInfoTabContentProps {
   courseId?: string;
@@ -48,6 +49,7 @@ export const BasicInfoTabContent = ({
   onSeoTitleChange,
   onSeoKeywordsChange,
 }: BasicInfoTabContentProps) => {
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(thumbnailUrl ?? null);
   const [isUploading, setIsUploading] = useState(false);
@@ -56,7 +58,7 @@ export const BasicInfoTabContent = ({
 
   const handleReplaceClick = () => {
     if (!courseId) {
-      toast.error("Save the course first — thumbnails attach to a saved course.");
+      toast.error(t("courseBuilder.basicInfoSaveFirst"));
       return;
     }
     fileInputRef.current?.click();
@@ -68,11 +70,11 @@ export const BasicInfoTabContent = ({
     if (!file || !courseId) return;
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast.error("Only JPG, PNG, or WebP images are allowed.");
+      toast.error(t("courseBuilder.basicInfoInvalidImage"));
       return;
     }
     if (file.size > MAX_THUMBNAIL_BYTES) {
-      toast.error("Image must be 5MB or smaller.");
+      toast.error(t("courseBuilder.basicInfoImageTooLarge"));
       return;
     }
 
@@ -86,7 +88,7 @@ export const BasicInfoTabContent = ({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        toast.error(data?.error || "Failed to upload the thumbnail. Please try again.", {
+        toast.error(data?.error || t("courseBuilder.basicInfoUploadFailed"), {
           duration: 6000,
         });
         return;
@@ -94,9 +96,9 @@ export const BasicInfoTabContent = ({
       const url: string = data?.thumbnail ?? "";
       setPreviewUrl(url);
       onThumbnailChange?.(url);
-      toast.success("Thumbnail updated.");
+      toast.success(t("courseBuilder.basicInfoUploadSuccess"));
     } catch {
-      toast.error("Failed to upload the thumbnail. Please try again.", { duration: 6000 });
+      toast.error(t("courseBuilder.basicInfoUploadFailed"), { duration: 6000 });
     } finally {
       setIsUploading(false);
     }
@@ -109,7 +111,7 @@ export const BasicInfoTabContent = ({
         {/* Row 1: English Title & Amharic Title */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">Course title (English)</Label>
+            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoTitleEn")}</Label>
             <Input
               value={title}
               onChange={(e) => onTitleChange(e.target.value)}
@@ -118,7 +120,7 @@ export const BasicInfoTabContent = ({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">Course title (አማርኛ)</Label>
+            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoTitleAm")}</Label>
             <Input
               value={titleAmharic}
               onChange={(e) => onTitleAmharicChange(e.target.value)}
@@ -130,7 +132,7 @@ export const BasicInfoTabContent = ({
 
         {/* Short description */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E]">Short description</Label>
+          <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoShortDesc")}</Label>
           <Textarea
             rows={4}
             value={description}
@@ -142,7 +144,7 @@ export const BasicInfoTabContent = ({
 
         {/* Prerequisites */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E]">Prerequisites</Label>
+          <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoPrerequisites")}</Label>
           <Input
             value={prerequisites}
             onChange={(e) => onPrerequisitesChange(e.target.value)}
@@ -153,7 +155,7 @@ export const BasicInfoTabContent = ({
 
         {/* Target audience */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E]">Target audience</Label>
+          <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoTargetAudience")}</Label>
           <Input
             value={targetAudience}
             onChange={(e) => onTargetAudienceChange(e.target.value)}
@@ -167,13 +169,13 @@ export const BasicInfoTabContent = ({
       <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-5 shadow-xs flex flex-col justify-between">
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">Thumbnail</Label>
+            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoThumbnail")}</Label>
             <div className="h-40 rounded-xl bg-[#233520] border border-[#C9D1B9] flex items-center justify-center relative overflow-hidden">
               {previewSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={previewSrc} alt="Course thumbnail" className="h-full w-full object-cover" />
               ) : (
-                <span className="text-white/40 text-xs font-bold">Course Thumbnail</span>
+                <span className="text-white/40 text-xs font-bold">{t("courseBuilder.basicInfoCourseThumbnail")}</span>
               )}
               {isUploading && (
                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -188,7 +190,7 @@ export const BasicInfoTabContent = ({
               className="w-full mt-2 py-2 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
             >
               <ImagePlus className="w-4 h-4" />
-              Replace image
+              {t("courseBuilder.basicInfoReplaceImage")}
             </button>
             <input
               ref={fileInputRef}
@@ -197,11 +199,11 @@ export const BasicInfoTabContent = ({
               className="hidden"
               onChange={handleFileChange}
             />
-            <p className="text-[10px] text-[#A1A397]">JPG, PNG or WebP · max 5MB · 1280×720 recommended</p>
+            <p className="text-[10px] text-[#A1A397]">{t("courseBuilder.basicInfoImageHint")}</p>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">SEO title</Label>
+            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoSeoTitle")}</Label>
             <Input
               value={seoTitle}
               onChange={(e) => onSeoTitleChange(e.target.value)}
@@ -211,7 +213,7 @@ export const BasicInfoTabContent = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">SEO keywords</Label>
+            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoSeoKeywords")}</Label>
             <Input
               value={seoKeywords}
               onChange={(e) => onSeoKeywordsChange(e.target.value)}

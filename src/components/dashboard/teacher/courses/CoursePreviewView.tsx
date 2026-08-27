@@ -15,6 +15,7 @@ import {
 import { useTeacherCoursesStore } from "@/stores/teacher";
 import { statusChipClass } from "./courseLifecycle";
 import { TeacherLesson } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface CoursePreviewViewProps {
   courseId: string;
@@ -32,6 +33,7 @@ const formatDuration = (seconds?: number) => {
  * 3-dot menu actions never collide.
  */
 export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
+  const { t } = useI18n();
   const { courseDetail, lessons, isDetailLoading, fetchCourseDetail, resetDetail } =
     useTeacherCoursesStore();
 
@@ -73,12 +75,12 @@ export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
       <div className="content p-4 sm:p-6">
         <div className="py-16 text-center bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
           <p className="font-bricolage text-base font-semibold text-[#38452E]">
-            Couldn&apos;t load this course
+            {t("coursePreview.loadError")}
           </p>
           <p className="text-xs text-[#77796E] mt-1.5">
-            It may have been deleted.{" "}
+            {t("coursePreview.deletedNote")}{" "}
             <Link href="/dashboard/teacher/courses" className="font-bold text-[#40572D] underline underline-offset-2">
-              Back to My Courses
+              {t("coursePreview.backToCourses")}
             </Link>
           </p>
         </div>
@@ -95,14 +97,14 @@ export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#40572D] hover:underline underline-offset-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          My Courses
+          {t("coursePreview.myCourses")}
         </Link>
         <Link
           href={`/dashboard/teacher/courses/${courseId}`}
           className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors shadow-sm"
         >
           <LayoutTemplate className="w-4 h-4" />
-          Edit in builder
+          {t("coursePreview.editInBuilder")}
         </Link>
       </div>
 
@@ -142,9 +144,9 @@ export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
         {/* Curriculum */}
         <div className="lg:col-span-2 bg-white border border-[#E8E6DC] rounded-2xl p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bricolage text-base font-bold text-[#292907]">Curriculum</h2>
+            <h2 className="font-bricolage text-base font-bold text-[#292907]">{t("coursePreview.curriculum")}</h2>
             <span className="text-xs font-semibold text-[#77796E]">
-              {lessons.length} lesson{lessons.length === 1 ? "" : "s"}
+              {lessons.length} {lessons.length === 1 ? t("coursePreview.lesson") : t("coursePreview.lessons")}
               {totalDuration > 0 && ` · ${formatDuration(totalDuration)} total`}
             </span>
           </div>
@@ -152,9 +154,9 @@ export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
           {lessons.length === 0 ? (
             <div className="py-10 text-center border border-dashed border-[#D8D8CC] rounded-xl bg-[#FBFBF5]">
               <BookOpen className="w-8 h-8 text-[#A1A397] mx-auto mb-2" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#38452E]">No lessons yet</p>
+              <p className="text-sm font-semibold text-[#38452E]">{t("coursePreview.noLessons")}</p>
               <p className="text-xs text-[#77796E] mt-1">
-                Add lessons in the builder and they&apos;ll appear here for students.
+                {t("coursePreview.noLessonsHint")}
               </p>
             </div>
           ) : (
@@ -172,7 +174,7 @@ export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
                     </span>
                     {lesson.isPreview && (
                       <span className="px-2 py-0.5 rounded-full bg-[#F6E9C6] text-[#916818] text-[10px] font-bold shrink-0 hidden sm:inline-flex items-center gap-1">
-                        <Eye /> Free preview
+                        <Eye /> {t("coursePreview.freePreview")}
                       </span>
                     )}
                     {duration && (
@@ -189,38 +191,38 @@ export function CoursePreviewView({ courseId }: CoursePreviewViewProps) {
 
         {/* At a glance */}
         <aside className="bg-white border border-[#E8E6DC] rounded-2xl p-5 sm:p-6 lg:sticky lg:top-4">
-          <h2 className="font-bricolage text-base font-bold text-[#292907] mb-4">At a glance</h2>
+          <h2 className="font-bricolage text-base font-bold text-[#292907] mb-4">{t("coursePreview.atGlance")}</h2>
           <dl className="space-y-3 text-xs">
             <div className="flex justify-between items-center">
-              <dt className="text-[#77796E] font-medium">Price</dt>
+              <dt className="text-[#77796E] font-medium">{t("coursePreview.price")}</dt>
               <dd className="font-bold text-[#292907]">{courseDetail.price}</dd>
             </div>
             <div className="flex justify-between items-center">
               <dt className="text-[#77796E] font-medium flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5" /> Students
+                <Users className="w-3.5 h-3.5" /> {t("coursePreview.students")}
               </dt>
               <dd className="font-bold text-[#292907]">{courseDetail.students}</dd>
             </div>
             <div className="flex justify-between items-center">
               <dt className="text-[#77796E] font-medium flex items-center gap-1.5">
-                <Star className="w-3.5 h-3.5 text-[#B58127]" /> Rating
+                <Star className="w-3.5 h-3.5 text-[#B58127]" /> {t("coursePreview.rating")}
               </dt>
-              <dd className="font-bold text-[#292907]">{courseDetail.rating || "New"}</dd>
+              <dd className="font-bold text-[#292907]">{courseDetail.rating || t("coursePreview.newLabel")}</dd>
             </div>
             <div className="flex justify-between items-center">
               <dt className="text-[#77796E] font-medium flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" /> Total content
+                <Clock className="w-3.5 h-3.5" /> {t("coursePreview.totalContent")}
               </dt>
               <dd className="font-bold text-[#292907]">
                 {totalDuration > 0 ? formatDuration(totalDuration) : "—"}
               </dd>
             </div>
             <div className="flex justify-between items-center pt-3 border-t border-[#EFEEE7]">
-              <dt className="text-[#77796E] font-medium">Language</dt>
+              <dt className="text-[#77796E] font-medium">{t("coursePreview.language")}</dt>
               <dd className="font-bold text-[#292907]">{courseDetail.language}</dd>
             </div>
             <div className="flex justify-between items-center">
-              <dt className="text-[#77796E] font-medium">Last updated</dt>
+              <dt className="text-[#77796E] font-medium">{t("coursePreview.lastUpdated")}</dt>
               <dd className="font-bold text-[#292907]">
                 {new Date(courseDetail.updatedAt).toLocaleDateString()}
               </dd>

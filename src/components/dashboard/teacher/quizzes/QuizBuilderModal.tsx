@@ -9,6 +9,7 @@ import { QuestionTypeTabs } from "./QuestionTypeTabs";
 import { QuestionCardItem } from "./QuestionCardItem";
 import { QuizBuilderTopFields } from "./QuizBuilderTopFields";
 import { QuizSchedulingFields } from "./QuizSchedulingFields";
+import { useI18n } from "@/i18n";
 
 interface QuizBuilderModalProps {
   courses: Course[];
@@ -29,6 +30,7 @@ export function QuizBuilderModal({
   onClose,
   onSave,
 }: QuizBuilderModalProps) {
+  const { t } = useI18n();
   const [courseId, setCourseId] = useState("");
   const [lessonId, setLessonId] = useState("");
   const [quizTitle, setQuizTitle] = useState("Qene Meter Quiz");
@@ -140,7 +142,7 @@ export function QuizBuilderModal({
       <div className="bg-white rounded-2xl shadow-2xl border border-[#E0E2D7] w-full max-w-4xl overflow-hidden animate-scaleUp max-h-[90vh] flex flex-col">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-[#EFEEE7] flex items-center justify-between bg-[#FAFAF6] shrink-0">
-          <h2 className="text-lg font-bold font-bricolage text-[#292907]">Quiz Builder</h2>
+          <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("quizzes.builderTitle")}</h2>
           <button
             type="button"
             className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] hover:bg-black/5 transition-colors cursor-pointer"
@@ -170,8 +172,7 @@ export function QuizBuilderModal({
             onSelectType={setSelectedQuestionType}
           />
           <p className="-mt-3 text-[11px] text-[#A1A397]">
-            Sets the type for the next question you add. Each card below can be switched
-            individually.
+            {t("quizzes.builderTypeHint")}
           </p>
 
           {/* Dynamic Questions List */}
@@ -198,7 +199,7 @@ export function QuizBuilderModal({
               onClick={addQuestion}
               className="text-xs font-bold text-[#30402C] hover:text-[#42563A] transition-colors flex items-center gap-1 cursor-pointer pt-1"
             >
-              + Add another question
+              + {t("quizzes.addAnotherQuestion")}
             </button>
           </div>
 
@@ -218,7 +219,7 @@ export function QuizBuilderModal({
             disabled={saving}
             onClick={() => handleSave(false)}
           >
-            Save as Draft
+            {t("quizzes.saveAsDraft")}
           </button>
           <button
             type="button"
@@ -227,7 +228,7 @@ export function QuizBuilderModal({
             onClick={() => handleSave(true)}
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-            {saving ? "Publishing..." : "Publish Quiz"}
+            {saving ? t("quizzes.publishing") : t("quizzes.publishQuizBtn")}
           </button>
         </div>
       </div>

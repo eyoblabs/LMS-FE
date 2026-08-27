@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Plus, AlertTriangle, CheckCircle2, ClipboardList, Users, CheckCheck } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useI18n } from "@/i18n";
 
 interface TeacherNotificationsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -20,6 +21,7 @@ interface NotificationItem {
 }
 
 export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsViewProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<"Announcements" | "Messages" | "Email" | "Push">(
     "Announcements"
   );
@@ -58,10 +60,10 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
-            Notifications
+            {t("notifications.title")}
           </h1>
           <p className="text-xs text-[#77796E] mt-1">
-            Announcements, direct messages, email, and push notification preferences.
+            {t("notifications.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -72,7 +74,7 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
               onClick={markAllNotificationsRead}
             >
               <CheckCheck className="w-4 h-4" />
-              Mark all as read
+              {t("notifications.markAllRead")}
             </button>
           )}
           <button
@@ -81,7 +83,7 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
             onClick={() => onOpenModal?.("success")}
           >
             <Plus className="w-4 h-4" />
-            New Announcement
+            {t("notifications.newAnnouncement")}
           </button>
         </div>
       </section>
@@ -90,33 +92,41 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
       {unreadCount > 0 && (
         <div className="flex items-center justify-between bg-[#E6EAD7] border border-[#D6DCBF] rounded-xl px-4 py-3 text-xs">
           <span className="text-[#35462C] font-bold">
-            {unreadCount} unread notification{unreadCount === 1 ? "" : "s"}
+            {t("notifications.unreadSummary", { count: unreadCount })}
           </span>
           <button
             type="button"
             className="font-bold text-[#40572D] hover:underline cursor-pointer"
             onClick={markAllNotificationsRead}
           >
-            Mark all as read
+            {t("notifications.markAllReadBanner")}
           </button>
         </div>
       )}
 
       {/* TOP TABS */}
       <div className="border-b border-[#E8E6DC] flex gap-6 text-xs font-semibold mt-10">
-        {(["Announcements", "Messages", "Email", "Push"] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`pb-3 transition-colors cursor-pointer ${activeTab === tab
-                ? "border-b-2 border-[#30402C] text-[#292907] font-bold"
-                : "text-[#77796E] hover:text-[#292907]"
-              }`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </button>
-        ))}
+        {(() => {
+          const tabLabels: Record<string, string> = {
+            Announcements: t("notifications.tabAnnouncements"),
+            Messages: t("notifications.tabMessages"),
+            Email: t("notifications.tabEmail"),
+            Push: t("notifications.tabPush"),
+          };
+          return (["Announcements", "Messages", "Email", "Push"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`pb-3 transition-colors cursor-pointer ${activeTab === tab
+                  ? "border-b-2 border-[#30402C] text-[#292907] font-bold"
+                  : "text-[#77796E] hover:text-[#292907]"
+                }`}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tabLabels[tab]}
+            </button>
+          ));
+        })()}
       </div>
 
       {isLoading && (
@@ -151,7 +161,7 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
           ))
         ) : (
           <div className="p-8 text-center text-xs text-[#77796E]">
-            No {activeTab.toLowerCase()} notifications at this time.
+            {t("notifications.emptyState", { tab: activeTab })}
           </div>
         )}
       </div>

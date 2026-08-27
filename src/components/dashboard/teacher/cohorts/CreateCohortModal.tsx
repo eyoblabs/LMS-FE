@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { Course } from "@/types/teacher";
+import { useI18n } from "@/i18n";
 
 interface CreateCohortModalProps {
   courses: Course[];
@@ -29,6 +30,7 @@ export function CreateCohortModal({
   const [maxStudents, setMaxStudents] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
+  const { t } = useI18n();
 
   const handleCreate = async () => {
     if (!name.trim() || !courseId) return;
@@ -47,9 +49,9 @@ export function CreateCohortModal({
         <div className="flex items-start justify-between mb-4">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
-              NEW COHORT
+              {t("cohorts.newCohortEyebrow")}
             </span>
-            <h2 className="text-lg font-bold font-bricolage text-[#292907]">Create a cohort</h2>
+            <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("cohorts.createTitle")}</h2>
           </div>
           <button
             type="button"
@@ -61,23 +63,23 @@ export function CreateCohortModal({
         </div>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Cohort name</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("cohorts.nameLabel")}</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. June 2026 Cohort"
+              placeholder={t("cohorts.namePlaceholder")}
               className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#38452E] mb-1.5">Course</label>
+            <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("cohorts.courseLabel")}</label>
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
               className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             >
-              <option value="">Select a course…</option>
+              <option value="">{t("cohorts.selectCoursePlaceholder")}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -87,20 +89,20 @@ export function CreateCohortModal({
           </div>
           <div>
             <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-              Max students (optional)
+              {t("cohorts.maxStudentsLabel")}
             </label>
             <input
               type="number"
               min={1}
               value={maxStudents}
               onChange={(e) => setMaxStudents(e.target.value)}
-              placeholder="Leave blank for unlimited"
+              placeholder={t("cohorts.leaveBlankForUnlimited")}
               className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#38452E] mb-1.5">Starts at</label>
+              <label className="block text-xs font-bold text-[#38452E] mb-1.5">{t("cohorts.startsAtLabel")}</label>
               <input
                 type="datetime-local"
                 value={startsAt}
@@ -110,7 +112,7 @@ export function CreateCohortModal({
             </div>
             <div>
               <label className="block text-xs font-bold text-[#38452E] mb-1.5">
-                Ends at (optional)
+                {t("cohorts.endsAtLabel")}
               </label>
               <input
                 type="datetime-local"
@@ -126,7 +128,7 @@ export function CreateCohortModal({
               className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors"
               onClick={onClose}
             >
-              Cancel
+              {t("cohorts.cancel")}
             </button>
             <button
               type="button"
@@ -135,7 +137,7 @@ export function CreateCohortModal({
               onClick={handleCreate}
             >
               {creating && <Loader2 className="w-3.5 h-3.5 inline animate-spin mr-1" />}
-              Create cohort
+              {t("cohorts.createButton")}
             </button>
           </div>
         </div>
