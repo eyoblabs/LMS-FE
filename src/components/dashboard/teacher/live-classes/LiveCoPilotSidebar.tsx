@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Sparkles, X, RefreshCw } from "lucide-react";
+import { useChat } from "@livekit/components-react";
 import { useTeacherAiCopilotStore } from "@/stores/teacher";
 import { LiveScriptureHud } from "./copilot/LiveScriptureHud";
 import { LiveQuestionClusters } from "./copilot/LiveQuestionClusters";
@@ -19,7 +20,7 @@ export function LiveCoPilotSidebar({
   isOpen,
   onClose,
   recentTranscript,
-  recentQuestions,
+  recentQuestions = [],
 }: LiveCoPilotSidebarProps) {
   const {
     isAnalyzing,
@@ -34,14 +35,29 @@ export function LiveCoPilotSidebar({
 
   const [customQuery, setCustomQuery] = React.useState("");
 
+  // Connect to LiveKit live in-room chat
+  const { chatMessages } = useChat();
+  const prevMsgCountRef = useRef(0);
+
+  const roomMessages = (chatMessages || []).map((m) => m.message);
+  const allQuestions = [...recentQuestions, ...roomMessages];
+
+  // Auto analyze on new LiveKit chat message
   useEffect(() => {
-    if (!isOpen || !autoAnalyze) return;
-    analyzeStream(sessionId, recentTranscript, recentQuestions);
-    const interval = setInterval(() => {
-      analyzeStream(sessionId, recentTranscript, recentQuestions);
-    }, 35000);
-    return () => clearInterval(interval);
-  }, [isOpen, autoAnalyze, sessionId, recentTranscript, recentQuestions, analyzeStream]);
+    if (!isOpen || !chatMessages || chatMessages.length === 0) return;
+    if (chatMessages.length > prevMsgCountRef.current) {
+      prevMsgCountRef.current = chatMessages.length;
+      const latestMsg = chatMessages[chatMessages.length - 1].message;
+      analyzeStream(sessionId, latestMsg, allQuestions);
+    }
+  }, [isOpen, chatMessages, sessionId, analyzeStream, allQuestions]);
+
+  // Initial load
+  useEffect(() => {
+    if (!isOpen) return;
+    analyzeStream(sessionId, recentTranscript, allQuestions);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, sessionId, recentTranscript]);
 
   if (!isOpen) return null;
 

@@ -155,34 +155,34 @@ export const LiveKitProductionRoom = ({
 
         {/* MAIN BODY: VIDEO CONFERENCE + AI COPILOT HUD */}
         <div className="flex-1 flex overflow-hidden bg-[#090C08]">
-          <div className="flex-1 relative overflow-hidden">
-            <LiveKitRoom
-              video={true}
-              audio={true}
-              token={joinInfo.token}
-              serverUrl={serverUrl}
-              connect={true}
-              onError={(err) => {
-                console.warn("LiveKit Room connection notice:", err);
-                setConnectionError(
-                  err.message || "Failed to establish WebRTC connection to LiveKit Cloud"
-                );
-              }}
-              className="w-full h-full"
-            >
+          <LiveKitRoom
+            video={true}
+            audio={true}
+            token={joinInfo.token}
+            serverUrl={serverUrl}
+            connect={true}
+            onError={(err) => {
+              console.warn("LiveKit Room connection notice:", err);
+              setConnectionError(
+                err.message || "Failed to establish WebRTC connection to LiveKit Cloud"
+              );
+            }}
+            className="w-full h-full flex"
+          >
+            <div className="flex-1 relative overflow-hidden">
               <ConferenceErrorBoundary>
                 <VideoConference />
               </ConferenceErrorBoundary>
-            </LiveKitRoom>
-          </div>
+            </div>
 
-          {/* AI Co-Pilot HUD Sidebar */}
-          <LiveCoPilotSidebar
-            sessionId={joinInfo.room_name || "live-session"}
-            isOpen={showCoPilot}
-            onClose={() => setShowCoPilot(false)}
-            recentTranscript={sessionTitle}
-          />
+            {/* AI Co-Pilot HUD Sidebar inside LiveKit Context */}
+            <LiveCoPilotSidebar
+              sessionId={joinInfo.room_name || "live-session"}
+              isOpen={showCoPilot}
+              onClose={() => setShowCoPilot(false)}
+              recentTranscript={sessionTitle}
+            />
+          </LiveKitRoom>
         </div>
       </div>
     </ModalPortal>
