@@ -32,6 +32,8 @@ export function LiveCoPilotSidebar({
     dismissScripturePopup,
   } = useTeacherAiCopilotStore();
 
+  const [customQuery, setCustomQuery] = React.useState("");
+
   useEffect(() => {
     if (!isOpen || !autoAnalyze) return;
     analyzeStream(sessionId, recentTranscript, recentQuestions);
@@ -63,9 +65,10 @@ export function LiveCoPilotSidebar({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => analyzeStream(sessionId, recentTranscript, recentQuestions)}
+            onClick={() => analyzeStream(sessionId, customQuery || recentTranscript, recentQuestions)}
             disabled={isAnalyzing}
             className="p-1 text-[#77796E] hover:text-[#30402C] rounded-lg cursor-pointer"
+            title="Refresh Analysis"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? "animate-spin" : ""}`} />
           </button>
@@ -73,6 +76,34 @@ export function LiveCoPilotSidebar({
             <X className="w-4 h-4" />
           </button>
         </div>
+      </div>
+
+      {/* Quick Interactive Prompt Input */}
+      <div className="p-3 bg-white border-b border-[#E8E6DC]">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (customQuery.trim()) {
+              analyzeStream(sessionId, customQuery.trim(), recentQuestions);
+            }
+          }}
+          className="flex items-center gap-1.5"
+        >
+          <input
+            type="text"
+            value={customQuery}
+            onChange={(e) => setCustomQuery(e.target.value)}
+            placeholder="Ask Co-Pilot: 'Quote on Fasting', 'John 1:14'..."
+            className="flex-1 px-2.5 py-1.5 bg-[#FAF8F5] border border-[#DCE4D0] rounded-lg text-xs text-[#292907] placeholder:text-[#A1A397] focus:outline-none focus:ring-1 focus:ring-[#30402C]"
+          />
+          <button
+            type="submit"
+            disabled={isAnalyzing || !customQuery.trim()}
+            className="px-2.5 py-1.5 bg-[#30402C] hover:bg-[#40572D] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
+          >
+            {isAnalyzing ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-[#D9A441]" />}
+          </button>
+        </form>
       </div>
 
       {/* Body */}
