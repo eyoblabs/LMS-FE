@@ -96,7 +96,7 @@ export function TeacherSidebar({
         }
       }}
       className={cn(
-        "side transition-transform duration-300 ease-in-out bg-white border-r border-[#E8E6DC] flex flex-col",
+        "side transition-all duration-300 ease-in-out bg-white border-r border-[#E8E6DC] flex flex-col",
         isMobile
           ? `fixed inset-y-0 left-0 z-50 w-70 max-w-[85vw] shadow-2xl ${
               isCollapsed ? "-translate-x-full" : "translate-x-0"

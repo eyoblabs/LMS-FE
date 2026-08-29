@@ -23,13 +23,13 @@ export function SidebarBrandHeader({
 
   return (
     <div
-      className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] h-16 ${
-        effectiveCollapsed ? "justify-center px-2" : "justify-between px-4"
+      className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] h-16 transition-all ${
+        effectiveCollapsed ? "justify-center px-0" : "justify-between px-4"
       }`}
     >
       <Link
         href="/"
-        className="flex items-center gap-3 overflow-hidden group hover:opacity-90 transition-opacity"
+        className={`flex items-center ${effectiveCollapsed ? "justify-center w-full" : "gap-3"} overflow-hidden group hover:opacity-90 transition-opacity`}
         title={t("common.goToLmsHome")}
       >
         {/* Logo */}

@@ -19,10 +19,10 @@ export function SidebarFooterProfile({
 }: SidebarFooterProfileProps) {
   const { t } = useI18n();
   return (
-    <div className="side-bottom py-3 border-t border-[#F2F1EA] dark:border-[#2A2F22] px-2.5 flex items-center justify-between mt-auto">
+    <div className={`side-bottom py-3 border-t border-[#F2F1EA] dark:border-[#2A2F22] ${effectiveCollapsed ? "px-0 justify-center" : "px-2.5 justify-between"} flex items-center mt-auto transition-all`}>
       <div
         className={`teacher-mini flex items-center ${
-          effectiveCollapsed ? "justify-center" : "gap-2.5"
+          effectiveCollapsed ? "justify-center w-full !p-0 !m-0 !border-0" : "gap-2.5"
         }`}
       >
         <div
