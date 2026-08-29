@@ -43,7 +43,7 @@ const glassDivider = "border-[#EFEEE7]/60 dark:border-[#2A3624]/50";
    TeacherDashboardSkeleton
    Shown during shimmer phase after brand splash (~2s)
    ═══════════════════════════════════════════════════ */
-export function TeacherDashboardSkeleton() {
+export const TeacherDashboardSkeleton = () => {
   const { t } = useI18n();
   return (
     <div className="content p-4 sm:p-6 space-y-6" role="status" aria-label={t("dashboard.loading")}>

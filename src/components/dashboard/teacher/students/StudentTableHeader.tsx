@@ -21,6 +21,8 @@ export function StudentTableHeader({
             type="checkbox"
             checked={allSelected}
             onChange={onToggleSelectAll}
+            aria-label="Select all students"
+            title="Select all students"
             className="rounded border-gray-300 accent-[#30402C] cursor-pointer"
           />
         </th>

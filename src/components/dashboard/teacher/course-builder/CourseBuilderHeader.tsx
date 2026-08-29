@@ -49,7 +49,7 @@ export function CourseBuilderHeader({
         </h1>
 
         {/* Subtitle */}
-        <p className="text-xs text-[#77796E] font-medium mt-1">
+        <p className="text-xs text-[#77796E] font-medium mt-1.5">
           {programType} · {categoryName} · Last saved 4 minutes ago
         </p>
       </div>

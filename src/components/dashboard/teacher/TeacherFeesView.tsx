@@ -96,12 +96,12 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* HEADER */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             {t("fees.title")}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1">
+          <p className="text-xs text-[#77796E] mt-1.5">
             {t("fees.subtitle")}
           </p>
         </div>

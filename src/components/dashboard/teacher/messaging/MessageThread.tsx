@@ -202,8 +202,7 @@ export const MessageThread = ({
                     <img
                       src={msg.fileUrl}
                       alt={msg.fileName || t("messaging.photoAlt")}
-                      className="max-w-full rounded-lg cursor-pointer"
-                      style={{ maxHeight: "300px" }}
+                      className="max-w-full max-h-[300px] rounded-lg cursor-pointer"
                       onClick={() => window.open(msg.fileUrl, "_blank")}
                     />
                     {msg.content && (
@@ -331,7 +330,7 @@ const VoicePlayer = ({ url, duration, isMine }: { url?: string; duration?: numbe
       </button>
       <div className="flex-1">
         <div className={`h-1 rounded-full ${isMine ? "bg-white/30" : "bg-[#D8D8CC]"}`}>
-          {playing && <div className={`h-full rounded-full ${isMine ? "bg-white" : "bg-[#30402C]"}`} style={{ width: "40%" }} />}
+          {playing && <div className={`h-full rounded-full w-2/5 ${isMine ? "bg-white" : "bg-[#30402C]"}`} />}
         </div>
         <span className={`text-[10px] mt-0.5 block ${isMine ? "text-white/60" : "text-[#A1A397]"}`}>
           {fmt(duration)}

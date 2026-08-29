@@ -52,8 +52,8 @@ export const TeacherAnalyticsView = () => {
           <span className="dash-eyebrow text-xs font-bold text-[#66705B] uppercase block">
             {t("analytics.eyebrow")}
           </span>
-          <h1 className="text-3xl font-bold font-bricolage text-[#292907]">{t("analytics.title")}</h1>
-          <p className="text-xs text-[#737669] mt-1">
+          <h1 className="text-3xl font-bold font-bricolage text-[#292907] tracking-tight">{t("analytics.title")}</h1>
+          <p className="text-xs text-[#737669] mt-1.5">
             {t("analytics.subtitle")}
           </p>
         </div>

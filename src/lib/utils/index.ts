@@ -41,7 +41,13 @@ const toFriendlyMessage = (message: string): string | null => {
 // fields like detail/message/error.
 const collectApiErrorMessages = (data: unknown): string[] => {
   if (!data) return [];
-  if (typeof data === 'string') return [data];
+  if (typeof data === 'string') {
+    // If the server returned an HTML error page (e.g. 404/500), do not display raw HTML in toasts
+    if (data.trim().startsWith('<') || data.includes('<!DOCTYPE') || data.includes('<html')) {
+      return [];
+    }
+    return [data];
+  }
   if (typeof data !== 'object') return [];
 
   const record = data as Record<string, unknown>;

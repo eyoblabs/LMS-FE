@@ -75,12 +75,12 @@ export function TeacherAudioFeedbackView({ onOpenModal }: TeacherAudioFeedbackVi
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* HEADER */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             {t("audioFeedback.title")}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1">
+          <p className="text-xs text-[#77796E] mt-1.5">
             {t("audioFeedback.subtitle")}
           </p>
         </div>
@@ -101,7 +101,7 @@ export function TeacherAudioFeedbackView({ onOpenModal }: TeacherAudioFeedbackVi
       {(() => {
         const tabLabels: Record<string, string> = { all: t("audioFeedback.tabAll"), pending: t("audioFeedback.tabPending"), graded: t("audioFeedback.tabGraded") };
         return (
-          <div className="border-b border-[#E8E6DC] flex gap-6 text-xs font-semibold mt-10">
+          <div className="border-b border-[#E8E6DC] flex gap-6 text-xs font-semibold">
             {(["all", "pending", "graded"] as const).map((tab) => (
               <button
                 key={tab}

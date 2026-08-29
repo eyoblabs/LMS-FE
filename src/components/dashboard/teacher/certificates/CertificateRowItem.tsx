@@ -23,8 +23,8 @@ export function CertificateRowItem({
         className="flex items-center gap-3 cursor-pointer group flex-1 min-w-0"
         onClick={() => onOpenPreview(cert)}
       >
-        <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] group-hover:border-[#D9A441] flex items-center justify-center shrink-0 transition-colors">
-          <Award className="w-5 h-5 text-[#30402C] group-hover:text-[#D9A441] transition-colors" />
+        <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] group-hover:border-[#30402C] flex items-center justify-center shrink-0 transition-colors">
+          <Award className="w-5 h-5 text-[#30402C] group-hover:text-[#42563A] transition-colors" />
         </div>
         <div className="min-w-0">
           <b className="text-xs text-[#292907] block truncate group-hover:text-[#30402C] transition-colors">
@@ -40,7 +40,7 @@ export function CertificateRowItem({
         <button
           type="button"
           onClick={() => onOpenPreview(cert)}
-          className="px-3 py-1.5 bg-[#FAF9F3] border border-[#D9A441]/50 text-[#5A1807] font-bold text-xs rounded-md hover:bg-[#F6E9C6] transition-colors flex items-center gap-1 cursor-pointer"
+          className="px-3 py-1.5 bg-white border border-[#E8E6DC] text-[#30402C] font-bold text-xs rounded-md hover:bg-[#FAF9F3] transition-colors flex items-center gap-1 cursor-pointer"
         >
           <Eye className="w-3.5 h-3.5" />
           {t("certificates.view")}

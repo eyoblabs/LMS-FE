@@ -33,6 +33,8 @@ export function StudentTableRow({
           type="checkbox"
           checked={isSelected}
           onChange={() => onToggleSelect(row.id)}
+          aria-label={`Select ${row.name}`}
+          title={`Select ${row.name}`}
           className="rounded border-gray-300 accent-[#30402C] cursor-pointer"
         />
       </td>

@@ -19,6 +19,7 @@ import {
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { TeacherView } from "@/data/data";
 import { LanguageProvider } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 const TEACHER_PORTAL_ROLES = ["teacher", "admin"] as const;
 
@@ -126,7 +127,6 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   };
 
   const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
-  const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
 
   // Phase 1: Brand Splash (auth resolving + 2s branded screen)
   if (!ready || !allowed || loadingPhase === "splash") {
@@ -149,11 +149,14 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
             />
           )}
           <main
-            className="main transition-[margin-left] duration-300 min-h-screen"
-            style={{
-              marginLeft: `${sidebarWidth}px`,
-              width: `calc(100% - ${sidebarWidth}px)`,
-            }}
+            className={cn(
+              "main transition-[margin-left] duration-300 min-h-screen",
+              isMobile
+                ? "ml-0 w-full"
+                : effectiveCollapsed
+                ? "ml-0 md:ml-[72px] md:w-[calc(100%-72px)]"
+                : "ml-0 md:ml-[248px] md:w-[calc(100%-248px)]"
+            )}
           >
             <TeacherTopbar
               currentView={currentView}
@@ -202,11 +205,14 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
       {/* MAIN CONTENT AREA */}
       <main
-        className="main transition-[margin-left] duration-300 min-h-screen"
-        style={{
-          marginLeft: `${sidebarWidth}px`,
-          width: `calc(100% - ${sidebarWidth}px)`,
-        }}
+        className={cn(
+          "main transition-[margin-left] duration-300 min-h-screen",
+          isMobile
+            ? "ml-0 w-full"
+            : effectiveCollapsed
+            ? "ml-0 md:ml-[72px] md:w-[calc(100%-72px)]"
+            : "ml-0 md:ml-[248px] md:w-[calc(100%-248px)]"
+        )}
       >
         {/* TOPBAR */}
         <TeacherTopbar

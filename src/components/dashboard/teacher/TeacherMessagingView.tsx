@@ -203,9 +203,9 @@ export const TeacherMessagingView = () => {
   const totalUnread = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
 
   return (
-    <div className="content p-4 sm:p-6 animate-fadeIn">
+    <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* Header */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-4">
+      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             {t("messaging.title")}
@@ -215,7 +215,7 @@ export const TeacherMessagingView = () => {
               </span>
             )}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1 flex items-center gap-1.5">
+          <p className="text-xs text-[#77796E] mt-1.5 flex items-center gap-1.5">
             {connected ? (
               <><Wifi className="w-3 h-3 text-green-500" /> {t("messaging.connected")}</>
             ) : (
@@ -244,7 +244,7 @@ export const TeacherMessagingView = () => {
       </section>
 
       {/* Main layout */}
-      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden relative" style={{ height: "calc(100vh - 220px)", minHeight: "400px" }}>
+      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden relative h-[calc(100vh-220px)] min-h-[400px]">
         {/* Conversation list — mobile: absolute overlay; desktop: fixed sidebar */}
         <div
           className={`border-r border-[#E8E6DC] bg-[#FAFAF5] shrink-0 h-full ${

@@ -63,16 +63,16 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold font-bricolage text-[#292907]">
+          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             {t("certificates.title")}
           </h1>
-          <p className="text-xs sm:text-sm text-[#77796E] mt-0.5">
+          <p className="text-xs text-[#77796E] mt-1.5">
             {t("certificates.subtitle")}
           </p>
         </div>
         <button
           onClick={() => (onOpenModal ? onOpenModal("create") : setGenerateOpen(true))}
-          className="px-4 py-2.5 bg-linear-to-r from-[#D9A441] to-[#8C6B22] text-[#1C1D17] font-bold text-xs rounded-xl hover:opacity-95 shadow-md shadow-[#D9A441]/20 transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2.5 bg-[#30402C] hover:bg-[#42563A] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" /> {t("certificates.issueCta")}
         </button>

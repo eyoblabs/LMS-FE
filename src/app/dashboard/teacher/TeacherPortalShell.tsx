@@ -36,6 +36,7 @@ import { useAuthStore } from "@/stores/authStore";
 
 
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 export default function TeacherPortalShell() {
   const { currentView: view, currentModal: modal, setView, setModal, isSidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useTeacherUIStore();
@@ -147,9 +148,8 @@ export default function TeacherPortalShell() {
     }
   };
 
-  // Compute sidebar margin for main content
+  // Compute sidebar collapse state
   const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
-  const sidebarWidth = isMobile ? 0 : effectiveCollapsed ? 72 : 248;
 
   return (
     <div className="portal-shell">
@@ -189,11 +189,14 @@ export default function TeacherPortalShell() {
 
       {/* MAIN CONTENT AREA */}
       <main
-        className="main transition-all duration-300 min-h-screen relative z-10"
-        style={{
-          marginLeft: `${sidebarWidth}px`,
-          width: `calc(100% - ${sidebarWidth}px)`,
-        }}
+        className={cn(
+          "main transition-all duration-300 min-h-screen relative z-10",
+          isMobile
+            ? "ml-0 w-full"
+            : effectiveCollapsed
+            ? "ml-0 md:ml-[72px] md:w-[calc(100%-72px)]"
+            : "ml-0 md:ml-[248px] md:w-[calc(100%-248px)]"
+        )}
       >
         {/* TOPBAR */}
         <TeacherTopbar

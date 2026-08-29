@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, AlertTriangle, CheckCircle2, ClipboardList, Users, CheckCheck } from "lucide-react";
+import { Plus, AlertTriangle, CheckCircle2, ClipboardList, Users, CheckCheck, Trash2 } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherSettingsStore } from "@/stores/teacher";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n } from "@/i18n";
 
 interface TeacherNotificationsViewProps {
@@ -25,12 +26,30 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
   const [activeTab, setActiveTab] = useState<"Announcements" | "Messages" | "Email" | "Push">(
     "Announcements"
   );
+  const [notificationToDelete, setNotificationToDelete] = useState<NotificationItem | null>(null);
+  const [deletePending, setDeletePending] = useState(false);
 
-  const { notifications, unreadCount, isLoading, fetchNotifications, markNotificationRead, markAllNotificationsRead } = useTeacherSettingsStore();
+  const { notifications, unreadCount, isLoading, fetchNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification } = useTeacherSettingsStore();
 
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
+
+  const handleDeleteRequest = (item: NotificationItem) => {
+    setNotificationToDelete(item);
+  };
+
+  const handleDeleteCancel = () => {
+    setNotificationToDelete(null);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!notificationToDelete) return;
+    setDeletePending(true);
+    const ok = await deleteNotification(notificationToDelete.id);
+    setDeletePending(false);
+    if (ok) setNotificationToDelete(null);
+  };
 
   const itemsToDisplay: NotificationItem[] = notifications || [];
 
@@ -57,12 +76,12 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* HEADER SECTION */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             {t("notifications.title")}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1">
+          <p className="text-xs text-[#77796E] mt-1.5">
             {t("notifications.subtitle")}
           </p>
         </div>
@@ -157,6 +176,18 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
                 <p className="text-xs text-[#77796E] leading-relaxed">{item.description}</p>
                 <span className="text-[10px] text-[#A1A397] block pt-1">{item.time}</span>
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteRequest(item);
+                }}
+                className="shrink-0 p-1.5 rounded-lg text-[#A1A397] hover:text-[#A1553B] hover:bg-[#FBF3EF] transition-colors cursor-pointer"
+                title={t("notifications.deleteConfirm")}
+                aria-label={t("notifications.deleteConfirm")}
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
           ))
         ) : (
@@ -165,6 +196,18 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!notificationToDelete}
+        title={t("notifications.deleteTitle")}
+        highlightText={notificationToDelete?.title}
+        message={t("notifications.deleteMessage")}
+        confirmLabel={t("notifications.deleteConfirm")}
+        cancelLabel={t("notifications.cancel")}
+        isPending={deletePending}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </div>
   );
 }

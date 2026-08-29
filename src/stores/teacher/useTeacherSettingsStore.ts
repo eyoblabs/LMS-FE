@@ -19,6 +19,7 @@ interface TeacherSettingsState {
   fetchUnreadCount: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
+  deleteNotification: (id: string) => Promise<boolean>;
   receiveNotification: (notification: RealtimeNotification) => void;
   setUnreadCount: (count: number) => void;
 }
@@ -119,6 +120,28 @@ export const useTeacherSettingsStore = create<TeacherSettingsState>()(
         }));
       } catch (err: unknown) {
         console.error('Failed to mark all notifications read:', err);
+      }
+    },
+
+    deleteNotification: async (id) => {
+      try {
+        await axiosInstance.delete(`/api/teacher/notifications/${id}`);
+        set((state) => {
+          const removed = state.notifications.find((n) => n.id === id);
+          return {
+            notifications: state.notifications.filter((n) => n.id !== id),
+            unreadCount: removed && !removed.isRead
+              ? Math.max(0, state.unreadCount - 1)
+              : state.unreadCount,
+            error: null,
+          };
+        });
+        notifySuccess('Notification deleted.');
+        return true;
+      } catch (err: unknown) {
+        set({ error: 'Failed to delete notification' });
+        notifyError(err, 'Failed to delete the notification. Please try again.');
+        return false;
       }
     },
 

@@ -65,11 +65,11 @@ export function TeacherReportsView({ onOpenModal }: TeacherReportsViewProps) {
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* HEADER SECTION */}
-      <section className="mb-2">
+      <section>
         <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
           {t("reports.title")}
         </h1>
-        <p className="text-xs text-[#77796E] mt-1">
+        <p className="text-xs text-[#77796E] mt-1.5">
           {t("reports.subtitle")}
         </p>
       </section>

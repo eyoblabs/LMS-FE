@@ -25,6 +25,7 @@ import { TeacherView } from "@/data/data";
 import { useAuthStore } from "@/stores/authStore";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { SidebarBrandHeader } from "./sidebar/SidebarBrandHeader";
 import { SidebarNavButton } from "./sidebar/SidebarNavButton";
 import { SidebarFooterProfile } from "./sidebar/SidebarFooterProfile";
@@ -94,18 +95,18 @@ export function TeacherSidebar({
           onHoverChange?.(false);
         }
       }}
-      className={`side transition-transform duration-300 ease-in-out bg-white border-r border-[#E8E6DC] flex flex-col ${
+      className={cn(
+        "side transition-transform duration-300 ease-in-out bg-white border-r border-[#E8E6DC] flex flex-col",
         isMobile
           ? `fixed inset-y-0 left-0 z-50 w-70 max-w-[85vw] shadow-2xl ${
               isCollapsed ? "-translate-x-full" : "translate-x-0"
             }`
           : `z-30 ${
               effectiveCollapsed
-                ? "sidebar-collapsed -translate-x-full md:translate-x-0"
-                : "translate-x-0 shadow-2xl md:shadow-none"
-            } ${effectiveCollapsed ? "w-18 px-2" : "w-62 px-3"}`
-      }`}
-      style={{ width: isMobile ? undefined : effectiveCollapsed ? 72 : 248 }}
+                ? "sidebar-collapsed -translate-x-full md:translate-x-0 w-[72px]"
+                : "translate-x-0 shadow-2xl md:shadow-none w-[248px]"
+            }`
+      )}
     >
       {/* Brand Header */}
       <SidebarBrandHeader
@@ -115,7 +116,7 @@ export function TeacherSidebar({
       />
 
       {/* Navigation Groups */}
-      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3 space-y-4">
+      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3 py-3 space-y-4">
         {/* OVERVIEW */}
         <div>
           {!effectiveCollapsed && (

@@ -23,7 +23,7 @@ export const useTeacherProgressStore = create<TeacherProgressState>()(
     fetchInsights: async () => {
       set({ isLoading: true, error: null });
       try {
-        const res = await axiosInstance.get<ProgressInsight[]>('/api/teacher/progress/insights');
+        const res = await axiosInstance.get<ProgressInsight[]>('/api/teacher/progress-insights');
         set({ insights: Array.isArray(res.data) ? res.data : [], isLoading: false });
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to fetch progress insights';
@@ -34,7 +34,7 @@ export const useTeacherProgressStore = create<TeacherProgressState>()(
     refreshInsights: async (courseId, studentId) => {
       set({ isRefreshing: true, error: null });
       try {
-        const res = await axiosInstance.post<ProgressInsight[]>('/api/teacher/progress/insights/refresh', {
+        const res = await axiosInstance.post<ProgressInsight[]>('/api/teacher/progress-insights/refresh', {
           course_id: courseId,
           student_id: studentId,
         });

@@ -109,3 +109,33 @@ export interface Student {
   progress: number;
   lastActive: string;
 }
+
+export interface TeacherStudentCourseProgress {
+  courseId: string;
+  courseTitle: string;
+  completedLessons: number;
+  totalLessons: number;
+  progress: number;
+}
+
+export interface TeacherStudentDetail {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  courses: TeacherStudentCourseProgress[];
+  overallProgress: number;
+  grades: {
+    quiz: number | null;
+    assignment: number | null;
+    audio: number | null;
+    fekad: boolean | null;
+  };
+  mastery: number | null;
+  attendanceAvailable: boolean;
+  recentActivity: {
+    date: string;
+    type: "lesson" | "quiz" | "assignment";
+    title: string;
+  }[];
+}

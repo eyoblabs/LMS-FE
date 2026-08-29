@@ -23,8 +23,8 @@ export function SidebarBrandHeader({
 
   return (
     <div
-      className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] ${
-        effectiveCollapsed ? "justify-center pt-12 pb-4 px-0" : "justify-between px-3 pt-12 pb-4"
+      className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] h-16 ${
+        effectiveCollapsed ? "justify-center px-2" : "justify-between px-4"
       }`}
     >
       <Link

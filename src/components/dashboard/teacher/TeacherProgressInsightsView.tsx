@@ -61,12 +61,12 @@ export const TeacherProgressInsightsView = ({ onOpenModal }: TeacherProgressInsi
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* HEADER */}
-      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-2">
+      <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
             {t("progressInsights.title")}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1">
+          <p className="text-xs text-[#77796E] mt-1.5">
             {t("progressInsights.subtitle")}
           </p>
         </div>
@@ -86,7 +86,7 @@ export const TeacherProgressInsightsView = ({ onOpenModal }: TeacherProgressInsi
       </section>
 
       {/* SUMMARY ROW */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-[#E8E6DC] rounded-xl p-4">
           <div className="text-[10px] font-bold tracking-wider text-[#77796E] uppercase">{t("progressInsights.totalFlags")}</div>
           <div className="text-2xl font-bold font-bricolage text-[#292907] mt-1">{insights.length}</div>

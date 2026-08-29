@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { teachers } from "@/data/data";
 
@@ -34,9 +35,14 @@ export const Teachers = () => {
                                 id={`teacher-card-${index}`}
                                 key={`teacher-${index}`}
                                 data-testid={`card-teacher-${index}`}
-                                className="relative h-[518px] w-[410px] overflow-hidden rounded-2xl bg-cover bg-[50%_50%]"
-                                style={{ backgroundImage: `url(${image})` }}
+                                className="relative h-[518px] w-[410px] overflow-hidden rounded-2xl"
                             >
+                                <Image
+                                    src={image}
+                                    alt={name}
+                                    fill
+                                    className="object-cover object-center"
+                                />
                                 {/* Gradient overlay */}
                                 <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(180deg,rgba(0,0,0,0)_44%,rgba(0,0,0,1)_100%)]" />
                                 {/* Name & role */}

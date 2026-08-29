@@ -17,6 +17,7 @@ interface TeacherLiveClassesState {
   error: string | null;
   fetchLiveClasses: () => Promise<void>;
   createLiveClass: (payload: LiveClassPayload) => Promise<LiveClass | null>;
+  deleteLiveClass: (sessionId: string) => Promise<boolean>;
   fetchJoinToken: (sessionId: string) => Promise<TeacherJoinToken | null>;
   clearJoinToken: () => void;
 }
@@ -73,6 +74,22 @@ export const useTeacherLiveClassesStore = create<TeacherLiveClassesState>()(
         set({ error: 'Failed to get join token', isJoining: false });
         notifyError(err, "Couldn't join the class right now. Please try again.");
         return null;
+      }
+    },
+
+    deleteLiveClass: async (sessionId) => {
+      try {
+        await axiosInstance.delete(`/api/teacher/live-classes/${sessionId}`);
+        set((state) => ({
+          liveClasses: state.liveClasses.filter((c) => c.id !== sessionId),
+          error: null,
+        }));
+        notifySuccess('Live class deleted.');
+        return true;
+      } catch (err: unknown) {
+        set({ error: 'Failed to delete live class' });
+        notifyError(err, 'Failed to delete the live class. Please try again.');
+        return false;
       }
     },
 

@@ -118,7 +118,7 @@ export function TeacherProductTour() {
   const [stepIndex, setStepIndex] = useState(-1);
   const [rect, setRect] = useState<Rect | null>(null);
   const pendingRef = useRef(false);
-  const navRef = useRef<(path: string) => void>(() => {});
+  const navRef = useRef<(path: string) => void>(() => { });
 
   const markCompleted = useCallback(() => {
     try {
@@ -300,7 +300,7 @@ export function TeacherProductTour() {
     <>
       {/* DIM BACKDROP */}
       {rect ? (
-        <div className="fixed inset-0 z-[100000]" />
+        <div className="fixed inset-0 z-100000" />
       ) : (
         <div className="fixed inset-0 z-[100000] bg-[#141A10]/80" />
       )}
@@ -334,9 +334,8 @@ export function TeacherProductTour() {
             <React.Fragment key={i}>
               {i > 0 && (
                 <span
-                  className={`flex-1 h-px transition-colors ${
-                    i <= stepIndex ? "bg-[#556B3A] dark:bg-[#8AA36E]" : "bg-[#E3E2D8] dark:bg-[#2A3624]"
-                  }`}
+                  className={`flex-1 h-px transition-colors ${i <= stepIndex ? "bg-[#556B3A] dark:bg-[#8AA36E]" : "bg-[#E3E2D8] dark:bg-[#2A3624]"
+                    }`}
                 />
               )}
               <button
@@ -344,13 +343,12 @@ export function TeacherProductTour() {
                 onClick={() => goTo(i)}
                 title={t("onboarding.dotTitle", { n: i, title: s.title })}
                 aria-label={t("onboarding.goToStep", { n: i, title: s.title })}
-                className={`shrink-0 rounded-full transition-all cursor-pointer ${
-                  i === stepIndex
+                className={`shrink-0 rounded-full transition-all cursor-pointer ${i === stepIndex
                     ? "w-3 h-3 bg-[#556B3A] dark:bg-[#8AA36E] ring-2 ring-[#D6DCBF] dark:ring-[#40572D]"
                     : i < stepIndex
-                    ? "w-2 h-2 bg-[#8AA36E] dark:bg-[#556B3A] hover:bg-[#556B3A]"
-                    : "w-2 h-2 bg-[#D8D8CC] dark:bg-[#2A3624] hover:bg-[#B9BCA9]"
-                }`}
+                      ? "w-2 h-2 bg-[#8AA36E] dark:bg-[#556B3A] hover:bg-[#556B3A]"
+                      : "w-2 h-2 bg-[#D8D8CC] dark:bg-[#2A3624] hover:bg-[#B9BCA9]"
+                  }`}
               />
             </React.Fragment>
           ))}

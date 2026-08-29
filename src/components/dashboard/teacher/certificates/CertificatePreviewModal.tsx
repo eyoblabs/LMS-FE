@@ -81,7 +81,7 @@ export const CertificatePreviewModal = ({
       isCancelled = true;
       clearTimeout(timer);
     };
-  }, [cert.id]);
+  }, [cert.id, fetchCertificateDetail]);
 
   const handleCopyLink = () => {
     const certNumber =
@@ -112,18 +112,18 @@ export const CertificatePreviewModal = ({
 
   return (
     <ModalPortal onClose={onClose}>
-      <div className="bg-[#151610]/95 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-4xl p-4 sm:p-6 max-h-[96vh] overflow-y-auto flex flex-col space-y-4 border border-[#D9A441]/40 text-[#F5F4EE]">
+      <div className="bg-white dark:bg-[#151610]/95 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-4xl p-4 sm:p-6 max-h-[96vh] overflow-y-auto flex flex-col space-y-4 border border-[#E8E6DC] dark:border-[#333A2E] text-[#292907] dark:text-[#F5F4EE]">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#D9A441]/20 pb-3.5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#E8E6DC] dark:border-[#333A2E] pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#D9A441] to-[#8C6B22] flex items-center justify-center text-[#1C1D17] shadow-md shadow-[#D9A441]/30">
+            <div className="w-9 h-9 rounded-xl bg-[#30402C] dark:bg-[#2A3322] flex items-center justify-center text-white dark:text-[#D9A441] shadow-xs">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold font-bricolage text-[#FAF9F3] tracking-wide">
+              <h2 className="text-base font-bold font-bricolage text-[#292907] dark:text-[#FAF9F3] tracking-wide">
                 {t("certificates.completionTitle")}
               </h2>
-              <p className="text-xs text-[#C5C4B8]">
+              <p className="text-xs text-[#77796E] dark:text-[#C5C4B8]">
                 {String(studentName)} · {String(courseTitle)}
               </p>
             </div>
@@ -136,9 +136,9 @@ export const CertificatePreviewModal = ({
                 target="_blank"
                 rel="noreferrer"
                 title={t("certificates.openPdfTitle")}
-                className="px-3.5 py-1.5 bg-[#23241C] border border-[#D9A441]/40 text-[#FAF9F3] font-bold text-xs rounded-xl hover:bg-[#323326] transition-all flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-1.5 bg-white dark:bg-[#23241C] border border-[#E8E6DC] dark:border-[#333A2E] text-[#292907] dark:text-[#FAF9F3] font-bold text-xs rounded-xl hover:bg-[#FAF9F3] dark:hover:bg-[#323326] transition-all flex items-center gap-1 cursor-pointer"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-[#F0C75E]" />
+                <ExternalLink className="w-3.5 h-3.5 text-[#556B3A] dark:text-[#F0C75E]" />
                 <span className="hidden sm:inline">{t("certificates.open")}</span>
               </a>
             )}
@@ -150,7 +150,7 @@ export const CertificatePreviewModal = ({
                 rel="noreferrer"
                 download
                 title={t("certificates.downloadPdfTitle")}
-                className="px-3.5 py-1.5 bg-linear-to-r from-[#D9A441] to-[#8C6B22] text-[#1C1D17] font-bold text-xs rounded-xl hover:opacity-95 shadow-md shadow-[#D9A441]/30 transition-all flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#30402C] text-white hover:bg-[#40572D] font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{t("certificates.downloadPdf")}</span>
@@ -161,12 +161,12 @@ export const CertificatePreviewModal = ({
               type="button"
               onClick={handleCopyLink}
               title={t("certificates.copyLinkTitle")}
-              className="px-3.5 py-1.5 bg-[#23241C] border border-[#D9A441]/40 text-[#FAF9F3] font-bold text-xs rounded-xl hover:bg-[#323326] transition-all flex items-center gap-1 cursor-pointer"
+              className="px-3.5 py-1.5 bg-white dark:bg-[#23241C] border border-[#E8E6DC] dark:border-[#333A2E] text-[#292907] dark:text-[#FAF9F3] font-bold text-xs rounded-xl hover:bg-[#FAF9F3] dark:hover:bg-[#323326] transition-all flex items-center gap-1 cursor-pointer"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#7AD151]" />
+                <Check className="w-3.5 h-3.5 text-[#5F8744]" />
               ) : (
-                <LinkIcon className="w-3.5 h-3.5 text-[#F0C75E]" />
+                <LinkIcon className="w-3.5 h-3.5 text-[#556B3A] dark:text-[#F0C75E]" />
               )}
               <span className="hidden sm:inline">
                 {copied ? t("certificates.copied") : t("certificates.verifyLink")}
@@ -176,7 +176,7 @@ export const CertificatePreviewModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 text-gray-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1.5 text-[#77796E] dark:text-gray-400 hover:text-[#292907] dark:hover:text-white rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -184,17 +184,17 @@ export const CertificatePreviewModal = ({
         </div>
 
         {/* Certificate Display */}
-        <div className="w-full min-h-[480px] rounded-xl overflow-hidden bg-white/5 border border-[#D9A441]/10 flex items-center justify-center">
+        <div className="w-full min-h-[480px] rounded-xl overflow-hidden bg-[#FAF9F3] dark:bg-black/30 border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center">
           {proxyPdfUrl ? (
             <PdfViewer url={proxyPdfUrl} className="py-4 px-2 w-full" />
           ) : fetchingDetail ? (
-            <div className="flex flex-col items-center gap-3 py-16 text-[#C5C4B8]">
-              <Loader2 className="w-8 h-8 animate-spin text-[#D9A441]" />
+            <div className="flex flex-col items-center gap-3 py-16 text-[#77796E] dark:text-[#C5C4B8]">
+              <Loader2 className="w-8 h-8 animate-spin text-[#30402C] dark:text-[#D9A441]" />
               <p className="text-sm font-bold">{t("certificates.loadingDetails")}</p>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3 py-16 text-[#C5C4B8] text-center px-4">
-              <Loader2 className="w-8 h-8 animate-spin text-[#D9A441]" />
+            <div className="flex flex-col items-center gap-3 py-16 text-[#77796E] dark:text-[#C5C4B8] text-center px-4">
+              <Loader2 className="w-8 h-8 animate-spin text-[#30402C] dark:text-[#D9A441]" />
               <p className="text-sm font-bold">
                 {t("certificates.generating")}
               </p>
@@ -202,7 +202,7 @@ export const CertificatePreviewModal = ({
                 {t("certificates.generatingOfficialDocument")}
               </p>
               {qrUrl && (
-                <div className="mt-4 p-3 bg-white rounded-lg shadow-md">
+                <div className="mt-4 p-3 bg-white rounded-lg shadow-md border border-[#E8E6DC]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={qrUrl}

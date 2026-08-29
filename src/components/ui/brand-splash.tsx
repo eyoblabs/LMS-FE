@@ -37,9 +37,9 @@ export default function BrandSplash({
 
         {/* ── Glass shimmer bars ── */}
         <div className="mt-8 flex flex-col items-center gap-3 w-64">
-          <div className="shimmer-strong rounded-lg" style={{ height: "8px", width: "100%" }} />
-          <div className="shimmer-medium rounded-lg" style={{ height: "8px", width: "70%" }} />
-          <div className="shimmer rounded-lg" style={{ height: "8px", width: "40%" }} />
+          <div className="shimmer-strong rounded-lg h-2 w-full" />
+          <div className="shimmer-medium rounded-lg h-2 w-[70%]" />
+          <div className="shimmer rounded-lg h-2 w-[40%]" />
         </div>
       </div>
     </div>

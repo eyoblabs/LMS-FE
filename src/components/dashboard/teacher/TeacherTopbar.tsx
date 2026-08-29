@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Search, Bell, ChevronDown, Menu, User, Settings, LogOut, HelpCircle } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, User, Settings, LogOut, HelpCircle, Globe } from "lucide-react";
 import { TeacherView } from "@/data/data";
 import { TeacherGlobalSearch } from "./TeacherGlobalSearch";
 import { TeacherHelpCenter } from "./help/TeacherHelpCenter";
@@ -137,44 +137,8 @@ export function TeacherTopbar({
           <Search className="w-3.5 h-3.5" />
         </button>
 
-        {/* HELP CENTER */}
-        <button
-          type="button"
-          data-tour="help-button"
-          className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
-          onClick={() => setIsHelpOpen(true)}
-          title={t("help.title")}
-          aria-label={t("topbar.helpCenter")}
-        >
-          <HelpCircle className="w-3.5 h-3.5" />
-        </button>
-
         {/* THEME TOGGLE — shadcn (light / dark / system) */}
         <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
-
-        {/* LANGUAGE TOGGLE — persists to teacher settings */}
-        <div className="hidden sm:flex items-center bg-[#F0F1E7] dark:bg-[#242B1F] p-0.5 rounded-full border border-[#E8E6DC] dark:border-[#333A2E]">
-          <button
-            type="button"
-            className={`px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-              language === "en" ? "bg-[#F1DFAF] dark:bg-[#3A4230] dark:text-[#F1DFAF] text-[#292907]" : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
-            }`}
-            onClick={() => setLanguage("en")}
-            aria-pressed={language === "en"}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            className={`px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-              language === "am" ? "bg-[#F1DFAF] dark:bg-[#3A4230] dark:text-[#F1DFAF] text-[#292907]" : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
-            }`}
-            onClick={() => setLanguage("am")}
-            aria-pressed={language === "am"}
-          >
-            አማ
-          </button>
-        </div>
 
         {/* NOTIFICATIONS BELL */}
         <button
@@ -216,7 +180,7 @@ export function TeacherTopbar({
           {/* DROPDOWN MENU */}
           {isProfileOpen && (
             <div
-              className="absolute right-0 top-[calc(100%+8px)] w-48 bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+              className="absolute right-0 top-[calc(100%+8px)] w-52 bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
               role="menu"
               aria-label={t("topbar.userMenu")}
             >
@@ -245,6 +209,54 @@ export function TeacherTopbar({
                 <Settings className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
                 {t("topbar.settings")}
               </button>
+
+              {/* HELP CENTER — includes the guided product tour */}
+              <button
+                type="button"
+                role="menuitem"
+                data-tour="help-button"
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F5F4EE] dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
+                onClick={() => {
+                  setIsProfileOpen(false);
+                  setIsHelpOpen(true);
+                }}
+              >
+                <HelpCircle className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
+                {t("help.title")}
+              </button>
+
+              {/* LANGUAGE SWITCHER — always available, incl. small screens where the
+                  inline topbar toggle is hidden */}
+              <div className="px-4 py-2.5">
+                <div className="flex items-center gap-3">
+                  <Globe className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
+                  <span className="text-sm text-[#292907] dark:text-[#ECE9DD]">
+                    {t("topbar.language")}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center bg-[#F0F1E7] dark:bg-[#1C211A] p-0.5 rounded-full border border-[#E8E6DC] dark:border-[#333A2E]">
+                  <button
+                    type="button"
+                    className={`flex-1 px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
+                      language === "en" ? "bg-[#F1DFAF] dark:bg-[#3A4230] dark:text-[#F1DFAF] text-[#292907]" : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
+                    }`}
+                    onClick={() => setLanguage("en")}
+                    aria-pressed={language === "en"}
+                  >
+                    EN
+                  </button>
+                  <button
+                    type="button"
+                    className={`flex-1 px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
+                      language === "am" ? "bg-[#F1DFAF] dark:bg-[#3A4230] dark:text-[#F1DFAF] text-[#292907]" : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
+                    }`}
+                    onClick={() => setLanguage("am")}
+                    aria-pressed={language === "am"}
+                  >
+                    አማ
+                  </button>
+                </div>
+              </div>
 
               <div className="my-1.5 border-t border-[#E8E6DC] dark:border-[#333A2E]" />
 
