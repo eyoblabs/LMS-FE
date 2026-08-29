@@ -1,0 +1,99 @@
+"use client";
+
+import React, { useEffect } from "react";
+import { Sparkles, X, RefreshCw } from "lucide-react";
+import { useTeacherAiCopilotStore } from "@/stores/teacher";
+import { LiveScriptureHud } from "./copilot/LiveScriptureHud";
+import { LiveQuestionClusters } from "./copilot/LiveQuestionClusters";
+
+interface LiveCoPilotSidebarProps {
+  sessionId: string;
+  isOpen: boolean;
+  onClose: () => void;
+  recentTranscript?: string;
+  recentQuestions?: string[];
+}
+
+export function LiveCoPilotSidebar({
+  sessionId,
+  isOpen,
+  onClose,
+  recentTranscript,
+  recentQuestions,
+}: LiveCoPilotSidebarProps) {
+  const {
+    isAnalyzing,
+    scripturePopups,
+    patristicSources,
+    questionClusters,
+    autoAnalyze,
+    toggleAutoAnalyze,
+    analyzeStream,
+    dismissScripturePopup,
+  } = useTeacherAiCopilotStore();
+
+  useEffect(() => {
+    if (!isOpen || !autoAnalyze) return;
+    analyzeStream(sessionId, recentTranscript, recentQuestions);
+    const interval = setInterval(() => {
+      analyzeStream(sessionId, recentTranscript, recentQuestions);
+    }, 35000);
+    return () => clearInterval(interval);
+  }, [isOpen, autoAnalyze, sessionId, recentTranscript, recentQuestions, analyzeStream]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="w-80 md:w-96 bg-[#FAF8F5] border-l border-[#E8E6DC] flex flex-col h-full overflow-hidden shadow-xl z-20 animate-in slide-in-from-right duration-200">
+      {/* Header */}
+      <div className="px-4 py-3 bg-white border-b border-[#E8E6DC] flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-[#30402C] text-white flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-[#D9A441]" />
+          </div>
+          <div>
+            <h3 className="text-xs font-bold text-[#30402C] flex items-center gap-1.5">
+              Live AI Co-Pilot
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            </h3>
+            <p className="text-[10px] text-[#77796E]">Real-time scripture &amp; Q&amp;A HUD</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => analyzeStream(sessionId, recentTranscript, recentQuestions)}
+            disabled={isAnalyzing}
+            className="p-1 text-[#77796E] hover:text-[#30402C] rounded-lg cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? "animate-spin" : ""}`} />
+          </button>
+          <button type="button" onClick={onClose} className="p-1 text-[#77796E] hover:text-[#30402C] rounded-lg cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+        <LiveScriptureHud popups={scripturePopups} patristic={patristicSources} onDismiss={dismissScripturePopup} />
+        <LiveQuestionClusters clusters={questionClusters} />
+      </div>
+
+      {/* Footer */}
+      <div className="p-2.5 bg-white border-t border-[#E8E6DC] flex items-center justify-between text-xs">
+        <span className="text-[11px] text-[#77796E]">Auto-stream analysis</span>
+        <button
+          type="button"
+          onClick={toggleAutoAnalyze}
+          className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] cursor-pointer ${
+            autoAnalyze ? "bg-[#30402C] text-white" : "bg-[#E8E6DC] text-[#77796E]"
+          }`}
+        >
+          {autoAnalyze ? "Active" : "Paused"}
+        </button>
+      </div>
+    </div>
+  );
+}

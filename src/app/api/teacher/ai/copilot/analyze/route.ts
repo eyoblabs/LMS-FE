@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { ENV } from '@/lib/env';
+import serverAxiosInstance from '@/lib/server-axios';
+import { cookies } from 'next/headers';
+import { firstFieldError } from '@/lib/proxy-errors';
+
+export const maxDuration = 45;
+
+export const POST = async (req: NextRequest) => {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ENV.jwtCookieName)?.value;
+
+    if (!token) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await req.json();
+
+    const res = await serverAxiosInstance.post('/ai/blueprints/copilot_analyze/', body, {
+      headers: { Authorization: `Bearer ${token}` },
+      validateStatus: () => true,
+    });
+
+    if (res.status === 401) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (res.status < 200 || res.status >= 300) {
+      const firstError = firstFieldError(res.data);
+      return NextResponse.json(
+        { error: firstError || res.data?.error || res.data?.detail || 'Failed to analyze live stream' },
+        { status: res.status }
+      );
+    }
+
+    const d = res.data;
+    return NextResponse.json({
+      scripturePopups: (d.scripture_popups || []).map((s: { reference?: string; text?: string; relevance?: string }) => ({
+        reference: s.reference || '',
+        text: s.text || '',
+        relevance: s.relevance || '',
+      })),
+      patristicSources: (d.patristic_sources || []).map((p: { father_name?: string; book?: string; quote?: string }) => ({
+        fatherName: p.father_name || '',
+        book: p.book || '',
+        quote: p.quote || '',
+      })),
+      questionClusters: (d.question_clusters || []).map((q: { theme?: string; question_count?: number; sample_questions?: string[]; suggested_talking_points?: string }) => ({
+        theme: q.theme || '',
+        questionCount: q.question_count || 1,
+        sampleQuestions: q.sample_questions || [],
+        suggestedTalkingPoints: q.suggested_talking_points || '',
+      })),
+    });
+  } catch (error: unknown) {
+    console.error('Teacher AI Live Co-Pilot API error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+};

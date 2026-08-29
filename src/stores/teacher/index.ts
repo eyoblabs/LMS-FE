@@ -20,3 +20,6 @@ export { useTeacherAiChatStore } from './useTeacherAiChatStore';
 export { useTeacherAiDocumentsStore } from './useTeacherAiDocumentsStore';
 export { useTeacherAiQuizStore } from './useTeacherAiQuizStore';
 export { useTeacherAiLessonStore } from './useTeacherAiLessonStore';
+export { useTeacherAiManuscriptStore } from './useTeacherAiManuscriptStore';
+export { useTeacherAiCoursePackStore } from './useTeacherAiCoursePackStore';
+export { useTeacherAiCopilotStore } from './useTeacherAiCopilotStore';
