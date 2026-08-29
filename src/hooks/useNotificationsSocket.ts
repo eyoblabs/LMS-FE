@@ -3,6 +3,8 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { ENV } from "@/lib/env";
 
+import { useAuthStore } from "@/stores/authStore";
+
 export interface RealtimeNotification {
   id: string;
   type: string;
@@ -18,17 +20,6 @@ type WsMessage =
   | { type: "unread_count"; count: number }
   | { type: "pong" }
   | Record<string, unknown>;
-
-async function fetchWsToken(): Promise<string | null> {
-  try {
-    const res = await fetch("/api/auth/ws-token", { cache: "no-store" });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.token || null;
-  } catch {
-    return null;
-  }
-}
 
 interface UseNotificationsSocketOptions {
   enabled?: boolean;
@@ -82,7 +73,7 @@ export function useNotificationsSocket({
     }
 
     void (async () => {
-      const token = await fetchWsToken();
+      const token = await useAuthStore.getState().getWsToken();
       if (!token) return;
 
       const wsBase = ENV.backendUrl.replace(/^http/, "ws");

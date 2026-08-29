@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useCallback, useRef } from "react";
+import React, { useEffect, useCallback } from "react";
 import { MessageSquarePlus, MessageSquare, Wifi, WifiOff, Volume2, VolumeX } from "lucide-react";
 import { useTeacherMessagingStore } from "@/stores/teacher";
 import { useAuthStore } from "@/stores/authStore";
@@ -48,7 +48,6 @@ export const TeacherMessagingView = () => {
   const { t } = useI18n();
   const [showNewConvo, setShowNewConvo] = React.useState(false);
   const { user } = useAuthStore();
-  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
     conversations,
@@ -64,7 +63,8 @@ export const TeacherMessagingView = () => {
     setActiveConversation,
     fetchMessages,
     loadMoreMessages,
-    sendMessage,
+    sendMessage: storeSendMessage,
+    uploadAttachment,
     markAsRead,
     addIncomingMessage,
     setTyping,
@@ -133,7 +133,7 @@ export const TeacherMessagingView = () => {
     }
   }, [activeConversationId, markAsRead]);
 
-  const { connected, sendMessage: wsSend, sendTyping } = useMessagingSocket({
+  const { connected, sendMessage: wsSend } = useMessagingSocket({
     conversationId: activeConversationId,
     onMessage: onWsMessage,
     onTyping: onWsTyping,
@@ -148,46 +148,12 @@ export const TeacherMessagingView = () => {
     }
     // REST fallback when WS is down
     if (!activeConversationId) return false;
-    try {
-      const res = await fetch(`/api/teacher/messaging/${activeConversationId}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: payload.content,
-          message_type: payload.message_type || "text",
-          file_url: payload.file_url,
-          file_name: payload.file_name,
-          file_size: payload.file_size,
-          file_type: payload.file_type,
-          voice_duration: payload.voice_duration,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        addIncomingMessage(data);
-        return true;
-      }
-    } catch {
-      // ignore
-    }
-    return false;
-  }, [connected, wsSend, activeConversationId, addIncomingMessage]);
+    return storeSendMessage(activeConversationId, payload);
+  }, [connected, wsSend, activeConversationId, storeSendMessage]);
 
   const handleUploadFile = useCallback(async (file: File): Promise<string | null> => {
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/teacher/messaging/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data.url || null;
-    } catch {
-      return null;
-    }
-  }, []);
+    return uploadAttachment(file);
+  }, [uploadAttachment]);
 
   const activeConvo = conversations.find((c) => c.id === activeConversationId);
   const otherName = activeConvo?.otherParticipant

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
+import { useTeacherCoursesStore } from "@/stores/teacher";
 
 interface BasicInfoTabContentProps {
   courseId?: string;
@@ -80,25 +81,18 @@ export const BasicInfoTabContent = ({
 
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("image", file);
-      const res = await fetch(`/api/teacher/courses/${courseId}/thumbnail`, {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        toast.error(data?.error || t("courseBuilder.basicInfoUploadFailed"), {
-          duration: 6000,
-        });
+      const uploadThumbnail = useTeacherCoursesStore.getState().uploadThumbnail;
+      const url = await uploadThumbnail(courseId, file);
+      if (!url) {
+        toast.error(t("courseBuilder.basicInfoUploadFailed"), { duration: 6000 });
         return;
       }
-      const url: string = data?.thumbnail ?? "";
       setPreviewUrl(url);
       onThumbnailChange?.(url);
       toast.success(t("courseBuilder.basicInfoUploadSuccess"));
-    } catch {
-      toast.error(t("courseBuilder.basicInfoUploadFailed"), { duration: 6000 });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("courseBuilder.basicInfoUploadFailed");
+      toast.error(message, { duration: 6000 });
     } finally {
       setIsUploading(false);
     }

@@ -36,6 +36,7 @@ interface TeacherCoursesState {
     file: File,
     onProgress?: (percent: number) => void
   ) => Promise<void>;
+  uploadThumbnail: (courseId: string, file: File) => Promise<string | null>;
   resetDetail: () => void;
 }
 
@@ -244,6 +245,32 @@ export const useTeacherCoursesStore = create<TeacherCoursesState>()(
         set({ error: 'Failed to upload lesson content' });
         notifyError(err, `Failed to upload ${file.name}. Please try again.`);
         toast.dismiss(toastId);
+      }
+    },
+
+    uploadThumbnail: async (courseId, file) => {
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        const res = await axiosInstance.post<{ thumbnail?: string }>(
+          `/api/teacher/courses/${courseId}/thumbnail`,
+          formData,
+          { headers: { 'Content-Type': 'multipart/form-data' } }
+        );
+        const url = res.data?.thumbnail ?? null;
+        if (url) {
+          set((state) => ({
+            courses: state.courses.map((c) => (c.id === courseId ? { ...c, thumbnail: url } : c)),
+            courseDetail:
+              state.courseDetail?.id === courseId
+                ? { ...state.courseDetail, thumbnail: url }
+                : state.courseDetail,
+          }));
+        }
+        return url;
+      } catch (err: unknown) {
+        notifyError(err, 'Failed to upload course thumbnail.');
+        return null;
       }
     },
 

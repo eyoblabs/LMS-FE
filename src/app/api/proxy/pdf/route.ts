@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import axios from 'axios';
 import { ENV } from '@/lib/env';
 
 export const GET = async (req: NextRequest) => {
@@ -18,14 +19,19 @@ export const GET = async (req: NextRequest) => {
       return NextResponse.json({ error: 'Invalid url param' }, { status: 400 });
     }
 
-    const res = await fetch(targetUrl);
-    if (!res.ok) {
+    const res = await axios.get<ArrayBuffer>(targetUrl, {
+      responseType: 'arraybuffer',
+      validateStatus: () => true,
+    });
+
+    if (res.status < 200 || res.status >= 300) {
       return NextResponse.json(
         { error: 'Failed to fetch PDF', status: res.status },
         { status: res.status }
       );
     }
-    const buffer = await res.arrayBuffer();
+
+    const buffer = Buffer.from(res.data);
     return new NextResponse(buffer, {
       headers: {
         'Content-Type': 'application/pdf',

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ENV } from "@/lib/env";
+import serverAxiosInstance from "@/lib/server-axios";
 import { cookies } from "next/headers";
+import { firstFieldError } from "@/lib/proxy-errors";
 
 export const maxDuration = 300; // 5 minutes max duration for large file uploads
 
@@ -28,30 +30,32 @@ export const POST = async (
     const backendFormData = new FormData();
     backendFormData.append("file", file);
 
-    const backendUrl = `${ENV.backendUrl}/api/v1/courses/${courseId}/lessons/${lessonId}/upload/`;
-    const backendRes = await fetch(backendUrl, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: backendFormData,
-    });
+    const res = await serverAxiosInstance.post(
+      `/courses/${courseId}/lessons/${lessonId}/upload/`,
+      backendFormData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+        validateStatus: () => true,
+      }
+    );
 
-    const resData = await backendRes.json().catch(() => null);
-
-    if (backendRes.status === 401) {
+    if (res.status === 401) {
       const response = NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       return response;
     }
 
-    if (!backendRes.ok) {
+    if (res.status < 200 || res.status >= 300) {
+      const firstError = firstFieldError(res.data);
       return NextResponse.json(
-        { error: resData?.error || resData?.detail || "Failed to upload file" },
-        { status: backendRes.status }
+        { error: firstError || res.data?.error || res.data?.detail || "Failed to upload file" },
+        { status: res.status }
       );
     }
 
-    return NextResponse.json(resData);
+    return NextResponse.json(res.data);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("Teacher Upload Lesson API error:", message, error);

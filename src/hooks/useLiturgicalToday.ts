@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Kenat from "kenat";
-import axiosInstance from "@/lib/axios";
+import { useLiturgicalStore } from "@/stores/useLiturgicalStore";
 import type { EthiopianDateParts, LiturgicalBrief, LiturgicalFeast } from "@/types/liturgical";
 
 interface UseLiturgicalTodayResult {
@@ -33,28 +33,11 @@ interface UseLiturgicalTodayResult {
  * degrades gracefully to client-side data.
  */
 export function useLiturgicalToday(): UseLiturgicalTodayResult {
-  const [brief, setBrief] = useState<LiturgicalBrief | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { brief, isLoading, fetchTodayBrief } = useLiturgicalStore();
 
   useEffect(() => {
-    let cancelled = false;
-    axiosInstance
-      .get<LiturgicalBrief>("/api/liturgical-calendar/today")
-      .then((res) => {
-        if (!cancelled && res.data) {
-          setBrief(res.data);
-        }
-      })
-      .catch(() => {
-        // Silent degrade — client-side kenat data remains.
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    fetchTodayBrief();
+  }, [fetchTodayBrief]);
 
   // Client-side instant values — recomputed only when the day changes.
   const local = useMemo(() => {

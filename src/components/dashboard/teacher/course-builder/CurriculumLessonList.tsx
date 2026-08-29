@@ -5,6 +5,7 @@ import { Video, AudioLines, FileText, ChevronUp, ChevronDown, Trash2, Film, File
 import { TeacherLesson } from "@/types/teacher";
 import { VideoPlayer } from "@/components/ui/video-player";
 import { useI18n } from "@/i18n";
+import { LessonAiGenerator } from "./LessonAiGenerator";
 
 interface CurriculumLessonListProps {
   lessons: TeacherLesson[];
@@ -106,6 +107,8 @@ export function CurriculumLessonList({
                     </div>
                   </div>
                 )}
+
+                <LessonAiGenerator lessonId={lesson.id} lessonTitle={lesson.title} />
 
                 <div>
                   <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">

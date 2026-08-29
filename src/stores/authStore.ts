@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import axiosInstance from '@/lib/axios'
 import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils'
-import type { User, ApiUserPayload, OtpStatus } from '@/stores/types'
+import type { User, ApiUserPayload } from '@/stores/types'
 
 const normalizeUser = (payload: unknown): User => {
   const profile = (payload as ApiUserPayload | undefined)?.user ?? (payload as ApiUserPayload | undefined)
@@ -60,6 +60,8 @@ interface AuthState {
     confirmPassword: string
   }) => Promise<void>
   startCountdown: (seconds: number) => void
+  getWsToken: () => Promise<string | null>
+  refreshSession: () => Promise<void>
   updateProfile: (data: {
     first_name?: string;
     last_name?: string;
@@ -312,6 +314,24 @@ export const useAuthStore = create<AuthState>()(
           return { otpCountdown: state.otpCountdown - 1 }
         })
       }, 1000)
+    },
+
+    getWsToken: async (): Promise<string | null> => {
+      try {
+        const res = await axiosInstance.get<{ token: string }>('/api/auth/ws-token')
+        return res.data?.token || null
+      } catch {
+        return null
+      }
+    },
+
+    refreshSession: async (): Promise<void> => {
+      try {
+        await axiosInstance.post('/api/auth/refresh')
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Session refresh failed') })
+        throw err
+      }
     },
 
     updateProfile: async (data: {

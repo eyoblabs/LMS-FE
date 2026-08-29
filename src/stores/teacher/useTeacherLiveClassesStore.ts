@@ -19,6 +19,12 @@ interface TeacherLiveClassesState {
   createLiveClass: (payload: LiveClassPayload) => Promise<LiveClass | null>;
   deleteLiveClass: (sessionId: string) => Promise<boolean>;
   fetchJoinToken: (sessionId: string) => Promise<TeacherJoinToken | null>;
+  generateLiveKitToken: (
+    roomName: string,
+    identity: string,
+    name?: string,
+    isTeacher?: boolean
+  ) => Promise<TeacherJoinToken | null>;
   clearJoinToken: () => void;
 }
 
@@ -90,6 +96,20 @@ export const useTeacherLiveClassesStore = create<TeacherLiveClassesState>()(
         set({ error: 'Failed to delete live class' });
         notifyError(err, 'Failed to delete the live class. Please try again.');
         return false;
+      }
+    },
+
+    generateLiveKitToken: async (roomName, identity, name, isTeacher = true) => {
+      try {
+        const res = await axiosInstance.post<TeacherJoinToken>('/api/livekit/token', {
+          roomName,
+          identity,
+          name,
+          isTeacher,
+        });
+        return res.data ?? null;
+      } catch {
+        return null;
       }
     },
 

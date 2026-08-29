@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useWindowSize } from "react-use";
 import { toast } from "sonner";
-import axiosInstance from "@/lib/axios";
 import { useAuthStore } from "@/stores/authStore";
 import type { User as AppUser } from "@/types/types";
 import {
@@ -55,36 +54,37 @@ export default function OnboardingPage() {
   const router = useRouter();
   const { width, height } = useWindowSize();
   const { updateProfile, fetchCurrentUser, user } = useAuthStore();
-  const [step, setStep] = useState<OnboardingStep>("role");
-  const [profile, setProfile] = useState<UserProfile>(() => buildProfileFromUser(user));
+  const [step, setStep] = useState<OnboardingStep>(() => {
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem("onboarding_step") as OnboardingStep | null;
+      if (saved) return saved;
+    }
+    return "role";
+  });
+  const [profile, setProfile] = useState<UserProfile>(() => {
+    let initial = buildProfileFromUser(user);
+    if (typeof window !== "undefined") {
+      const savedProfile = sessionStorage.getItem("onboarding_profile");
+      if (savedProfile) {
+        try {
+          const parsed = JSON.parse(savedProfile);
+          initial = {
+            ...initial,
+            ...parsed,
+            learningGoals: parsed.learningGoals || [],
+            interests: parsed.interests || [],
+          };
+        } catch {}
+      }
+    }
+    return initial;
+  });
   const [isLoading, setIsLoading] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    const savedStep = sessionStorage.getItem("onboarding_step") as OnboardingStep;
-    const savedProfile = sessionStorage.getItem("onboarding_profile");
-
-    if (savedStep) setStep(savedStep);
-    if (savedProfile) {
-      try {
-        const parsed = JSON.parse(savedProfile);
-        setProfile({
-          ...buildProfileFromUser(user),
-          ...parsed,
-          learningGoals: parsed.learningGoals || [],
-          interests: parsed.interests || [],
-        });
-      } catch { }
-    }
-    setIsHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (isHydrated) {
-      sessionStorage.setItem("onboarding_step", step);
-      sessionStorage.setItem("onboarding_profile", JSON.stringify(profile));
-    }
-  }, [step, profile, isHydrated]);
+    sessionStorage.setItem("onboarding_step", step);
+    sessionStorage.setItem("onboarding_profile", JSON.stringify(profile));
+  }, [step, profile]);
 
   useEffect(() => {
     if (user?.isOnboardingComplete) {
@@ -92,12 +92,8 @@ export default function OnboardingPage() {
       sessionStorage.removeItem("onboarding_profile");
       if (user.role === "teacher") router.replace("/dashboard/teacher");
       else router.replace("/dashboard");
-      return;
     }
-    if (user?.name && !isHydrated) {
-      setProfile(buildProfileFromUser(user));
-    }
-  }, [router, user, isHydrated]);
+  }, [router, user]);
 
   const toggleInterest = (id: string) => {
     setProfile((prev) => ({
@@ -141,7 +137,7 @@ export default function OnboardingPage() {
       }
 
       try {
-        await axiosInstance.post("/api/auth/refresh");
+        await useAuthStore.getState().refreshSession();
       } catch (e) {
         console.warn("Token refresh failed:", e);
       }

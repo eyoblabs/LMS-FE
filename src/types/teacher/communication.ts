@@ -136,3 +136,23 @@ export interface AiQuizResult {
   passingScore?: number;
   questions: AiQuizQuestion[];
 }
+
+export interface AiScriptureRef {
+  reference: string;
+  text: string;
+}
+
+export interface AiLessonResult {
+  success: boolean;
+  lessonId: string;
+  courseId?: string;
+  courseTitle?: string;
+  title: string;
+  status: "draft" | "published";
+  objective: string;
+  contentEnglish: string;
+  contentAmharic: string;
+  contentGeez: string;
+  scriptureRefs: AiScriptureRef[];
+  discussionQuestions: string[];
+}

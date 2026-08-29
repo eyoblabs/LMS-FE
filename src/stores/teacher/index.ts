@@ -19,3 +19,4 @@ export { useTeacherForumsStore } from './useTeacherForumsStore';
 export { useTeacherAiChatStore } from './useTeacherAiChatStore';
 export { useTeacherAiDocumentsStore } from './useTeacherAiDocumentsStore';
 export { useTeacherAiQuizStore } from './useTeacherAiQuizStore';
+export { useTeacherAiLessonStore } from './useTeacherAiLessonStore';

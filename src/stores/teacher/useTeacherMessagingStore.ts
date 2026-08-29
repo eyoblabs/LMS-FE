@@ -35,6 +35,7 @@ interface TeacherMessagingState {
   setTyping: (conversationId: string, userId: string, isTyping: boolean) => void;
   setOnline: (userId: string, online: boolean) => void;
   markMessageRead: (conversationId: string) => void;
+  uploadAttachment: (file: File) => Promise<string | null>;
   toggleSound: () => void;
 }
 
@@ -237,6 +238,19 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
           m.conversation === conversationId ? { ...m, isRead: true } : m
         ),
       }));
+    },
+
+    uploadAttachment: async (file: File): Promise<string | null> => {
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await axiosInstance.post<{ url: string }>('/api/teacher/messaging/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return res.data?.url || null;
+      } catch {
+        return null;
+      }
     },
 
     toggleSound: () => {

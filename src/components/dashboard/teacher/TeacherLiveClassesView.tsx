@@ -12,29 +12,6 @@ import { JoinInfoModal } from "./live-classes/JoinInfoModal";
 import { useI18n } from "@/i18n";
 import { LiveKitProductionRoom } from "./live-classes/LiveKitProductionRoom";
 
-/**
- * Generate a real LiveKit token via the local Next.js API route.
- * This signs the JWT server-side with the real LIVEKIT_API_KEY/SECRET.
- */
-async function getLocalToken(
-  roomName: string,
-  identity: string,
-  name?: string,
-  isTeacher = true
-): Promise<TeacherJoinToken | null> {
-  try {
-    const res = await fetch("/api/livekit/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roomName, identity, name, isTeacher }),
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
 interface TeacherLiveClassesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
@@ -78,6 +55,7 @@ export const TeacherLiveClassesView = ({ }: TeacherLiveClassesViewProps) => {
     createLiveClass,
     deleteLiveClass,
     fetchJoinToken,
+    generateLiveKitToken,
   } = useTeacherLiveClassesStore();
   const { courses, fetchCourses } = useTeacherCoursesStore();
 
@@ -105,7 +83,7 @@ export const TeacherLiveClassesView = ({ }: TeacherLiveClassesViewProps) => {
               setJoinInfo(info);
             } else {
               // Generate a real token via the local Next.js API route
-              const localToken = await getLocalToken("Geez-Grammar-Live", "teacher-gubaye", "Teacher");
+              const localToken = await generateLiveKitToken("Geez-Grammar-Live", "teacher-gubaye", "Teacher");
               if (localToken) {
                 setJoinInfo(localToken);
               }
@@ -127,7 +105,7 @@ export const TeacherLiveClassesView = ({ }: TeacherLiveClassesViewProps) => {
           variant: "primary",
           onClick: async () => {
             setSelectedSessionTitle("EOTC Liturgical Chant (Zema) Workshop & Voice Practice");
-            const localToken = await getLocalToken("Zema-Chant-Live", "teacher-gubaye", "Teacher");
+            const localToken = await generateLiveKitToken("Zema-Chant-Live", "teacher-gubaye", "Teacher");
             if (localToken) {
               setJoinInfo(localToken);
             }
@@ -174,7 +152,7 @@ export const TeacherLiveClassesView = ({ }: TeacherLiveClassesViewProps) => {
           } else {
             // Fallback: generate a real token via local Next.js route
             const roomName = (s.title || "Live-Class").replace(/\s+/g, "-");
-            const localToken = await getLocalToken(roomName, "teacher-gubaye", "Teacher");
+            const localToken = await generateLiveKitToken(roomName, "teacher-gubaye", "Teacher");
             if (localToken) {
               setJoinInfo(localToken);
             }

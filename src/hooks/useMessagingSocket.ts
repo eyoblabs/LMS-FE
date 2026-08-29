@@ -3,6 +3,8 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { ENV } from "@/lib/env";
 
+import { useAuthStore } from "@/stores/authStore";
+
 type WsMessage = {
   type: string;
   [key: string]: unknown;
@@ -16,17 +18,6 @@ interface UseMessagingSocketOptions {
   onRead?: (userId: string) => void;
   onConnect?: () => void;
   onDisconnect?: () => void;
-}
-
-async function fetchWsToken(): Promise<string | null> {
-  try {
-    const res = await fetch("/api/auth/ws-token", { cache: "no-store" });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.token || null;
-  } catch {
-    return null;
-  }
 }
 
 export function useMessagingSocket({
@@ -44,19 +35,26 @@ export function useMessagingSocket({
   const tokenRef = useRef<string | null>(null);
   const [connected, setConnected] = useState(false);
 
-  const onMessageRef = useRef(onMessage);
-  const onTypingRef = useRef(onTyping);
-  const onPresenceRef = useRef(onPresence);
-  const onReadRef = useRef(onRead);
-  const onConnectRef = useRef(onConnect);
-  const onDisconnectRef = useRef(onDisconnect);
+  const handlersRef = useRef({
+    onMessage,
+    onTyping,
+    onPresence,
+    onRead,
+    onConnect,
+    onDisconnect,
+  });
+  const connectRef = useRef<() => void>(() => {});
 
-  onMessageRef.current = onMessage;
-  onTypingRef.current = onTyping;
-  onPresenceRef.current = onPresence;
-  onReadRef.current = onRead;
-  onConnectRef.current = onConnect;
-  onDisconnectRef.current = onDisconnect;
+  useEffect(() => {
+    handlersRef.current = {
+      onMessage,
+      onTyping,
+      onPresence,
+      onRead,
+      onConnect,
+      onDisconnect,
+    };
+  });
 
   const clearReconnect = useCallback(() => {
     if (reconnectTimer.current) {
@@ -67,7 +65,7 @@ export function useMessagingSocket({
 
   const doConnect = useCallback((token: string) => {
     if (!conversationId) return;
-    if (wsRef.current?.readyState === WebSocket.OPEN) return;
+    if (wsRef.current?.readyState === WebSocket.OPEN || wsRef.current?.readyState === WebSocket.CONNECTING) return;
 
     const wsBase = ENV.backendUrl.replace(/^http/, "ws");
     const url = `${wsBase}/api/v1/fastapi/messaging/ws/${conversationId}?token=${token}`;
@@ -78,7 +76,7 @@ export function useMessagingSocket({
     ws.onopen = () => {
       setConnected(true);
       reconnectAttempts.current = 0;
-      onConnectRef.current?.();
+      handlersRef.current.onConnect?.();
     };
 
     ws.onmessage = (event) => {
@@ -86,16 +84,16 @@ export function useMessagingSocket({
         const data: WsMessage = JSON.parse(event.data);
         switch (data.type) {
           case "message":
-            onMessageRef.current?.(data);
+            handlersRef.current.onMessage?.(data);
             break;
           case "typing":
-            onTypingRef.current?.(data.user_id as string, data.isTyping as boolean);
+            handlersRef.current.onTyping?.(data.user_id as string, data.isTyping as boolean);
             break;
           case "presence":
-            onPresenceRef.current?.(data.user_id as string, data.online as boolean);
+            handlersRef.current.onPresence?.(data.user_id as string, data.online as boolean);
             break;
           case "read":
-            onReadRef.current?.(data.user_id as string);
+            handlersRef.current.onRead?.(data.user_id as string);
             break;
         }
       } catch {
@@ -105,14 +103,14 @@ export function useMessagingSocket({
 
     ws.onclose = () => {
       setConnected(false);
-      onDisconnectRef.current?.();
+      handlersRef.current.onDisconnect?.();
 
       if (tokenRef.current) {
         const attempt = reconnectAttempts.current;
         const delay = Math.min(1000 * 2 ** attempt, 30000);
         reconnectAttempts.current = attempt + 1;
         reconnectTimer.current = setTimeout(() => {
-          if (tokenRef.current) doConnect(tokenRef.current);
+          connectRef.current();
         }, delay);
       }
     };
@@ -125,9 +123,8 @@ export function useMessagingSocket({
   const connect = useCallback(async () => {
     if (!conversationId) return;
 
-    // Fetch token from server (cookie is httpOnly, not readable from JS)
     if (!tokenRef.current) {
-      const token = await fetchWsToken();
+      const token = await useAuthStore.getState().getWsToken();
       if (!token) return;
       tokenRef.current = token;
     }
@@ -135,29 +132,32 @@ export function useMessagingSocket({
     doConnect(tokenRef.current);
   }, [conversationId, doConnect]);
 
+  useEffect(() => {
+    connectRef.current = connect;
+  }, [connect]);
+
   // Connect / disconnect when conversationId changes
   useEffect(() => {
     clearReconnect();
     reconnectAttempts.current = 0;
-    tokenRef.current = null;
 
-    if (conversationId) {
-      connect();
-    } else {
+    if (!conversationId) {
       wsRef.current?.close();
       wsRef.current = null;
       tokenRef.current = null;
-      setConnected(false);
+      return;
     }
+
+    connectRef.current();
 
     return () => {
       clearReconnect();
       wsRef.current?.close();
       wsRef.current = null;
       tokenRef.current = null;
-      setConnected(false);
+      reconnectAttempts.current = 0;
     };
-  }, [conversationId, connect, clearReconnect]);
+  }, [conversationId, clearReconnect]);
 
   const sendMessage = useCallback((payload: Record<string, unknown>) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
