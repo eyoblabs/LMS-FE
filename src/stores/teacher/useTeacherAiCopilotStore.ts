@@ -29,7 +29,6 @@ export interface CoPilotAnalysisResult {
 
 interface TeacherAiCopilotState {
   isAnalyzing: boolean;
-  error: string | null;
   scripturePopups: ScripturePopup[];
   patristicSources: PatristicSource[];
   questionClusters: QuestionCluster[];
@@ -40,13 +39,11 @@ interface TeacherAiCopilotState {
   analyzeStream: (sessionId: string, recentTranscript?: string, recentQuestions?: string[]) => Promise<void>;
   dismissScripturePopup: (index: number) => void;
   clearCopilot: () => void;
-  clearError: () => void;
 }
 
 export const useTeacherAiCopilotStore = create<TeacherAiCopilotState>()(
   devtools((set) => ({
     isAnalyzing: false,
-    error: null,
     scripturePopups: [],
     patristicSources: [],
     questionClusters: [],
@@ -66,14 +63,10 @@ export const useTeacherAiCopilotStore = create<TeacherAiCopilotState>()(
         patristicSources: [],
         questionClusters: [],
         lastAnalyzedAt: null,
-        error: null,
       }),
 
-    clearError: () => set({ error: null }),
-
     analyzeStream: async (sessionId, recentTranscript, recentQuestions) => {
-      set({ isAnalyzing: true, error: null });
-      console.log('[CoPilot] Sending analysis request...', { sessionId, recentTranscript, recentQuestions });
+      set({ isAnalyzing: true });
       try {
         const res = await axiosInstance.post<CoPilotAnalysisResult>(
           '/api/teacher/ai/copilot/analyze',
@@ -84,18 +77,7 @@ export const useTeacherAiCopilotStore = create<TeacherAiCopilotState>()(
           }
         );
 
-        console.log('[CoPilot] Response received:', res.data);
         const d = res.data;
-
-        if (!d.scripturePopups && !d.patristicSources && !d.questionClusters) {
-          console.warn('[CoPilot] Empty response data:', d);
-          set({
-            isAnalyzing: false,
-            error: (d as unknown as Record<string, unknown>).error as string || 'No results returned from AI. Check backend logs.',
-          });
-          return;
-        }
-
         set((state) => ({
           scripturePopups: [
             ...(d.scripturePopups || []),
@@ -104,13 +86,10 @@ export const useTeacherAiCopilotStore = create<TeacherAiCopilotState>()(
           patristicSources: d.patristicSources || state.patristicSources,
           questionClusters: d.questionClusters || state.questionClusters,
           isAnalyzing: false,
-          error: null,
           lastAnalyzedAt: new Date(),
         }));
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        console.error('[CoPilot] Analysis failed:', err);
-        set({ isAnalyzing: false, error: message });
+      } catch {
+        set({ isAnalyzing: false });
       }
     },
   }))
