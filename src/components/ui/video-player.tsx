@@ -54,14 +54,26 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
 
     if (isHls && Hls.isSupported()) {
       const queryParams = activeSrc.includes("?") ? activeSrc.substring(activeSrc.indexOf("?")) : "";
+
+      class SignedUrlLoader extends Hls.DefaultConfig.loader {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        load(context: any, config: any, callbacks: any) {
+          if (queryParams && context?.url && !context.url.includes("?")) {
+            context.url = `${context.url}${queryParams}`;
+          }
+          super.load(context, config, callbacks);
+        }
+      }
+
       const hls = new Hls({
         startFragPrefetch: true,
         maxBufferLength: 30,
-        xhrSetup: (xhr, url) => {
-          if (queryParams && !url.includes("?")) {
-            xhr.open("GET", url + queryParams, true);
-          }
-        },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        loader: SignedUrlLoader as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        pLoader: SignedUrlLoader as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        fLoader: SignedUrlLoader as any,
       });
       hlsRef.current = hls;
 
