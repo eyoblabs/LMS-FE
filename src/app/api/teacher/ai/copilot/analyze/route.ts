@@ -35,22 +35,26 @@ export const POST = async (req: NextRequest) => {
     }
 
     const d = res.data;
+    const rawScriptures = d.scripturePopups || d.scripture_popups || [];
+    const rawPatristic = d.patristicSources || d.patristic_sources || [];
+    const rawClusters = d.questionClusters || d.question_clusters || [];
+
     return NextResponse.json({
-      scripturePopups: (d.scripture_popups || []).map((s: { reference?: string; text?: string; relevance?: string }) => ({
+      scripturePopups: rawScriptures.map((s: { reference?: string; text?: string; relevance?: string }) => ({
         reference: s.reference || '',
         text: s.text || '',
         relevance: s.relevance || '',
       })),
-      patristicSources: (d.patristic_sources || []).map((p: { father_name?: string; book?: string; quote?: string }) => ({
-        fatherName: p.father_name || '',
+      patristicSources: rawPatristic.map((p: { fatherName?: string; father_name?: string; book?: string; quote?: string }) => ({
+        fatherName: p.fatherName || p.father_name || '',
         book: p.book || '',
         quote: p.quote || '',
       })),
-      questionClusters: (d.question_clusters || []).map((q: { theme?: string; question_count?: number; sample_questions?: string[]; suggested_talking_points?: string }) => ({
+      questionClusters: rawClusters.map((q: { theme?: string; questionCount?: number; question_count?: number; sampleQuestions?: string[]; sample_questions?: string[]; suggestedTalkingPoints?: string; suggested_talking_points?: string }) => ({
         theme: q.theme || '',
-        questionCount: q.question_count || 1,
-        sampleQuestions: q.sample_questions || [],
-        suggestedTalkingPoints: q.suggested_talking_points || '',
+        questionCount: q.questionCount || q.question_count || 1,
+        sampleQuestions: q.sampleQuestions || q.sample_questions || [],
+        suggestedTalkingPoints: q.suggestedTalkingPoints || q.suggested_talking_points || '',
       })),
     });
   } catch (error: unknown) {
