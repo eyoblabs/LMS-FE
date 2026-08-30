@@ -99,14 +99,18 @@ export function CurriculumLessonList({
             {/* Expanded Media Uploader */}
             {isExpanded && (
               <div className="p-4 bg-[#FAFAF6] border-t border-[#EFEEE7] space-y-4 text-xs">
-                {(lesson.hlsMasterUrl || lesson.videoUrl) && (
-                  <div>
-                    <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">{t("courseBuilder.curriculumCurrentVideo")}</span>
-                    <div className="mt-1.5 rounded-xl overflow-hidden max-w-md border border-[#E8E6DC]">
-                      <VideoPlayer src={lesson.hlsMasterUrl || lesson.videoUrl!} fallbackSrc={lesson.videoUrl} />
+                {(lesson.hlsMasterUrl || lesson.videoUrl) && (() => {
+                  const rawSrc = lesson.hlsMasterUrl || lesson.videoUrl || "";
+                  const videoSrc = rawSrc.startsWith("/") ? `${process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000"}${rawSrc}` : rawSrc;
+                  return (
+                    <div>
+                      <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">{t("courseBuilder.curriculumCurrentVideo")}</span>
+                      <div className="mt-1.5 rounded-xl overflow-hidden max-w-md border border-[#E8E6DC]">
+                        <VideoPlayer src={videoSrc} fallbackSrc={lesson.videoUrl} />
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 <LessonAiGenerator lessonId={lesson.id} lessonTitle={lesson.title} />
 
