@@ -137,6 +137,7 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
         poster={poster}
         controls
         playsInline
+        crossOrigin="anonymous"
         className="w-full aspect-video"
       />
     </div>
