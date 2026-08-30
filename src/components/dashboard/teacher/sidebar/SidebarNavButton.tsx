@@ -50,32 +50,47 @@ export function SidebarNavButton({
   const href = viewRouteMap[vKey] || "/dashboard/teacher";
 
   return (
-    <Link
-      href={href}
-      onClick={() => onSelectView(vKey)}
-      data-tour={dataTour}
-      title={effectiveCollapsed ? `${lbl}${badge ? ` (${badge})` : ""}` : undefined}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 my-1 rounded-xl text-xs transition-all cursor-pointer ${
-        effectiveCollapsed ? "justify-center px-0" : ""
-      } ${
-        active
-          ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
-          : "text-[#38452E] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
-      }`}
-    >
-      <span className={`shrink-0 ${active ? "text-white" : "text-[#5A6B52] dark:text-[#93A085]"}`}>
-        {iconEl}
-      </span>
-      {!effectiveCollapsed && (
-        <>
-          <span className="truncate flex-1 text-xs">{lbl}</span>
+    <div className="relative group w-full flex items-center justify-center">
+      <Link
+        href={href}
+        onClick={() => onSelectView(vKey)}
+        data-tour={dataTour}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all cursor-pointer select-none ${
+          effectiveCollapsed ? "justify-center px-0 w-10 h-10 mx-auto" : ""
+        } ${
+          active
+            ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
+            : "text-[#38452E] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
+        }`}
+      >
+        <span className={`shrink-0 ${active ? "text-white" : "text-[#5A6B52] dark:text-[#93A085]"}`}>
+          {iconEl}
+        </span>
+        {!effectiveCollapsed && (
+          <>
+            <span className="truncate flex-1 text-xs">{lbl}</span>
+            {badge !== undefined && badge > 0 && (
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#C84B31] text-white ml-auto shrink-0 shadow-2xs">
+                {badge}
+              </span>
+            )}
+          </>
+        )}
+      </Link>
+
+      {/* Floating Hover Tooltip in Collapsed Mode */}
+      {effectiveCollapsed && (
+        <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 hidden group-hover:flex items-center gap-2 px-3 py-1.5 bg-[#282907] dark:bg-[#1C2016] text-white text-xs font-semibold rounded-lg shadow-2xl border border-[#D9A441]/30 whitespace-nowrap">
+          <span>{lbl}</span>
           {badge !== undefined && badge > 0 && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#C84B31] text-white ml-auto shrink-0 shadow-2xs">
+            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#C84B31] text-white">
               {badge}
             </span>
           )}
-        </>
+          {/* Tooltip triangle */}
+          <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#282907] dark:border-r-[#1C2016]" />
+        </div>
       )}
-    </Link>
+    </div>
   );
 }

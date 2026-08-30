@@ -116,23 +116,25 @@ export function TeacherSidebar({
       />
 
       {/* Navigation Groups */}
-      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3 py-3 space-y-4">
+      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
         {/* OVERVIEW */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-1 pb-0.5 uppercase select-none truncate">
               {t("navGroups.overview")}
             </div>
-          )}
+          ) : null}
           {renderNav("dashboard", <LayoutDashboard className="w-4 h-4" />, t("nav.dashboard"))}
         </div>
 
         {/* COURSES */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
               {t("navGroups.courses")}
             </div>
+          ) : (
+            <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("courses", <BookOpen className="w-4 h-4" />, t("nav.myCourses"))}
           {renderNav("live-classes", <Video className="w-4 h-4" />, t("nav.liveClasses"), 2)}
@@ -141,11 +143,13 @@ export function TeacherSidebar({
         </div>
 
         {/* TRACKING & DELIVERY */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
               {t("navGroups.tracking")}
             </div>
+          ) : (
+            <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("progress-insights", <LineChart className="w-4 h-4" />, t("nav.progressInsights"))}
           {renderNav("cohorts", <CalendarRange className="w-4 h-4" />, t("nav.cohorts"))}
@@ -154,11 +158,13 @@ export function TeacherSidebar({
         </div>
 
         {/* STUDENTS */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
               {t("navGroups.students")}
             </div>
+          ) : (
+            <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("students", <Users className="w-4 h-4" />, t("nav.studentManagement"))}
           {renderNav("analytics", <BarChart3 className="w-4 h-4" />, t("nav.analytics"))}
@@ -166,11 +172,13 @@ export function TeacherSidebar({
         </div>
 
         {/* COMMUNICATION */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
               {t("navGroups.communication")}
             </div>
+          ) : (
+            <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("notifications", <Bell className="w-4 h-4" />, t("nav.notifications"), unreadCount)}
           {renderNav("messages", <MessageSquare className="w-4 h-4" />, t("nav.messages"))}
@@ -178,22 +186,26 @@ export function TeacherSidebar({
         </div>
 
         {/* QUALITY */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
               {t("navGroups.quality")}
             </div>
+          ) : (
+            <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("audio-feedback", <Mic className="w-4 h-4" />, t("nav.audioFeedback"))}
           {renderNav("moderation", <ShieldCheck className="w-4 h-4" />, t("nav.moderation"))}
         </div>
 
         {/* ACCOUNT */}
-        <div>
-          {!effectiveCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] px-3 mb-1 uppercase">
+        <div className="space-y-0.5">
+          {!effectiveCollapsed ? (
+            <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
               {t("navGroups.account")}
             </div>
+          ) : (
+            <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("profile", <Settings className="w-4 h-4" />, t("nav.settingsProfile"))}
         </div>

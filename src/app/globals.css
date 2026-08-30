@@ -670,6 +670,11 @@
 
 .portal-shell .side.sidebar-collapsed {
   width: 72px !important;
+  overflow: visible !important;
+}
+
+.portal-shell .side.sidebar-collapsed .nav-container {
+  overflow-x: visible !important;
 }
 
 .portal-shell .side.sidebar-collapsed .brand {
@@ -678,7 +683,7 @@
 }
 
 .portal-shell .side.sidebar-collapsed .teacher-mini {
-  padding: 12px 0 0;
+  padding: 8px 0 0;
   justify-content: center;
 }
 
