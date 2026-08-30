@@ -99,11 +99,11 @@ export function CurriculumLessonList({
             {/* Expanded Media Uploader */}
             {isExpanded && (
               <div className="p-4 bg-[#FAFAF6] border-t border-[#EFEEE7] space-y-4 text-xs">
-                {lesson.videoUrl && (
+                {(lesson.hlsMasterUrl || lesson.videoUrl) && (
                   <div>
                     <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">{t("courseBuilder.curriculumCurrentVideo")}</span>
                     <div className="mt-1.5 rounded-xl overflow-hidden max-w-md border border-[#E8E6DC]">
-                      <VideoPlayer src={lesson.videoUrl} />
+                      <VideoPlayer src={lesson.hlsMasterUrl || lesson.videoUrl!} fallbackSrc={lesson.videoUrl} />
                     </div>
                   </div>
                 )}
@@ -112,7 +112,7 @@ export function CurriculumLessonList({
 
                 <div>
                   <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">
-                    {lesson.videoUrl ? t("courseBuilder.curriculumReplace") : t("courseBuilder.curriculumAdd")} {t("courseBuilder.curriculumContent")}
+                    {(lesson.hlsMasterUrl || lesson.videoUrl) ? t("courseBuilder.curriculumReplace") : t("courseBuilder.curriculumAdd")} {t("courseBuilder.curriculumContent")}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1.5">
                     <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">

@@ -10,6 +10,10 @@ interface BackendLesson {
   order: number;
   video_url?: string;
   videoUrl?: string;
+  hls_master_url?: string;
+  hlsMasterUrl?: string;
+  transcoding_status?: string;
+  transcodingStatus?: string;
   audio_url?: string;
   audioUrl?: string;
   pdf_url?: string;
@@ -25,6 +29,8 @@ const mapLesson = (l: BackendLesson) => ({
   title: l.title,
   order: l.order,
   videoUrl: l.videoUrl ?? l.video_url,
+  hlsMasterUrl: l.hlsMasterUrl ?? l.hls_master_url,
+  transcodingStatus: l.transcodingStatus ?? l.transcoding_status,
   audioUrl: l.audioUrl ?? l.audio_url,
   pdfUrl: l.pdfUrl ?? l.pdf_url,
   durationSeconds: l.durationSeconds ?? l.duration_seconds,
