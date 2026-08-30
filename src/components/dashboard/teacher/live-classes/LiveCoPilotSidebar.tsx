@@ -24,6 +24,7 @@ export function LiveCoPilotSidebar({
 }: LiveCoPilotSidebarProps) {
   const {
     isAnalyzing,
+    error,
     scripturePopups,
     patristicSources,
     questionClusters,
@@ -31,6 +32,7 @@ export function LiveCoPilotSidebar({
     toggleAutoAnalyze,
     analyzeStream,
     dismissScripturePopup,
+    clearError,
   } = useTeacherAiCopilotStore();
 
   const [customQuery, setCustomQuery] = React.useState("");
@@ -124,6 +126,27 @@ export function LiveCoPilotSidebar({
 
       {/* Body */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+        {/* Error Banner */}
+        {error && (
+          <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start justify-between gap-2">
+            <div>
+              <span className="font-bold block mb-0.5">⚠️ Co-Pilot Error</span>
+              <span>{error}</span>
+            </div>
+            <button type="button" onClick={clearError} className="text-red-400 hover:text-red-600 shrink-0 cursor-pointer">
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        )}
+
+        {/* Loading Indicator */}
+        {isAnalyzing && scripturePopups.length === 0 && !error && (
+          <div className="text-center py-6">
+            <RefreshCw className="w-5 h-5 text-[#30402C] animate-spin mx-auto mb-2" />
+            <p className="text-[11px] text-[#77796E]">Analyzing lecture context...</p>
+          </div>
+        )}
+
         <LiveScriptureHud popups={scripturePopups} patristic={patristicSources} onDismiss={dismissScripturePopup} />
         <LiveQuestionClusters clusters={questionClusters} />
       </div>
