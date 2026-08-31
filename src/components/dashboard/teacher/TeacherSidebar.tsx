@@ -96,11 +96,10 @@ export function TeacherSidebar({
         }
       }}
       className={cn(
-        "side transition-all duration-300 ease-in-out bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] border-r border-[#E8E6DC] dark:border-[#2A2F22] flex flex-col",
+        "side transition-all duration-300 ease-in-out bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] flex flex-col",
         isMobile
-          ? `fixed inset-y-0 left-0 z-50 w-70 max-w-[85vw] shadow-2xl ${isCollapsed ? "-translate-x-full" : "translate-x-0"
-          }`
-          : `z-30 ${effectiveCollapsed
+          ? "w-full h-full relative inset-auto shadow-none border-r-0"
+          : `border-r border-[#E8E6DC] dark:border-[#2A2F22] z-30 ${effectiveCollapsed
             ? "sidebar-collapsed -translate-x-full md:translate-x-0 w-18"
             : "translate-x-0 shadow-2xl md:shadow-none w-62"
           }`

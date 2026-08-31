@@ -193,7 +193,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
           <SheetContent
             side="left"
             showCloseButton={false}
-            className="w-[300px] max-w-[85vw] p-0 bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] border-r border-[#E8E6DC] dark:border-[#2A2F22] shadow-2xl overflow-hidden"
+            className="w-[280px] max-w-[85vw] p-0 bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] border-r border-[#E8E6DC] dark:border-[#2A2F22] shadow-2xl overflow-hidden flex flex-col"
           >
             <TeacherSidebar
               currentView={currentView}
