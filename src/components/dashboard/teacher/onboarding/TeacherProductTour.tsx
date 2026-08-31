@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n/types";
+import { cn } from "@/lib/utils";
 
 interface TourStepConfig {
   /** Route to navigate to before highlighting. */
@@ -275,67 +276,93 @@ export function TeacherProductTour() {
   const isLast = stepIndex === steps.length - 1;
   const isFirst = stepIndex === 0;
 
-  const tooltipWidth = 360;
-  let tooltipStyle: React.CSSProperties;
-  if (rect) {
+  const viewportPadding = 16;
+  const isMobileScreen = typeof window !== "undefined" && window.innerWidth < 640;
+  const tooltipWidth = isMobileScreen
+    ? Math.min(340, window.innerWidth - viewportPadding * 2)
+    : Math.min(380, window.innerWidth - viewportPadding * 2);
+
+  let tooltipStyle: React.CSSProperties = {};
+
+  if (!rect || isMobileScreen) {
+    // Centered modal on mobile or when no target element
+    tooltipStyle = {
+      width: `${tooltipWidth}px`,
+      maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
+      left: "50%",
+      top: "50%",
+      transform: "translate(-50%, -50%)",
+    };
+  } else {
+    // Desktop targeted positioning
     const belowTop = rect.top + rect.height + 14;
     const fitsBelow = belowTop + 260 <= window.innerHeight;
-    const top = fitsBelow ? belowTop : Math.max(14, rect.top - 274);
+    const top = fitsBelow ? belowTop : Math.max(viewportPadding, rect.top - 274);
+    const centeredLeft = rect.left + rect.width / 2 - tooltipWidth / 2;
     const left = Math.min(
-      Math.max(14, rect.left + rect.width / 2 - tooltipWidth / 2),
-      window.innerWidth - tooltipWidth - 14
+      Math.max(viewportPadding, centeredLeft),
+      Math.max(viewportPadding, window.innerWidth - tooltipWidth - viewportPadding)
     );
-    tooltipStyle = { position: "fixed", top, left, width: tooltipWidth };
-  } else {
     tooltipStyle = {
-      position: "fixed",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)",
-      width: tooltipWidth,
+      width: `${tooltipWidth}px`,
+      maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
+      top: `${top}px`,
+      left: `${left}px`,
     };
   }
 
   return (
     <>
       {/* DIM BACKDROP */}
-      {rect ? (
-        <div className="fixed inset-0 z-100000" />
-      ) : (
-        <div className="fixed inset-0 z-[100000] bg-[#141A10]/80" />
-      )}
+      <div
+        className={cn(
+          "fixed inset-0 z-[100000] transition-opacity duration-300",
+          rect ? "bg-[#141A10]/60" : "bg-[#141A10]/80"
+        )}
+        onClick={close}
+      />
 
       {/* SPOTLIGHT CUTOUT — punches through the dim layer around the target */}
-      {rect && (
-        <div
-          className="fixed z-[100001] rounded-xl ring-2 ring-[#D9A441] transition-all duration-200"
-          style={{
-            top: rect.top - 6,
-            left: rect.left - 6,
-            width: rect.width + 12,
-            height: rect.height + 12,
-            boxShadow: "0 0 0 9999px rgba(20, 26, 16, 0.72)",
-            pointerEvents: "none",
-          }}
-        />
-      )}
+      {rect && !isMobileScreen && (() => {
+        const pad = 6;
+        const maxLeft = Math.max(0, window.innerWidth - (rect.width + pad * 2));
+        const maxTop = Math.max(0, window.innerHeight - (rect.height + pad * 2));
+        const spotLeft = Math.min(Math.max(0, rect.left - pad), maxLeft);
+        const spotTop = Math.min(Math.max(0, rect.top - pad), maxTop);
+        return (
+          <div
+            className="spot-cutout fixed z-[100001] rounded-xl ring-2 ring-[#D9A441] transition-all duration-200 pointer-events-none"
+            style={{
+              top: `${spotTop}px`,
+              left: `${spotLeft}px`,
+              width: `${rect.width + pad * 2}px`,
+              height: `${rect.height + pad * 2}px`,
+              boxShadow: "0 0 0 9999px rgba(20, 26, 16, 0.72)",
+            }}
+          />
+        );
+      })()}
 
       {/* TOOLTIP CARD */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={step.title}
-        className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn"
+        className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
         style={tooltipStyle}
       >
         {/* DOT CHAIN with descriptors */}
-        <div className="flex items-center mb-3" role="tablist" aria-label={t("onboarding.tourStepsLabel")}>
+        <div className="flex items-center mb-3 shrink-0" role="tablist" aria-label={t("onboarding.tourStepsLabel")}>
           {steps.map((s, i) => (
             <React.Fragment key={i}>
               {i > 0 && (
                 <span
-                  className={`flex-1 h-px transition-colors ${i <= stepIndex ? "bg-[#556B3A] dark:bg-[#8AA36E]" : "bg-[#E3E2D8] dark:bg-[#2A3624]"
-                    }`}
+                  className={cn(
+                    "flex-1 h-px transition-colors",
+                    i <= stepIndex
+                      ? "bg-[#556B3A] dark:bg-[#8AA36E]"
+                      : "bg-[#E3E2D8] dark:bg-[#2A3624]"
+                  )}
                 />
               )}
               <button
@@ -343,34 +370,38 @@ export function TeacherProductTour() {
                 onClick={() => goTo(i)}
                 title={t("onboarding.dotTitle", { n: i, title: s.title })}
                 aria-label={t("onboarding.goToStep", { n: i, title: s.title })}
-                className={`shrink-0 rounded-full transition-all cursor-pointer ${i === stepIndex
+                className={cn(
+                  "shrink-0 rounded-full transition-all cursor-pointer",
+                  i === stepIndex
                     ? "w-3 h-3 bg-[#556B3A] dark:bg-[#8AA36E] ring-2 ring-[#D6DCBF] dark:ring-[#40572D]"
                     : i < stepIndex
                       ? "w-2 h-2 bg-[#8AA36E] dark:bg-[#556B3A] hover:bg-[#556B3A]"
                       : "w-2 h-2 bg-[#D8D8CC] dark:bg-[#2A3624] hover:bg-[#B9BCA9]"
-                  }`}
+                )}
               />
             </React.Fragment>
           ))}
         </div>
 
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-manrope text-[11px] font-bold text-[#77796E] dark:text-[#9CA3AF]">
-            {t("courseCreation.stepOf", { step: stepIndex, total: steps.length - 2 })}
-          </span>
-          <button
-            type="button"
-            onClick={close}
-            className="font-manrope text-xs text-[#A1A397] dark:text-[#9CA3AF] hover:text-[#292907] dark:hover:text-[#F8F7F0] cursor-pointer"
-          >
-            {t("onboarding.skipTour")}
-          </button>
+        <div className="tt-scroll flex-1">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-manrope text-[11px] font-bold text-[#77796E] dark:text-[#9CA3AF]">
+              {t("courseCreation.stepOf", { step: stepIndex, total: steps.length - 2 })}
+            </span>
+            <button
+              type="button"
+              onClick={close}
+              className="font-manrope text-xs text-[#A1A397] dark:text-[#9CA3AF] hover:text-[#292907] dark:hover:text-[#F8F7F0] cursor-pointer"
+            >
+              {t("onboarding.skipTour")}
+            </button>
+          </div>
+
+          <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0]">{step.title}</h3>
+          <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E] dark:text-[#D1D5DB]">{step.body}</p>
         </div>
 
-        <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0]">{step.title}</h3>
-        <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E] dark:text-[#D1D5DB]">{step.body}</p>
-
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between shrink-0 border-t border-[#E8E6DC] dark:border-[#2A3624] pt-3">
           <span className="font-manrope text-[11px] text-[#A1A397] dark:text-[#9CA3AF] truncate pr-2">
             {stepIndex > 0 && stepIndex < steps.length - 1 ? t("onboarding.stepLocation", { title: step.title }) : ""}
           </span>
