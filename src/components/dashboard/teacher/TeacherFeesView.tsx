@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, AlertTriangle } from "lucide-react";
+import { Plus, AlertTriangle, Landmark, ShieldCheck } from "lucide-react";
 import { TeacherModal } from "@/data/data";
 import { useTeacherFeesStore, useTeacherCoursesStore } from "@/stores/teacher";
 import { FeeSchedule } from "@/types/teacher";
@@ -98,10 +98,10 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
       {/* HEADER */}
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] dark:text-[#ECE9DD] tracking-tight">
             {t("fees.title")}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1.5">
+          <p className="text-xs text-[#77796E] dark:text-[#A8AB9D] mt-1.5">
             {t("fees.subtitle")}
           </p>
         </div>
@@ -116,6 +116,22 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
           </button>
         )}
       </section>
+
+      {/* CHURCH TREASURY DIRECT NOTICE */}
+      <div className="p-4 rounded-2xl bg-[#F8F7F0] dark:bg-[#182015] border border-[#E2DFC9] dark:border-[#2A3624] flex items-start gap-3.5 shadow-xs">
+        <div className="w-9 h-9 rounded-xl bg-[#30402C]/10 dark:bg-[#30402C]/30 text-[#30402C] dark:text-[#8AA36E] flex items-center justify-center shrink-0 mt-0.5">
+          <Landmark className="w-5 h-5" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="text-xs font-bold text-[#292907] dark:text-[#ECE9DD] flex items-center gap-1.5">
+            {t("fees.churchDirectNotice")}
+            <ShieldCheck className="w-4 h-4 text-[#D9A441]" />
+          </h3>
+          <p className="text-[11px] leading-relaxed text-[#6E7063] dark:text-[#A8AB9D]">
+            {t("fees.churchDirectNoticeDesc")}
+          </p>
+        </div>
+      </div>
 
       {/* COURSE SELECTOR */}
       <div className="max-w-md">

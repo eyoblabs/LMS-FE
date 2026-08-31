@@ -472,6 +472,8 @@ export const en = {
   fees: {
     title: "Course Fees",
     subtitle: "Define enrollment fee schedules for your courses.",
+    churchDirectNotice: "Direct Church & Gubaye Bet Treasury Contribution",
+    churchDirectNoticeDesc: "All course enrollment fees are channeled directly to the Gubaye Bet Church treasury to support Abinet student sustenance, liturgical manuscripts, and traditional church education.",
     addFeeCta: "Add Fee Schedule",
     selectCourseLabel: "Select Course",
     selectCoursePlaceholder: "Choose a course to manage fees…",

@@ -474,6 +474,8 @@ export const am: Translations = {
   fees: {
     title: "የኮርስ ክፍያዎች",
     subtitle: "ለኮርሶችዎ የመመዝገቢያ ክፍያ መርሃ-ግብር ይውሰኑ።",
+    churchDirectNotice: "ቀጥታ ለጉባኤ ቤት ግምጃ ቤት የሚገባ ድጋፍ",
+    churchDirectNoticeDesc: "ሁሉም የተማሪዎች የኮርስ ምዝገባ ክፍያዎችና መዋጮዎች በቀጥታ ወደ ጉባኤ ቤቱ ግምጃ ቤት የሚገቡ ሲሆን፤ ለአብነት ተማሪዎች ቀለብ፣ ለመጻሕፍትና ለቤተክርስቲያን ትምህርት ማጠናከሪያ ይውላሉ።",
     addFeeCta: "የክፍያ መርሃ-ግብር ጨምር",
     selectCourseLabel: "ኮርስ ምረጥ",
     selectCoursePlaceholder: "ክፍያ ለመቆጣጠር ኮርስ ይምረጡ…",
