@@ -657,7 +657,7 @@
 /* ── Sidebar ── */
 .portal-shell .side {
   width: 248px;
-  background: #ffffff !important;
+  background: #ffffff;
   color: #292907;
   display: flex;
   flex-direction: column;
@@ -666,6 +666,13 @@
   border-right: 1px solid #E8E6DC;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow-x: hidden;
+}
+
+.dark .portal-shell .side,
+[data-theme="dark"] .portal-shell .side {
+  background: #1a2318 !important;
+  color: #ECE9DD !important;
+  border-color: #2A2F22 !important;
 }
 
 .portal-shell .side.sidebar-collapsed {
@@ -2959,3 +2966,39 @@
 .dark :is(.portal-shell, .overlay-scope) [class*="text-[#6B5526]"] {
   color: #d9b96a !important;
 }
+
+/* ---- Product tour: dynamic spotlight + tooltip positioning ---- */
+.spot-cutout {
+  position: fixed;
+  top: var(--spot-top, 0);
+  left: var(--spot-left, 0);
+  width: var(--spot-w, 0);
+  height: var(--spot-h, 0);
+}
+
+.tt-anchor {
+  position: fixed;
+  width: var(--tt-w, 360px);
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 28px);
+  display: flex;
+  flex-direction: column;
+}
+
+.tt-anchor--positioned {
+  top: var(--tt-top, 0);
+  left: var(--tt-left, 0);
+}
+
+.tt-anchor--centered {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tt-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+

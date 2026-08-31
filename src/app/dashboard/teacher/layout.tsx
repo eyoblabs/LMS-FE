@@ -190,13 +190,18 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
       {/* MOBILE SHEET SIDEBAR */}
       {isMobile && (
         <Sheet open={!isSidebarCollapsed} onOpenChange={(open) => setSidebarCollapsed(!open)}>
-          <SheetContent side="left" className="w-[300px] max-w-[85vw] p-0 bg-white text-[#292907] border-r border-[#E8E6DC] shadow-2xl">
+          <SheetContent
+            side="left"
+            showCloseButton={false}
+            className="w-[300px] max-w-[85vw] p-0 bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] border-r border-[#E8E6DC] dark:border-[#2A2F22] shadow-2xl overflow-hidden"
+          >
             <TeacherSidebar
               currentView={currentView}
               onSelectView={(v) => {
                 handleSelectView(v);
                 setSidebarCollapsed(true);
               }}
+              onToggleCollapse={() => setSidebarCollapsed(true)}
               isMobile={true}
             />
           </SheetContent>

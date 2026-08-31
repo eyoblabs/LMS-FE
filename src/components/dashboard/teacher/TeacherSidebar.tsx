@@ -96,16 +96,14 @@ export function TeacherSidebar({
         }
       }}
       className={cn(
-        "side transition-all duration-300 ease-in-out bg-white border-r border-[#E8E6DC] flex flex-col",
+        "side transition-all duration-300 ease-in-out bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] border-r border-[#E8E6DC] dark:border-[#2A2F22] flex flex-col",
         isMobile
-          ? `fixed inset-y-0 left-0 z-50 w-70 max-w-[85vw] shadow-2xl ${
-              isCollapsed ? "-translate-x-full" : "translate-x-0"
-            }`
-          : `z-30 ${
-              effectiveCollapsed
-                ? "sidebar-collapsed -translate-x-full md:translate-x-0 w-[72px]"
-                : "translate-x-0 shadow-2xl md:shadow-none w-[248px]"
-            }`
+          ? `fixed inset-y-0 left-0 z-50 w-70 max-w-[85vw] shadow-2xl ${isCollapsed ? "-translate-x-full" : "translate-x-0"
+          }`
+          : `z-30 ${effectiveCollapsed
+            ? "sidebar-collapsed -translate-x-full md:translate-x-0 w-18"
+            : "translate-x-0 shadow-2xl md:shadow-none w-62"
+          }`
       )}
     >
       {/* Brand Header */}
@@ -116,7 +114,7 @@ export function TeacherSidebar({
       />
 
       {/* Navigation Groups */}
-      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
+      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
         {/* OVERVIEW */}
         <div className="space-y-0.5">
           {!effectiveCollapsed ? (
