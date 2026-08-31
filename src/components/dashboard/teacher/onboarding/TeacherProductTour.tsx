@@ -311,6 +311,76 @@ export function TeacherProductTour() {
     };
   }
 
+  const cardBody = (
+    <>
+      {/* DOT CHAIN with descriptors */}
+      <div className="flex items-center mb-3 shrink-0" role="tablist" aria-label={t("onboarding.tourStepsLabel")}>
+        {steps.map((s, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && (
+              <span
+                className={cn(
+                  "flex-1 h-px transition-colors",
+                  i <= stepIndex
+                    ? "bg-[#556B3A] dark:bg-[#8AA36E]"
+                    : "bg-[#E3E2D8] dark:bg-[#2A3624]"
+                )}
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => goTo(i)}
+              title={t("onboarding.dotTitle", { n: i, title: s.title })}
+              aria-label={t("onboarding.goToStep", { n: i, title: s.title })}
+              className={cn(
+                "shrink-0 rounded-full transition-all cursor-pointer",
+                i === stepIndex
+                  ? "w-3 h-3 bg-[#556B3A] dark:bg-[#8AA36E] ring-2 ring-[#D6DCBF] dark:ring-[#40572D]"
+                  : i < stepIndex
+                    ? "w-2 h-2 bg-[#8AA36E] dark:bg-[#556B3A] hover:bg-[#556B3A]"
+                    : "w-2 h-2 bg-[#D8D8CC] dark:bg-[#2A3624] hover:bg-[#B9BCA9]"
+              )}
+            />
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="tt-scroll flex-1">
+        <div className="flex items-center justify-between mb-2">
+          <span className="font-manrope text-[11px] font-bold text-[#77796E] dark:text-[#9CA3AF]">
+            {t("courseCreation.stepOf", { step: stepIndex, total: steps.length - 2 })}
+          </span>
+          <button
+            type="button"
+            onClick={close}
+            className="font-manrope text-xs text-[#A1A397] dark:text-[#9CA3AF] hover:text-[#292907] dark:hover:text-[#F8F7F0] cursor-pointer"
+          >
+            {t("onboarding.skipTour")}
+          </button>
+        </div>
+
+        <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0]">{step.title}</h3>
+        <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E] dark:text-[#D1D5DB]">{step.body}</p>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between shrink-0 border-t border-[#E8E6DC] dark:border-[#2A3624] pt-3">
+        <span className="font-manrope text-[11px] text-[#A1A397] dark:text-[#9CA3AF] truncate pr-2">
+          {stepIndex > 0 && stepIndex < steps.length - 1 ? t("onboarding.stepLocation", { title: step.title }) : ""}
+        </span>
+        <div className="flex gap-2 shrink-0">
+          {!isFirst && (
+            <Button variant="outline" size="sm" className="cursor-pointer dark:border-[#2A3624] dark:text-[#D1D5DB] dark:hover:bg-[#202B1D]" onClick={back}>
+              {t("courseCreation.back")}
+            </Button>
+          )}
+          <Button size="sm" className="bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white cursor-pointer" onClick={next}>
+            {isLast ? t("onboarding.finish") : t("onboarding.next")}
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <>
       {/* DIM BACKDROP */}
@@ -343,80 +413,29 @@ export function TeacherProductTour() {
         );
       })()}
 
-      {/* TOOLTIP CARD */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={step.title}
-        className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
-        style={tooltipStyle}
-      >
-        {/* DOT CHAIN with descriptors */}
-        <div className="flex items-center mb-3 shrink-0" role="tablist" aria-label={t("onboarding.tourStepsLabel")}>
-          {steps.map((s, i) => (
-            <React.Fragment key={i}>
-              {i > 0 && (
-                <span
-                  className={cn(
-                    "flex-1 h-px transition-colors",
-                    i <= stepIndex
-                      ? "bg-[#556B3A] dark:bg-[#8AA36E]"
-                      : "bg-[#E3E2D8] dark:bg-[#2A3624]"
-                  )}
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => goTo(i)}
-                title={t("onboarding.dotTitle", { n: i, title: s.title })}
-                aria-label={t("onboarding.goToStep", { n: i, title: s.title })}
-                className={cn(
-                  "shrink-0 rounded-full transition-all cursor-pointer",
-                  i === stepIndex
-                    ? "w-3 h-3 bg-[#556B3A] dark:bg-[#8AA36E] ring-2 ring-[#D6DCBF] dark:ring-[#40572D]"
-                    : i < stepIndex
-                      ? "w-2 h-2 bg-[#8AA36E] dark:bg-[#556B3A] hover:bg-[#556B3A]"
-                      : "w-2 h-2 bg-[#D8D8CC] dark:bg-[#2A3624] hover:bg-[#B9BCA9]"
-                )}
-              />
-            </React.Fragment>
-          ))}
-        </div>
-
-        <div className="tt-scroll flex-1">
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-manrope text-[11px] font-bold text-[#77796E] dark:text-[#9CA3AF]">
-              {t("courseCreation.stepOf", { step: stepIndex, total: steps.length - 2 })}
-            </span>
-            <button
-              type="button"
-              onClick={close}
-              className="font-manrope text-xs text-[#A1A397] dark:text-[#9CA3AF] hover:text-[#292907] dark:hover:text-[#F8F7F0] cursor-pointer"
-            >
-              {t("onboarding.skipTour")}
-            </button>
-          </div>
-
-          <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0]">{step.title}</h3>
-          <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E] dark:text-[#D1D5DB]">{step.body}</p>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between shrink-0 border-t border-[#E8E6DC] dark:border-[#2A3624] pt-3">
-          <span className="font-manrope text-[11px] text-[#A1A397] dark:text-[#9CA3AF] truncate pr-2">
-            {stepIndex > 0 && stepIndex < steps.length - 1 ? t("onboarding.stepLocation", { title: step.title }) : ""}
-          </span>
-          <div className="flex gap-2 shrink-0">
-            {!isFirst && (
-              <Button variant="outline" size="sm" className="cursor-pointer dark:border-[#2A3624] dark:text-[#D1D5DB] dark:hover:bg-[#202B1D]" onClick={back}>
-                {t("courseCreation.back")}
-              </Button>
-            )}
-            <Button size="sm" className="bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white cursor-pointer" onClick={next}>
-              {isLast ? t("onboarding.finish") : t("onboarding.next")}
-            </Button>
+      {/* TOOLTIP CARD - Centered flex wrapper for mobile & intro, targeted floating box on desktop */}
+      {!rect || isMobileScreen ? (
+        <div className="fixed inset-0 z-[100002] pointer-events-none flex items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={step.title}
+            className="pointer-events-auto w-full max-w-sm bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
+          >
+            {cardBody}
           </div>
         </div>
-      </div>
+      ) : (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={step.title}
+          className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
+          style={tooltipStyle}
+        >
+          {cardBody}
+        </div>
+      )}
     </>
   );
 }
