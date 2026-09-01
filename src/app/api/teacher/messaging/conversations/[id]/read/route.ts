@@ -3,7 +3,7 @@ import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
 
-export const GET = async (
+export const POST = async (
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) => {
@@ -13,7 +13,7 @@ export const GET = async (
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const res = await serverAxiosInstance.get(`/messaging/${id}/`, {
+    const res = await serverAxiosInstance.patch(`/messaging/${id}/read/`, {}, {
       headers: { Authorization: `Bearer ${token}` },
       validateStatus: () => true,
     });
@@ -23,9 +23,9 @@ export const GET = async (
       return r;
     }
 
-    return NextResponse.json(res.data ?? {});
+    return NextResponse.json(res.data ?? { status: 'ok' });
   } catch (error) {
-    console.error('Messaging conversation detail API error:', error);
+    console.error('Messaging read POST error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 };

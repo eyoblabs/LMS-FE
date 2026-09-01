@@ -30,7 +30,7 @@ export const GET = async (
 
     return NextResponse.json(res.data ?? []);
   } catch (error) {
-    console.error('Messaging messages API error:', error);
+    console.error('Messaging messages GET error:', error);
     return NextResponse.json([]);
   }
 };
@@ -65,7 +65,7 @@ export const POST = async (
 
     return NextResponse.json(res.data, { status: 201 });
   } catch (error) {
-    console.error('Messaging send API error:', error);
+    console.error('Messaging messages POST error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 };
