@@ -15,6 +15,11 @@ export interface CounselingMessage {
   createdAt?: string;
 }
 
+export interface UploadedAttachment {
+  key: string;
+  url: string;
+}
+
 export interface MessagingContact {
   id: string;
   firstName?: string;

@@ -574,6 +574,7 @@ export const am: Translations = {
     newConversation: "አዲስ ውይይት",
     selectConversation: "ውይይት ይምረጡ",
     orStartNew: "ወይም አዲስ ይጀምሩ",
+    switchConversation: "ውይይት ቀይር",
     fallbackName: "ያልታወቀ",
     searchConversations: "ውይይቶችን ፈልግ...",
     noConversationsFound: "ምንም ውይይት አልተገኘም።",

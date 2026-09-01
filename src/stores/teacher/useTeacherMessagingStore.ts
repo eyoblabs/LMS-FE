@@ -6,6 +6,7 @@ import {
   MessagingConversation,
   MessagingMessage,
   MessagingContact,
+  UploadedAttachment,
 } from '@/types/teacher';
 
 interface TeacherMessagingState {
@@ -32,10 +33,12 @@ interface TeacherMessagingState {
   fetchContacts: () => Promise<void>;
   markAsRead: (conversationId: string) => Promise<void>;
   addIncomingMessage: (msg: MessagingMessage) => void;
+  addLocalMessage: (conversationId: string, msg: MessagingMessage) => void;
+  markMyMessagesRead: (conversationId: string, myUserId: string) => void;
   setTyping: (conversationId: string, userId: string, isTyping: boolean) => void;
   setOnline: (userId: string, online: boolean) => void;
   markMessageRead: (conversationId: string) => void;
-  uploadAttachment: (file: File) => Promise<string | null>;
+  uploadAttachment: (file: File) => Promise<UploadedAttachment | null>;
   toggleSound: () => void;
 }
 
@@ -211,6 +214,32 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
       });
     },
 
+    addLocalMessage: (conversationId, msg) => {
+      set((state) => {
+        if (state.activeConversationId !== conversationId) return {};
+        const exists = state.messages.some((m) => m.id === msg.id);
+        const messages = exists ? state.messages : [...state.messages, msg];
+        return {
+          messages,
+          conversations: state.conversations.map((c) => {
+            if (c.id !== conversationId) return c;
+            return {
+              ...c,
+              lastMessage: {
+                id: msg.id,
+                content: msg.content,
+                messageType: msg.messageType,
+                senderId: msg.sender.id,
+                createdAt: msg.createdAt,
+                fileName: msg.fileName,
+              },
+              updatedAt: msg.createdAt,
+            };
+          }),
+        };
+      });
+    },
+
     setTyping: (conversationId, userId, isTyping) => {
       set((state) => ({
         typingUsers: {
@@ -240,14 +269,25 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
       }));
     },
 
-    uploadAttachment: async (file: File): Promise<string | null> => {
+    markMyMessagesRead: (conversationId, myUserId) => {
+      set((state) => ({
+        messages: state.messages.map((m) =>
+          m.conversation === conversationId && m.sender?.id === myUserId
+            ? { ...m, isRead: true }
+            : m
+        ),
+      }));
+    },
+
+    uploadAttachment: async (file: File): Promise<UploadedAttachment | null> => {
       try {
         const formData = new FormData();
         formData.append('file', file);
-        const res = await axiosInstance.post<{ url: string }>('/api/teacher/messaging/upload', formData, {
+        const res = await axiosInstance.post<{ url: string; previousUrl?: string }>('/api/teacher/messaging/upload', formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
-        return res.data?.url || null;
+        if (!res.data?.url) return null;
+        return { key: res.data.url, url: res.data.previousUrl || res.data.url };
       } catch {
         return null;
       }

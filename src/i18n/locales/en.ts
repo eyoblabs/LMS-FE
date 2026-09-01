@@ -572,6 +572,7 @@ export const en = {
     newConversation: "New Conversation",
     selectConversation: "Select a conversation",
     orStartNew: "or start a new one",
+    switchConversation: "Switch conversation",
     fallbackName: "Unknown",
     searchConversations: "Search conversations...",
     noConversationsFound: "No conversations found.",

@@ -5,6 +5,7 @@ import { MessageSquarePlus, MessageSquare, Wifi, WifiOff, Volume2, VolumeX, Load
 import { useTeacherMessagingStore } from "@/stores/teacher";
 import { useAuthStore } from "@/stores/authStore";
 import { useMessagingSocket, MessagingSocketStatus } from "@/hooks/useMessagingSocket";
+import { UploadedAttachment } from "@/types/teacher";
 import { ConversationList } from "./messaging/ConversationList";
 import { MessageThread } from "./messaging/MessageThread";
 import { NewConversationDialog } from "./messaging/NewConversationDialog";
@@ -67,7 +68,9 @@ export const TeacherMessagingView = () => {
     uploadAttachment,
     markAsRead,
     markMessageRead,
+    markMyMessagesRead,
     addIncomingMessage,
+    addLocalMessage,
     setTyping,
     setOnline,
     toggleSound,
@@ -128,12 +131,19 @@ export const TeacherMessagingView = () => {
     setOnline(userId, online);
   }, [setOnline]);
 
-  const onWsRead = useCallback(() => {
-    if (activeConversationId) {
+  const onWsRead = useCallback((userId: string) => {
+    if (!activeConversationId) return;
+    if (!user) return;
+    // A "read" event from the OTHER participant means they read the messages
+    // I sent -> flip MY outgoing messages to the Telegram-style double check.
+    const other = conversations.find((c) => c.id === activeConversationId)?.otherParticipant;
+    if (other && userId && userId === other.id) {
+      markMyMessagesRead(activeConversationId, user.id);
+    } else {
       markAsRead(activeConversationId);
       markMessageRead(activeConversationId);
     }
-  }, [activeConversationId, markAsRead, markMessageRead]);
+  }, [activeConversationId, conversations, user, markAsRead, markMessageRead, markMyMessagesRead]);
 
   const { connected, status, sendMessage: wsSend } = useMessagingSocket({
     conversationId: activeConversationId,
@@ -144,16 +154,41 @@ export const TeacherMessagingView = () => {
   });
 
   const handleSendMessage = useCallback(async (payload: Record<string, unknown>) => {
+    if (!activeConversationId) return false;
+
+    const sender = user
+      ? (() => {
+          const [fn = "", ...rest] = (user.name ?? "").split(" ");
+          return { id: user.id, email: user.email, firstName: fn, lastName: rest.join(" "), role: user.role };
+        })()
+      : { id: "", email: "", firstName: "", lastName: "", role: "" };
+    const localMsg = {
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      conversation: activeConversationId,
+      sender,
+      messageType: (payload.message_type as string) || "text",
+      content: (payload.content as string) || "",
+      fileUrl: ((payload.render_url as string) || (payload.file_url as string) || ""),
+      fileName: (payload.file_name as string) || "",
+      fileSize: payload.file_size as number | undefined,
+      fileType: (payload.file_type as string) || "",
+      voiceDuration: payload.voice_duration as number | undefined,
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    // Optimistically render the sender's own message immediately.
+    addLocalMessage(activeConversationId, localMsg);
+
     if (connected && wsSend) {
       wsSend(payload);
       return true;
     }
-    // REST fallback when WS is down
-    if (!activeConversationId) return false;
+    // REST fallback when WS is down.
     return storeSendMessage(activeConversationId, payload);
-  }, [connected, wsSend, activeConversationId, storeSendMessage]);
+  }, [connected, wsSend, activeConversationId, storeSendMessage, user, addLocalMessage]);
 
-  const handleUploadFile = useCallback(async (file: File): Promise<string | null> => {
+  const handleUploadFile = useCallback(async (file: File): Promise<UploadedAttachment | null> => {
     return uploadAttachment(file);
   }, [uploadAttachment]);
 
@@ -271,6 +306,7 @@ export const TeacherMessagingView = () => {
               isTyping={isOtherTyping}
               onSend={handleSendMessage}
               onBack={() => setActiveConversation(null)}
+              onOpenConversations={() => setActiveConversation(null)}
               onLoadMore={() => loadMoreMessages(activeConversationId)}
               onUploadFile={handleUploadFile}
             />

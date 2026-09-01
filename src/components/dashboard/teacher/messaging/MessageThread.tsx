@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Send, ArrowLeft, Loader2, Play, Pause, Download, Check, CheckCheck } from "lucide-react";
-import { MessagingMessage } from "@/types/teacher";
+import { Send, ArrowLeft, List, Loader2, Play, Pause, Download, Check, CheckCheck } from "lucide-react";
+import { MessagingMessage, UploadedAttachment } from "@/types/teacher";
 import { useI18n } from "@/i18n";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { FilePicker } from "./FilePicker";
@@ -17,8 +17,9 @@ interface MessageThreadProps {
   isTyping: boolean;
   onSend: (payload: Record<string, unknown>) => Promise<boolean>;
   onBack: () => void;
+  onOpenConversations?: () => void;
   onLoadMore: () => void;
-  onUploadFile: (file: File) => Promise<string | null>;
+  onUploadFile: (file: File) => Promise<UploadedAttachment | null>;
 }
 
 const formatTime = (iso?: string) => {
@@ -43,6 +44,7 @@ export const MessageThread = ({
   isTyping,
   onSend,
   onBack,
+  onOpenConversations,
   onLoadMore,
   onUploadFile,
 }: MessageThreadProps) => {
@@ -74,13 +76,14 @@ export const MessageThread = ({
 
   const handleVoiceRecording = useCallback(async (blob: Blob, duration: number) => {
     setSending(true);
-    const url = await onUploadFile(new File([blob], `voice-${Date.now()}.webm`, { type: "audio/webm" }));
-    if (url) {
+    const up = await onUploadFile(new File([blob], `voice-${Date.now()}.webm`, { type: "audio/webm" }));
+    if (up) {
       await onSend({
         type: "message",
         message_type: "voice",
         content: "",
-        file_url: url,
+        file_url: up.key,
+        render_url: up.url,
         file_name: `voice-${Date.now()}.webm`,
         file_size: blob.size,
         file_type: "audio/webm",
@@ -92,13 +95,14 @@ export const MessageThread = ({
 
   const handleFileSelected = useCallback(async (file: File, fileType: "photo" | "file") => {
     setSending(true);
-    const url = await onUploadFile(file);
-    if (url) {
+    const up = await onUploadFile(file);
+    if (up) {
       await onSend({
         type: "message",
         message_type: fileType,
         content: "",
-        file_url: url,
+        file_url: up.key,
+        render_url: up.url,
         file_name: file.name,
         file_size: file.size,
         file_type: file.type,
@@ -126,6 +130,16 @@ export const MessageThread = ({
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
+        {onOpenConversations && (
+          <button
+            type="button"
+            onClick={onOpenConversations}
+            title={t("messaging.switchConversation")}
+            className="md:hidden p-1.5 rounded-lg hover:bg-[#FAFAF5] text-[#38452E] cursor-pointer"
+          >
+            <List className="w-4 h-4" />
+          </button>
+        )}
         <div className="relative">
           <div className="w-8 h-8 rounded-full bg-[#30402C] flex items-center justify-center text-white text-xs font-bold">
             {otherName[0]?.toUpperCase() || "?"}
