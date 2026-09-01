@@ -268,14 +268,14 @@ export const TeacherMessagingView = () => {
       </section>
 
       {/* Main layout */}
-      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden relative h-[calc(100vh-220px)] min-h-[400px]">
-        {/* Conversation list — mobile: absolute overlay; desktop: fixed sidebar */}
+      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden relative flex md:flex-row flex-col h-[calc(100vh-220px)] min-h-[400px]">
+        {/* Conversation list — mobile: full-screen overlay; desktop: fixed sidebar */}
         <div
-          className={`border-r border-[#E8E6DC] bg-[#FAFAF5] shrink-0 h-full ${
+          className={`bg-[#FAFAF5] border-r border-[#E8E6DC] flex-col ${
             activeConversationId
-              ? "hidden md:flex md:w-80 md:relative"
-              : "flex w-full md:w-80 md:relative absolute inset-0 z-10"
-          } flex-col`}
+              ? "hidden w-full h-full md:flex md:w-80 md:shrink-0 md:h-full md:static"
+              : "flex w-full h-full absolute inset-0 z-10 md:static md:flex md:w-80 md:shrink-0"
+          }`}
         >
           <ConversationList
             conversations={conversations}
@@ -287,12 +287,12 @@ export const TeacherMessagingView = () => {
           />
         </div>
 
-        {/* Message thread — mobile: absolute overlay; desktop: fills remaining */}
+        {/* Message thread — mobile: full-screen overlay; desktop: fills remaining */}
         <div
-          className={`flex flex-col min-w-0 h-full ${
+          className={`flex flex-col min-w-0 ${
             activeConversationId
-              ? "flex absolute inset-0 z-10 md:relative"
-              : "hidden md:flex"
+              ? "absolute inset-0 z-10 w-full h-full md:static md:flex-1 md:w-auto md:h-full"
+              : "hidden md:flex md:flex-1"
           }`}
         >
           {activeConversationId ? (
