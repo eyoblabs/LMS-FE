@@ -21,6 +21,7 @@ interface TeacherMessagingState {
   isLoadingContacts: boolean;
   hasMoreMessages: boolean;
   totalMessages: number;
+  messagesLoadedNewest: number;
   error: string | null;
   soundEnabled: boolean;
 
@@ -55,6 +56,7 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
     isLoadingContacts: false,
     hasMoreMessages: false,
     totalMessages: 0,
+    messagesLoadedNewest: 0,
     error: null,
     soundEnabled: true,
 
@@ -70,30 +72,34 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
     },
 
     setActiveConversation: (id) => {
-      set({ activeConversationId: id, messages: [], hasMoreMessages: false });
+      set({ activeConversationId: id, messages: [], hasMoreMessages: false, messagesLoadedNewest: 0 });
     },
 
     fetchMessages: async (conversationId, append = false) => {
       set({ isLoadingMessages: !append });
       try {
-        const offset = append ? get().messages.length : 0;
+        const offset = 0;
         const res = await axiosInstance.get(
           `/api/teacher/messaging/conversations/${conversationId}/messages`,
           { params: { limit: 50, offset } }
         );
         const data = res.data as Record<string, unknown>;
         if (data && typeof data === 'object' && 'messages' in data) {
-          const messages = (data.messages ?? []) as MessagingMessage[];
+          const raw = (data.messages ?? []) as MessagingMessage[];
           const total = (data.total ?? 0) as number;
+          // API returns newest-first; reverse so the newest renders at the bottom
+          // (oldest at top), matching how messages append in real time.
+          const messages = [...raw].slice().reverse();
           const hasMore = (data.hasMore ?? false) as boolean;
           set((state) => ({
             messages: append ? [...messages, ...state.messages] : messages,
             totalMessages: total,
             hasMoreMessages: hasMore,
+            messagesLoadedNewest: messages.length,
             isLoadingMessages: false,
           }));
         } else {
-          set({ messages: Array.isArray(data) ? (data as unknown as MessagingMessage[]) : [], isLoadingMessages: false });
+          set({ messages: Array.isArray(data) ? [...data].reverse() : [], isLoadingMessages: false, messagesLoadedNewest: 0 });
         }
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to fetch messages';
@@ -102,23 +108,25 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
     },
 
     loadMoreMessages: async (conversationId) => {
-      const { messages, hasMoreMessages } = get();
+      const { hasMoreMessages, messagesLoadedNewest } = get();
       if (!hasMoreMessages) return;
       set({ isLoadingMessages: true });
       try {
         const res = await axiosInstance.get(
           `/api/teacher/messaging/conversations/${conversationId}/messages`,
-          { params: { limit: 50, offset: messages.length } }
+          { params: { limit: 50, offset: messagesLoadedNewest } }
         );
         const data = res.data as Record<string, unknown>;
         if (data && typeof data === 'object' && 'messages' in data) {
-          const newMessages = (data.messages ?? []) as MessagingMessage[];
+          const raw = (data.messages ?? []) as MessagingMessage[];
+          const newMessages = [...raw].slice().reverse();
           const hasMore = (data.hasMore ?? false) as boolean;
           const total = (data.total ?? 0) as number;
           set((state) => ({
-            messages: [...state.messages, ...newMessages],
+            messages: [...newMessages, ...state.messages],
             hasMoreMessages: hasMore,
             totalMessages: total,
+            messagesLoadedNewest: state.messagesLoadedNewest + newMessages.length,
             isLoadingMessages: false,
           }));
         }
