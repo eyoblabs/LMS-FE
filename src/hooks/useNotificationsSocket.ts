@@ -18,6 +18,7 @@ export interface RealtimeNotification {
 type WsMessage =
   | { type: "notification"; notification: RealtimeNotification }
   | { type: "unread_count"; count: number }
+  | { type: "conversation_message"; [key: string]: unknown }
   | { type: "pong" }
   | Record<string, unknown>;
 
@@ -25,6 +26,7 @@ interface UseNotificationsSocketOptions {
   enabled?: boolean;
   onNotification?: (notification: RealtimeNotification) => void;
   onUnreadCount?: (count: number) => void;
+  onConversationMessage?: (data: Record<string, unknown>) => void;
 }
 
 const MAX_BACKOFF_MS = 60_000;
@@ -38,18 +40,19 @@ export function useNotificationsSocket({
   enabled = true,
   onNotification,
   onUnreadCount,
+  onConversationMessage,
 }: UseNotificationsSocketOptions) {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const reconnectAttempts = useRef(0);
-  const handlersRef = useRef({ onNotification, onUnreadCount });
+  const handlersRef = useRef({ onNotification, onUnreadCount, onConversationMessage });
   const connectRef = useRef<() => void>(() => {});
   const [connected, setConnected] = useState(false);
 
   // Keep latest handlers reachable from long-lived WS callbacks.
   useEffect(() => {
-    handlersRef.current = { onNotification, onUnreadCount };
+    handlersRef.current = { onNotification, onUnreadCount, onConversationMessage };
   });
 
   const stopPing = useCallback(() => {
@@ -99,6 +102,8 @@ export function useNotificationsSocket({
             );
           } else if ((data as { type?: string }).type === "unread_count") {
             handlersRef.current.onUnreadCount?.((data as { count: number }).count);
+          } else if ((data as { type?: string }).type === "conversation_message") {
+            handlersRef.current.onConversationMessage?.(data as Record<string, unknown>);
           }
         } catch {
           // ignore malformed frames

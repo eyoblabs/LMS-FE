@@ -2,17 +2,19 @@
 
 import { toast } from "sonner";
 import { useNotificationsSocket, type RealtimeNotification } from "@/hooks/useNotificationsSocket";
-import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useTeacherSettingsStore, useTeacherMessagingStore } from "@/stores/teacher";
 
 /**
  * Invisible bridge that keeps a single live notification socket open for
  * the whole teacher portal. Mount once (teacher layout) — it feeds the
  * store so the sidebar badge and notifications view update instantly,
- * and raises a toast per incoming notification.
+ * raises a toast per incoming notification, and surfaces realtime messaging
+ * unread counts so the conversation list badge updates live.
  */
 export function NotificationsSocketBridge() {
   const receiveNotification = useTeacherSettingsStore((s) => s.receiveNotification);
   const setUnreadCount = useTeacherSettingsStore((s) => s.setUnreadCount);
+  const realtimeUnread = useTeacherMessagingStore((s) => s.realtimeUnread);
 
   const handleNotification = (notification: RealtimeNotification) => {
     receiveNotification(notification);
@@ -24,10 +26,26 @@ export function NotificationsSocketBridge() {
     }
   };
 
+  const handleConversationMessage = (data: Record<string, unknown>) => {
+    const conversationId = data.conversation as string;
+    const message = (data.message ?? {}) as Record<string, unknown>;
+    if (!conversationId) return;
+    realtimeUnread(
+      conversationId,
+      (data.unreadCount as number) ?? 1,
+      {
+        content: (message.content as string) || "",
+        messageType: (message.messageType as string) || "text",
+        createdAt: (data.createdAt as string) || undefined,
+      }
+    );
+  };
+
   useNotificationsSocket({
     enabled: true,
     onNotification: handleNotification,
     onUnreadCount: setUnreadCount,
+    onConversationMessage: handleConversationMessage,
   });
 
   return null;

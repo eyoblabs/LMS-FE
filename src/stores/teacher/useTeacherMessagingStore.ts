@@ -35,6 +35,7 @@ interface TeacherMessagingState {
   markAsRead: (conversationId: string) => Promise<void>;
   addIncomingMessage: (msg: MessagingMessage) => void;
   addLocalMessage: (conversationId: string, msg: MessagingMessage) => void;
+  realtimeUnread: (conversationId: string, unreadCount: number, payload?: { content?: string; messageType?: string; createdAt?: string }) => void;
   markMyMessagesRead: (conversationId: string, myUserId: string) => void;
   setTyping: (conversationId: string, userId: string, isTyping: boolean) => void;
   setOnline: (userId: string, online: boolean) => void;
@@ -219,6 +220,37 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
           };
         });
         return { messages, conversations };
+      });
+    },
+
+    realtimeUnread: (conversationId, unreadCount, payload) => {
+      set((state) => {
+        const isCurrent = state.activeConversationId === conversationId;
+        const count = isCurrent ? 0 : unreadCount;
+        const target = state.conversations.find((c) => c.id === conversationId);
+        if (!target) return {};
+        const updated = {
+          ...target,
+          unreadCount: count,
+          ...(payload?.content !== undefined
+            ? {
+                lastMessage: {
+                  id: target.lastMessage?.id || "",
+                  content: payload.content,
+                  messageType: payload.messageType || target.lastMessage?.messageType || "text",
+                  senderId: "",
+                  createdAt: payload.createdAt || target.updatedAt,
+                  fileName: target.lastMessage?.fileName,
+                },
+              }
+            : {}),
+        };
+        // Move the conversation to the top so the newest unread is visible.
+        const conversations = [
+          updated,
+          ...state.conversations.filter((c) => c.id !== conversationId),
+        ];
+        return { conversations };
       });
     },
 
