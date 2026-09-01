@@ -26,22 +26,22 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
 
   return (
     <ModalPortal onClose={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 dark:bg-[#151C12] dark:border dark:border-[#2A3624]">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
+            <span className="text-[10px] font-bold tracking-wider text-[#66705B] uppercase block dark:text-[#8e9b82]">
               {t("forums.newDiscussion")}
             </span>
-            <h2 className="text-lg font-bold font-bricolage text-[#292907]">{t("forums.startThread")}</h2>
+            <h2 className="text-lg font-bold font-bricolage text-[#292907] dark:text-[#ece9dd]">{t("forums.startThread")}</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer" aria-label={t("forums.close")}>
+          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer" aria-label={t("forums.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label htmlFor="thread-title" className="block text-xs font-bold text-[#38452E] mb-1.5">
+            <label htmlFor="thread-title" className="block text-xs font-bold text-[#38452E] mb-1.5 dark:text-[#a1b898]">
               {t("forums.threadTitle")}
             </label>
             <input
@@ -51,11 +51,11 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               maxLength={255}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("forums.titlePlaceholder")}
-              className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+              className="w-full px-3 py-2.5 border border-[#E8E6DC] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744] dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd]"
             />
           </div>
           <div>
-            <label htmlFor="thread-body" className="block text-xs font-bold text-[#38452E] mb-1.5">
+            <label htmlFor="thread-body" className="block text-xs font-bold text-[#38452E] mb-1.5 dark:text-[#a1b898]">
               {t("forums.firstPost")}
             </label>
             <textarea
@@ -65,7 +65,7 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               maxLength={5000}
               onChange={(e) => setBody(e.target.value)}
               placeholder={t("forums.bodyPlaceholder")}
-              className="w-full resize-none px-3 py-2.5 border border-[#E8E6DC] rounded-lg font-manrope text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+              className="w-full resize-none px-3 py-2.5 border border-[#E8E6DC] rounded-lg font-manrope text-sm focus:outline-none focus:ring-2 focus:ring-[#5F8744] dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd]"
             />
           </div>
 
@@ -74,7 +74,7 @@ export function NewThreadModal({ isSubmitting, onClose, onSubmit }: NewThreadMod
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 py-2 border border-[#D8D8CC] rounded-lg text-xs font-bold text-[#38452E] hover:bg-gray-50 transition-colors cursor-pointer dark:border-[#3a4132] dark:text-[#c9ccbb] dark:hover:bg-[#242b1f]"
             >
               {t("forums.cancel")}
             </button>

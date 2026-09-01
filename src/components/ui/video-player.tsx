@@ -77,18 +77,18 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
       });
       hlsRef.current = hls;
 
-      console.log('[VideoPlayer] Loading HLS stream:', activeSrc);
+
       hls.loadSource(activeSrc);
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         console.log('[VideoPlayer] HLS manifest parsed successfully');
         setLoading(false);
-        video.play().catch(() => {});
+        video.play().catch(() => { });
       });
 
       hls.on(Hls.Events.ERROR, (_event, data) => {
-        console.warn('[VideoPlayer] HLS event error:', data);
+
         if (data.fatal) {
           const switched = handleFallback();
           if (!switched) {
@@ -103,10 +103,10 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
       video.src = activeSrc;
       video.addEventListener("loadedmetadata", () => {
         setLoading(false);
-        video.play().catch(() => {});
+        video.play().catch(() => { });
       });
       video.addEventListener("error", (e) => {
-        console.error('[VideoPlayer] Safari video error:', e);
+
         if (!handleFallback()) {
           setError("Failed to load video stream");
           setLoading(false);
@@ -114,7 +114,7 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
       });
     } else {
       // Direct MP4 / other
-      console.log('[VideoPlayer] Loading direct video file:', activeSrc);
+
       video.src = activeSrc;
       video.addEventListener("loadeddata", () => setLoading(false));
       video.addEventListener("error", (e) => {

@@ -1,13 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TeacherDashboardOverview } from "@/components/dashboard/teacher/TeacherDashboardOverview";
-import { useTeacherUIStore } from "@/stores/teacher";
+import { TeacherCourseBuilder } from "@/components/dashboard/teacher";
+import { CreateCourseWizardModal } from "@/components/dashboard/teacher/courses/create-wizard/CreateCourseWizardModal";
+import { useTeacherUIStore, useTeacherCoursesStore } from "@/stores/teacher";
 import { TeacherView } from "@/data/data";
 
 export default function TeacherOverviewPage() {
   const router = useRouter();
   const { setModal } = useTeacherUIStore();
+
+  const [createWizardOpen, setCreateWizardOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
 
   const handleSelectView = (view: TeacherView) => {
     const viewRouteMap: Record<TeacherView, string> = {
@@ -34,10 +41,35 @@ export default function TeacherOverviewPage() {
   };
 
   return (
-    <TeacherDashboardOverview
-      onSelectView={handleSelectView}
-      onOpenModal={setModal}
-    />
+    <>
+      <TeacherDashboardOverview
+        onSelectView={handleSelectView}
+        onOpenModal={setModal}
+        onOpenCreateWizard={() => setCreateWizardOpen(true)}
+      />
+
+      {createWizardOpen && (
+        <CreateCourseWizardModal
+          onClose={() => setCreateWizardOpen(false)}
+          onSuccess={(courseId) => {
+            useTeacherCoursesStore.getState().fetchCourses();
+            setBuilderCourseId(courseId);
+            setBuilderOpen(true);
+          }}
+        />
+      )}
+
+      {builderOpen && (
+        <TeacherCourseBuilder
+          key={builderCourseId || "new"}
+          courseId={builderCourseId}
+          onClose={() => {
+            setBuilderOpen(false);
+            setBuilderCourseId(undefined);
+          }}
+        />
+      )}
+    </>
   );
 }
 

@@ -430,7 +430,7 @@ export function TeacherProductTour() {
           role="dialog"
           aria-modal="true"
           aria-label={step.title}
-          className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
+          className="fixed z-100002 bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
           style={tooltipStyle}
         >
           {cardBody}

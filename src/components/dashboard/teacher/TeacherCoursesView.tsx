@@ -8,21 +8,23 @@ import { useTeacherCoursesStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { CourseCardItem, CourseCardData } from "./courses/CourseCardItem";
 import { CourseFilterBar, StatusTabKey, FilterPillKey } from "./courses/CourseFilterBar";
-import { CreateCourseWizardModal } from "./courses/create-wizard/CreateCourseWizardModal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface TeacherCoursesViewProps {
-  onOpenModal: (modal: TeacherModal) => void;
+  onOpenModal?: (modal: TeacherModal) => void;
   onOpenBuilder: (courseId?: string) => void;
+  onOpenCreateWizard: () => void;
 }
 
-export function TeacherCoursesView({ onOpenBuilder }: TeacherCoursesViewProps) {
+export function TeacherCoursesView({ onOpenBuilder, onOpenCreateWizard }: TeacherCoursesViewProps) {
   const router = useRouter();
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<StatusTabKey>("All Courses");
   const [activePill, setActivePill] = useState<FilterPillKey>("all");
-  const [wizardOpen, setWizardOpen] = useState(false);
+  const [courseToDelete, setCourseToDelete] = useState<CourseCardData | null>(null);
+  const [isDeletePending, setIsDeletePending] = useState(false);
 
-  const { courses: apiCourses, isLoading, fetchCourses } = useTeacherCoursesStore();
+  const { courses: apiCourses, isLoading, fetchCourses, archiveCourse, restoreCourse, deleteCourse } = useTeacherCoursesStore();
 
   useEffect(() => {
     fetchCourses();
@@ -41,6 +43,8 @@ export function TeacherCoursesView({ onOpenBuilder }: TeacherCoursesViewProps) {
         ? "Published"
         : c.status === "Draft"
         ? "Draft"
+        : c.status === "Archived"
+        ? "Archived"
         : "Under Review") as CourseCardData["status"],
       studentsCount: c.students || 0,
       updatedTimeAgo: "Recently",
@@ -72,6 +76,14 @@ export function TeacherCoursesView({ onOpenBuilder }: TeacherCoursesViewProps) {
     return true;
   });
 
+  const confirmDeleteCourse = async () => {
+    if (!courseToDelete) return;
+    setIsDeletePending(true);
+    await deleteCourse(courseToDelete.id);
+    setIsDeletePending(false);
+    setCourseToDelete(null);
+  };
+
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* Header */}
@@ -88,13 +100,12 @@ export function TeacherCoursesView({ onOpenBuilder }: TeacherCoursesViewProps) {
           type="button"
           data-tour="create-course-btn"
           className="flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
-          onClick={() => setWizardOpen(true)}
+          onClick={onOpenCreateWizard}
         >
           <Plus className="w-4 h-4" />
           {t("courses.createCourse")}
         </button>
       </section>
-
       {/* Tabs & Filter Pills */}
       <CourseFilterBar
         activeTab={activeTab}
@@ -120,7 +131,7 @@ export function TeacherCoursesView({ onOpenBuilder }: TeacherCoursesViewProps) {
             </p>
             <button
               type="button"
-              onClick={() => setWizardOpen(true)}
+              onClick={onOpenCreateWizard}
               className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
@@ -141,21 +152,35 @@ export function TeacherCoursesView({ onOpenBuilder }: TeacherCoursesViewProps) {
               onOpenBuilder={onOpenBuilder}
               onPreview={(id) => router.push(`/dashboard/teacher/courses/${id}/preview`)}
               onAnalytics={() => router.push("/dashboard/teacher/analytics")}
+              onArchive={(id) => {
+                archiveCourse(id);
+                setActiveTab("Archived");
+              }}
+              onRestore={(id) => {
+                restoreCourse(id);
+                setActiveTab("All Courses");
+              }}
+              onDelete={(id) => {
+                const target = filteredCourses.find((c) => c.id === id) ?? null;
+                setCourseToDelete(target);
+              }}
             />
           ))}
         </div>
       )}
 
-      {/* Create Course Wizard Modal */}
-      {wizardOpen && (
-        <CreateCourseWizardModal
-          onClose={() => setWizardOpen(false)}
-          onSuccess={(newId) => {
-            fetchCourses();
-            onOpenBuilder(newId);
-          }}
-        />
-      )}
+      {/* Create Course Wizard Modal (shared, hosted in TeacherPortalShell) */}
+
+      <ConfirmDialog
+        open={!!courseToDelete}
+        title={t("courses.deleteCourseTitle")}
+        highlightText={courseToDelete?.title}
+        message={t("courses.deleteCourseMessage")}
+        confirmLabel={t("courses.deleteCourseConfirm")}
+        isPending={isDeletePending}
+        onConfirm={confirmDeleteCourse}
+        onCancel={() => setCourseToDelete(null)}
+      />
     </div>
   );
 }

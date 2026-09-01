@@ -6,19 +6,27 @@ import { useI18n } from "@/i18n";
 
 interface WizardStepperHeaderProps {
   currentStep: number;
+  method: "self-service" | "assisted";
   onClose: () => void;
 }
 
-export function WizardStepperHeader({ currentStep, onClose }: WizardStepperHeaderProps) {
+export function WizardStepperHeader({ currentStep, method, onClose }: WizardStepperHeaderProps) {
   const { t } = useI18n();
 
-  const steps = [
-    { step: 1, label: t("courseCreation.stepMethod") },
-    { step: 2, label: t("courseCreation.stepProgramType") },
-    { step: 3, label: t("courseCreation.stepBasicInfo") },
-    { step: 4, label: t("courseCreation.stepPricingCategory") },
-    { step: 5, label: t("courseCreation.stepMediaSeo") },
-  ];
+  const steps =
+    method === "assisted"
+      ? [
+          { step: 1, label: t("courseCreation.stepMethod") },
+          { step: 2, label: t("courseCreation.stepAssistedMaterials") },
+          { step: 3, label: t("courseCreation.stepAssistedReview") },
+        ]
+      : [
+          { step: 1, label: t("courseCreation.stepMethod") },
+          { step: 2, label: t("courseCreation.stepProgramType") },
+          { step: 3, label: t("courseCreation.stepBasicInfo") },
+          { step: 4, label: t("courseCreation.stepPricingCategory") },
+          { step: 5, label: t("courseCreation.stepMediaSeo") },
+        ];
 
   return (
     <div className="p-6 pb-4 border-b border-[#EFEEE7] dark:border-[#2A3624] space-y-4 bg-white dark:bg-[#151C12]">

@@ -80,10 +80,10 @@ export function TeacherForumsView() {
       {/* HEADER */}
       <section className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight dark:text-[#ece9dd]">
             {t("forums.title")}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1.5">
+          <p className="text-xs text-[#77796E] mt-1.5 dark:text-[#8b8e82]">
             {t("forums.subtitle")}
           </p>
         </div>
@@ -105,7 +105,7 @@ export function TeacherForumsView() {
           value={courseId}
           onChange={(e) => setCourseId(e.target.value)}
           aria-label={t("forums.selectCourseForum")}
-          className="w-full sm:w-72 px-3 py-2.5 border border-[#E8E6DC] rounded-xl font-manrope text-sm text-[#292907] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+          className="w-full sm:w-72 px-3 py-2.5 border border-[#E8E6DC] rounded-xl font-manrope text-sm text-[#292907] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744] dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd]"
         >
           {courses.length === 0 && <option value="">{t("forums.noCourses")}</option>}
           {courses.map((course) => (
@@ -122,7 +122,7 @@ export function TeacherForumsView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("forums.searchPlaceholder")}
-            className="w-full pl-9 pr-3 py-2.5 border border-[#E8E6DC] rounded-xl font-manrope text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+            className="w-full pl-9 pr-3 py-2.5 border border-[#E8E6DC] rounded-xl font-manrope text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744] dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd]"
           />
         </div>
       </section>
@@ -133,10 +133,10 @@ export function TeacherForumsView() {
           <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
         </div>
       ) : visibleThreads.length === 0 ? (
-        <div className="col-span-full py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-xl">
+        <div className="col-span-full py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-xl dark:bg-[#182015] dark:border-[#333a2e]">
           <Pin className="w-6 h-6 mx-auto text-[#C9CBBD] mb-2" />
-          <p className="font-bricolage text-base font-semibold text-[#38452E]">{t("forums.emptyTitle")}</p>
-          <p className="text-xs text-[#77796E] mt-1">
+          <p className="font-bricolage text-base font-semibold text-[#38452E] dark:text-[#c9ccbb]">{t("forums.emptyTitle")}</p>
+          <p className="text-xs text-[#77796E] mt-1 dark:text-[#8b8e82]">
             {searchQuery
               ? t("forums.emptyFilter")
               : t("forums.emptyDefault")}

@@ -37,7 +37,7 @@ export type TeacherModal =
   | "new-assignment"
   | "new-quiz";
 
-export type TeacherCourseStatus = "Draft" | "Published" | "Under Review";
+export type TeacherCourseStatus = "Draft" | "Published" | "Under Review" | "Archived";
 export type CourseStatusFilter = "all" | TeacherCourseStatus | "published" | "draft" | "under-review";
 
 export interface Course {

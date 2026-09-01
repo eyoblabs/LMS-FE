@@ -26,6 +26,9 @@ interface TeacherCoursesState {
   deleteCourse: (courseId: string) => Promise<void>;
   publishCourse: (courseId: string) => Promise<void>;
   unpublishCourse: (courseId: string) => Promise<void>;
+  submitCourseForReview: (courseId: string) => Promise<boolean>;
+  archiveCourse: (courseId: string) => Promise<void>;
+  restoreCourse: (courseId: string) => Promise<void>;
   createLesson: (courseId: string, payload: LessonPayload) => Promise<TeacherLesson | null>;
   updateLesson: (courseId: string, lessonId: string, payload: Partial<LessonPayload>) => Promise<void>;
   deleteLesson: (courseId: string, lessonId: string) => Promise<void>;
@@ -37,6 +40,11 @@ interface TeacherCoursesState {
     onProgress?: (percent: number) => void
   ) => Promise<void>;
   uploadThumbnail: (courseId: string, file: File) => Promise<string | null>;
+  uploadCourseMaterial: (
+    courseId: string,
+    file: File,
+    kind?: "manuscript" | "recording" | "notes" | "other"
+  ) => Promise<boolean>;
   resetDetail: () => void;
 }
 
@@ -152,6 +160,52 @@ export const useTeacherCoursesStore = create<TeacherCoursesState>()(
       } catch (err: unknown) {
         set({ error: 'Failed to unpublish course' });
         notifyError(err, 'Failed to unpublish the course. Please try again.');
+      }
+    },
+
+    submitCourseForReview: async (courseId) => {
+      try {
+        await axiosInstance.post(`/api/teacher/courses/${courseId}/submit-review`);
+        set((state) => ({
+          courses: state.courses.map((c) =>
+            c.id === courseId ? { ...c, status: 'Under Review' } : c
+          ),
+          error: null,
+        }));
+        notifySuccess('Course submitted for review.');
+        return true;
+      } catch (err: unknown) {
+        set({ error: 'Failed to submit course for review' });
+        notifyError(err, 'Failed to submit the course for review. Please try again.');
+        return false;
+      }
+    },
+
+    archiveCourse: async (courseId) => {
+      try {
+        await axiosInstance.post(`/api/teacher/courses/${courseId}/archive`);
+        set((state) => ({
+          courses: state.courses.map((c) => (c.id === courseId ? { ...c, status: 'Archived' } : c)),
+          error: null,
+        }));
+        notifySuccess('Course archived.');
+      } catch (err: unknown) {
+        set({ error: 'Failed to archive course' });
+        notifyError(err, 'Failed to archive the course. Please try again.');
+      }
+    },
+
+    restoreCourse: async (courseId) => {
+      try {
+        await axiosInstance.post(`/api/teacher/courses/${courseId}/restore`);
+        set((state) => ({
+          courses: state.courses.map((c) => (c.id === courseId ? { ...c, status: 'Draft' } : c)),
+          error: null,
+        }));
+        notifySuccess('Course restored from archive.');
+      } catch (err: unknown) {
+        set({ error: 'Failed to restore course' });
+        notifyError(err, 'Failed to restore the course. Please try again.');
       }
     },
 
@@ -271,6 +325,23 @@ export const useTeacherCoursesStore = create<TeacherCoursesState>()(
       } catch (err: unknown) {
         notifyError(err, 'Failed to upload course thumbnail.');
         return null;
+      }
+    },
+
+    uploadCourseMaterial: async (courseId, file, kind = "other") => {
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("kind", kind);
+        await axiosInstance.post(
+          `/api/teacher/courses/${courseId}/materials`,
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        );
+        return true;
+      } catch (err: unknown) {
+        notifyError(err, `Failed to upload ${file.name}. Please try again.`);
+        return false;
       }
     },
 

@@ -13,7 +13,7 @@ interface MessageThreadProps {
   otherName: string;
   isLoading: boolean;
   hasMore: boolean;
-  connected: boolean;
+  otherOnline: boolean;
   isTyping: boolean;
   onSend: (payload: Record<string, unknown>) => Promise<boolean>;
   onBack: () => void;
@@ -39,7 +39,7 @@ export const MessageThread = ({
   otherName,
   isLoading,
   hasMore,
-  connected,
+  otherOnline,
   isTyping,
   onSend,
   onBack,
@@ -130,7 +130,7 @@ export const MessageThread = ({
           <div className="w-8 h-8 rounded-full bg-[#30402C] flex items-center justify-center text-white text-xs font-bold">
             {otherName[0]?.toUpperCase() || "?"}
           </div>
-          {connected && (
+          {otherOnline && (
             <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-white" />
           )}
         </div>

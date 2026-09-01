@@ -24,6 +24,7 @@ import {
   TeacherCourseBuilder,
 } from "@/components/dashboard/teacher";
 import { TeacherView } from "@/data/data";
+import { CreateCourseWizardModal } from "@/components/dashboard/teacher/courses/create-wizard/CreateCourseWizardModal";
 
 export default function TeacherSectionPage() {
   const params = useParams();
@@ -33,6 +34,7 @@ export default function TeacherSectionPage() {
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
+  const [createWizardOpen, setCreateWizardOpen] = useState(false);
 
   // Map route segment to TeacherView
   const viewMap: Record<string, TeacherView> = {
@@ -63,6 +65,7 @@ export default function TeacherSectionPage() {
       {currentView === "courses" && (
         <TeacherCoursesView
           onOpenModal={setModal}
+          onOpenCreateWizard={() => setCreateWizardOpen(true)}
           onOpenBuilder={(courseId) => {
             if (courseId) {
               router.push(`/dashboard/teacher/courses/${courseId}`);
@@ -79,7 +82,7 @@ export default function TeacherSectionPage() {
       {currentView === "assignments" && <TeacherAssignmentsView onOpenModal={setModal} />}
       {currentView === "quizzes" && <TeacherQuizzesView onOpenModal={setModal} />}
       {currentView === "notifications" && <TeacherNotificationsView onOpenModal={setModal} />}
-      {currentView === "reports" && <TeacherReportsView onOpenModal={setModal} />}
+      {currentView === "reports" && <TeacherReportsView />}
       {currentView === "students" && <TeacherStudentManagementView />}
       {currentView === "profile" && <TeacherSettingsView />}
       {currentView === "progress-insights" && <TeacherProgressInsightsView />}
@@ -91,6 +94,17 @@ export default function TeacherSectionPage() {
       {currentView === "messages" && <TeacherMessagingView />}
       {currentView === "forums" && <TeacherForumsView />}
 
+      {/* SHARED CREATE COURSE WIZARD */}
+      {createWizardOpen && (
+        <CreateCourseWizardModal
+          onClose={() => setCreateWizardOpen(false)}
+          onSuccess={(courseId) => {
+            setBuilderCourseId(courseId);
+            setBuilderOpen(true);
+          }}
+        />
+      )}
+
       {/* COURSE BUILDER OVERLAY FOR NEW COURSES */}
       {builderOpen && (
         <TeacherCourseBuilder
@@ -99,11 +113,6 @@ export default function TeacherSectionPage() {
           onClose={() => {
             setBuilderOpen(false);
             setBuilderCourseId(undefined);
-          }}
-          onSubmitForReview={() => {
-            setBuilderOpen(false);
-            setBuilderCourseId(undefined);
-            setModal("submit");
           }}
         />
       )}

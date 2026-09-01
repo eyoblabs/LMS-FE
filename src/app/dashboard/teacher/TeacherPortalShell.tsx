@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { TeacherView } from "@/data/data";
-import { useTeacherUIStore } from "@/stores/teacher";
+import { useTeacherUIStore, useTeacherCoursesStore } from "@/stores/teacher";
 import {
   TeacherSidebar,
   TeacherTopbar,
@@ -33,6 +33,7 @@ import {
   AiChatWidget,
 } from "@/components/dashboard/teacher";
 import { useAuthStore } from "@/stores/authStore";
+import { CreateCourseWizardModal } from "@/components/dashboard/teacher/courses/create-wizard/CreateCourseWizardModal";
 
 
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -44,6 +45,7 @@ export default function TeacherPortalShell() {
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
   const [wizardStep, setWizardStep] = useState(0);
+  const [createWizardOpen, setCreateWizardOpen] = useState(false);
   const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -215,7 +217,11 @@ export default function TeacherPortalShell() {
           <div className="animate-fadeIn">
             {/* VIEW ROUTER */}
             {view === "dashboard" && (
-              <TeacherDashboardOverview onSelectView={handleSelectView} onOpenModal={setModal} />
+              <TeacherDashboardOverview
+                onSelectView={handleSelectView}
+                onOpenModal={setModal}
+                onOpenCreateWizard={() => setCreateWizardOpen(true)}
+              />
             )}
 
             {view === "courses" && (
@@ -225,6 +231,7 @@ export default function TeacherPortalShell() {
                   setBuilderCourseId(courseId);
                   setBuilderOpen(true);
                 }}
+                onOpenCreateWizard={() => setCreateWizardOpen(true)}
               />
             )}
 
@@ -247,7 +254,7 @@ export default function TeacherPortalShell() {
             )}
 
             {view === "reports" && (
-              <TeacherReportsView onOpenModal={setModal} />
+              <TeacherReportsView />
             )}
 
             {view === "students" && <TeacherStudentManagementView />}
@@ -292,6 +299,18 @@ export default function TeacherPortalShell() {
         onWizardNext={handleWizardNext}
       />
 
+      {/* SHARED CREATE COURSE WIZARD (Dashboard + My Courses) */}
+      {createWizardOpen && (
+        <CreateCourseWizardModal
+          onClose={() => setCreateWizardOpen(false)}
+          onSuccess={(courseId) => {
+            useTeacherCoursesStore.getState().fetchCourses();
+            setBuilderCourseId(courseId);
+            setBuilderOpen(true);
+          }}
+        />
+      )}
+
       {/* COURSE BUILDER OVERLAY */}
       {builderOpen && (
         <TeacherCourseBuilder
@@ -300,11 +319,6 @@ export default function TeacherPortalShell() {
           onClose={() => {
             setBuilderOpen(false);
             setBuilderCourseId(undefined);
-          }}
-          onSubmitForReview={() => {
-            setBuilderOpen(false);
-            setBuilderCourseId(undefined);
-            setModal("submit");
           }}
         />
       )}

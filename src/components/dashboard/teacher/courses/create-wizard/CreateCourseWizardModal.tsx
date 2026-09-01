@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
 import { useTeacherCoursesStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
@@ -12,11 +12,18 @@ import { Step3BasicInfo } from "./Step3BasicInfo";
 import { Step4PricingCategory } from "./Step4PricingCategory";
 import { Step5MediaSeo } from "./Step5MediaSeo";
 import { Step6ReviewSubmit } from "./Step6ReviewSubmit";
+import {
+  Step2AssistedMaterials,
+  type CourseMaterialItem,
+} from "./Step2AssistedMaterials";
+import { Step3AssistedReview } from "./Step3AssistedReview";
 
 interface CreateCourseWizardModalProps {
   onClose: () => void;
   onSuccess: (courseId: string) => void;
 }
+
+let materialIdCounter = 0;
 
 export function CreateCourseWizardModal({
   onClose,
@@ -26,6 +33,9 @@ export function CreateCourseWizardModal({
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [materials, setMaterials] = useState<CourseMaterialItem[]>([]);
+  const [assistedDone, setAssistedDone] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -47,14 +57,35 @@ export function CreateCourseWizardModal({
     seoDescription: "",
   });
 
-  const { createCourse } = useTeacherCoursesStore();
+  const { createCourse, uploadCourseMaterial, submitCourseForReview } =
+    useTeacherCoursesStore();
+
+  const isAssisted = formData.method === "assisted";
+  const totalSteps = isAssisted ? 3 : 6;
 
   const handleFieldChange = (key: string, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const validateStep = (current: number): string | null => {
+    if (isAssisted) {
+      if (current === 2 && !formData.title.trim()) {
+        return t("courseCreation.titleRequired");
+      }
+    } else if (current === 3 && !formData.title.trim()) {
+      return t("courseCreation.titleRequired");
+    }
+    return null;
+  };
+
   const handleNext = () => {
-    if (step < 6) setStep(step + 1);
+    const validationError = validateStep(step);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    setError(null);
+    if (step < totalSteps) setStep(step + 1);
   };
 
   const handleBack = () => {
@@ -62,7 +93,31 @@ export function CreateCourseWizardModal({
     else onClose();
   };
 
-  const handleSubmit = async () => {
+  const addMaterials = (files: File[]) => {
+    setMaterials((prev) => [
+      ...prev,
+      ...files.map((file) => ({
+        id: `material-${++materialIdCounter}`,
+        file,
+        kind: "other" as CourseMaterialItem["kind"],
+      })),
+    ]);
+    setError(null);
+  };
+
+  const removeMaterial = (id: string) => {
+    setMaterials((prev) => prev.filter((m) => m.id !== id));
+  };
+
+  const changeMaterialKind = (id: string, kind: CourseMaterialItem["kind"]) => {
+    setMaterials((prev) => prev.map((m) => (m.id === id ? { ...m, kind } : m)));
+  };
+
+  const handleSelfServiceSubmit = async () => {
+    if (!formData.title.trim()) {
+      setError(t("courseCreation.titleRequired"));
+      return;
+    }
     setSubmitting(true);
     const priceAmount =
       formData.pricingType === "free"
@@ -70,9 +125,10 @@ export function CreateCourseWizardModal({
         : Math.round(Number(formData.price) * 100) || 0;
 
     const newCourse = await createCourse({
-      title: formData.title.trim() || "Foundations of Qene Composition",
-      title_amharic: formData.titleAmharic.trim() || "የቅኔ ጥናት መሠረት",
-      course_type: formData.programType === "long-term" ? "long_term" : "short_term",
+      title: formData.title.trim(),
+      title_amharic: formData.titleAmharic.trim() || undefined,
+      course_type:
+        formData.programType === "long-term" ? "long_term" : "short_term",
       is_free: formData.pricingType === "free",
       price: priceAmount,
     });
@@ -84,12 +140,85 @@ export function CreateCourseWizardModal({
     }
   };
 
+  const handleAssistedSubmit = async () => {
+    if (!formData.title.trim()) {
+      setError(t("courseCreation.titleRequired"));
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+
+    const newCourse = await createCourse({
+      title: formData.title.trim(),
+      title_amharic: formData.titleAmharic.trim() || undefined,
+      course_type:
+        formData.programType === "long-term" ? "long_term" : "short_term",
+      is_free: true,
+      price: 0,
+    });
+
+    if (!newCourse) {
+      setSubmitting(false);
+      return;
+    }
+
+    let ok = true;
+    for (const item of materials) {
+      const success = await uploadCourseMaterial(newCourse.id, item.file, item.kind);
+      if (!success) ok = false;
+    }
+
+    if (materials.length === 0) {
+      const submitted = await submitCourseForReview(newCourse.id);
+      if (!submitted) ok = false;
+    }
+
+    setSubmitting(false);
+    if (ok) {
+      useTeacherCoursesStore.getState().fetchCourses();
+      setAssistedDone(true);
+    } else {
+      setError(t("courseCreation.fillRequiredFields"));
+    }
+  };
+
+  const handleSubmit = () => {
+    if (isAssisted) handleAssistedSubmit();
+    else handleSelfServiceSubmit();
+  };
+
+  if (assistedDone) {
+    return (
+      <ModalPortal onClose={onClose}>
+        <div className="bg-white dark:bg-[#151C12] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-3xl shadow-2xl w-full max-w-md p-8 flex flex-col items-center text-center animate-scaleUp">
+          <div className="w-16 h-16 rounded-full bg-[#E0ECD7] dark:bg-[#253320] text-[#477337] dark:text-[#A3C982] flex items-center justify-center mb-5">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <h2 className="text-xl font-bold font-bricolage text-[#292907] dark:text-[#F8F7F0] mb-2">
+            {t("courseCreation.assistedDoneTitle")}
+          </h2>
+          <p className="text-xs text-[#77796E] dark:text-[#9CA3AF] font-medium leading-relaxed mb-6">
+            {t("courseCreation.assistedDoneDesc")}
+          </p>
+          <button
+            type="button"
+            className="px-6 py-2.5 bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
+            onClick={onClose}
+          >
+            {t("courseCreation.done")}
+          </button>
+        </div>
+      </ModalPortal>
+    );
+  }
+
   return (
     <ModalPortal onClose={onClose}>
       <div className="bg-white dark:bg-[#151C12] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-scaleUp">
         {/* Wizard Stepper Header */}
         <WizardStepperHeader
-          currentStep={Math.min(step, 5)}
+          currentStep={Math.min(step, isAssisted ? 3 : 5)}
+          method={formData.method}
           onClose={onClose}
         />
 
@@ -102,52 +231,83 @@ export function CreateCourseWizardModal({
             />
           )}
 
-          {step === 2 && (
-            <Step2ProgramType
-              value={formData.programType}
-              onChange={(p) => setFormData((prev) => ({ ...prev, programType: p }))}
-            />
-          )}
+          {isAssisted ? (
+            <>
+              {step === 2 && (
+                <Step2AssistedMaterials
+                  title={formData.title}
+                  notes={formData.fullDescription}
+                  files={materials}
+                  onChange={handleFieldChange}
+                  onAddFiles={addMaterials}
+                  onRemoveFile={removeMaterial}
+                  onKindChange={changeMaterialKind}
+                />
+              )}
+              {step === 3 && (
+                <Step3AssistedReview
+                  title={formData.title}
+                  notes={formData.fullDescription}
+                  materials={materials.map((m) => ({
+                    id: m.id,
+                    name: m.file.name,
+                    kind: m.kind,
+                  }))}
+                  confirmed={confirmed}
+                  onConfirmChange={setConfirmed}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              {step === 2 && (
+                <Step2ProgramType
+                  value={formData.programType}
+                  onChange={(p) => setFormData((prev) => ({ ...prev, programType: p }))}
+                />
+              )}
 
-          {step === 3 && (
-            <Step3BasicInfo
-              title={formData.title}
-              titleAmharic={formData.titleAmharic}
-              shortDescription={formData.shortDescription}
-              fullDescription={formData.fullDescription}
-              prerequisites={formData.prerequisites}
-              targetAudience={formData.targetAudience}
-              onChange={handleFieldChange}
-            />
-          )}
+              {step === 3 && (
+                <Step3BasicInfo
+                  title={formData.title}
+                  titleAmharic={formData.titleAmharic}
+                  shortDescription={formData.shortDescription}
+                  fullDescription={formData.fullDescription}
+                  prerequisites={formData.prerequisites}
+                  targetAudience={formData.targetAudience}
+                  onChange={handleFieldChange}
+                />
+              )}
 
-          {step === 4 && (
-            <Step4PricingCategory
-              category={formData.category}
-              associatedProgram={formData.associatedProgram}
-              pricingType={formData.pricingType}
-              price={formData.price}
-              enrollmentMode={formData.enrollmentMode}
-              onChange={handleFieldChange}
-            />
-          )}
+              {step === 4 && (
+                <Step4PricingCategory
+                  category={formData.category}
+                  associatedProgram={formData.associatedProgram}
+                  pricingType={formData.pricingType}
+                  price={formData.price}
+                  enrollmentMode={formData.enrollmentMode}
+                  onChange={handleFieldChange}
+                />
+              )}
 
-          {step === 5 && (
-            <Step5MediaSeo
-              seoTitle={formData.seoTitle}
-              seoKeywords={formData.seoKeywords}
-              seoDescription={formData.seoDescription}
-              onChange={handleFieldChange}
-            />
-          )}
+              {step === 5 && (
+                <Step5MediaSeo
+                  seoTitle={formData.seoTitle}
+                  seoKeywords={formData.seoKeywords}
+                  seoDescription={formData.seoDescription}
+                  onChange={handleFieldChange}
+                />
+              )}
 
-          {step === 6 && (
-            <Step6ReviewSubmit
-              method={formData.method}
-              programType={formData.programType}
-              confirmed={confirmed}
-              onConfirmChange={setConfirmed}
-            />
+              {step === 6 && (
+                <Step6ReviewSubmit
+                  method={formData.method}
+                  programType={formData.programType}
+                  confirmed={confirmed}
+                  onConfirmChange={setConfirmed}
+                />
+              )}
+            </>
           )}
         </div>
 
@@ -161,7 +321,13 @@ export function CreateCourseWizardModal({
             {step === 1 ? t("courseCreation.cancel") : t("courseCreation.back")}
           </button>
 
-          {step < 6 ? (
+          {error && (
+            <p className="text-[11px] text-[#B3261E] font-semibold flex-1 text-right">
+              {error}
+            </p>
+          )}
+
+          {step < totalSteps ? (
             <button
               type="button"
               className="px-6 py-2.5 bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
@@ -177,7 +343,11 @@ export function CreateCourseWizardModal({
               onClick={handleSubmit}
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {submitting ? t("courseCreation.creating") : t("courseCreation.submitCourse")}
+              {submitting
+                ? t("courseCreation.creating")
+                : isAssisted
+                ? t("courseCreation.submitMaterials")
+                : t("courseCreation.submitCourse")}
             </button>
           )}
         </div>

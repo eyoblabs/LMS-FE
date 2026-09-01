@@ -145,6 +145,10 @@ export interface TeacherAnalytics {
   totalStudents: number;
   activeCourses: number;
   averageRating: number;
+  activeCoursesDelta: number;
+  totalStudentsDelta: number;
+  averageRatingDelta: number | null;
+  revenueDelta: number | null;
   activeLearners: number;
   activeLearnersLastMonth: number;
   activeLearnersDelta: number;
@@ -154,6 +158,9 @@ export interface TeacherAnalytics {
   pendingReviewsToday: number;
   revenueByMonth: { month: string; amount: number }[];
   studentGrowth: { month: string; students: number }[];
+  engagementByWeek: { label: string; value: number }[];
+  courseCompletionBreakdown: { name: string; value: number }[];
+  lessonDropoff: { lesson: string; dropoff: string }[];
 }
 
 export interface TeacherNotification {

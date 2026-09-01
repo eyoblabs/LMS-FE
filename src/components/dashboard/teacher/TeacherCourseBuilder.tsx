@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, AlertTriangle } from "lucide-react";
+import { Plus, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useTeacherCoursesStore } from "@/stores/teacher";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -17,18 +17,18 @@ import { LessonAddModal } from "./course-builder/LessonAddModal";
 interface TeacherCourseBuilderProps {
   courseId?: string;
   onClose: () => void;
-  onSubmitForReview: () => void;
 }
 
 export function TeacherCourseBuilder({
   courseId,
   onClose,
-  onSubmitForReview,
 }: TeacherCourseBuilderProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<BuilderTabKey>("Basic Information");
   const [lessonDrawer, setLessonDrawer] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [courseError, setCourseError] = useState<string | null>(null);
   const [lessonToDelete, setLessonToDelete] = useState<string | null>(null);
   const [isDeletePending, setIsDeletePending] = useState(false);
@@ -44,6 +44,7 @@ export function TeacherCourseBuilder({
     deleteLesson,
     reorderLessons,
     uploadLessonContent,
+    submitCourseForReview,
     resetDetail,
   } = useTeacherCoursesStore();
 
@@ -139,20 +140,57 @@ export function TeacherCourseBuilder({
     fetchCourseDetail(courseId);
   };
 
+  const handleSubmitForReview = async () => {
+    if (!courseId) {
+      toast.error(t("courseBuilder.submittingRequiresSave"));
+      return;
+    }
+    setSubmittingReview(true);
+    setCourseError(null);
+    const ok = await submitCourseForReview(courseId);
+    setSubmittingReview(false);
+    if (ok) {
+      useTeacherCoursesStore.getState().fetchCourses();
+      setReviewSubmitted(true);
+    }
+  };
+
   const updateField = (key: keyof typeof form, val: string) =>
     setForm((prev) => ({ ...prev, [key]: val }));
 
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
-      <CourseBuilderHeader
-        courseTitle={form.title ? `ቅኔ ቤት — ${form.title}` : "ቅኔ ቤት — Foundations of Qene Composition"}
-        saving={saving}
-        onClose={onClose}
-        onSave={handleSaveCourse}
-        onSubmitForReview={onSubmitForReview}
-      />
-      <CourseBuilderWorkflowStepper currentStage={stageFromCourseStatus(courseDetail?.status)} />
-      <CourseBuilderHorizontalTabs activeTab={activeTab} onTabChange={setActiveTab} />
+      {reviewSubmitted ? (
+        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 rounded-full bg-[#E0ECD7] text-[#477337] flex items-center justify-center mb-5">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <h2 className="text-xl font-bold font-bricolage text-[#292907] dark:text-[#F8F7F0] mb-2">
+            {t("courseBuilder.submitSuccessTitle")}
+          </h2>
+          <p className="text-xs text-[#77796E] dark:text-[#9CA3AF] font-medium leading-relaxed max-w-md mb-6">
+            {t("courseBuilder.submitSuccessDesc")}
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-6 py-2.5 bg-[#233520] text-white font-bold text-xs rounded-xl hover:bg-[#30472C] transition-colors cursor-pointer"
+          >
+            {t("courseBuilder.backToCourses")}
+          </button>
+        </div>
+      ) : (
+        <>
+          <CourseBuilderHeader
+            courseTitle={form.title ? `ቅኔ ቤት — ${form.title}` : "ቅኔ ቤት — Foundations of Qene Composition"}
+            saving={saving}
+            submitting={submittingReview}
+            onClose={onClose}
+            onSave={handleSaveCourse}
+            onSubmitForReview={handleSubmitForReview}
+          />
+          <CourseBuilderWorkflowStepper currentStage={stageFromCourseStatus(courseDetail?.status)} />
+          <CourseBuilderHorizontalTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
       {courseError && (
         <div className="flex items-center gap-2 bg-[#F8E3E3] border border-[#F0C8C0] text-[#A33A2C] rounded-xl px-4 py-3 text-xs font-bold">
@@ -229,6 +267,8 @@ export function TeacherCourseBuilder({
         onConfirm={confirmDeleteLesson}
         onCancel={() => setLessonToDelete(null)}
       />
+    </>
+      )}
     </div>
   );
 }

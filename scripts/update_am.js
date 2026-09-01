@@ -311,7 +311,9 @@ const amData = {
     columnAction: "ተግባር",
   },
   dashboard: {
-    heroGreeting: "ሰላም፣ {name}",
+    heroGreetingMorning: "እንደምን አደሩ፣ {name}",
+    heroGreetingAfternoon: "እንደምን ዋሉ፣ {name}",
+    heroGreetingEvening: "እንደምን አመሹ፣ {name}",
     requiresYourInput: "የእርስዎን ምላሽ ይፈልጋል",
     moreUpdates: " (+{n} ተጨማሪ ዝማኔዎች)",
     minUnit: "ደቂቃ",

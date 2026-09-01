@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { MoreVertical, LayoutTemplate, Eye, BarChart2, Trash2, ArrowUpRight } from "lucide-react";
+import { MoreVertical, LayoutTemplate, Eye, BarChart2, Archive, ArchiveRestore, Trash2, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 import {
@@ -33,6 +33,8 @@ interface CourseCardItemProps {
   onPreview?: (id: string) => void;
   onAnalytics?: (id: string) => void;
   onArchive?: (id: string) => void;
+  onRestore?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function CourseCardItem({
@@ -41,6 +43,8 @@ export function CourseCardItem({
   onPreview,
   onAnalytics,
   onArchive,
+  onRestore,
+  onDelete,
 }: CourseCardItemProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -64,16 +68,16 @@ export function CourseCardItem({
   const { t } = useI18n();
 
   return (
-    <div className="bg-white border border-[#E8E6DC] rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#D6DCBF] hover:shadow-md transition-all relative">
+    <div className="bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] rounded-2xl flex flex-col justify-between hover:border-[#D6DCBF] dark:hover:border-[#3E4F32] hover:shadow-md transition-all relative">
       {/* Top Banner — real thumbnail from R2 when present, brand color fallback */}
       <div
         className={cn(
-          "relative h-32 sm:h-36 overflow-hidden",
+          "relative h-32 sm:h-36 rounded-t-2xl",
           !course.thumbnail && (course.bannerClass ?? "bg-[#2D3F28]")
         )}
       >
         {course.thumbnail && (
-          <>
+          <div className="absolute inset-0 rounded-t-2xl overflow-hidden pointer-events-none">
             <Image
               src={course.thumbnail}
               alt=""
@@ -85,77 +89,102 @@ export function CourseCardItem({
               aria-hidden="true"
               className="absolute inset-0 bg-linear-to-t from-[#141C10]/60 to-[#141C10]/10"
             />
-          </>
+          </div>
         )}
-        <div className="relative h-full p-4 flex justify-between items-start">
-        <span className="px-3 py-1 bg-white text-[#292907] text-[11px] font-bold rounded-full shadow-xs">
-          {course.type}
-        </span>
+        <div className="relative h-full p-4 flex justify-between items-start z-10">
+          <span className="px-3 py-1 bg-white dark:bg-[#202B1D] text-[#292907] dark:text-[#ECE9DD] text-[11px] font-bold rounded-full shadow-xs border border-transparent dark:border-[#2A3624]">
+            {course.type}
+          </span>
 
-        {/* 3-dots Menu Button */}
-        <div className="relative" ref={menuRef}>
-          <button
-            type="button"
-            className="w-8 h-8 rounded-full bg-black/25 text-white flex items-center justify-center hover:bg-black/40 transition-colors cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              setMenuOpen(!menuOpen);
-            }}
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
+          {/* 3-dots Menu Button */}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              className="w-8 h-8 rounded-full bg-black/30 text-white flex items-center justify-center hover:bg-black/50 transition-colors cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen(!menuOpen);
+              }}
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
 
-          {/* Floating Dropdown */}
-          {menuOpen && (
-            <div className="absolute right-0 top-10 w-44 bg-white border border-[#E8E6DC] rounded-xl shadow-xl py-1.5 z-50 text-xs font-semibold animate-scaleUp">
-              <button
-                type="button"
-                className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] text-[#292907] flex items-center gap-2 cursor-pointer"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenBuilder(course.id);
-                }}
-              >
-                <LayoutTemplate className="w-4 h-4 text-[#77796E]" />
-                {t("courses.menuOpenBuilder")}
-              </button>
-              <button
-                type="button"
-                className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] text-[#292907] flex items-center gap-2 cursor-pointer"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onPreview?.(course.id);
-                }}
-              >
-                <Eye className="w-4 h-4 text-[#77796E]" />
-                {t("courses.menuPreview")}
-              </button>
-              <button
-                type="button"
-                className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] text-[#292907] flex items-center gap-2 cursor-pointer"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onAnalytics?.(course.id);
-                }}
-              >
-                <BarChart2 className="w-4 h-4 text-[#77796E]" />
-                {t("courses.menuAnalytics")}
-              </button>
-              <div className="border-t border-[#F2F1EA] my-1" />
-              <button
-                type="button"
-                className="w-full text-left px-3.5 py-2 hover:bg-red-50 text-[#A33A2C] flex items-center gap-2 cursor-pointer"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onArchive?.(course.id);
-                }}
-              >
-                <Trash2 className="w-4 h-4 text-[#A33A2C]" />
-                {t("courses.menuArchive")}
-              </button>
-            </div>
-          )}
-        </div>
+            {/* Floating Dropdown */}
+            {menuOpen && (
+              <div className="absolute right-0 top-10 w-44 bg-white dark:bg-[#1C2518] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl shadow-2xl py-1.5 z-50 text-xs font-semibold animate-scaleUp">
+                <button
+                  type="button"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] dark:hover:bg-[#263221] text-[#292907] dark:text-[#ECE9DD] flex items-center gap-2 cursor-pointer transition-colors"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenBuilder(course.id);
+                  }}
+                >
+                  <LayoutTemplate className="w-4 h-4 text-[#77796E] dark:text-[#A8AB9D]" />
+                  {t("courses.menuOpenBuilder")}
+                </button>
+                <button
+                  type="button"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] dark:hover:bg-[#263221] text-[#292907] dark:text-[#ECE9DD] flex items-center gap-2 cursor-pointer transition-colors"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onPreview?.(course.id);
+                  }}
+                >
+                  <Eye className="w-4 h-4 text-[#77796E] dark:text-[#A8AB9D]" />
+                  {t("courses.menuPreview")}
+                </button>
+                <button
+                  type="button"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] dark:hover:bg-[#263221] text-[#292907] dark:text-[#ECE9DD] flex items-center gap-2 cursor-pointer transition-colors"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onAnalytics?.(course.id);
+                  }}
+                >
+                  <BarChart2 className="w-4 h-4 text-[#77796E] dark:text-[#A8AB9D]" />
+                  {t("courses.menuAnalytics")}
+                </button>
+                <div className="border-t border-[#F2F1EA] dark:border-[#2A3624] my-1" />
+                {course.status === "Archived" ? (
+                  <button
+                    type="button"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] dark:hover:bg-[#263221] text-[#292907] dark:text-[#ECE9DD] flex items-center gap-2 cursor-pointer transition-colors"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onRestore?.(course.id);
+                    }}
+                  >
+                    <ArchiveRestore className="w-4 h-4 text-[#77796E] dark:text-[#A8AB9D]" />
+                    {t("courses.menuRestore")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF9F3] dark:hover:bg-[#263221] text-[#292907] dark:text-[#ECE9DD] flex items-center gap-2 cursor-pointer transition-colors"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onArchive?.(course.id);
+                    }}
+                  >
+                    <Archive className="w-4 h-4 text-[#77796E] dark:text-[#A8AB9D]" />
+                    {t("courses.menuArchive")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="w-full text-left px-3.5 py-2 hover:bg-red-50 dark:hover:bg-red-950/40 text-[#A33A2C] dark:text-red-400 flex items-center gap-2 cursor-pointer transition-colors"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onDelete?.(course.id);
+                  }}
+                >
+                  <Trash2 className="w-4 h-4 text-[#A33A2C] dark:text-red-400" />
+                  {t("courses.menuDelete")}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

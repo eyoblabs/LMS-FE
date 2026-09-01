@@ -15,10 +15,21 @@ interface BackendCourse {
   students?: number;
   averageRating?: number | null;
   isPublished?: boolean;
+  isArchived?: boolean;
+  reviewStatus?: string | null;
   thumbnail?: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+const mapStatus = (item: BackendCourse): Course["status"] => {
+  if (item.isArchived) return 'Archived';
+  if (item.isPublished) return 'Published';
+  if (item.reviewStatus === 'in_review' || item.reviewStatus === 'approved') {
+    return 'Under Review';
+  }
+  return 'Draft';
+};
 
 const mapCourse = (item: BackendCourse): Course => ({
   id: item.id,
@@ -30,7 +41,7 @@ const mapCourse = (item: BackendCourse): Course => ({
   price: item.isFree ? 'Free' : `${item.price ?? 0}`,
   students: item.students || 0,
   rating: item.averageRating || 0,
-  status: item.isPublished ? 'Published' : 'Draft',
+  status: mapStatus(item),
   thumbnail: item.thumbnail || undefined,
   createdAt: item.createdAt,
   updatedAt: item.updatedAt,

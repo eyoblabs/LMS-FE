@@ -8,6 +8,7 @@ interface CourseBuilderHeaderProps {
   categoryName?: string;
   programType?: string;
   saving: boolean;
+  submitting?: boolean;
   onClose: () => void;
   onPreview?: () => void;
   onSave: () => void;
@@ -19,6 +20,7 @@ export function CourseBuilderHeader({
   categoryName = "\u1295\u1273\u1215\u122B",
   programType = "Long-Term Program",
   saving,
+  submitting = false,
   onClose,
   onPreview,
   onSave,
@@ -75,10 +77,12 @@ export function CourseBuilderHeader({
 
         <button
           type="button"
+          disabled={submitting || saving}
           onClick={onSubmitForReview}
-          className="px-5 py-2.5 bg-[#233520] text-white font-bold text-xs rounded-xl hover:bg-[#30472C] transition-colors cursor-pointer shadow-xs"
+          className="px-5 py-2.5 bg-[#233520] text-white font-bold text-xs rounded-xl hover:bg-[#30472C] transition-colors disabled:opacity-50 cursor-pointer shadow-xs flex items-center gap-1.5"
         >
-          {t("courseBuilder.submitForReview")}
+          {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          {submitting ? t("courseBuilder.submittingForReview") : t("courseBuilder.submitForReview")}
         </button>
       </div>
     </div>
