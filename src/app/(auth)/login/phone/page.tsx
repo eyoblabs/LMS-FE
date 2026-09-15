@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -21,7 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { extractErrorMessage } from "@/lib/utils";
 import { getHomePathForRole } from "@/lib/auth/roleRouting";
 
-export default function PhoneLoginPage() {
+function PhoneLoginForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const isSignup = searchParams.get("from") === "signup";
@@ -301,5 +301,17 @@ export default function PhoneLoginPage() {
                 </div>
             </section>
         </main>
+    );
+}
+
+export default function PhoneLoginPage() {
+    return (
+        <Suspense fallback={
+            <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
+                <Spinner />
+            </main>
+        }>
+            <PhoneLoginForm />
+        </Suspense>
     );
 }

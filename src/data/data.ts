@@ -198,34 +198,24 @@ export const programmes = [
 
 export const teachers = [
   {
-    image: "/assets/image-3.png",
-    name: "Liqe Ma'meran Zelalem",
-    role: "Sacred Chant & Aquaquar",
-  },
-  {
     image: "/assets/image-5.png",
     name: "Aba Gebrekidan Girma",
-    role: "Sacred Chant & Aquaquar",
-  },
-  {
-    image: "/assets/image-4.png",
-    name: "Betremariam Abebaw",
-    role: "Sacred Chant & Aquaquar",
+    role: "Biblical Exegesis & Spiritual Life",
   },
   {
     image: "/assets/image-3.png",
     name: "Liqe Ma'meran Zelalem",
-    role: "Sacred Chant & Aquaquar",
+    role: "Church Dogma & Liturgical Tradition",
   },
   {
     image: "/assets/image-4.png",
     name: "Betremariam Abebaw",
-    role: "Sacred Chant & Aquaquar",
+    role: "Liturgical Chant (Zema) & Aquaquar",
   },
   {
-    image: "/assets/image-5.png",
-    name: "Aba Gebrekidan Girma",
-    role: "Sacred Chant & Aquaquar",
+    image: "/assets/image-1.png",
+    name: "Liqe Tebebt Sisay",
+    role: "Ge'ez Language & Grammar",
   },
 ];
 
@@ -303,11 +293,11 @@ export const contactFields = [
 export const contactInfo = [
   {
     title: "Email us",
-    value: "Supportgubaye@gmail.com",
+    value: "supportgubaye@gmail.com",
   },
   {
     title: "Visit us",
-    value: "Debre birhan, debre berihan",
+    value: "Debre Berhan & Addis Ababa, Ethiopia",
   },
 ];
 const colors = ["#06b6d4", "#3b82f6", "#6366f1"];

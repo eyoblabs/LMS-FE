@@ -40,7 +40,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 export default function TeacherPortalShell() {
-  const { currentView: view, currentModal: modal, setView, setModal, isSidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useTeacherUIStore();
+  const { currentView: view, currentModal: modal, setView, setModal, isSidebarCollapsed, isSidebarHoverOpen, toggleSidebar, setSidebarCollapsed, setSidebarHoverOpen } = useTeacherUIStore();
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
@@ -151,7 +151,17 @@ export default function TeacherPortalShell() {
   };
 
   // Compute sidebar collapse state
-  const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
+  const effectiveCollapsed = isSidebarCollapsed && !(isSidebarHoverOpen && isSidebarHovered);
+
+  const handleToggleCollapse = () => {
+    if (isSidebarCollapsed) {
+      setSidebarCollapsed(false);
+      setSidebarHoverOpen(true);
+    } else {
+      setSidebarCollapsed(true);
+      setSidebarHoverOpen(false);
+    }
+  };
 
   return (
     <div className="portal-shell">
@@ -167,7 +177,8 @@ export default function TeacherPortalShell() {
               handleSelectView(v);
             }}
             isCollapsed={isSidebarCollapsed}
-            onToggleCollapse={() => toggleSidebar()}
+            hoverOpen={isSidebarHoverOpen}
+            onToggleCollapse={handleToggleCollapse}
             onHoverChange={setIsSidebarHovered}
           />
         </div>

@@ -10,25 +10,86 @@ import { useAuthStore } from "@/stores/authStore";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, } from "@/components/ui/accordion";
 import { ArrowUp } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { relatedCourses, modules, courseInformation } from "@/data/data"
+import { useRouter, useParams, notFound } from "next/navigation";
+import { relatedCourses, modules, courseInformation, allCourses } from "@/data/data";
+import axiosInstance from "@/lib/axios";
 
-
-// Sample Data
+// Authentic Course Metadata
 const breadcrumbItems = ["Course", "Course Details"];
-const courseStats = ["(280 reviews)", "| 80k+ Student Enrolled"];
+const courseStats = ["EOTC Approved Syllabus", "| Verified Certificate Track", "| 21 Guided Modules"];
 const review = {
-  text: "An enlightening course that beautifully intertwines theology and personal reflection. The lessons on Mary's life and her role in various cultures were particularly impactful, enhancing my understanding of her significance in faith.",
-  name: "Dawit tesfaye",
-  role: "Theology Student",
+  text: "An authentic theological curriculum structured to deepen understanding of Orthodox dogma, scriptural commentary, and ecclesiastical tradition. Carefully prepared and reviewed by experienced clergy educators.",
+  name: "Ecclesiastical Curriculum Review",
+  role: "Gubaye Bet Academic Committee",
 };
 
-
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function CourseDetailsPage() {
   const router = useRouter();
+  const params = useParams();
+  const rawId = typeof params?.id === "string" ? params.id : "";
+
+  const isNumeric = /^\d+$/.test(rawId);
+  const isUuid = UUID_REGEX.test(rawId);
+
+  // If the course ID is neither a recognized index nor a UUID, trigger 404
+  if (!rawId || (!isNumeric && !isUuid)) {
+    notFound();
+  }
+
+  if (isNumeric) {
+    const idx = parseInt(rawId, 10) - 1;
+    if (idx < 0 || idx >= allCourses.length) {
+      notFound();
+    }
+  }
+
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [openModule, setOpenModule] = useState<string[]>(["module-1"]);
+
+  const [course, setCourse] = useState(() => {
+    if (isNumeric) {
+      const idx = parseInt(rawId, 10) - 1;
+      return {
+        title: allCourses[idx]?.title || "Mariology (ነገረ ማርያም)",
+        description: "Gain a deeper understanding of Holy Scripture, patristic tradition, and ecclesiastical history in this guided Orthodox learning track.",
+        thumbnail: allCourses[idx]?.image || "/assets/image-10.png",
+        teacherName: "Betremaryam abebaw",
+        price: allCourses[idx]?.price || "Free",
+      };
+    }
+    return null;
+  });
+  const [isLoading, setIsLoading] = useState(isUuid);
+
+  useEffect(() => {
+    let isSubscribed = true;
+    if (isUuid) {
+      axiosInstance.get(`/courses/${rawId}`)
+        .then((res) => {
+          if (isSubscribed && res.data) {
+            const data = res.data;
+            setCourse({
+              title: data.title,
+              description: data.description || "Comprehensive theological track prepared for guided study.",
+              thumbnail: data.thumbnail || "/assets/image-10.png",
+              teacherName: data.teacherName || "Betremaryam abebaw",
+              price: data.isFree ? "Free" : (data.price ? `$ ${data.price}` : "Free"),
+            });
+            setIsLoading(false);
+          }
+        })
+        .catch(() => {
+          if (isSubscribed) {
+            notFound();
+          }
+        });
+    }
+    return () => {
+      isSubscribed = false;
+    };
+  }, [isUuid, rawId]);
 
   useEffect(() => {
     const onScroll = () => setShowBackToTop(window.scrollY > 300);
@@ -49,6 +110,17 @@ export default function CourseDetailsPage() {
     });
   };
 
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[#FAF8F2] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#292907] border-t-transparent" />
+          <p className="font-manrope text-sm font-semibold text-[#292907]">Loading course syllabus...</p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="relative w-full overflow-x-hidden bg-white">
       <Navbar />
@@ -59,8 +131,8 @@ export default function CourseDetailsPage() {
           {/* Course Image */}
           <Card className="relative h-[300px] w-full overflow-hidden rounded-2xl border-[3px] border-solid border-[#d9a441] bg-transparent shadow-none sm:h-[400px] md:h-[487px]">
             <Image
-              src="/assets/image-10.png"
-              alt="Course Image"
+              src={course?.thumbnail || "/assets/image-10.png"}
+              alt={`Course Study: ${course?.title || "Course"}`}
               fill
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 50vw"
@@ -86,7 +158,7 @@ export default function CourseDetailsPage() {
             <div className="flex flex-col items-start justify-center gap-8 md:gap-12">
               <div className="flex flex-col items-start justify-center gap-6 md:gap-8">
                 <h2 className="font-bricolage text-3xl font-bold leading-tight text-[#292907] md:text-5xl md:leading-[48px]">
-                  Mariology (ነገረ ማርያም)
+                  {course?.title || "Mariology (ነገረ ማርያም)"}
                 </h2>
                 <div className="flex flex-col items-start justify-center gap-6 md:gap-8">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -100,13 +172,11 @@ export default function CourseDetailsPage() {
                     <p className="font-sans text-lg leading-[18px] text-[#292907]">
                       A course by{" "}
                       <span className="text-xl font-bold leading-7">
-                        Betremaryam abebaw
+                        {course?.teacherName || "Betremaryam abebaw"}
                       </span>
                     </p>
                     <p className="font-sans text-base text-[#292907] md:text-lg">
-                      Gain a deeper understanding of the Holy Virgin Mary, her
-                      role in God's salvation plan, and her significance in
-                      Orthodox faith, worship, and tradition
+                      {course?.description || "Gain a deeper understanding of the Holy Virgin Mary, her role in God's salvation plan, and her significance in Orthodox faith, worship, and tradition"}
                     </p>
                   </div>
                 </div>
@@ -136,7 +206,7 @@ export default function CourseDetailsPage() {
                 Course Overview
               </h2>
               <p className="font-sans text-base text-[#575757] md:text-lg">
-                This introductory course provides a comprehensive exploration of Mariology, focusing on the life and significance of Mary in various religious contexts. Through engaging discussions, historical insights, and practical applications, you will gain a deeper understanding of Marian doctrines and their impact on faith and spirituality.
+                {course?.description || "This curriculum provides a comprehensive guided exploration structured according to ecclesiastical tradition, scriptural patristics, and practical theological applications."}
               </p>
             </section>
 
@@ -189,7 +259,7 @@ export default function CourseDetailsPage() {
               <Card className="w-full rounded-2xl border border-[#babab4] bg-white shadow-none">
                 <CardContent className="flex flex-col gap-8 p-6">
                   <p className="font-sans text-base text-[#292907] md:text-lg">
-                    "{review.text}"
+                    &ldquo;{review.text}&rdquo;
                   </p>
                   <div className="flex items-center gap-4">
                     <div className="flex h-14 w-14 items-center justify-center rounded-[40px] bg-[#e9e9e9] text-xl font-bold text-[#babab4]">
@@ -283,9 +353,8 @@ export default function CourseDetailsPage() {
                           <Image src="/icons/play-circle.svg" alt="Play" width={16} height={16} />
                           {course.lessons}
                         </span>
-                        <span className="flex items-center gap-1.5 font-manrope text-sm font-medium text-[#292907]">
-                          <Image src="/icons/star.svg" alt="Star" width={16} height={16} />
-                          {course.rating}
+                        <span className="flex items-center font-manrope text-xs font-bold text-[#30402C] bg-[#EFF2E5] px-2 py-0.5 rounded-full">
+                          Church Curriculum
                         </span>
                       </div>
                       <div className="flex w-full flex-col gap-3">

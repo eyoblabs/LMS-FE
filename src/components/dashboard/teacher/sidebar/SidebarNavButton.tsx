@@ -63,8 +63,13 @@ export function SidebarNavButton({
             : "text-[#38452E] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
         }`}
       >
-        <span className={`shrink-0 ${active ? "text-white" : "text-[#5A6B52] dark:text-[#93A085]"}`}>
+        <span className={`shrink-0 relative ${active ? "text-white" : "text-[#5A6B52] dark:text-[#93A085]"}`}>
           {iconEl}
+          {effectiveCollapsed && badge !== undefined && badge > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-3.5 h-3.5 px-0.5 leading-3.5 text-center text-[9px] font-bold rounded-full bg-[#C84B31] text-white shadow-md">
+              {badge > 99 ? "99+" : badge}
+            </span>
+          )}
         </span>
         {!effectiveCollapsed && (
           <>

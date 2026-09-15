@@ -9,9 +9,7 @@ import type { TranslationKey } from "@/i18n/types";
 import { cn } from "@/lib/utils";
 
 interface TourStepConfig {
-  /** Route to navigate to before highlighting. */
   path?: string;
-  /** CSS selector of the element to spotlight. Omit for a centered card. */
   selector?: string;
   titleKey: TranslationKey;
   bodyKey: TranslationKey;
@@ -96,13 +94,7 @@ interface Rect {
 /** Wait budget for route change + section shimmer + content render (ms). */
 const FIND_TIMEOUT_MS = 5000;
 
-/**
- * Driver.js-style guided product tour that NAVIGATES the portal to each
- * section, spotlights the exact action button, and explains it.
- * Auto-starts once per user; replayable via Help center or the
- * `gubaye:start-tour` window event.
- */
-export function TeacherProductTour() {
+export const TeacherProductTour = () => {
   const { t } = useI18n();
   const userId = useAuthStore((s) => s.user?.id);
   const router = useRouter();

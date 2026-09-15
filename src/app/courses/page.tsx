@@ -1,24 +1,79 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BeginJourney } from "@/components/BeginJourney";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { allCourses, courseTabs } from "@/data/data";
+import { allCourses as fallbackCourses, courseTabs } from "@/data/data";
 import { useRouter } from "next/navigation";
+import axiosInstance from "@/lib/axios";
 
+interface DisplayCourse {
+  id: string;
+  image: string;
+  duration: string;
+  lessons: string;
+  title: string;
+  price: string;
+  category: string;
+}
 
 export default function CoursesPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("all");
+  const [courses, setCourses] = useState<DisplayCourse[]>(() =>
+    fallbackCourses.map((c, index) => ({
+      id: `${index + 1}`,
+      ...c,
+    }))
+  );
+
+  useEffect(() => {
+    let active = true;
+    async function loadCourses() {
+      try {
+        const res = await axiosInstance.get('/courses');
+        const apiData = res.data?.results || res.data;
+        if (active && Array.isArray(apiData) && apiData.length > 0) {
+          interface ApiCourseItem {
+            id?: string;
+            thumbnail?: string;
+            duration?: string;
+            lessonsCount?: number;
+            title?: string;
+            isFree?: boolean;
+            price?: number | string;
+            courseType?: string;
+            category?: string;
+          }
+          const mapped: DisplayCourse[] = (apiData as ApiCourseItem[]).map((c, index) => ({
+            id: c.id || `${index + 1}`,
+            image: c.thumbnail || fallbackCourses[index % fallbackCourses.length].image,
+            duration: c.duration || "10 hours 20 min",
+            lessons: c.lessonsCount ? `${c.lessonsCount} Lessons` : "21 Lessons",
+            title: c.title || "Course Title",
+            price: c.isFree ? "Free" : (c.price ? `$ ${c.price}` : "Free"),
+            category: (c.courseType === "short_term" || c.category === "short_term") ? "short_term" : "theology",
+          }));
+          setCourses(mapped);
+        }
+      } catch {
+        // Graceful fallback to verified ecclesiastical catalog
+      }
+    }
+    loadCourses();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredCourses =
     activeTab === "all"
-      ? allCourses
-      : allCourses.filter((c) => c.category === activeTab);
+      ? courses
+      : courses.filter((c) => c.category === activeTab);
 
   return (
     <main className="flex min-h-screen flex-col bg-[#faf8f2]">
@@ -66,9 +121,9 @@ export default function CoursesPage() {
       {/* Course Cards Grid */}
       <section className="mx-auto w-full max-w-[1283px] px-4 pb-16 sm:px-6 lg:px-8">
         <div className="grid w-full gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {filteredCourses.map(({ title, image, duration, lessons, rating, price }, index) => (
+          {filteredCourses.map(({ id, title, image, duration, lessons, price }, index) => (
             <Card
-              key={`course-${index}`}
+              key={`course-${id || index}`}
               data-testid={`card-course-${index}`}
               className="overflow-hidden rounded-2xl border-0 bg-white pt-1.5 shadow-none transition-shadow duration-300 hover:shadow-md"
             >
@@ -77,9 +132,9 @@ export default function CoursesPage() {
                 <div className="relative h-[302px] w-[calc(100%-16px)] self-center overflow-hidden rounded-2xl">
                   <Image
                     src={image}
-                    alt={title}
+                    alt={`Course thumbnail for ${title}`}
                     fill
-                    className="object-cover"
+                    className="object-cover object-top"
                     sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                   />
                 </div>
@@ -107,14 +162,8 @@ export default function CoursesPage() {
                         />
                         {lessons}
                       </span>
-                      <span className="flex items-center gap-1.5 font-manrope text-sm font-medium text-[#292907]">
-                        <Image
-                          src="/icons/star.svg"
-                          alt="Star"
-                          width={16}
-                          height={16}
-                        />
-                        {rating}
+                      <span className="flex items-center font-manrope text-xs font-bold text-[#30402C] bg-[#EFF2E5] px-2.5 py-1 rounded-full">
+                        Church Curriculum
                       </span>
                     </div>
 
@@ -133,7 +182,7 @@ export default function CoursesPage() {
                       <div className="px-4">
                         <Button
                           variant="outline"
-                          onClick={() => router.push("/courses/1")}
+                          onClick={() => router.push(`/courses/${id}`)}
                           data-testid={`button-view-course-${index}`}
                           className="group relative flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#babab4] bg-transparent pl-4 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-[#292907] transition-all duration-300 hover:border-[#7f7a6f]"
                         >

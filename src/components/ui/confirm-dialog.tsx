@@ -8,23 +8,17 @@ import { Spinner } from "@/components/ui/spinner";
 interface ConfirmDialogProps {
     open: boolean;
     title: string;
-    /** The item being affected, shown highlighted in the body. */
     highlightText?: string;
     message?: string;
     confirmLabel?: string;
     cancelLabel?: string;
-    /** While pending the dialog can't be dismissed and shows a spinner. */
     isPending?: boolean;
     onConfirm: () => void;
     onCancel: () => void;
 }
 
-/**
- * Production confirmation dialog for destructive actions.
- * Replaces native window.confirm() with an accessible, styled
- * alert dialog that supports async confirmation.
- */
-export function ConfirmDialog({
+
+export const ConfirmDialog = ({
     open,
     title,
     highlightText,
@@ -34,7 +28,7 @@ export function ConfirmDialog({
     isPending = false,
     onConfirm,
     onCancel,
-}: ConfirmDialogProps) {
+}: ConfirmDialogProps) => {
     const cancelRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
@@ -75,7 +69,7 @@ export function ConfirmDialog({
                         {highlightText && (
                             <p
                                 id="confirm-dialog-highlight"
-                                className="mt-1.5 break-words rounded-lg bg-[#FAF8F2] px-2.5 py-1.5 font-manrope text-xs font-semibold text-[#292907]"
+                                className="mt-1.5 break-words rounded-lg  px-2.5 py-1.5 font-manrope text-xs font-semibold text-[#292907]"
                             >
                                 &ldquo;{highlightText}&rdquo;
                             </p>

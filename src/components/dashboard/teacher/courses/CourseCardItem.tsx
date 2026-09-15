@@ -80,10 +80,10 @@ export function CourseCardItem({
           <div className="absolute inset-0 rounded-t-2xl overflow-hidden pointer-events-none">
             <Image
               src={course.thumbnail}
-              alt=""
+              alt={course.title ? `${course.title} thumbnail` : "Course thumbnail"}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover"
+              className="object-cover object-top"
             />
             <div
               aria-hidden="true"

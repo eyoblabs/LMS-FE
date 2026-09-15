@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { teacherBuilderTabs } from "@/data/data";
 
 interface CourseBuilderTabNavigationProps {
@@ -16,7 +17,7 @@ export const CourseBuilderTabNavigation = ({
       {teacherBuilderTabs.map((tab) => {
         const isActive = currentTab === tab;
         return (
-          <button
+          <Button
             key={tab}
             type="button"
             className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isActive
@@ -26,7 +27,7 @@ export const CourseBuilderTabNavigation = ({
             onClick={() => onSelectTab(tab)}
           >
             {tab}
-          </button>
+          </Button>
         );
       })}
     </nav>

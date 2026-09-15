@@ -99,7 +99,7 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
       });
     } else if (isHls && video.canPlayType("application/vnd.apple.mpegurl")) {
       // Safari native HLS
-      console.log('[VideoPlayer] Loading native Safari HLS:', activeSrc);
+
       video.src = activeSrc;
       video.addEventListener("loadedmetadata", () => {
         setLoading(false);
@@ -118,7 +118,7 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
       video.src = activeSrc;
       video.addEventListener("loadeddata", () => setLoading(false));
       video.addEventListener("error", (e) => {
-        console.error('[VideoPlayer] Direct video error:', e);
+
         if (!handleFallback()) {
           setError("Failed to load video");
           setLoading(false);

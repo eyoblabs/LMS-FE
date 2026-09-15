@@ -9,6 +9,8 @@ import {
 } from "@/stores/teacher";
 import { AiAgentType } from "@/types/teacher";
 import { useI18n } from "@/i18n";
+import { useAiApproved } from "@/hooks/useAiApproved";
+import { AiAccessRequestButton } from "./ai/AiAccessRequestButton";
 import { AiWidgetHeader } from "./ai-chat/AiWidgetHeader";
 import { AiWidgetTabs, WidgetTab } from "./ai-chat/AiWidgetTabs";
 import { ChatMessagesTab } from "./ai-chat/ChatMessagesTab";
@@ -43,6 +45,7 @@ export function AiChatWidget() {
   const [tab, setTab] = useState<WidgetTab>("chat");
   const [agentType, setAgentType] = useState<AiAgentType>("THEOLOGICAL_REASONER");
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
+  const isAiApproved = useAiApproved();
 
   const chat = useTeacherAiChatStore();
   const docs = useTeacherAiDocumentsStore();
@@ -103,7 +106,7 @@ onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-50 flex flex-col w-100 max-w-[calc(100vw-32px)] h-155 max-h-[calc(100vh-40px)] bg-white rounded-2xl shadow-2xl border border-[#E8E6DC] overflow-hidden animate-fadeIn"
         >
           <AiWidgetHeader onClose={() => setOpen(false)} />
-          <AiWidgetTabs tab={tab} onSelectTab={setTab} />
+          <AiWidgetTabs tab={tab} onSelectTab={setTab} showAdvanced={isAiApproved} />
 
           {chat.error && (
             <div className="flex items-center gap-2 bg-[#F8E3E3] border-b border-[#F0C8C0] text-[#A33A2C] px-4 py-2.5 text-[11px] font-bold shrink-0">
@@ -114,14 +117,21 @@ onClick={() => setOpen(true)}
 
           <div className="flex-1 overflow-hidden flex flex-col min-h-0">
             {tab === "chat" && (
-              <ChatMessagesTab
-                agentType={agentType}
-                setAgentType={setAgentType}
-                setAudioSrc={setAudioSrc}
-              />
+              <>
+                <ChatMessagesTab
+                  agentType={agentType}
+                  setAgentType={setAgentType}
+                  setAudioSrc={setAudioSrc}
+                />
+                {!isAiApproved && (
+                  <div className="shrink-0 px-3 pb-3 border-t border-[#F2F1EA] bg-[#FAF8F3]">
+                    <AiAccessRequestButton variant="inline" />
+                  </div>
+                )}
+              </>
             )}
-            {tab === "documents" && <DocumentsTab />}
-            {tab === "quiz" && <QuizGeneratorTab />}
+            {tab === "documents" && isAiApproved && <DocumentsTab />}
+            {tab === "quiz" && isAiApproved && <QuizGeneratorTab />}
           </div>
 
           {audioSrc && (

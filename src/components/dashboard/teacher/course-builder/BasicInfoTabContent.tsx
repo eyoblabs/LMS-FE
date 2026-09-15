@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import { useTeacherCoursesStore } from "@/stores/teacher";
+import { Button } from "@/components/ui/button";
 
 interface BasicInfoTabContentProps {
   courseId?: string;
@@ -177,7 +178,7 @@ export const BasicInfoTabContent = ({
                 </div>
               )}
             </div>
-            <button
+            <Button
               type="button"
               onClick={handleReplaceClick}
               disabled={isUploading}
@@ -185,8 +186,8 @@ export const BasicInfoTabContent = ({
             >
               <ImagePlus className="w-4 h-4" />
               {t("courseBuilder.basicInfoReplaceImage")}
-            </button>
-            <input
+            </Button>
+            <Input
               ref={fileInputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"

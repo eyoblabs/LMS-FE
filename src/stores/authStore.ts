@@ -22,6 +22,10 @@ const normalizeUser = (payload: unknown): User => {
     learningGoals: (profile?.learningGoals ?? profile?.learning_goals) || [],
     dailyTarget: (profile?.dailyTarget ?? profile?.daily_target) || 30,
     isOnboardingComplete,
+    isApprovedTeacher: profile?.isApprovedTeacher ?? profile?.is_approved_teacher ?? false,
+    teacherApprovalRequestedAt: profile?.teacherApprovalRequestedAt ?? profile?.teacher_approval_requested_at ?? null,
+    isAiApproved: profile?.isAiApproved ?? profile?.is_ai_approved ?? false,
+    aiAccessRequestedAt: profile?.aiAccessRequestedAt ?? profile?.ai_access_requested_at ?? null,
   }
 }
 
@@ -71,6 +75,8 @@ interface AuthState {
     is_onboarding_complete?: boolean;
     role?: string;
   }) => Promise<void>
+  requestAiAccess: () => Promise<{ isAiApproved?: boolean; aiAccessRequestedAt?: string | null }>
+  requestTeacherApproval: () => Promise<{ isApprovedTeacher?: boolean; teacherApprovalRequestedAt?: string | null }>
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -356,6 +362,48 @@ export const useAuthStore = create<AuthState>()(
         throw err
       } finally {
         set({ isLoading: false })
+      }
+    },
+
+    requestAiAccess: async () => {
+      set({ error: null })
+      try {
+        const res = await axiosInstance.post('/api/auth/ai-access/request', {})
+        const data = res.data as { isAiApproved?: boolean; aiAccessRequestedAt?: string | null }
+        set((state) => ({
+          user: state.user
+            ? {
+                ...state.user,
+                isAiApproved: data.isAiApproved ?? state.user.isAiApproved,
+                aiAccessRequestedAt: data.aiAccessRequestedAt ?? state.user.aiAccessRequestedAt,
+              }
+            : state.user,
+        }))
+        return data
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Failed to request AI access') })
+        throw err
+      }
+    },
+
+    requestTeacherApproval: async () => {
+      set({ error: null })
+      try {
+        const res = await axiosInstance.post('/api/auth/teacher-approval/request', {})
+        const data = res.data as { isApprovedTeacher?: boolean; teacherApprovalRequestedAt?: string | null }
+        set((state) => ({
+          user: state.user
+            ? {
+                ...state.user,
+                isApprovedTeacher: data.isApprovedTeacher ?? state.user.isApprovedTeacher ?? false,
+                teacherApprovalRequestedAt: data.teacherApprovalRequestedAt ?? state.user.teacherApprovalRequestedAt ?? null,
+              }
+            : state.user,
+        }))
+        return data
+      } catch (err) {
+        set({ error: extractErrorMessage(err, 'Failed to request teacher approval') })
+        throw err
       }
     },
   })),

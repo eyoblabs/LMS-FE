@@ -17,11 +17,13 @@ import { LessonAddModal } from "./course-builder/LessonAddModal";
 interface TeacherCourseBuilderProps {
   courseId?: string;
   onClose: () => void;
+  onNotFound?: () => void;
 }
 
 export function TeacherCourseBuilder({
   courseId,
   onClose,
+  onNotFound,
 }: TeacherCourseBuilderProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<BuilderTabKey>("Basic Information");
@@ -37,6 +39,7 @@ export function TeacherCourseBuilder({
   const {
     courseDetail,
     lessons,
+    isDetailLoading,
     fetchCourseDetail,
     createCourse,
     updateCourse,
@@ -49,30 +52,67 @@ export function TeacherCourseBuilder({
   } = useTeacherCoursesStore();
 
   const [form, setForm] = useState({
-    title: "Foundations of Qene Composition",
-    titleAmharic: "የቅኔ ጥናት መሠረት",
-    description: "An introduction to the structure, meter, and theological depth of Qene poetry composition.",
-    prerequisites: "Completion of ዜማ ቤት Level 2, basic Ge'ez literacy",
-    targetAudience: "Deacons, choir members, and clergy trainees aged 15+",
-    seoTitle: "Qene Composition Course | Gubae LMS",
-    seoKeywords: "qene, orthodox poetry, ge'ez",
+    title: "",
+    titleAmharic: "",
+    description: "",
+    prerequisites: "",
+    targetAudience: "",
+    seoTitle: "",
+    seoKeywords: "",
   });
   const [syncedCourseId, setSyncedCourseId] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
-    if (courseId) fetchCourseDetail(courseId);
-    return () => resetDetail();
-  }, [courseId, fetchCourseDetail, resetDetail]);
+    let isSubscribed = true;
+    if (courseId) {
+      fetchCourseDetail(courseId).then((detail) => {
+        if (isSubscribed && !detail && onNotFound) {
+          onNotFound();
+        }
+      });
+    }
+    return () => {
+      isSubscribed = false;
+      resetDetail();
+    };
+  }, [courseId, fetchCourseDetail, resetDetail, onNotFound]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   if (courseDetail && courseDetail.id !== syncedCourseId) {
     setSyncedCourseId(courseDetail.id);
-    setForm((prev) => ({
-      ...prev,
-      title: courseDetail.title || prev.title,
-      titleAmharic: courseDetail.titleAmharic || prev.titleAmharic,
-    }));
+    setForm({
+      title: courseDetail.title || "",
+      titleAmharic: courseDetail.titleAmharic || "",
+      description: "",
+      prerequisites: "",
+      targetAudience: "",
+      seoTitle: "",
+      seoKeywords: "",
+    });
     setThumbnailUrl(courseDetail.thumbnail ?? null);
   }
+
+  const handleCloseAttempt = () => {
+    if (isDirty) {
+      if (typeof window !== "undefined" && window.confirm("You have unsaved changes. Are you sure you want to leave?")) {
+        setIsDirty(false);
+        onClose();
+      }
+    } else {
+      onClose();
+    }
+  };
 
   const handleSaveCourse = async () => {
     if (!form.title.trim()) {
@@ -93,6 +133,7 @@ export function TeacherCourseBuilder({
           title_amharic: form.titleAmharic,
         });
       }
+      setIsDirty(false);
     } catch {
       setCourseError(t("courseBuilder.saveFailedToast"));
     } finally {
@@ -155,8 +196,20 @@ export function TeacherCourseBuilder({
     }
   };
 
-  const updateField = (key: keyof typeof form, val: string) =>
+  const updateField = (key: keyof typeof form, val: string) => {
+    setIsDirty(true);
     setForm((prev) => ({ ...prev, [key]: val }));
+  };
+
+  if (courseId && isDetailLoading) {
+    return (
+      <div className="content p-6 space-y-6 animate-pulse">
+        <div className="h-16 w-full bg-[#E8E6DC]/40 rounded-2xl" />
+        <div className="h-20 w-full bg-[#E8E6DC]/30 rounded-2xl" />
+        <div className="h-96 w-full bg-[#E8E6DC]/20 rounded-3xl" />
+      </div>
+    );
+  }
 
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
@@ -182,10 +235,10 @@ export function TeacherCourseBuilder({
       ) : (
         <>
           <CourseBuilderHeader
-            courseTitle={form.title ? `ቅኔ ቤት — ${form.title}` : "ቅኔ ቤት — Foundations of Qene Composition"}
+            courseTitle={form.title ? form.title : (courseId ? "Loading course..." : "New Course")}
             saving={saving}
             submitting={submittingReview}
-            onClose={onClose}
+            onClose={handleCloseAttempt}
             onSave={handleSaveCourse}
             onSubmitForReview={handleSubmitForReview}
           />

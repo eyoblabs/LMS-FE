@@ -17,13 +17,13 @@ export const Teachers = () => {
     };
 
     return (
-        <section className="w-full bg-[#FCFAF5] pt-[163px] pb-20">
+        <section className="w-full bg-[#FCFAF5] pt-[163px] pb-20 dark:bg-[#14180f]">
             <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center gap-14 px-4 sm:px-6 lg:px-8">
                 <header className="flex w-full flex-col items-center gap-3">
-                    <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px]">
+                    <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
                         Learn from Experienced Teachers
                     </h2>
-                    <p className="max-w-[740px] text-center font-manrope text-base font-normal leading-[26px] text-[#292907]">
+                    <p className="max-w-[740px] text-center font-manrope text-base font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]">
                         Our instructors are dedicated educators and scholars committed to preserving and sharing Orthodox knowledge through engaging and structured learning experiences
                     </p>
                 </header>
@@ -68,8 +68,8 @@ export const Teachers = () => {
                             onClick={() => handleDotClick(i)}
                             aria-label={`Go to teacher ${i + 1}`}
                             className={`h-2.5 rounded-full transition-all duration-300 ${i === activeIndex
-                                ? "w-6 bg-[#292907]"
-                                : "w-2.5 bg-[#d9d9d9] hover:bg-[#a0a0a0]"
+                                ? "w-6 bg-[#292907] dark:bg-[#ece9dd]"
+                                : "w-2.5 bg-[#d9d9d9] hover:bg-[#a0a0a0] dark:bg-[#333a2e] dark:hover:bg-[#6b7062]"
                                 }`}
                         />
                     ))}

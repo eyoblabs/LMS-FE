@@ -264,12 +264,14 @@ export default function SignUpPage() {
                                         </div>
 
                                             {/* Terms & Conditions */}
-                                        <label className={`flex items-center gap-3 cursor-pointer ${isLoading ? 'pointer-events-none opacity-50' : ''}`}>
-                                            <div className="relative flex items-center justify-center">
+                                        <label className={`flex items-start gap-3 cursor-pointer mt-4 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}>
+                                            <div className="relative flex items-center justify-center mt-0.5">
                                                 <input
                                                     type="checkbox"
                                                     disabled={isLoading}
-                                                    className="peer h-5 w-5 appearance-none rounded-[4px] border border-[#babab4] bg-transparent checked:border-[#d9a441] checked:bg-[#d9a441] focus:outline-none disabled:opacity-50"
+                                                    aria-invalid={!!errors.agreedToTerms}
+                                                    aria-describedby={errors.agreedToTerms ? "agreedToTerms-error" : undefined}
+                                                    className="peer h-5 w-5 appearance-none rounded-[4px] border border-[#babab4] bg-transparent checked:border-[#d9a441] checked:bg-[#d9a441] focus-visible:ring-2 focus-visible:ring-[#d9a441] focus-visible:ring-offset-1 focus:outline-none disabled:opacity-50 cursor-pointer"
                                                     {...register("agreedToTerms")}
                                                 />
                                                 <Image
@@ -280,12 +282,21 @@ export default function SignUpPage() {
                                                     className="pointer-events-none absolute h-3.5 w-3.5 opacity-0 peer-checked:opacity-100"
                                                 />
                                             </div>
-                                            <span className="font-manrope text-[14px] leading-tight text-[#292907] mt-6">
-                                                I agree to the <Link href="#" className="font-semibold underline">Terms and Services</Link>
+                                            <span className="font-manrope text-[13px] leading-snug text-[#292907]">
+                                                I agree to the{" "}
+                                                <Link href="/terms" className="font-semibold underline hover:text-[#b8852d] focus-visible:ring-1 focus-visible:ring-[#d9a441]">
+                                                    Terms &amp; Conditions
+                                                </Link>{" "}
+                                                and have read the{" "}
+                                                <Link href="/privacy" className="font-semibold underline hover:text-[#b8852d] focus-visible:ring-1 focus-visible:ring-[#d9a441]">
+                                                    Privacy Policy
+                                                </Link>
                                             </span>
                                         </label>
                                         {errors.agreedToTerms && (
-                                            <p className="text-[10px] text-red-500">{errors.agreedToTerms.message}</p>
+                                            <p id="agreedToTerms-error" className="text-[11px] text-red-500 font-medium">
+                                                {errors.agreedToTerms.message}
+                                            </p>
                                         )}
 
                                         {/* Buttons */}

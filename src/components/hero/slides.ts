@@ -1,0 +1,49 @@
+export interface HeroSlide {
+  id: string;
+  src: string;
+  badge: string;
+  title: string;
+  desc: string;
+}
+
+export const heroSlides: HeroSlide[] = [
+  {
+    id: "classroom",
+    src: "/icons/hero.svg",
+    badge: "The Gubaye Classroom",
+    title: "Learn together. Go deeper.",
+    desc: "Guided Orthodox studies with community and trusted teachers.",
+  },
+  {
+    id: "scripture",
+    src: "/assets/image1.jpg",
+    badge: "Sacred Scripture",
+    title: "Preserving Holy Heritage.",
+    desc: "Authentic Orthodox biblical study, patristics, and spiritual formation.",
+  },
+  {
+    id: "liturgy",
+    src: "/assets/image2.jpg",
+    badge: "Sacred Liturgy",
+    title: "Voices of Living Faith.",
+    desc: "Deep liturgical traditions, ecclesiastical chants, and church history.",
+  },
+  {
+    id: "tradition",
+    src: "/assets/image4.jpg",
+    badge: "Ancient Wisdom",
+    title: "Taught by the Elders.",
+    desc: "Direct lineage of authentic teaching handed down across generations.",
+  },
+];
+
+/** Autoplay delay between slides (ms). */
+export const SLIDE_INTERVAL = 5200;
+
+/** Front-card offset for the 3D rotation effect. */
+export function getOffsets(isMobile: boolean) {
+  return {
+    offsetX: isMobile ? 24 : 48,
+    offsetY: isMobile ? 135 : 160,
+  };
+}

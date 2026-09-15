@@ -9,19 +9,21 @@ export type WidgetTab = "chat" | "documents" | "quiz";
 interface AiWidgetTabsProps {
   tab: WidgetTab;
   onSelectTab: (t: WidgetTab) => void;
+  showAdvanced?: boolean;
 }
 
-const tabItems: { key: WidgetTab; labelKey: TranslationKey; icon: React.ReactNode }[] = [
+const tabItems: { key: WidgetTab; labelKey: TranslationKey; icon: React.ReactNode; advanced?: boolean }[] = [
   { key: "chat", labelKey: "aiChat.tabChat", icon: <MessageSquare className="w-3.5 h-3.5" /> },
-  { key: "documents", labelKey: "aiChat.tabDocuments", icon: <BookOpen className="w-3.5 h-3.5" /> },
-  { key: "quiz", labelKey: "aiChat.tabQuiz", icon: <HelpCircle className="w-3.5 h-3.5" /> },
+  { key: "documents", labelKey: "aiChat.tabDocuments", icon: <BookOpen className="w-3.5 h-3.5" />, advanced: true },
+  { key: "quiz", labelKey: "aiChat.tabQuiz", icon: <HelpCircle className="w-3.5 h-3.5" />, advanced: true },
 ];
 
-export const AiWidgetTabs = ({ tab, onSelectTab }: AiWidgetTabsProps) => {
+export const AiWidgetTabs = ({ tab, onSelectTab, showAdvanced = true }: AiWidgetTabsProps) => {
   const { t } = useI18n();
+  const items = showAdvanced ? tabItems : tabItems.filter((item) => !item.advanced);
   return (
     <div className="flex border-b border-[#F2F1EA] text-[11px] font-bold shrink-0">
-      {tabItems.map((item) => (
+      {items.map((item) => (
         <button
           key={item.key}
           type="button"

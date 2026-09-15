@@ -9,13 +9,6 @@ interface CourseBuilderWorkflowStepperProps {
   currentStage?: LifecycleStage;
 }
 
-/**
- * Publishing lifecycle stepper: Draft → Submit → Gemgami Review →
- * Revision → Approved → Published.
- *
- * Reflects real course state (done / current / upcoming) and degrades to a
- * neutral illustration when no stage is given.
- */
 export const CourseBuilderWorkflowStepper = ({
   currentStage,
 }: CourseBuilderWorkflowStepperProps) => {
@@ -48,13 +41,12 @@ export const CourseBuilderWorkflowStepper = ({
                 aria-current={isCurrent ? "step" : undefined}
               >
                 <div
-                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center bg-white transition-all ${
-                    isDone
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center bg-white transition-all ${isDone
                       ? "border-[#526B43]"
                       : isCurrent
-                      ? `${accentBorder} ring-4 ${accentRing}`
-                      : "border-[#E8E6DC]"
-                  }`}
+                        ? `${accentBorder} ring-4 ${accentRing}`
+                        : "border-[#E8E6DC]"
+                    }`}
                 >
                   {isDone ? (
                     isLast ? (
@@ -71,13 +63,12 @@ export const CourseBuilderWorkflowStepper = ({
                   )}
                 </div>
                 <span
-                  className={`text-[11px] whitespace-nowrap ${
-                    isCurrent
+                  className={`text-[11px] whitespace-nowrap ${isCurrent
                       ? `font-bold ${accentLabel}`
                       : isDone
-                      ? "font-semibold text-[#38452E]"
-                      : "font-medium text-[#A1A397]"
-                  }`}
+                        ? "font-semibold text-[#38452E]"
+                        : "font-medium text-[#A1A397]"
+                    }`}
                 >
                   {step.label}
                 </span>
@@ -87,9 +78,8 @@ export const CourseBuilderWorkflowStepper = ({
               {!isLast && (
                 <span
                   aria-hidden="true"
-                  className={`flex-1 h-0.5 rounded-full mx-2 sm:mx-3 mt-[18px] sm:mt-5 transition-colors ${
-                    currentIndex > idx ? "bg-[#526B43]" : "bg-[#E8E6DC]"
-                  }`}
+                  className={`flex-1 h-0.5 rounded-full mx-2 sm:mx-3 mt-[18px] sm:mt-5 transition-colors ${currentIndex > idx ? "bg-[#526B43]" : "bg-[#E8E6DC]"
+                    }`}
                 />
               )}
             </React.Fragment>

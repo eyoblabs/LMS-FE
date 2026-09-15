@@ -8,7 +8,7 @@ export const BeginJourney = () => {
     const router = useRouter();
 
     return (
-        <section className="relative w-full overflow-hidden pb-0 pt-16 md:pt-24">
+        <section className="relative w-full overflow-hidden bg-white pb-0 pt-16 md:pt-24 dark:bg-[#14180f]">
             {/* Background grid pattern */}
             <div className="pointer-events-none absolute inset-x-0 top-0 z-0 flex h-full items-start justify-center overflow-hidden">
                 <Image
@@ -22,14 +22,14 @@ export const BeginJourney = () => {
             </div>
 
             {/* Decorative rounded squares */}
-            <div className="pointer-events-none absolute left-[5%] top-[10%] h-[60px] w-[60px] rotate-12 rounded-xl bg-[#e8e5dd] opacity-40" />
-            <div className="pointer-events-none absolute right-[8%] top-[8%] h-[70px] w-[70px] -rotate-6 rounded-xl bg-[#e8e5dd] opacity-50" />
-            <div className="pointer-events-none absolute bottom-[30%] left-[3%] h-[50px] w-[50px] rotate-6 rounded-lg bg-[#e8e5dd] opacity-30" />
-            <div className="pointer-events-none absolute bottom-[35%] right-[4%] h-[55px] w-[55px] -rotate-12 rounded-xl bg-[#e8e5dd] opacity-35" />
+            <div className="pointer-events-none absolute left-[5%] top-[10%] h-[60px] w-[60px] rotate-12 rounded-xl bg-[#e8e5dd] opacity-40 dark:bg-[#333a2e]" />
+            <div className="pointer-events-none absolute right-[8%] top-[8%] h-[70px] w-[70px] -rotate-6 rounded-xl bg-[#e8e5dd] opacity-50 dark:bg-[#333a2e]" />
+            <div className="pointer-events-none absolute bottom-[30%] left-[3%] h-[50px] w-[50px] rotate-6 rounded-lg bg-[#e8e5dd] opacity-30 dark:bg-[#333a2e]" />
+            <div className="pointer-events-none absolute bottom-[35%] right-[4%] h-[55px] w-[55px] -rotate-12 rounded-xl bg-[#e8e5dd] opacity-35 dark:bg-[#333a2e]" />
 
             <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-4 sm:px-6 lg:px-8">
                 {/* Heading */}
-                <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px]">
+                <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
                     Begin Your Orthodox Learning Journey
                 </h2>
 
@@ -95,7 +95,7 @@ export const BeginJourney = () => {
                         priority
                     />
                     {/* Bottom fade overlay — covers the second row */}
-                    <div className="pointer-events-none absolute bottom-0 left-0 h-[60%] w-full bg-gradient-to-t from-white via-white/95 via-40% to-transparent" />
+                    <div className="pointer-events-none absolute bottom-0 left-0 h-[60%] w-full bg-gradient-to-t from-white via-white/95 via-40% to-transparent dark:from-[#14180f] dark:via-[#14180f]/95" />
                 </div>
             </div>
         </section>

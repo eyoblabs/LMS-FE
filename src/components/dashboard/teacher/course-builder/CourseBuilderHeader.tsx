@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { useI18n } from "@/i18n";
+import { Button } from "@/components/ui/button";
 
 interface CourseBuilderHeaderProps {
   courseTitle: string;
@@ -15,7 +16,7 @@ interface CourseBuilderHeaderProps {
   onSubmitForReview: () => void;
 }
 
-export function CourseBuilderHeader({
+export const CourseBuilderHeader = ({
   courseTitle,
   categoryName = "\u1295\u1273\u1215\u122B",
   programType = "Long-Term Program",
@@ -25,7 +26,7 @@ export function CourseBuilderHeader({
   onPreview,
   onSave,
   onSubmitForReview,
-}: CourseBuilderHeaderProps) {
+}: CourseBuilderHeaderProps) => {
   const { t } = useI18n();
   const displayTitle = courseTitle || t("courseBuilder.fallbackTitle");
 
@@ -34,13 +35,13 @@ export function CourseBuilderHeader({
       <div>
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-xs text-[#77796E] font-medium mb-1">
-          <button
+          <Button
             type="button"
             onClick={onClose}
             className="hover:text-[#292907] transition-colors cursor-pointer"
           >
             {t("courseBuilder.myCourses")}
-          </button>
+          </Button>
           <span>/</span>
           <span className="text-[#292907] font-semibold truncate max-w-xs">{displayTitle}</span>
         </div>
@@ -58,24 +59,24 @@ export function CourseBuilderHeader({
 
       {/* Header Action Buttons */}
       <div className="flex items-center gap-2.5">
-        <button
+        <Button
           type="button"
           onClick={onPreview}
           className="px-4 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer shadow-2xs"
         >
           {t("courseBuilder.preview")}
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           disabled={saving}
           onClick={onSave}
           className="px-4 py-2.5 bg-white border border-[#D8D8CC] text-[#38452E] font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("courseBuilder.saveDraft")}
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           disabled={submitting || saving}
           onClick={onSubmitForReview}
@@ -83,7 +84,7 @@ export function CourseBuilderHeader({
         >
           {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           {submitting ? t("courseBuilder.submittingForReview") : t("courseBuilder.submitForReview")}
-        </button>
+        </Button>
       </div>
     </div>
   );

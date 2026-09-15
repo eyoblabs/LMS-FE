@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useI18n, TranslationKey } from "@/i18n";
+import { Button } from "@/components/ui/button";
 
 export type BuilderTabKey =
   | "Basic Information"
@@ -43,17 +44,17 @@ export const CourseBuilderHorizontalTabs = ({
   return (
     <div className="border-b border-[#E8E6DC] flex gap-6 sm:gap-8 text-xs font-semibold overflow-x-auto">
       {TAB_KEYS.map((key) => (
-        <button
+        <Button
           key={key}
           type="button"
           className={`pb-3 whitespace-nowrap transition-colors cursor-pointer ${activeTab === key
-              ? "border-b-2 border-[#30402C] text-[#292907] font-bold"
-              : "text-[#77796E] hover:text-[#292907]"
+            ? "border-b-2  font-bold"
+            : ""
             }`}
           onClick={() => onTabChange(key)}
         >
           {t(TAB_I18N[key])}
-        </button>
+        </Button>
       ))}
     </div>
   );

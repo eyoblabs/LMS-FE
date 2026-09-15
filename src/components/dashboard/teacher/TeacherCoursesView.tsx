@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -37,7 +37,9 @@ export function TeacherCoursesView({ onOpenBuilder, onOpenCreateWizard }: Teache
       type: (c.category?.toLowerCase().includes("long")
         ? "Long-Term Program"
         : "Short Course") as CourseCardData["type"],
-      delivery: "Assisted · Gemgami" as const,
+      delivery: (c.category?.toLowerCase().includes("long")
+        ? "Assisted · Gemgami"
+        : "Self-Service") as CourseCardData["delivery"],
       categoryName: c.category || "General",
       status: (c.status === "Published"
         ? "Published"

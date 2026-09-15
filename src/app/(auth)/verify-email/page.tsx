@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +10,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 
-export default function VerifyEmailPage() {
+function VerifyEmailForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const emailFromParams = searchParams.get("email") ?? "";
@@ -227,5 +227,17 @@ export default function VerifyEmailPage() {
                     </div>
                 </div>            </section>
         </main>
+    );
+}
+
+export default function VerifyEmailPage() {
+    return (
+        <Suspense fallback={
+            <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
+                <Spinner />
+            </main>
+        }>
+            <VerifyEmailForm />
+        </Suspense>
     );
 }

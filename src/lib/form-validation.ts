@@ -25,7 +25,7 @@ export const signupFormSchema = z.object({
     .regex(/[^A-Za-z0-9]/, 'Password must contain at least 1 special character'),
   confirmPassword: z.string().min(1, 'Confirm Password is required'),
   agreedToTerms: z.boolean().refine((val) => val === true, {
-    message: 'You must agree to the Terms of Service',
+    message: 'You must agree to the Terms of Service and Privacy Policy',
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -39,6 +39,9 @@ export const contactFormSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Invalid email address'),
   subject: z.string().min(2, 'Subject is required'),
   message: z.string().min(10, 'Message must be at least 10 characters'),
+  consent: z.boolean().refine((val) => val === true, {
+    message: 'You must consent to processing your inquiry in accordance with our Privacy Policy',
+  }),
 });
 
 export type ContactFormSchema = z.infer<typeof contactFormSchema>;

@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 
 const World = dynamic(
   () => import("@/components/ui/globe").then((mod) => mod.World),
@@ -38,6 +39,7 @@ export function ContactForm() {
       email: "",
       subject: "",
       message: "",
+      consent: false,
     },
   });
 
@@ -49,7 +51,7 @@ export function ContactForm() {
       await new Promise((resolve) => setTimeout(resolve, 1500)); // Mock network delay
       toast.success("Your message has been sent successfully!");
       reset();
-    } catch (error) {
+    } catch {
       toast.error("Failed to send message. Please try again.");
     } finally {
       setIsLoading(false);
@@ -133,7 +135,32 @@ export function ContactForm() {
               )}
             </div>
 
-            <div className="mt-4 flex w-full flex-col items-start gap-10">
+            {/* Form Consent Checkbox */}
+            <div className="flex flex-col gap-1.5">
+              <label className={`flex items-start gap-3 cursor-pointer ${isLoading ? 'pointer-events-none opacity-50' : ''}`}>
+                <input
+                  type="checkbox"
+                  disabled={isLoading}
+                  aria-invalid={!!errors.consent}
+                  aria-describedby={errors.consent ? "consent-error" : undefined}
+                  className="mt-1 h-4 w-4 rounded border-[#babab4] text-[#292907] focus-visible:ring-2 focus-visible:ring-[#292907] focus-visible:ring-offset-1 focus:outline-none cursor-pointer"
+                  {...register("consent")}
+                />
+                <span className="font-manrope text-xs sm:text-sm leading-snug text-[#40423A]">
+                  I consent to having Gubaye Bet process my submitted personal information to respond to my inquiry in accordance with the{" "}
+                  <Link href="/privacy" className="font-semibold underline text-[#292907] hover:text-[#40572D] focus-visible:ring-1 focus-visible:ring-[#292907]">
+                    Privacy Policy
+                  </Link>.
+                </span>
+              </label>
+              {errors.consent && (
+                <p id="consent-error" className="text-xs text-red-500 font-medium pl-7">
+                  {errors.consent.message}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-2 flex w-full flex-col items-start gap-10">
               <Button
                 type="submit"
                 disabled={isLoading}

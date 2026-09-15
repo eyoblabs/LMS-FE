@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useI18n } from "@/i18n";
+import { AiAccessRequestButton } from "../ai/AiAccessRequestButton";
 
 interface SettingsTabContentProps {
   notifications: {
@@ -76,16 +77,21 @@ export function SettingsTabContent({
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                lang === l
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${lang === l
                   ? "bg-[#30402C] text-white border-[#30402C]"
                   : "bg-white text-[#565950] border-[#E8E6DC] hover:bg-[#F6F7F0]"
-              }`}
+                }`}
             >
               {l}
             </button>
           ))}
         </div>
+      </div>
+
+      {/* AI Access */}
+      <div className="bg-white border border-[#E8E6DC] rounded-2xl p-6 space-y-3 shadow-xs">
+        <h3 className="text-sm font-bold font-bricolage text-[#292907]">{t("settings.aiAccess")}</h3>
+        <AiAccessRequestButton variant="banner" />
       </div>
 
       {/* Permissions */}
@@ -99,11 +105,10 @@ export function SettingsTabContent({
             >
               <span className="text-[#565950] font-medium">{t(perm.label)}</span>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  perm.type === "allowed"
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${perm.type === "allowed"
                     ? "bg-[#E0ECD7] text-[#477337]"
                     : "bg-[#F6E9C6] text-[#916818]"
-                }`}
+                  }`}
               >
                 {t(perm.status)}
               </span>

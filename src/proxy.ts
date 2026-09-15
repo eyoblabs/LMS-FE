@@ -33,6 +33,13 @@ export const proxy = (request: NextRequest) => {
 
   // 1. If user is logged in and tries to access login/signup pages, redirect to their home
   if (token && authRoutes.some(route => pathname.startsWith(route))) {
+    // If the session was explicitly marked expired or logged out, clear the cookies and let them log in
+    if (request.nextUrl.searchParams.has('expired') || request.nextUrl.searchParams.has('logout')) {
+      const response = NextResponse.next();
+      response.cookies.delete(ENV.jwtCookieName);
+      response.cookies.delete(ENV.refreshTokenCookieName);
+      return response;
+    }
     return NextResponse.redirect(new URL(getHomePathForRole(role), request.url));
   }
 

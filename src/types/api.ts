@@ -28,6 +28,14 @@ export interface ApiUserPayload {
   isEmailVerified?: boolean;
   is_onboarding_complete?: boolean;
   isOnboardingComplete?: boolean;
+  is_approved_teacher?: boolean;
+  isApprovedTeacher?: boolean;
+  teacher_approval_requested_at?: string | null;
+  teacherApprovalRequestedAt?: string | null;
+  is_ai_approved?: boolean;
+  isAiApproved?: boolean;
+  ai_access_requested_at?: string | null;
+  aiAccessRequestedAt?: string | null;
   interests?: string[];
   learning_goals?: string[];
   learningGoals?: string[];

@@ -6,6 +6,12 @@ import { TeacherLesson } from "@/types/teacher";
 import { VideoPlayer } from "@/components/ui/video-player";
 import { useI18n } from "@/i18n";
 import { LessonAiGenerator } from "./LessonAiGenerator";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useAiApproved } from "@/hooks/useAiApproved";
+import { AiAccessRequestButton } from "../ai/AiAccessRequestButton";
+
 
 interface CurriculumLessonListProps {
   lessons: TeacherLesson[];
@@ -15,14 +21,15 @@ interface CurriculumLessonListProps {
   onUploadFile: (lessonId: string, file: File, type: "video" | "audio" | "pdf") => void;
 }
 
-export function CurriculumLessonList({
+export const CurriculumLessonList = ({
   lessons,
   onDeleteLesson,
   onReorder,
   onUploadFile,
-}: CurriculumLessonListProps) {
+}: CurriculumLessonListProps) => {
   const { t } = useI18n();
   const [expandedId, setExpandedId] = useState<string | null>(lessons[0]?.id ?? null);
+  const isAiApproved = useAiApproved();
 
   const getIcon = (idx: number) => {
     if (idx % 3 === 0) return <Video className="w-4 h-4 text-[#57743F]" />;
@@ -62,37 +69,37 @@ export function CurriculumLessonList({
 
               <div className="flex items-center gap-2 shrink-0">
                 {idx > 0 && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onReorder(idx, idx - 1)}
                     className="p-1 hover:bg-[#F4F6ED] rounded text-gray-500 cursor-pointer"
                   >
                     <ChevronUp className="w-4 h-4" />
-                  </button>
+                  </Button>
                 )}
                 {idx < lessons.length - 1 && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onReorder(idx, idx + 1)}
                     className="p-1 hover:bg-[#F4F6ED] rounded text-gray-500 cursor-pointer"
                   >
                     <ChevronDown className="w-4 h-4" />
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : lesson.id)}
                   className="px-3 py-1 bg-[#F4F6ED] text-[#30402C] text-xs font-bold rounded-lg hover:bg-[#E4ECD8] transition-colors cursor-pointer"
                 >
                   {isExpanded ? t("courseBuilder.curriculumCollapse") : t("courseBuilder.curriculumManageContent")}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={() => onDeleteLesson(lesson.id)}
                   className="p-1 hover:text-red-600 text-gray-400 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -105,25 +112,29 @@ export function CurriculumLessonList({
                   return (
                     <div>
                       <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">{t("courseBuilder.curriculumCurrentVideo")}</span>
-                      <div className="mt-1.5 rounded-xl overflow-hidden max-w-md border border-[#E8E6DC]">
+                      <div className="mt-1.5 rounded-xl overflow-hidden w-full border border-[#E8E6DC]">
                         <VideoPlayer src={videoSrc} fallbackSrc={lesson.videoUrl} />
                       </div>
                     </div>
                   );
                 })()}
 
-                <LessonAiGenerator lessonId={lesson.id} lessonTitle={lesson.title} />
+                {isAiApproved ? (
+                  <LessonAiGenerator lessonId={lesson.id} lessonTitle={lesson.title} />
+                ) : (
+                  <AiAccessRequestButton variant="inline" hintKey="aiChat.accessLockedCourseHint" />
+                )}
 
                 <div>
                   <span className="text-[10px] font-bold text-[#77796E] uppercase tracking-wider">
                     {(lesson.hlsMasterUrl || lesson.videoUrl) ? t("courseBuilder.curriculumReplace") : t("courseBuilder.curriculumAdd")} {t("courseBuilder.curriculumContent")}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1.5">
-                    <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                    <Label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
                       <Film className="w-6 h-6 text-[#567440]" />
                       <span className="font-bold text-[#30402C] text-[11px]">{t("courseBuilder.curriculumUploadVideo")}</span>
                       <span className="text-[10px] text-[#77796E]">{t("courseBuilder.curriculumVideoHint")}</span>
-                      <input
+                      <Input
                         type="file"
                         accept="video/*"
                         className="hidden"
@@ -132,13 +143,13 @@ export function CurriculumLessonList({
                           if (file) onUploadFile(lesson.id, file, "video");
                         }}
                       />
-                    </label>
+                    </Label>
 
-                    <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                    <Label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
                       <AudioLines className="w-6 h-6 text-[#567440]" />
                       <span className="font-bold text-[#30402C] text-[11px]">{t("courseBuilder.curriculumUploadAudio")}</span>
                       <span className="text-[10px] text-[#77796E]">{t("courseBuilder.curriculumAudioHint")}</span>
-                      <input
+                      <Input
                         type="file"
                         accept="audio/*"
                         className="hidden"
@@ -147,13 +158,13 @@ export function CurriculumLessonList({
                           if (file) onUploadFile(lesson.id, file, "audio");
                         }}
                       />
-                    </label>
+                    </Label>
 
-                    <label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                    <Label className="border border-dashed border-[#C9D1B9] rounded-xl p-4 bg-white hover:bg-[#F4F6ED] transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
                       <FileUp className="w-6 h-6 text-[#567440]" />
                       <span className="font-bold text-[#30402C] text-[11px]">{t("courseBuilder.curriculumUploadPdf")}</span>
                       <span className="text-[10px] text-[#77796E]">{t("courseBuilder.curriculumPdfHint")}</span>
-                      <input
+                      <Input
                         type="file"
                         accept="application/pdf"
                         className="hidden"
@@ -162,7 +173,7 @@ export function CurriculumLessonList({
                           if (file) onUploadFile(lesson.id, file, "pdf");
                         }}
                       />
-                    </label>
+                    </Label>
                   </div>
                 </div>
               </div>

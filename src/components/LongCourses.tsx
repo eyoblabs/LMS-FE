@@ -36,28 +36,27 @@ export const LongCourses = () => {
                             <Card
                                 key={`programme-${index}`}
                                 data-testid={`card-programme-${index}`}
-                                className="w-[85vw] max-w-[414px] shrink-0 overflow-hidden rounded-2xl border-0 bg-white pt-1.5 shadow-none sm:w-[414px]"
+                                className="w-[85vw] max-w-[414px] shrink-0 overflow-hidden rounded-2xl border-0 bg-white pt-1.5 shadow-none sm:w-[414px] dark:bg-[#1e2318]"
                             >
                                 <CardContent className="flex flex-col items-center gap-4 px-0 pb-6">
                                     <div className="relative h-[302px] w-[calc(100%-16px)] self-center overflow-hidden rounded-2xl">
                                         <Image
                                             src={image}
-                                            alt={title}
+                                            alt={`Academic program thumbnail for ${title}`}
                                             fill
-                                            className="object-cover"
+                                            className="object-cover object-top"
                                             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                                         />
                                     </div>
                                     <div className="flex w-full flex-col gap-6">
                                         <div className="flex w-full flex-wrap items-center justify-between px-6">
-                                            <span className="font-manrope flex items-center gap-1.5 text-sm font-medium text-[#292907]"> <Image src="/icons/clock.svg" alt="Clock" width={16} height={16} />{duration}</span>
-                                            <span className="font-['Manrope',Helvetica] text-sm font-medium text-[#292907] flex items-center gap-1.5">
-                                                <Image src="/icons/star.svg" alt="Star" width={16} height={16} />
-                                                {rating}</span>
+                                            <span className="font-manrope flex items-center gap-1.5 text-sm font-medium text-[#292907] dark:text-[#ece9dd]"> <Image src="/icons/clock.svg" alt="Clock" width={16} height={16} />{duration}</span>
+                                            <span className="font-manrope text-xs font-bold text-[#856519] bg-[#FDF6E2] px-2.5 py-1 rounded-full flex items-center dark:bg-[#38301a] dark:text-[#d9b96a]">
+                                                Certified Track</span>
                                         </div>
                                         <div className="flex w-full flex-col gap-3">
-                                            <div className="relative flex w-full items-center border-b border-dashed border-[#e7e6e6] px-6 pb-2.5">
-                                                <span className="font-['Bricolage_Grotesque',Helvetica] text-2xl font-normal leading-8 text-[#292907]">
+                                            <div className="relative flex w-full items-center border-b border-dashed border-[#e7e6e6] px-6 pb-2.5 dark:border-[#333a2e]">
+                                                <span className="font-['Bricolage_Grotesque',Helvetica] text-2xl font-normal leading-8 text-[#292907] dark:text-[#ece9dd]">
                                                     {title}
                                                 </span>
                                             </div>
@@ -65,7 +64,7 @@ export const LongCourses = () => {
                                                 <Button
                                                     variant="outline"
                                                     data-testid={`button-view-programme-${index}`}
-                                                    className="group relative flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#babab4] bg-transparent pl-4 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-[#292907] transition-all duration-300 hover:bg-transparent"
+                                                    className="group relative flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#babab4] bg-transparent pl-4 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-[#292907] transition-all duration-300 hover:bg-transparent dark:border-[#6b7062] dark:text-[#ece9dd]"
                                                 >
                                                     <span
                                                         className="pointer-events-none absolute inset-y-[3px] right-[4px] w-[40px] rounded-full bg-[#d9a441] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-8px)]"

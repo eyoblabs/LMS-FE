@@ -31,3 +31,4 @@ export { CourseReviewBanner } from "./CourseReviewBanner";
 export { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 export { TeacherProductTour } from "./onboarding/TeacherProductTour";
 export { AiChatWidget } from "./AiChatWidget";
+export { TeacherApprovalPendingScreen } from "./approval/TeacherApprovalPendingScreen";

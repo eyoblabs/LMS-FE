@@ -10,6 +10,7 @@ import { ModalPortal } from "@/components/ui/modal";
 import { X, AlertCircle, Sparkles } from "lucide-react";
 import { TeacherJoinToken } from "@/types/teacher";
 import { LiveCoPilotSidebar } from "./LiveCoPilotSidebar";
+import { useAiApproved } from "@/hooks/useAiApproved";
 
 interface LiveKitProductionRoomProps {
   joinInfo: TeacherJoinToken;
@@ -79,6 +80,7 @@ export const LiveKitProductionRoom = ({
 
   const [connectionError, setConnectionError] = React.useState<string | null>(null);
   const [showCoPilot, setShowCoPilot] = React.useState(true);
+  const isAiApproved = useAiApproved();
 
   return (
     <ModalPortal onClose={onClose}>
@@ -105,18 +107,20 @@ export const LiveKitProductionRoom = ({
 
           <div className="flex items-center gap-3">
             {/* Live AI Co-Pilot Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowCoPilot(!showCoPilot)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
-                showCoPilot
-                  ? "bg-[#D9A441] text-[#292907] border-[#E8B95E] shadow-sm"
-                  : "bg-[#1F2B1C] text-[#8E9B82] border-[#2E3D29] hover:text-white"
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              AI Co-Pilot HUD
-            </button>
+            {isAiApproved && (
+              <button
+                type="button"
+                onClick={() => setShowCoPilot(!showCoPilot)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                  showCoPilot
+                    ? "bg-[#D9A441] text-[#292907] border-[#E8B95E] shadow-sm"
+                    : "bg-[#1F2B1C] text-[#8E9B82] border-[#2E3D29] hover:text-white"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                AI Co-Pilot HUD
+              </button>
+            )}
 
             <span className="text-xs text-[#8E9B82] font-medium hidden sm:inline">
               Host: <span className="text-white font-semibold">{joinInfo.identity || "Teacher"}</span>
@@ -176,12 +180,14 @@ export const LiveKitProductionRoom = ({
             </div>
 
             {/* AI Co-Pilot HUD Sidebar inside LiveKit Context */}
-            <LiveCoPilotSidebar
-              sessionId={joinInfo.room_name || "live-session"}
-              isOpen={showCoPilot}
-              onClose={() => setShowCoPilot(false)}
-              recentTranscript={sessionTitle}
-            />
+            {isAiApproved && (
+              <LiveCoPilotSidebar
+                sessionId={joinInfo.room_name || "live-session"}
+                isOpen={showCoPilot}
+                onClose={() => setShowCoPilot(false)}
+                recentTranscript={sessionTitle}
+              />
+            )}
           </LiveKitRoom>
         </div>
       </div>

@@ -34,6 +34,7 @@ interface TeacherSidebarProps {
   currentView: TeacherView;
   onSelectView: (view: TeacherView) => void;
   isCollapsed?: boolean;
+  hoverOpen?: boolean;
   onToggleCollapse?: () => void;
   onHoverChange?: (isHovered: boolean) => void;
   isMobile?: boolean;
@@ -43,13 +44,14 @@ export function TeacherSidebar({
   currentView,
   onSelectView,
   isCollapsed = false,
+  hoverOpen = true,
   onToggleCollapse,
   onHoverChange,
   isMobile = false,
 }: TeacherSidebarProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const effectiveCollapsed = isCollapsed && !isHovered;
   const { user } = useAuthStore();
+  const effectiveCollapsed = isCollapsed && (hoverOpen ? !isHovered : true);
   const { t } = useI18n();
   const teacherName = user?.name || t("common.defaultTeacherName");
   const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
@@ -84,7 +86,7 @@ export function TeacherSidebar({
   return (
     <aside
       onMouseEnter={() => {
-        if (isCollapsed && !isMobile) {
+        if (hoverOpen && isCollapsed && !isMobile) {
           setIsHovered(true);
           onHoverChange?.(true);
         }

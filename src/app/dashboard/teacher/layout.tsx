@@ -15,16 +15,23 @@ import {
   TeacherProductTour,
   TeacherDashboardSkeleton,
   AiChatWidget,
+  TeacherApprovalPendingScreen,
 } from "@/components/dashboard/teacher";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { TeacherView } from "@/data/data";
 import { LanguageProvider } from "@/i18n";
 import { cn } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/authStore";
+import { ServerCrash, RefreshCw, Home } from "lucide-react";
+
 const TEACHER_PORTAL_ROLES = ["teacher", "admin"] as const;
 
 export default function TeacherLayout({ children }: { children: React.ReactNode }) {
   const { ready, allowed } = useRoleGuard(TEACHER_PORTAL_ROLES);
+  const { fetchCurrentUser } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -32,32 +39,43 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     currentModal: modal,
     setModal,
     isSidebarCollapsed,
+    isSidebarHoverOpen,
     toggleSidebar,
     setSidebarCollapsed,
+    setSidebarHoverOpen,
   } = useTeacherUIStore();
 
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [wizardStep, setWizardStep] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const wasMobile = useRef(false);
+  const [connectionTimedOut, setConnectionTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (ready && allowed) return;
+    const timeout = setTimeout(() => {
+      setConnectionTimedOut(true);
+    }, 5000);
+    return () => clearTimeout(timeout);
+  }, [ready, allowed]);
 
   // 3-phase post-login loading: splash (brand) → shimmer (skeleton) → ready
   const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">("splash");
   useEffect(() => {
-    if (!ready || !allowed) return;            // wait until auth resolves
-    // Phase 1: Brand Splash for 6 seconds
+    if (!ready || !allowed) return; // wait until auth resolves
+    // Phase 1: Brand Splash for 1.5 seconds
     const splashTimer = setTimeout(() => {
       setLoadingPhase("shimmer");
-    }, 6000);
+    }, 1500);
     return () => clearTimeout(splashTimer);
   }, [ready, allowed]);
 
   useEffect(() => {
     if (loadingPhase !== "shimmer") return;
-    // Phase 2: Shimmer skeleton for 6 seconds
+    // Phase 2: Shimmer skeleton for 1.5 seconds
     const shimmerTimer = setTimeout(() => {
       setLoadingPhase("ready");
-    }, 6000);
+    }, 1500);
     return () => clearTimeout(shimmerTimer);
   }, [loadingPhase]);
 
@@ -126,9 +144,78 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     router.push(targetRoute);
   };
 
-  const effectiveCollapsed = isSidebarCollapsed && !isSidebarHovered;
+  const effectiveCollapsed = isSidebarCollapsed && !(isSidebarHoverOpen && isSidebarHovered);
 
-  // Phase 1: Brand Splash (auth resolving + 2s branded screen)
+  const handleToggleCollapse = () => {
+    if (isSidebarCollapsed) {
+      setSidebarCollapsed(false);
+      setSidebarHoverOpen(true);
+    } else {
+      setSidebarCollapsed(true);
+      setSidebarHoverOpen(false);
+    }
+  };
+
+  if (connectionTimedOut && (!ready || !allowed)) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F2] p-6 text-center">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-[#E8E6DC] shadow-lg flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="w-14 h-14 rounded-2xl bg-[#FFF5F5] text-[#C53030] flex items-center justify-center">
+            <ServerCrash className="w-7 h-7" />
+          </div>
+          <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            Backend Service Offline
+          </h2>
+          <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            The frontend cannot connect to the backend server (<code>http://localhost:8000</code>).
+            Please run the Django backend service:
+          </p>
+          <div className="w-full bg-[#FAF8F2] border border-[#E8E6DC] rounded-xl p-3 text-left">
+            <p className="text-xs text-[#77796E] font-medium mb-1">In your backend terminal:</p>
+            <code className="text-xs font-mono font-bold text-[#30402C] block select-all">
+              python manage.py runserver
+            </code>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
+            <Button
+              type="button"
+              onClick={() => {
+                setConnectionTimedOut(false);
+                fetchCurrentUser();
+              }}
+              className="flex-1 bg-[#30402C] hover:bg-[#40572D] text-white font-bold h-11 rounded-xl cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Retry Connection
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/")}
+              className="flex-1 border-[#E8E6DC] hover:bg-[#FAF8F2] text-[#292907] font-semibold h-11 rounded-xl cursor-pointer"
+            >
+              <Home className="w-4 h-4 mr-2" />
+              Go to Home
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Pending-approval gate: unapproved teachers never see the portal shell.
+  const isUnapprovedTeacher =
+    ready && allowed && user?.role === "teacher" && !user.isApprovedTeacher;
+
+  if (isUnapprovedTeacher) {
+    return (
+      <LanguageProvider>
+        <TeacherApprovalPendingScreen />
+      </LanguageProvider>
+    );
+  }
+
+  // Phase 1: Brand Splash (auth resolving + branded screen)
   if (!ready || !allowed || loadingPhase === "splash") {
     return <BrandSplash />;
   }
@@ -144,7 +231,8 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
               currentView={currentView}
               onSelectView={handleSelectView}
               isCollapsed={isSidebarCollapsed}
-              onToggleCollapse={() => toggleSidebar()}
+              hoverOpen={isSidebarHoverOpen}
+              onToggleCollapse={handleToggleCollapse}
               onHoverChange={setIsSidebarHovered}
             />
           )}
@@ -182,7 +270,8 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
           currentView={currentView}
           onSelectView={handleSelectView}
           isCollapsed={isSidebarCollapsed}
-          onToggleCollapse={() => toggleSidebar()}
+          hoverOpen={isSidebarHoverOpen}
+          onToggleCollapse={handleToggleCollapse}
           onHoverChange={setIsSidebarHovered}
         />
       )}
