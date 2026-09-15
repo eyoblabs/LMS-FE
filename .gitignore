@@ -9,6 +9,8 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+# Repo uses npm (package-lock.json); ignore accidental pnpm lockfile
+pnpm-lock.yaml
 
 # testing
 /coverage
@@ -40,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local Cursor / agent config (not part of the app)
+.cursor/
