@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import axiosInstance from '@/lib/axios'
 import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils'
+import { isDevAuthSkipped } from '@/lib/auth/devSkipAuth'
 import type { User, ApiUserPayload } from '@/stores/types'
 
 const normalizeUser = (payload: unknown): User => {
@@ -88,6 +89,24 @@ export const useAuthStore = create<AuthState>()(
     clearError: () => set({ error: null, success: null }),
 
     fetchCurrentUser: async () => {
+      if (isDevAuthSkipped()) {
+        const role = process.env.NEXT_PUBLIC_DEV_SKIP_AUTH_ROLE || 'committee'
+        set({
+          user: {
+            id: 'dev-skip',
+            name: 'Abebe Kebede',
+            email: 'abebe@gemgami.dev',
+            role,
+            isEmailVerified: true,
+            isOnboardingComplete: true,
+          },
+          isAuthenticated: true,
+          isLoading: false,
+          initialized: true,
+        })
+        return
+      }
+
       set({ isLoading: true })
       try {
         const res = await axiosInstance.get('/api/auth/profile', {

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import { usePathname, useRouter } from "next/navigation";
 import { getHomePathForRole } from "@/lib/auth/roleRouting";
+import { isDevAuthSkipped } from "@/lib/auth/devSkipAuth";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { fetchCurrentUser, user, isLoading, isAuthenticated } = useAuthStore();
@@ -12,6 +13,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const lastRedirectRef = useRef<string | null>(null);
   const userStateRef = useRef(user);
+  const skipAuth = isDevAuthSkipped();
 
   useEffect(() => {
     userStateRef.current = user;
@@ -29,7 +31,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [fetchCurrentUser, user, isAuthenticated]);
 
   useEffect(() => {
-    if (initialLoad || isLoading) return;
+    if (skipAuth || initialLoad || isLoading) return;
 
     // We only enforce onboarding redirects for authenticated users
     if (isAuthenticated && user) {
@@ -56,12 +58,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       }
     }
-  }, [isAuthenticated, user, pathname, router, initialLoad, isLoading]);
-
-  // If we are checking the user's initial auth state, we could show a global spinner,
-  // but to avoid blocking public pages, we just render children unless we're actively redirecting.
-  // The middleware.ts handles actual protected route blocking, this provider just handles
-  // state hydration and onboarding logic.
+  }, [skipAuth, isAuthenticated, user, pathname, router, initialLoad, isLoading]);
 
   return <>{children}</>;
 }

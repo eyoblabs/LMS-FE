@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ENV } from '@/lib/env';
+import { isDevAuthSkipped } from '@/lib/auth/devSkipAuth';
 import {
   getHomePathForRole,
   isRoleAllowedForPath,
@@ -26,6 +27,11 @@ function decodeJwtPayload(token: string): { role?: AppRole } | null {
 }
 
 export const proxy = (request: NextRequest) => {
+  // Edge gate runs before client authStore — skip must live here too
+  if (isDevAuthSkipped()) {
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get(ENV.jwtCookieName)?.value;
   const { pathname } = request.nextUrl;
   const claims = token ? decodeJwtPayload(token) : null;

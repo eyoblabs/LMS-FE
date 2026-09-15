@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
+import { isDevAuthSkipped } from "@/lib/auth/devSkipAuth";
 import { getHomePathForRole, type AppRole } from "@/lib/auth/roleRouting";
 
 export interface RoleGuardState {
@@ -24,6 +25,7 @@ export interface RoleGuardState {
  *   versa). A missing role is routed to `/onboarding` where it gets assigned.
  */
 export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
+  const skipAuth = isDevAuthSkipped();
   const { user, isLoading, initialized } = useAuthStore();
   const router = useRouter();
   const pathname = usePathname();
@@ -42,6 +44,8 @@ export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
   const allowedStr = allowedRoles.join(",");
 
   useEffect(() => {
+    if (skipAuth) return;
+
     // Wait for hydration AND the first profile fetch so an authenticated user
     // is never mistaken for logged-out mid-flight.
     if (!hydrated || !initialized || isLoading) return;
@@ -63,7 +67,11 @@ export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
         router.replace(home);
       }
     }
-  }, [hydrated, initialized, isLoading, user, role, isAllowed, pathname, router, allowedStr]);
+  }, [skipAuth, hydrated, initialized, isLoading, user, role, isAllowed, pathname, router, allowedStr]);
+
+  if (skipAuth) {
+    return { ready: true, allowed: true };
+  }
 
   const ready = hydrated && initialized && !isLoading;
   const allowed = ready && !!user && isAllowed;

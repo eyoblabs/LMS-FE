@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import BrandSplash from "@/components/ui/brand-splash";
 import { useTeacherUIStore } from "@/stores/teacher";
+import { isDevAuthSkipped } from "@/lib/auth/devSkipAuth";
 import {
   TeacherSidebar,
   TeacherTopbar,
@@ -42,8 +43,11 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   const wasMobile = useRef(false);
 
   // 3-phase post-login loading: splash (brand) → shimmer (skeleton) → ready
-  const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">("splash");
+  const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">(
+    isDevAuthSkipped() ? "ready" : "splash",
+  );
   useEffect(() => {
+    if (isDevAuthSkipped()) return;
     if (!ready || !allowed) return;            // wait until auth resolves
     // Phase 1: Brand Splash for 6 seconds
     const splashTimer = setTimeout(() => {
@@ -53,6 +57,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   }, [ready, allowed]);
 
   useEffect(() => {
+    if (isDevAuthSkipped()) return;
     if (loadingPhase !== "shimmer") return;
     // Phase 2: Shimmer skeleton for 6 seconds
     const shimmerTimer = setTimeout(() => {
