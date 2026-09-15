@@ -12,7 +12,7 @@ import {
 } from "@/components/dashboard/student";
 import BrandSplash from "@/components/ui/brand-splash";
 
-const STUDENT_DASHBOARD_ROLES = ["student", "committee", "admission"] as const;
+const STUDENT_DASHBOARD_ROLES = ["student", "admission"] as const;
 
 export default function DashboardPage() {
   const { ready, allowed } = useRoleGuard(STUDENT_DASHBOARD_ROLES);

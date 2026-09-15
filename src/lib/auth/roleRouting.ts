@@ -20,16 +20,16 @@ export const ROLE_HOME_PATHS: Record<AppRole, string> = {
   student: "/dashboard",
   teacher: "/dashboard/teacher",
   admin: "/dashboard/admin",
-  // Backend roles without a dedicated portal fall back to the student dashboard.
-  committee: "/dashboard",
+  committee: "/dashboard/committee",
   admission: "/dashboard",
 };
 
 /** Roles allowed to render each dashboard path. Anything else bounces. */
 export const DASHBOARD_ALLOWED_ROLES: Record<string, readonly AppRole[]> = {
-  "/dashboard": ["student", "committee", "admission"],
+  "/dashboard": ["student", "admission"],
   "/dashboard/teacher": ["teacher", "admin"],
   "/dashboard/admin": ["admin"],
+  "/dashboard/committee": ["committee", "admin"],
 };
 
 export function getHomePathForRole(role?: string): string {
@@ -43,11 +43,14 @@ export function isRoleAllowedForPath(role: string | undefined, pathname: string)
   if (pathname.startsWith("/dashboard/teacher")) {
     return ["teacher", "admin"].includes(role as AppRole);
   }
+  if (pathname.startsWith("/dashboard/committee")) {
+    return ["committee", "admin"].includes(role as AppRole);
+  }
   if (pathname.startsWith("/dashboard/admin")) {
     return role === "admin";
   }
   if (pathname.startsWith("/dashboard")) {
-    return ["student", "committee", "admission"].includes(role as AppRole);
+    return ["student", "admission"].includes(role as AppRole);
   }
   return true;
 }

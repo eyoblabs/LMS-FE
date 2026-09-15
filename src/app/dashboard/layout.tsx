@@ -5,7 +5,7 @@ import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { TopNav } from "@/components/dashboard/student";
 import BrandSplash from "@/components/ui/brand-splash";
 
-const STUDENT_SHELL_ROLES = ["student", "committee", "admission"] as const;
+const STUDENT_SHELL_ROLES = ["student", "admission"] as const;
 
 export default function DashboardLayout({
   children,
@@ -13,13 +13,15 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isTeacherPortal = pathname?.startsWith("/dashboard/teacher");
+  const isOwnPortal =
+    pathname?.startsWith("/dashboard/teacher") ||
+    pathname?.startsWith("/dashboard/committee");
 
   // Guard runs unconditionally (rules of hooks) but only gates the student shell.
   const { ready, allowed } = useRoleGuard(STUDENT_SHELL_ROLES);
 
-  // Teacher portal renders its own shell; the page-level guard handles access.
-  if (isTeacherPortal) {
+  // Teacher / committee portals render their own shell.
+  if (isOwnPortal) {
     return <>{children}</>;
   }
 
