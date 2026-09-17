@@ -1,22 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
 
-const TABS = ["Overview", "Content", "Assignments", "Assessments", "Discussion", "Resources"];
+export const COURSE_TABS = ["Overview", "Content", "Assignments", "Assessments", "Discussion", "Resources"] as const;
+export type CourseTab = (typeof COURSE_TABS)[number];
 
-export function CourseDetailTabs() {
-  const [activeTab, setActiveTab] = useState("Overview");
+interface CourseDetailTabsProps {
+  activeTab: CourseTab;
+  onTabChange: (tab: CourseTab) => void;
+}
 
+export function CourseDetailTabs({ activeTab, onTabChange }: CourseDetailTabsProps) {
   return (
     <div className="flex items-center gap-6 border-b border-[#EAE7DC] dark:border-[#2C3425] text-xs font-semibold overflow-x-auto scrollbar-none">
-      {TABS.map((tab) => {
+      {COURSE_TABS.map((tab) => {
         const isActive = activeTab === tab;
         return (
           <button
             key={tab}
             type="button"
-            onClick={() => setActiveTab(tab)}
+            onClick={() => onTabChange(tab)}
             className={cn(
               "pb-3 whitespace-nowrap transition-colors relative cursor-pointer",
               isActive
