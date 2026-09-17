@@ -24,6 +24,7 @@
 .DS_Store
 *.pem
 dump.rdb
+db.sqlite3
 
 # debug
 npm-debug.log*

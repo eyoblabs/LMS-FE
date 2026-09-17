@@ -15,9 +15,14 @@ export function ActiveCourses() {
         {activeCoursesData.map((course, i) => (
           <div key={i} className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm hover:border-brand-gold hover:shadow-md transition-all cursor-pointer">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold tracking-wider text-foreground uppercase">
-                {course.code}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold tracking-wider text-foreground uppercase">
+                  {course.code}
+                </span>
+                <span className="inline-flex items-center rounded-full bg-[#30402C]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#30402C]">
+                  Enrolled
+                </span>
+              </div>
               <span className="text-[10px] font-bold text-brand-gold transition-transform group-hover:scale-110">
                 {course.progress}%
               </span>

@@ -1,8 +1,9 @@
 "use client";
 
+import React from "react";
 import { usePathname } from "next/navigation";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import { TopNav } from "@/components/dashboard/student";
+import { StudentSidebar, StudentHeader } from "@/components/dashboard/student";
 import BrandSplash from "@/components/ui/brand-splash";
 
 const STUDENT_SHELL_ROLES = ["student", "committee", "admission"] as const;
@@ -23,21 +24,23 @@ export default function DashboardLayout({
     return <>{children}</>;
   }
 
-  // Never flash the student chrome for a role that's about to be bounced.
+  // Never flash student chrome for unauthenticated or disallowed roles.
   if (!ready || !allowed) {
-    return <BrandSplash />;
+    return <BrandSplash className="min-h-screen" />;
   }
 
   return (
-    <div className="min-h-screen w-full bg-background transition-colors duration-300 text-foreground">
-      <div className="sticky top-0 z-50">
-        <TopNav />
-      </div>
-      <main className="p-6 md:p-8 pt-6">
-        <div className="mx-auto max-w-[1400px]">
+    <div className="min-h-screen w-full flex bg-[#F8F7F0] dark:bg-[#141810] text-[#1E231B] dark:text-[#E8ECE2] transition-colors">
+      {/* Fixed/Collapsible Sidebar */}
+      <StudentSidebar />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        <StudentHeader />
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
           {children}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
