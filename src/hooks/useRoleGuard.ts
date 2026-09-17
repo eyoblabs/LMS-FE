@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
-import { getHomePathForRole, type AppRole } from "@/lib/auth/roleRouting";
+import { getHomePathForRole, isRoleAllowedForPath, type AppRole } from "@/lib/auth/roleRouting";
 
 export interface RoleGuardState {
   /** True once hydration + the auth profile fetch have settled. */
@@ -19,9 +19,10 @@ export interface RoleGuardState {
  *   not resolved, it reports `ready: false` so the page can show a spinner
  *   instead of flashing content.
  * - An unauthenticated user is sent to `/login?next=<current path>`.
- * - An authenticated user whose role is not in `allowedRoles` is bounced to
- *   their own portal (students never render the teacher dashboard and vice
- *   versa). A missing role is routed to `/onboarding` where it gets assigned.
+ * - An authenticated user whose role does not own the current route is bounced
+ *   to their own portal via `isRoleAllowedForPath` (students never render the
+ *   teacher dashboard and vice versa). A missing role is routed to
+ *   `/onboarding` where it gets assigned.
  */
 export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
   const { user, isLoading, initialized } = useAuthStore();
@@ -39,7 +40,6 @@ export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
   const role = (user?.role as string | undefined)?.toLowerCase() as AppRole | undefined;
   const normalizedAllowed = allowedRoles.map((r) => r.toLowerCase());
   const isAllowed = !!role && normalizedAllowed.includes(role ?? "");
-  const allowedStr = allowedRoles.join(",");
 
   useEffect(() => {
     // Wait for hydration AND the first profile fetch so an authenticated user
@@ -57,13 +57,14 @@ export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
       return;
     }
 
-    if (!isAllowed) {
-      const home = getHomePathForRole(role);
-      if (!pathname.startsWith(home)) {
-        router.replace(home);
-      }
+    // Route ownership uses precedence-aware matching: "/dashboard/teacher" and
+    // "/dashboard/admin" are checked before generic "/dashboard", so a student
+    // on a teacher route is bounced home instead of being mistaken as "already
+    // on /dashboard" (a naive startsWith would never bounce them).
+    if (!isRoleAllowedForPath(role, pathname)) {
+      router.replace(getHomePathForRole(role));
     }
-  }, [hydrated, initialized, isLoading, user, role, isAllowed, pathname, router, allowedStr]);
+  }, [hydrated, initialized, isLoading, user, role, pathname, router]);
 
   const ready = hydrated && initialized && !isLoading;
   const allowed = ready && !!user && isAllowed;

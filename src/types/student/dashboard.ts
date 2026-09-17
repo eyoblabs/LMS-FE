@@ -48,7 +48,6 @@ export interface StudentDashboardData {
     studentName: string;
     dateText: string;
     subtext: string;
-    academicStanding: string;
   };
   metrics: StudentDashboardMetric[];
   continueLearning: ContinueLearningItem;

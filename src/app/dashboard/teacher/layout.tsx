@@ -51,13 +51,16 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   const wasMobile = useRef(false);
   const [connectionTimedOut, setConnectionTimedOut] = useState(false);
 
+  // Only arm the offline card while auth is genuinely unresolved. A role
+  // mismatch (ready && !allowed) is handled by useRoleGuard's redirect and
+  // must never show "Backend Service Offline".
   useEffect(() => {
-    if (ready && allowed) return;
+    if (ready) return;
     const timeout = setTimeout(() => {
       setConnectionTimedOut(true);
     }, 5000);
     return () => clearTimeout(timeout);
-  }, [ready, allowed]);
+  }, [ready]);
 
   // 3-phase post-login loading: splash (brand) → shimmer (skeleton) → ready
   const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">("splash");
@@ -156,7 +159,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     }
   };
 
-  if (connectionTimedOut && (!ready || !allowed)) {
+  if (connectionTimedOut && !ready) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F2] p-6 text-center">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-[#E8E6DC] shadow-lg flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">

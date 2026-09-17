@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Settings, LogOut } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 
-export function StudentSidebarProfile() {
+export const StudentSidebarProfile = () => {
   const { user, logout } = useAuthStore();
   const displayName = user?.name || "Dawit Tesfaye";
   const initials = displayName

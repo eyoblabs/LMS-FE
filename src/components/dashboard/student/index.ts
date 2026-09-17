@@ -24,6 +24,16 @@ export { ProgramProgressCard } from "./widgets/ProgramProgressCard";
 export { QuizNoticeCard } from "./widgets/QuizNoticeCard";
 export { CertificatesCard } from "./widgets/CertificatesCard";
 
+// Program Components
+export { ProgramHeader } from "./programs/ProgramHeader";
+export { ProgramHeroBanner } from "./programs/ProgramHeroBanner";
+export { CurriculumProgression } from "./programs/CurriculumProgression";
+export { ProgramAssessmentsCard } from "./programs/ProgramAssessmentsCard";
+export { ProgramTeachersCard } from "./programs/ProgramTeachersCard";
+
+// Loading skeleton
+export { StudentDashboardSkeleton } from "./StudentDashboardSkeleton";
+
 // Legacy components for backward compatibility
 export { AcademicProgress } from "./AcademicProgress";
 export { ActiveCourses } from "./ActiveCourses";

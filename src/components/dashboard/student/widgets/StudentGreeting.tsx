@@ -28,11 +28,6 @@ export function StudentGreeting() {
       </div>
 
       <div className="flex items-center gap-3">
-        {/* Status Badge */}
-        <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E1EAD8] dark:bg-[#263520] text-[#30402C] dark:text-[#B5E2A8] border border-[#D0DEC4] dark:border-[#35482C]">
-          {data.greeting.academicStanding}
-        </span>
-
         {/* Browse Courses Button */}
         <Link
           href="/courses"

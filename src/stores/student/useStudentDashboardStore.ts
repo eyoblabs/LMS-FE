@@ -8,7 +8,6 @@ const INITIAL_DASHBOARD_DATA: StudentDashboardData = {
     studentName: 'Dawit',
     dateText: 'THURSDAY · JULY 30, 2026',
     subtext: 'Continue your learning journey.',
-    academicStanding: 'Academic standing · Good',
   },
   metrics: [
     { id: '1', label: 'Active programs', value: '01', subtext: 'Zema Bet · Year 1', iconType: 'programs' },

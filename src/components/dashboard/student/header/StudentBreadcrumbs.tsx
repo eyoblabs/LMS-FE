@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { useAuthStore } from "@/stores/authStore";
 
 interface StudentBreadcrumbsProps {
   onToggleMobileSidebar?: () => void;
@@ -29,6 +30,7 @@ export function StudentBreadcrumbs({
   onToggleMobileSidebar,
 }: StudentBreadcrumbsProps) {
   const pathname = usePathname();
+  const user = useAuthStore((s) => s.user);
   const currentTitle = PATH_TITLES[pathname] || "Dashboard";
 
   return (
@@ -45,7 +47,7 @@ export function StudentBreadcrumbs({
       )}
 
       <div className="crumb text-xs text-[#737669] dark:text-[#A8AB9D] truncate min-w-0 max-w-[160px] sm:max-w-none">
-        <span className="hidden sm:inline">Student Portal</span>
+        <span className="hidden sm:inline">{user?.name || "Student"}</span>
         <span className="hidden sm:inline mx-1.5 text-gray-300 dark:text-[#4A5142]">/</span>
         <b className="text-[#292907] dark:text-[#ECE9DD] font-bold">{currentTitle}</b>
       </div>

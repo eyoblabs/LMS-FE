@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { useAuthStore } from "@/stores/authStore";
 
 interface StudentSidebarBrandProps {
   effectiveCollapsed: boolean;
@@ -17,6 +18,8 @@ export function StudentSidebarBrand({
   isMobile = false,
   onCloseMobile,
 }: StudentSidebarBrandProps) {
+  const user = useAuthStore((s) => s.user);
+  const userName = user?.name || "Student Portal";
   return (
     <div
       className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] h-16 transition-all ${
@@ -45,8 +48,8 @@ export function StudentSidebarBrand({
             <b className="font-bricolage text-sm text-[#292907] dark:text-[#ECE9DD] block leading-tight tracking-tight">
               Gubae LMS
             </b>
-            <span className="text-[10px] text-[#77796E] dark:text-[#A8AB9D] block font-medium">
-              Student Portal
+            <span className="text-[10px] text-[#77796E] dark:text-[#A8AB9D] block font-medium truncate">
+              {userName}
             </span>
           </div>
         )}

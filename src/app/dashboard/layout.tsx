@@ -1,9 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import { StudentSidebar, StudentHeader } from "@/components/dashboard/student";
+import {
+  StudentSidebar,
+  StudentHeader,
+  StudentDashboardSkeleton,
+} from "@/components/dashboard/student";
 import BrandSplash from "@/components/ui/brand-splash";
 
 const STUDENT_SHELL_ROLES = ["student", "committee", "admission"] as const;
@@ -19,14 +23,47 @@ export default function DashboardLayout({
   // Guard runs unconditionally (rules of hooks) but only gates the student shell.
   const { ready, allowed } = useRoleGuard(STUDENT_SHELL_ROLES);
 
+  // 2-phase post-login loading: splash (brand) → shimmer (skeleton) → ready
+  const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">("splash");
+  useEffect(() => {
+    if (!ready || !allowed) return; // wait until auth resolves
+    const splashTimer = setTimeout(() => {
+      setLoadingPhase("shimmer");
+    }, 1500);
+    return () => clearTimeout(splashTimer);
+  }, [ready, allowed]);
+
+  useEffect(() => {
+    if (loadingPhase !== "shimmer") return;
+    const shimmerTimer = setTimeout(() => {
+      setLoadingPhase("ready");
+    }, 1500);
+    return () => clearTimeout(shimmerTimer);
+  }, [loadingPhase]);
+
   // Teacher portal renders its own shell; the page-level guard handles access.
   if (isTeacherPortal) {
     return <>{children}</>;
   }
 
-  // Never flash student chrome for unauthenticated or disallowed roles.
-  if (!ready || !allowed) {
+  // Never flash student chrome for unauthenticated or disallowed roles —
+  // nor an empty shell while the branded splash / shimmer phases run.
+  if (!ready || !allowed || loadingPhase === "splash") {
     return <BrandSplash className="min-h-screen" />;
+  }
+
+  if (loadingPhase === "shimmer") {
+    return (
+      <div className="min-h-screen w-full flex bg-[#F8F7F0] dark:bg-[#141810] text-[#1E231B] dark:text-[#E8ECE2] transition-colors">
+        <StudentSidebar />
+        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+          <StudentHeader />
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+            <StudentDashboardSkeleton />
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (
