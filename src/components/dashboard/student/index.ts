@@ -31,6 +31,25 @@ export { CurriculumProgression } from "./programs/CurriculumProgression";
 export { ProgramAssessmentsCard } from "./programs/ProgramAssessmentsCard";
 export { ProgramTeachersCard } from "./programs/ProgramTeachersCard";
 
+// Course Listing Components
+export { CourseListHeader } from "./courses/CourseListHeader";
+export { CourseFilterTabs } from "./courses/CourseFilterTabs";
+export { StudentCourseCard } from "./courses/StudentCourseCard";
+
+// Course Detail Components
+export { CourseDetailHero } from "./course-detail/CourseDetailHero";
+export { CourseDetailTabs } from "./course-detail/CourseDetailTabs";
+export { LearningObjectivesCard } from "./course-detail/LearningObjectivesCard";
+export { CourseRequirementsCard } from "./course-detail/CourseRequirementsCard";
+
+// Classroom / Lesson Player Components
+export { ClassroomVideoPlayer } from "./classroom/ClassroomVideoPlayer";
+export { CourseContentSidebar } from "./classroom/CourseContentSidebar";
+export { LessonMetaInfo } from "./classroom/LessonMetaInfo";
+export { LessonObjectivesAndResources } from "./classroom/LessonObjectivesAndResources";
+export { NextActivityBanner } from "./classroom/NextActivityBanner";
+
+
 // Loading skeleton
 export { StudentDashboardSkeleton } from "./StudentDashboardSkeleton";
 

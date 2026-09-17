@@ -94,7 +94,7 @@ export function TeacherTopbar({
 
   return (
     <>
-      <header className="topbar relative z-25 flex items-center justify-between px-4 sm:px-8 py-3 bg-[#FBFAF5] dark:bg-[#1B2018] border-b border-[#E8E6DC] dark:border-[#333A2E] transition-colors">
+      <header className="topbar sticky top-0 z-30 shrink-0 flex items-center justify-between px-4 sm:px-8 py-3 bg-[#FBFAF5]/95 dark:bg-[#1B2018]/95 backdrop-blur-md border-b border-[#E8E6DC] dark:border-[#333A2E] transition-colors">
         {/* LEFT: MOBILE TOGGLE & BREADCRUMB */}
         <div className="flex items-center gap-3">
           {onToggleMobileSidebar && (

@@ -101,7 +101,7 @@ export function TeacherSidebar({
         "side transition-all duration-300 ease-in-out bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] flex flex-col",
         isMobile
           ? "w-full h-full relative inset-auto shadow-none border-r-0"
-          : `border-r border-[#E8E6DC] dark:border-[#2A2F22] z-30 ${effectiveCollapsed
+          : `fixed top-0 left-0 h-screen border-r border-[#E8E6DC] dark:border-[#2A2F22] z-30 ${effectiveCollapsed
             ? "sidebar-collapsed -translate-x-full md:translate-x-0 w-18"
             : "translate-x-0 shadow-2xl md:shadow-none w-62"
           }`

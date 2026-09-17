@@ -54,11 +54,11 @@ export default function DashboardLayout({
 
   if (loadingPhase === "shimmer") {
     return (
-      <div className="min-h-screen w-full flex bg-[#F8F7F0] dark:bg-[#141810] text-[#1E231B] dark:text-[#E8ECE2] transition-colors">
+      <div className="h-screen w-full flex overflow-hidden bg-[#F8F7F0] dark:bg-[#141810] text-[#1E231B] dark:text-[#E8ECE2] transition-colors">
         <StudentSidebar />
-        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
           <StudentHeader />
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
             <StudentDashboardSkeleton />
           </main>
         </div>
@@ -67,14 +67,14 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen w-full flex bg-[#F8F7F0] dark:bg-[#141810] text-[#1E231B] dark:text-[#E8ECE2] transition-colors">
+    <div className="h-screen w-full flex overflow-hidden bg-[#F8F7F0] dark:bg-[#141810] text-[#1E231B] dark:text-[#E8ECE2] transition-colors">
       {/* Fixed/Collapsible Sidebar */}
       <StudentSidebar />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+      {/* Main Content Area with Permanent Topbar and Scrollable Body */}
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <StudentHeader />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
           {children}
         </main>
       </div>

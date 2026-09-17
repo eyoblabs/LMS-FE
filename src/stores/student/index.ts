@@ -4,5 +4,7 @@ export { useStudentAssignmentsStore } from './useStudentAssignmentsStore';
 export { useStudentProgressStore } from './useStudentProgressStore';
 export { useStudentDashboardStore } from './useStudentDashboardStore';
 export { useStudentProgramsStore } from './useStudentProgramsStore';
+export { useStudentCourseViewStore } from './useStudentCourseViewStore';
+
 
 
