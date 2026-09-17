@@ -49,6 +49,22 @@ export { LessonMetaInfo } from "./classroom/LessonMetaInfo";
 export { LessonObjectivesAndResources } from "./classroom/LessonObjectivesAndResources";
 export { NextActivityBanner } from "./classroom/NextActivityBanner";
 
+// Assignments Components
+export { AssignmentsHeader } from "./assignments/AssignmentsHeader";
+export { AssignmentListItem } from "./assignments/AssignmentListItem";
+export { AssignmentsList } from "./assignments/AssignmentsList";
+
+// Assignment Detail Components
+export { AssignmentDetailHeader } from "./assignment-detail/AssignmentDetailHeader";
+export { AssignmentInstructionsCard } from "./assignment-detail/AssignmentInstructionsCard";
+export { AssignmentUploadDropzone } from "./assignment-detail/AssignmentUploadDropzone";
+export { AssignmentSubmitActions } from "./assignment-detail/AssignmentSubmitActions";
+export { AssignmentRubricCard } from "./assignment-detail/AssignmentRubricCard";
+
+// Calendar Components
+export { CalendarHeader } from "./calendar/CalendarHeader";
+export { CalendarListItem } from "./calendar/CalendarListItem";
+export { CalendarList } from "./calendar/CalendarList";
 
 // Loading skeleton
 export { StudentDashboardSkeleton } from "./StudentDashboardSkeleton";
