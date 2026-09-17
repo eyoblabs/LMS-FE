@@ -6,3 +6,4 @@ export * from './program';
 export * from './courseDetail';
 export * from './assignmentDetail';
 export * from './calendar';
+export * from './assessment';

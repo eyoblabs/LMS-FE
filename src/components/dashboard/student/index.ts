@@ -66,6 +66,15 @@ export { CalendarHeader } from "./calendar/CalendarHeader";
 export { CalendarListItem } from "./calendar/CalendarListItem";
 export { CalendarList } from "./calendar/CalendarList";
 
+// Assessments Components
+export { AssessmentStatBar } from "./assessments/AssessmentStatBar";
+export { AssessmentCardItem } from "./assessments/AssessmentCardItem";
+
+// Assessment Quiz Components
+export { QuizProgressBar } from "./assessment-quiz/QuizProgressBar";
+export { QuizQuestionCard } from "./assessment-quiz/QuizQuestionCard";
+export { QuizBottomBar } from "./assessment-quiz/QuizBottomBar";
+
 // Loading skeleton
 export { StudentDashboardSkeleton } from "./StudentDashboardSkeleton";
 
