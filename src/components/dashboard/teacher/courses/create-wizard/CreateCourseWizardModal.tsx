@@ -51,6 +51,7 @@ export function CreateCourseWizardModal({
     associatedProgram: "none",
     pricingType: "free" as "free" | "paid" | "sponsored",
     price: "0.00",
+    currency: "ETB",
     enrollmentMode: "Self-paced",
     seoTitle: "",
     seoKeywords: "qene, orthodox, poetry, ge'ez",
@@ -131,6 +132,7 @@ export function CreateCourseWizardModal({
         formData.programType === "long-term" ? "long_term" : "short_term",
       is_free: formData.pricingType === "free",
       price: priceAmount,
+      currency: formData.currency,
     });
 
     setSubmitting(false);
@@ -285,6 +287,7 @@ export function CreateCourseWizardModal({
                   associatedProgram={formData.associatedProgram}
                   pricingType={formData.pricingType}
                   price={formData.price}
+                  currency={formData.currency}
                   enrollmentMode={formData.enrollmentMode}
                   onChange={handleFieldChange}
                 />

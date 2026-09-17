@@ -1,0 +1,85 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Loader2, ArrowRight } from "lucide-react";
+import type { PublicCourseDetail } from "@/types/course";
+import { coursePriceText } from "@/stores/courseMappers";
+
+interface CourseSidebarProps {
+  course: PublicCourseDetail;
+  onEnroll: () => void;
+  isEnrolling?: boolean;
+}
+
+export function CourseSidebar({ course, onEnroll, isEnrolling = false }: CourseSidebarProps) {
+  const isFree = course.isFree || Number(course.price) === 0;
+  const isEnrolled = Boolean(course.isEnrolled);
+  const priceDisplay = coursePriceText(course.price, course.isFree, course.currency);
+  const totalLessons = course.lessons?.length ?? course.lessonsCount ?? 0;
+
+  const infoRows = [
+    { label: "Instructor:", value: course.teacherName || "Authorized Instructor", icon: "/icons/write.svg" },
+    { label: "Lessons:", value: `${totalLessons} Lessons`, icon: "/icons/play-circle.svg" },
+    { label: "Track:", value: course.courseType === "short_term" ? "Short-Term" : "Semester", icon: "/icons/level.svg" },
+    { label: "Category:", value: (course.category || "Theology").toUpperCase(), icon: "/icons/language.svg" },
+    { label: "Price:", value: priceDisplay, icon: "/icons/file.svg" },
+    { label: "Certificate:", value: "Verified Track", icon: "/icons/clock.svg" },
+  ];
+
+  return (
+    <aside className="w-full max-w-[340px]">
+      <Card className="w-full overflow-hidden rounded-2xl border border-[#babab4] bg-[#faf8f2] shadow-none">
+        <CardContent className="flex flex-col gap-8 p-6">
+          <section className="flex flex-col gap-6">
+            <h3 className="font-bricolage text-xl font-bold text-[#292907]">Course Information</h3>
+            <div className="flex flex-col gap-4">
+              {infoRows.map(({ label, value, icon }) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between border-b border-dashed border-[#babab4] pb-2 text-sm"
+                >
+                  <div className="flex items-center gap-2">
+                    <Image src={icon} alt={label} width={20} height={20} />
+                    <span className="font-sans text-[#575757]">{label}</span>
+                  </div>
+                  <span className="font-sans font-medium text-[#292907]">{value}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {isEnrolled ? (
+            <Link
+              href="/dashboard"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[#40572D]"
+            >
+              <span>GO TO COURSE</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={onEnroll}
+              disabled={isEnrolling}
+              className="h-14 w-full rounded-[40px] border-[#292907] bg-transparent font-sans text-sm font-semibold tracking-wide text-[#292907] transition-colors hover:bg-[#292907] hover:text-white disabled:opacity-70"
+            >
+              {isEnrolling ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>PROCESSING...</span>
+                </span>
+              ) : isFree ? (
+                "ENROLL FOR FREE"
+              ) : (
+                "ENROLL NOW"
+              )}
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    </aside>
+  );
+}

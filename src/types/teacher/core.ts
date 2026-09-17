@@ -85,6 +85,7 @@ export interface CoursePayload {
   course_type?: "short_term" | "long_term";
   is_free?: boolean;
   price?: number;
+  currency?: string;
 }
 
 export interface LessonPayload {

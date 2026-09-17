@@ -10,6 +10,7 @@ interface Step4PricingCategoryProps {
   associatedProgram: string;
   pricingType: "free" | "paid" | "sponsored";
   price: string;
+  currency: string;
   enrollmentMode: string;
   onChange: (key: string, value: string) => void;
 }
@@ -19,6 +20,7 @@ export function Step4PricingCategory({
   associatedProgram,
   pricingType,
   price,
+  currency,
   enrollmentMode,
   onChange,
 }: Step4PricingCategoryProps) {
@@ -83,7 +85,7 @@ export function Step4PricingCategory({
         </div>
       </div>
 
-      {/* Row 3: Price & Enrollment Mode */}
+      {/* Row 3: Price & Currency */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">{t("courseCreation.priceLabel")}</Label>
@@ -98,17 +100,31 @@ export function Step4PricingCategory({
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">{t("courseCreation.enrollmentModeLabel")}</Label>
+          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">{t("courseCreation.currencyLabel")}</Label>
           <select
-            value={enrollmentMode}
-            onChange={(e) => onChange("enrollmentMode", e.target.value)}
-            className="w-full h-10 px-3 py-2 bg-[#FCFCFA] dark:bg-[#1E261B] border border-[#C9D1B9] dark:border-[#2A3624] rounded-xl text-xs font-semibold text-[#292907] dark:text-[#F8F7F0] focus:outline-none focus:ring-2 focus:ring-[#30402C]"
+            value={currency}
+            disabled={pricingType !== "paid"}
+            onChange={(e) => onChange("currency", e.target.value)}
+            className="w-full h-10 px-3 py-2 bg-[#FCFCFA] dark:bg-[#1E261B] border border-[#C9D1B9] dark:border-[#2A3624] rounded-xl text-xs font-semibold text-[#292907] dark:text-[#F8F7F0] focus:outline-none focus:ring-2 focus:ring-[#30402C] disabled:bg-gray-100 dark:disabled:bg-[#131811] disabled:text-gray-400 dark:disabled:text-gray-600"
           >
-            <option value="Self-paced">{t("courseCreation.selfPacedLabel")}</option>
-            <option value="Cohort-based / Scheduled">{t("courseCreation.cohortBasedLabel")}</option>
-            <option value="Instructor-led">{t("courseCreation.instructorLedLabel")}</option>
+            <option value="ETB">ETB — Br (Ethiopian Birr)</option>
+            <option value="USD">USD — $ (US Dollar)</option>
           </select>
         </div>
+      </div>
+
+      {/* Row 4: Enrollment Mode */}
+      <div className="space-y-1.5">
+        <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">{t("courseCreation.enrollmentModeLabel")}</Label>
+        <select
+          value={enrollmentMode}
+          onChange={(e) => onChange("enrollmentMode", e.target.value)}
+          className="w-full h-10 px-3 py-2 bg-[#FCFCFA] dark:bg-[#1E261B] border border-[#C9D1B9] dark:border-[#2A3624] rounded-xl text-xs font-semibold text-[#292907] dark:text-[#F8F7F0] focus:outline-none focus:ring-2 focus:ring-[#30402C]"
+        >
+          <option value="Self-paced">{t("courseCreation.selfPacedLabel")}</option>
+          <option value="Cohort-based / Scheduled">{t("courseCreation.cohortBasedLabel")}</option>
+          <option value="Instructor-led">{t("courseCreation.instructorLedLabel")}</option>
+        </select>
       </div>
     </div>
   );
