@@ -7,3 +7,5 @@ export * from './courseDetail';
 export * from './assignmentDetail';
 export * from './calendar';
 export * from './assessment';
+export * from './liveClasses';
+export * from './progress';

@@ -75,6 +75,18 @@ export { QuizProgressBar } from "./assessment-quiz/QuizProgressBar";
 export { QuizQuestionCard } from "./assessment-quiz/QuizQuestionCard";
 export { QuizBottomBar } from "./assessment-quiz/QuizBottomBar";
 
+// Progress Components
+export { ProgressHeader } from "./progress/ProgressHeader";
+export { ProgressListItem } from "./progress/ProgressListItem";
+export { ProgressList } from "./progress/ProgressList";
+
+// Live Classes Components
+export { LiveClassesHeader } from "./live-classes/LiveClassesHeader";
+export { LiveClassesStatsGrid } from "./live-classes/LiveClassesStatsGrid";
+export { LiveClassesTabs } from "./live-classes/LiveClassesTabs";
+export { LiveClassCardItem } from "./live-classes/LiveClassCardItem";
+export { LiveClassesAttendanceBanner } from "./live-classes/LiveClassesAttendanceBanner";
+
 // Loading skeleton
 export { StudentDashboardSkeleton } from "./StudentDashboardSkeleton";
 

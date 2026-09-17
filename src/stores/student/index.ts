@@ -7,3 +7,4 @@ export { useStudentProgramsStore } from './useStudentProgramsStore';
 export { useStudentCourseViewStore } from './useStudentCourseViewStore';
 export { useStudentCalendarStore } from './useStudentCalendarStore';
 export { useStudentAssessmentsStore } from './useStudentAssessmentsStore';
+export { useStudentLiveClassesStore } from './useStudentLiveClassesStore';
