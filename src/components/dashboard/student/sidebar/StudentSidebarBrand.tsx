@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
+import { useI18n } from "@/i18n";
 
 interface StudentSidebarBrandProps {
   effectiveCollapsed: boolean;
@@ -19,6 +20,7 @@ export function StudentSidebarBrand({
   onCloseMobile,
 }: StudentSidebarBrandProps) {
   const user = useAuthStore((s) => s.user);
+  const { t } = useI18n();
   const userName = user?.name || "Student Portal";
   return (
     <div
@@ -27,7 +29,8 @@ export function StudentSidebarBrand({
       }`}
     >
       <Link
-        href="/dashboard"
+        href="/"
+        title={t("common.goToLmsHome")}
         className={`flex items-center ${
           effectiveCollapsed ? "justify-center w-full" : "gap-3"
         } overflow-hidden group hover:opacity-90 transition-opacity`}
@@ -36,7 +39,7 @@ export function StudentSidebarBrand({
         <div className="relative w-9 h-9 rounded-full bg-[#282906] shrink-0 flex items-center justify-center border border-[#D9A441]/40 overflow-hidden shadow-xs">
           <Image
             src="/assets/logo.png"
-            alt="Gubae LMS Logo"
+            alt={t("common.gubaeLmsLogo")}
             width={36}
             height={36}
             className="object-cover"
