@@ -11,12 +11,13 @@ import { CohortEnrollmentsModal } from "./cohorts/CohortEnrollmentsModal";
 import { CancelCohortModal } from "./cohorts/CancelCohortModal";
 import { CohortCardItem } from "./cohorts/CohortCardItem";
 import { useI18n } from "@/i18n";
+import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherCohortsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
-export function TeacherCohortsView({ onOpenModal }: TeacherCohortsViewProps) {
+export function TeacherCohortsView({}: TeacherCohortsViewProps) {
   const { t } = useI18n();
   const [createOpen, setCreateOpen] = useState(false);
   const [enrollOpenFor, setEnrollOpenFor] = useState<Cohort | null>(null);
@@ -105,28 +106,25 @@ export function TeacherCohortsView({ onOpenModal }: TeacherCohortsViewProps) {
         </div>
       )}
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
+      {/* COHORT CARDS GRID */}
+      {isLoading ? (
+        <TeacherListSkeleton count={4} columns={2} />
+      ) : cohorts.length === 0 ? (
+        <div className="py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
+          {t("cohorts.emptyState")}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {cohorts.map((cohort) => (
+            <CohortCardItem
+              key={cohort.id}
+              cohort={cohort}
+              onOpenEnrollments={openEnrollments}
+              onOpenCancel={setCancelOpenFor}
+            />
+          ))}
         </div>
       )}
-
-      {/* COHORT CARDS GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {!isLoading && cohorts.length === 0 && (
-          <div className="col-span-full py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
-            {t("cohorts.emptyState")}
-          </div>
-        )}
-        {cohorts.map((cohort) => (
-          <CohortCardItem
-            key={cohort.id}
-            cohort={cohort}
-            onOpenEnrollments={openEnrollments}
-            onOpenCancel={setCancelOpenFor}
-          />
-        ))}
-      </div>
 
       {/* MODALS */}
       {createOpen && (

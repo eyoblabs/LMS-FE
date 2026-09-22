@@ -12,12 +12,13 @@ import { QuizCardItem } from "./quizzes/QuizCardItem";
 import { QuizBuilderModal } from "./quizzes/QuizBuilderModal";
 import { ManageQuizModal } from "./quizzes/ManageQuizModal";
 import { useI18n } from "@/i18n";
+import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherQuizzesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
-export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
+export function TeacherQuizzesView({}: TeacherQuizzesViewProps) {
   const { t } = useI18n();
   const {
     quizzes: apiQuizzes,
@@ -176,14 +177,10 @@ export function TeacherQuizzesView({ onOpenModal }: TeacherQuizzesViewProps) {
         </button>
       </section>
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
-        </div>
-      )}
-
       {/* Grid */}
-      {!isLoading && quizzesToDisplay.length === 0 ? (
+      {isLoading ? (
+        <TeacherListSkeleton count={4} columns={2} />
+      ) : quizzesToDisplay.length === 0 ? (
         <div className="py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
           <p className="font-bricolage text-base font-semibold text-[#38452E]">{t("quizzes.emptyTitle")}</p>
           {courses.length === 0 ? (

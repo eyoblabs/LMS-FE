@@ -9,6 +9,7 @@ import { TeacherAssignment } from "@/types/teacher";
 import { AssignmentCardItem, AssignmentCardData } from "./assignments/AssignmentCardItem";
 import { AssignmentGradingModal } from "./assignments/AssignmentGradingModal";
 import { CreateAssignmentModal } from "./assignments/CreateAssignmentModal";
+import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherAssignmentsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -79,18 +80,16 @@ export function TeacherAssignmentsView({}: TeacherAssignmentsViewProps) {
         </button>
       </section>
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
+      {/* Grid */}
+      {isLoading ? (
+        <TeacherListSkeleton count={4} columns={2} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {cardsToDisplay.map((card) => (
+            <AssignmentCardItem key={card.id} card={card} onOpenGrading={handleOpenGrading} />
+          ))}
         </div>
       )}
-
-      {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {cardsToDisplay.map((card) => (
-          <AssignmentCardItem key={card.id} card={card} onOpenGrading={handleOpenGrading} />
-        ))}
-      </div>
 
       {!isLoading && cardsToDisplay.length === 0 && (
         <div className="bg-white border border-[#E8E6DC] rounded-2xl p-10 text-center">

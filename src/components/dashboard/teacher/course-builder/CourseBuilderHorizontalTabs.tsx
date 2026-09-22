@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useI18n, TranslationKey } from "@/i18n";
-import { Button } from "@/components/ui/button";
 
 export type BuilderTabKey =
   | "Basic Information"
@@ -42,20 +41,24 @@ export const CourseBuilderHorizontalTabs = ({
   const { t } = useI18n();
 
   return (
-    <div className="border-b border-[#E8E6DC] flex gap-6 sm:gap-8 text-xs font-semibold overflow-x-auto">
-      {TAB_KEYS.map((key) => (
-        <Button
-          key={key}
-          type="button"
-          className={`pb-3 whitespace-nowrap transition-colors cursor-pointer ${activeTab === key
-            ? "border-b-2  font-bold"
-            : ""
+    <div className="border-b border-[#E8E6DC] dark:border-[#384232] flex gap-6 sm:gap-8 text-sm overflow-x-auto scrollbar-none pt-2">
+      {TAB_KEYS.map((key) => {
+        const isActive = activeTab === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            className={`pb-3.5 pt-1 px-1 whitespace-nowrap transition-all cursor-pointer text-sm tracking-tight relative outline-none ${
+              isActive
+                ? "text-[#30402C] dark:text-[#EAEFE6] font-bold border-b-2 border-[#30402C] dark:border-[#86A873] -mb-px"
+                : "text-[#707567] dark:text-[#A1A397] font-medium hover:text-[#292907] dark:hover:text-[#F8F7F0] border-b-2 border-transparent"
             }`}
-          onClick={() => onTabChange(key)}
-        >
-          {t(TAB_I18N[key])}
-        </Button>
-      ))}
+            onClick={() => onTabChange(key)}
+          >
+            {t(TAB_I18N[key])}
+          </button>
+        );
+      })}
     </div>
   );
-}
+};

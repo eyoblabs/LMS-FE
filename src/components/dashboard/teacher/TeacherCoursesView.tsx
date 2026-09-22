@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n";
 import { CourseCardItem, CourseCardData } from "./courses/CourseCardItem";
 import { CourseFilterBar, StatusTabKey, FilterPillKey } from "./courses/CourseFilterBar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { TeacherCourseCardSkeletonGrid } from "./TeacherDashboardSkeleton";
 
 interface TeacherCoursesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -117,14 +118,10 @@ export function TeacherCoursesView({ onOpenBuilder, onOpenCreateWizard }: Teache
         onPillChange={setActivePill}
       />
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-10">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
-        </div>
-      )}
-
       {/* Course Cards Grid */}
-      {filteredCourses.length === 0 && !isLoading ? (
+      {isLoading ? (
+        <TeacherCourseCardSkeletonGrid count={6} />
+      ) : filteredCourses.length === 0 ? (
         allCourses.length === 0 ? (
           <div className="py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-2xl">
             <p className="font-bricolage text-base font-semibold text-[#38452E]">{t("courses.noCoursesTitle")}</p>

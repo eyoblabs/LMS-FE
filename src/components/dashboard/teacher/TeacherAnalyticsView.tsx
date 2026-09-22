@@ -82,30 +82,58 @@ export const TeacherAnalyticsView = () => {
         </div>
       </section>
 
-      {isLoading && <div className="flex justify-center items-center py-6"><div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" /></div>}
+      {isLoading ? (
+        <div className="space-y-6" role="status" aria-label="Loading analytics">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl p-5 space-y-3 shadow-2xs">
+                <div className="h-4 w-24 rounded shimmer" />
+                <div className="h-8 w-16 rounded shimmer-strong" />
+                <div className="h-3 w-28 rounded shimmer" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl p-6 space-y-4 shadow-2xs">
+              <div className="h-5 w-48 rounded shimmer-medium" />
+              <div className="h-52 w-full rounded-lg shimmer" />
+            </div>
+            <div className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl p-6 space-y-4 shadow-2xs">
+              <div className="h-5 w-36 rounded shimmer-medium" />
+              <div className="space-y-3 pt-2">
+                <div className="h-4 w-full rounded shimmer" />
+                <div className="h-4 w-full rounded shimmer" />
+                <div className="h-4 w-full rounded shimmer" />
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {kpis.map((kpi, idx) => <KpiCard kpi={kpi} key={idx} />)}
+          </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {kpis.map((kpi, idx) => <KpiCard kpi={kpi} key={idx} />)}
-      </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <Panel className="lg:col-span-2" title={t("analytics.engagementTitle")} subtitle={t("analytics.engagementSubtitle")} action={<span className="text-[10px] font-bold text-[#657A4F] bg-[#E9EEE1] px-2.5 py-1 rounded-full uppercase">{t("analytics.last7Weeks")}</span>}>
+              <div className="h-52 w-full pt-2"><EngagementBarChart data={engagementData} /></div>
+            </Panel>
+            <Panel title={t("analytics.completionTitle")} subtitle={t("analytics.completionSubtitle")}>
+              <CompletionBars data={completionData} />
+            </Panel>
+          </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <Panel className="lg:col-span-2" title={t("analytics.engagementTitle")} subtitle={t("analytics.engagementSubtitle")} action={<span className="text-[10px] font-bold text-[#657A4F] bg-[#E9EEE1] px-2.5 py-1 rounded-full uppercase">{t("analytics.last7Weeks")}</span>}>
-          <div className="h-52 w-full pt-2"><EngagementBarChart data={engagementData} /></div>
-        </Panel>
-        <Panel title={t("analytics.completionTitle")} subtitle={t("analytics.completionSubtitle")}>
-          <CompletionBars data={completionData} />
-        </Panel>
-      </div>
-
-      <Panel title={t("analytics.dropoffTitle")} subtitle={t("analytics.dropoffSubtitle")} action={
-        <button type="button" className="text-xs font-bold text-[#52683B] hover:underline cursor-pointer" onClick={() => setView("reports")}>{t("analytics.viewReport")}</button>
-      }>
-        {dropoffData.length === 0 && !isLoading ? (
-          <p className="text-xs text-[#737669] py-4">{t("analytics.dropoffEmpty")}</p>
-        ) : (
-          <div className="h-56 w-full"><DropoffHorizontalBar data={dropoffData} /></div>
-        )}
-      </Panel>
+          <Panel title={t("analytics.dropoffTitle")} subtitle={t("analytics.dropoffSubtitle")} action={
+            <button type="button" className="text-xs font-bold text-[#52683B] hover:underline cursor-pointer" onClick={() => setView("reports")}>{t("analytics.viewReport")}</button>
+          }>
+            {dropoffData.length === 0 ? (
+              <p className="text-xs text-[#737669] py-4">{t("analytics.dropoffEmpty")}</p>
+            ) : (
+              <div className="h-56 w-full"><DropoffHorizontalBar data={dropoffData} /></div>
+            )}
+          </Panel>
+        </>
+      )}
     </div>
   );
 };

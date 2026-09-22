@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FeeScheduleModal, FeeFormState } from "./fees/FeeScheduleModal";
 import { FeeCardItem } from "./fees/FeeCardItem";
 import { useI18n } from "@/i18n";
+import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherFeesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -16,7 +17,7 @@ interface TeacherFeesViewProps {
 
 const emptyForm: FeeFormState = { amount: "", currency: "ETB", dueDate: "", isActive: true };
 
-export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
+export function TeacherFeesView({}: TeacherFeesViewProps) {
   const { t } = useI18n();
   const [courseId, setCourseId] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -157,23 +158,21 @@ export function TeacherFeesView({ onOpenModal }: TeacherFeesViewProps) {
         </div>
       )}
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
+      {/* FEE SCHEDULE CARDS */}
+      {isLoading ? (
+        <TeacherListSkeleton count={3} columns={3} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {courseId && fees.length === 0 && (
+            <div className="col-span-full py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
+              {t("fees.emptyState")}
+            </div>
+          )}
+          {fees.map((fee) => (
+            <FeeCardItem key={fee.id} fee={fee} onEdit={openEdit} onDelete={handleDelete} />
+          ))}
         </div>
       )}
-
-      {/* FEE SCHEDULE CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {courseId && !isLoading && fees.length === 0 && (
-          <div className="col-span-full py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
-            {t("fees.emptyState")}
-          </div>
-        )}
-        {fees.map((fee) => (
-          <FeeCardItem key={fee.id} fee={fee} onEdit={openEdit} onDelete={handleDelete} />
-        ))}
-      </div>
 
       {modalOpen && (
         <FeeScheduleModal

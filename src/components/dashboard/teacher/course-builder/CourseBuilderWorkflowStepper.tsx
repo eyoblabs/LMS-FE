@@ -19,7 +19,7 @@ export const CourseBuilderWorkflowStepper = ({
   return (
     <nav
       aria-label="Publishing workflow"
-      className="bg-white border border-[#E8E6DC] rounded-2xl p-5 sm:p-6 shadow-xs overflow-x-auto"
+      className="bg-[#FAF9F5] dark:bg-[#1A2317] border border-[#E8E6DC] dark:border-[#333E2E] rounded-2xl p-5 sm:p-6 shadow-xs overflow-x-auto"
     >
       <div className="flex items-start min-w-155 max-w-4xl mx-auto px-2">
         {LIFECYCLE_STAGES.map((step, idx) => {
@@ -41,34 +41,40 @@ export const CourseBuilderWorkflowStepper = ({
                 aria-current={isCurrent ? "step" : undefined}
               >
                 <div
-                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center bg-white transition-all ${isDone
-                      ? "border-[#526B43]"
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center bg-white dark:bg-[#20291D] transition-all ${
+                    isDone
+                      ? "border-[#40572D]"
                       : isCurrent
                         ? `${accentBorder} ring-4 ${accentRing}`
-                        : "border-[#E8E6DC]"
-                    }`}
+                        : "border-[#E8E6DC] dark:border-[#384232]"
+                  }`}
                 >
                   {isDone ? (
                     isLast ? (
-                      <Star className="w-4 h-4 text-[#477337] fill-[#477337]" />
+                      <Star className="w-4 h-4 text-[#40572D] fill-[#40572D]" />
                     ) : (
-                      <Check className="w-4 h-4 text-[#477337] stroke-[2.5]" />
+                      <Check className="w-4 h-4 text-[#40572D] stroke-[2.5]" />
                     )
                   ) : isCurrent ? (
                     <span className={`w-3 h-3 rounded-full ${accentDot}`} />
                   ) : isLast && currentIndex === -1 ? (
-                    <Star className="w-4 h-4 text-[#C9CDC0]" />
+                    <Star className="w-4 h-4 text-[#A1A397]" />
+                  ) : isLast ? (
+                    <div className="w-full h-full rounded-full flex items-center justify-center ring-4 ring-[#40572D]/15">
+                      <Star className="w-4 h-4 text-[#40572D]" />
+                    </div>
                   ) : (
-                    <span className="w-2 h-2 rounded-full bg-[#D8D8CC]" />
+                    <span className="w-2 h-2 rounded-full bg-[#D8D8CC] dark:bg-[#434E3E]" />
                   )}
                 </div>
                 <span
-                  className={`text-[11px] whitespace-nowrap ${isCurrent
+                  className={`text-[11px] whitespace-nowrap ${
+                    isCurrent
                       ? `font-bold ${accentLabel}`
                       : isDone
-                        ? "font-semibold text-[#38452E]"
-                        : "font-medium text-[#A1A397]"
-                    }`}
+                        ? "font-semibold text-[#40572D] dark:text-[#A3BE8C]"
+                        : "font-medium text-[#77796E] dark:text-[#A1A397]"
+                  }`}
                 >
                   {step.label}
                 </span>
@@ -78,8 +84,9 @@ export const CourseBuilderWorkflowStepper = ({
               {!isLast && (
                 <span
                   aria-hidden="true"
-                  className={`flex-1 h-0.5 rounded-full mx-2 sm:mx-3 mt-[18px] sm:mt-5 transition-colors ${currentIndex > idx ? "bg-[#526B43]" : "bg-[#E8E6DC]"
-                    }`}
+                  className={`flex-1 h-0.5 rounded-full mx-2 sm:mx-3 mt-[18px] sm:mt-5 transition-colors ${
+                    currentIndex > idx ? "bg-[#40572D]" : "bg-[#E8E6DC] dark:bg-[#384232]"
+                  }`}
                 />
               )}
             </React.Fragment>

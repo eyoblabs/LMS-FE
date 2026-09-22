@@ -11,6 +11,7 @@ import { ScheduleLiveClassModal } from "./live-classes/ScheduleLiveClassModal";
 import { JoinInfoModal } from "./live-classes/JoinInfoModal";
 import { useI18n } from "@/i18n";
 import { LiveKitProductionRoom } from "./live-classes/LiveKitProductionRoom";
+import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherLiveClassesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -259,14 +260,10 @@ export const TeacherLiveClassesView = ({ }: TeacherLiveClassesViewProps) => {
         ))}
       </div>
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
-        </div>
-      )}
-
       {/* Cards Grid */}
-      {filteredCards.length === 0 ? (
+      {isLoading ? (
+        <TeacherListSkeleton count={4} columns={2} />
+      ) : filteredCards.length === 0 ? (
         <div className="py-12 text-center rounded-2xl border border-dashed border-[#E8E6DC] dark:border-[#2A3624] bg-[#FAF9F3] dark:bg-[#182015] p-8">
           <p className="text-xs text-[#77796E] dark:text-[#A1A397] font-medium">
             No live sessions in this category

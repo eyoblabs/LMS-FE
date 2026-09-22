@@ -9,6 +9,7 @@ import type { TeacherStudentDetail } from "@/types/teacher";
 import { StudentTableHeader } from "./students/StudentTableHeader";
 import { StudentTableRow } from "./students/StudentTableRow";
 import { useI18n } from "@/i18n";
+import { TeacherTableSkeleton } from "./TeacherDashboardSkeleton";
 
 const AVATAR_COLORS = [
   "bg-[#293728] text-white",
@@ -482,14 +483,11 @@ export function TeacherStudentManagementView() {
         </div>
       )}
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
-        </div>
-      )}
-
       {/* Table */}
-      <div className="bg-white border border-[#E8E6DC] rounded-2xl overflow-x-auto shadow-xs">
+      {isLoading ? (
+        <TeacherTableSkeleton rows={6} />
+      ) : (
+        <div className="bg-white border border-[#E8E6DC] rounded-2xl overflow-x-auto shadow-xs">
         <table className="w-full text-left border-collapse text-xs">
           <StudentTableHeader
             allSelected={
@@ -519,6 +517,7 @@ export function TeacherStudentManagementView() {
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Right Side Detail Drawer */}
       {viewingStudent && (

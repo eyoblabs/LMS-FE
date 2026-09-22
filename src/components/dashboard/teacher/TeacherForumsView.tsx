@@ -9,6 +9,7 @@ import { ThreadCardItem } from "./forums/ThreadCardItem";
 import { ThreadDetailModal } from "./forums/ThreadDetailModal";
 import { NewThreadModal } from "./forums/NewThreadModal";
 import { useI18n } from "@/i18n";
+import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
 export function TeacherForumsView() {
   const { t } = useI18n();
@@ -129,9 +130,7 @@ export function TeacherForumsView() {
 
       {/* THREAD LIST */}
       {isLoadingThreads ? (
-        <div className="flex justify-center items-center py-12">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
-        </div>
+        <TeacherListSkeleton count={4} columns={2} />
       ) : visibleThreads.length === 0 ? (
         <div className="col-span-full py-14 text-center bg-white border border-dashed border-[#D8D8CC] rounded-xl dark:bg-[#182015] dark:border-[#333a2e]">
           <Pin className="w-6 h-6 mx-auto text-[#C9CBBD] mb-2" />
