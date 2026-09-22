@@ -61,10 +61,13 @@ export const MessageThread = ({
   const handleSendText = async () => {
     const text = input.trim();
     if (!text || sending) return;
-    setSending(true);
-    await onSend({ type: "message", message_type: "text", content: text });
-    setSending(false);
     setInput("");
+    setSending(true);
+    try {
+      await onSend({ type: "message", message_type: "text", content: text });
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -213,6 +216,7 @@ export const MessageThread = ({
                 {/* Photo message */}
                 {msg.messageType === "photo" && msg.fileUrl && (
                   <div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={msg.fileUrl}
                       alt={msg.fileName || t("messaging.photoAlt")}

@@ -202,7 +202,31 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
     addIncomingMessage: (msg) => {
       set((state) => {
         const isCurrent = state.activeConversationId === msg.conversation;
-        const messages = isCurrent ? [...state.messages, msg] : state.messages;
+        let messages = state.messages;
+
+        if (isCurrent) {
+          // 1. Skip if this message is already present in state
+          if (state.messages.some((m) => m.id === msg.id)) {
+            return {};
+          }
+
+          // 2. Reconcile matching optimistic local message from the sender
+          const localIndex = state.messages.findIndex(
+            (m) =>
+              m.id.startsWith('local-') &&
+              m.sender?.id === msg.sender?.id &&
+              m.messageType === msg.messageType &&
+              (m.content === msg.content || (m.fileName && m.fileName === msg.fileName))
+          );
+
+          if (localIndex !== -1) {
+            messages = [...state.messages];
+            messages[localIndex] = msg;
+          } else {
+            messages = [...state.messages, msg];
+          }
+        }
+
         const conversations = state.conversations.map((c) => {
           if (c.id !== msg.conversation) return c;
           return {
