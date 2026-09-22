@@ -20,8 +20,6 @@ import {
   TeacherModals,
   CourseReviewBanner,
   ConnectionStatusBanner,
-  TeacherDashboardSkeleton,
-  TeacherSectionSkeleton,
   TeacherProgressInsightsView,
   TeacherCohortsView,
   TeacherCertificatesView,
@@ -186,9 +184,7 @@ export default function TeacherPortalShell() {
         <CourseReviewBanner onSelectView={handleSelectView} />
 
         {/* MAIN VIEWS */}
-        {!initialized && isAuthLoading ? (
-          view === "dashboard" ? <TeacherDashboardSkeleton /> : <TeacherSectionSkeleton />
-        ) : (
+        {!initialized && isAuthLoading ? null : (
           <div className="animate-fadeIn">
             {/* VIEW ROUTER */}
             {view === "dashboard" && (
