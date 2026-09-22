@@ -13,7 +13,6 @@ import {
   CourseReviewBanner,
   ConnectionStatusBanner,
   TeacherProductTour,
-  TeacherDashboardSkeleton,
   AiChatWidget,
   TeacherApprovalPendingScreen,
 } from "@/components/dashboard/teacher";
@@ -62,26 +61,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     return () => clearTimeout(timeout);
   }, [ready]);
 
-  // 3-phase post-login loading: splash (brand) → shimmer (skeleton) → ready
-  const [loadingPhase, setLoadingPhase] = useState<"splash" | "shimmer" | "ready">("splash");
-  useEffect(() => {
-    if (!ready || !allowed) return; // wait until auth resolves
-    // Phase 1: Brand Splash for 1.5 seconds
-    const splashTimer = setTimeout(() => {
-      setLoadingPhase("shimmer");
-    }, 1500);
-    return () => clearTimeout(splashTimer);
-  }, [ready, allowed]);
-
-  useEffect(() => {
-    if (loadingPhase !== "shimmer") return;
-    // Phase 2: Shimmer skeleton for 1.5 seconds
-    const shimmerTimer = setTimeout(() => {
-      setLoadingPhase("ready");
-    }, 1500);
-    return () => clearTimeout(shimmerTimer);
-  }, [loadingPhase]);
-
+  // Track mobile viewport reactively
   useEffect(() => {
     const checkMobile = () => {
       const mobile = window.innerWidth < 768;
@@ -218,47 +198,9 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     );
   }
 
-  // Phase 1: Brand Splash (auth resolving + branded screen)
-  if (!ready || !allowed || loadingPhase === "splash") {
+  // Wait for auth to resolve
+  if (!ready || !allowed) {
     return <BrandSplash />;
-  }
-
-  // Phase 2: Shimmer skeleton (2s dashboard skeleton with shimmer bars)
-  if (loadingPhase === "shimmer") {
-    return (
-      <LanguageProvider>
-        <div className="portal-shell">
-          <ConnectionStatusBanner />
-          {!isMobile && (
-            <TeacherSidebar
-              currentView={currentView}
-              onSelectView={handleSelectView}
-              isCollapsed={isSidebarCollapsed}
-              hoverOpen={isSidebarHoverOpen}
-              onToggleCollapse={handleToggleCollapse}
-              onHoverChange={setIsSidebarHovered}
-            />
-          )}
-          <main
-            className={cn(
-              "main transition-[margin-left] duration-300 min-h-screen",
-              isMobile
-                ? "ml-0 w-full"
-                : effectiveCollapsed
-                ? "ml-0 md:ml-[72px] md:w-[calc(100%-72px)]"
-                : "ml-0 md:ml-[248px] md:w-[calc(100%-248px)]"
-            )}
-          >
-            <TeacherTopbar
-              currentView={currentView}
-              onSelectView={handleSelectView}
-              onToggleMobileSidebar={() => toggleSidebar()}
-            />
-            <TeacherDashboardSkeleton />
-          </main>
-        </div>
-      </LanguageProvider>
-    );
   }
 
   return (

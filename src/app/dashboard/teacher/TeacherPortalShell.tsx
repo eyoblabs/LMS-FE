@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { TeacherView } from "@/data/data";
 import { useTeacherUIStore, useTeacherCoursesStore } from "@/stores/teacher";
 import {
@@ -46,22 +46,9 @@ export default function TeacherPortalShell() {
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
   const [wizardStep, setWizardStep] = useState(0);
   const [createWizardOpen, setCreateWizardOpen] = useState(false);
-  const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { isLoading: isAuthLoading, initialized } = useAuthStore();
-
-  // Plays the content-area shimmer for `durationMs`. The sidebar and topbar
-  // stay mounted the whole time so the portal chrome feels instant.
-  const beginContentLoading = useCallback((durationMs: number) => {
-    if (loadingTimer.current) clearTimeout(loadingTimer.current);
-    setIsDashboardLoading(true);
-    loadingTimer.current = setTimeout(() => {
-      setIsDashboardLoading(false);
-      loadingTimer.current = null;
-    }, durationMs);
-  }, []);
 
   // Track viewport width reactively for sidebar margin
   const wasMobile = useRef(false);
@@ -82,9 +69,7 @@ export default function TeacherPortalShell() {
     return () => window.removeEventListener("resize", checkMobile);
   }, [setSidebarCollapsed]);
 
-  // On first mount, honor a ?view= deep link and hold the dashboard
-  // skeleton for a beat before revealing the real content.
-  // isDashboardLoading starts `true`, so only the reveal timer is needed here.
+  // On first mount, honor a ?view= deep link
   useEffect(() => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -95,28 +80,7 @@ export default function TeacherPortalShell() {
     } catch {
       // Fallback
     }
-    loadingTimer.current = setTimeout(() => {
-      setIsDashboardLoading(false);
-      loadingTimer.current = null;
-    }, 12000);
-    return () => {
-      if (loadingTimer.current) clearTimeout(loadingTimer.current);
-      loadingTimer.current = null;
-    };
   }, [setView]);
-
-  // Every view change — sidebar click, topbar link, search result,
-  // banner action — replays the shimmer so navigation feels consistent.
-  const prevView = useRef<TeacherView | null>(null);
-  useEffect(() => {
-    if (prevView.current === null) {
-      prevView.current = view;
-      return;
-    }
-    if (prevView.current === view) return;
-    prevView.current = view;
-    beginContentLoading(view === "dashboard" ? 900 : 550);
-  }, [beginContentLoading, view]);
 
   const handleSelectView = (nextView: TeacherView) => {
     if (nextView === view) return;
@@ -219,10 +183,10 @@ export default function TeacherPortalShell() {
         />
 
         {/* REVIEW NOTIFICATION BANNER (driven by real notifications) */}
-        {!isDashboardLoading && <CourseReviewBanner onSelectView={handleSelectView} />}
+        <CourseReviewBanner onSelectView={handleSelectView} />
 
-        {/* SHIMMER SKELETON LOADING OR MAIN VIEWS */}
-        {isDashboardLoading || (!initialized && isAuthLoading) ? (
+        {/* MAIN VIEWS */}
+        {!initialized && isAuthLoading ? (
           view === "dashboard" ? <TeacherDashboardSkeleton /> : <TeacherSectionSkeleton />
         ) : (
           <div className="animate-fadeIn">
