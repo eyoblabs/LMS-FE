@@ -6,48 +6,25 @@ import { useTeacherMessagingStore } from "@/stores/teacher";
 import { useAuthStore } from "@/stores/authStore";
 import { useMessagingSocket } from "@/hooks/useMessagingSocket";
 import { UploadedAttachment } from "@/types/teacher";
+import { playNotificationDing, unlockAudio } from "@/lib/sound";
 import { ConversationList } from "./messaging/ConversationList";
 import { MessageThread } from "./messaging/MessageThread";
 import { NewConversationDialog } from "./messaging/NewConversationDialog";
 import { useI18n } from "@/i18n";
 
-let audioCtx: AudioContext | null = null;
-
-function playNotificationDing() {
-  try {
-    if (!audioCtx) audioCtx = new AudioContext();
-    const ctx = audioCtx;
-    const now = ctx.currentTime;
-
-    const osc1 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    osc1.type = "sine";
-    osc1.frequency.setValueAtTime(880, now);
-    osc1.frequency.setValueAtTime(1175, now + 0.08);
-    gain1.gain.setValueAtTime(0.25, now);
-    gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-    osc1.connect(gain1).connect(ctx.destination);
-    osc1.start(now);
-    osc1.stop(now + 0.35);
-
-    const osc2 = ctx.createOscillator();
-    const gain2 = ctx.createGain();
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(1320, now + 0.1);
-    gain2.gain.setValueAtTime(0, now);
-    gain2.gain.setValueAtTime(0.2, now + 0.1);
-    gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-    osc2.connect(gain2).connect(ctx.destination);
-    osc2.start(now + 0.1);
-    osc2.stop(now + 0.4);
-  } catch {
-    // AudioContext not available
-  }
-}
-
 export const TeacherMessagingView = () => {
   const { t } = useI18n();
   const [showNewConvo, setShowNewConvo] = React.useState(false);
+
+  useEffect(() => {
+    const handleUnlock = () => unlockAudio();
+    window.addEventListener("click", handleUnlock, { once: true });
+    window.addEventListener("keydown", handleUnlock, { once: true });
+    return () => {
+      window.removeEventListener("click", handleUnlock);
+      window.removeEventListener("keydown", handleUnlock);
+    };
+  }, []);
   const { user } = useAuthStore();
 
   const {
@@ -116,10 +93,11 @@ export const TeacherMessagingView = () => {
       isRead: msg.isRead,
       createdAt: msg.createdAt,
     });
-    if (soundEnabled && document.hidden) {
+    const isFromMe = Boolean(user?.id && msg.sender?.id === user.id);
+    if (soundEnabled && !isFromMe) {
       playNotificationDing();
     }
-  }, [addIncomingMessage, soundEnabled]);
+  }, [addIncomingMessage, soundEnabled, user]);
 
   const onWsTyping = useCallback((userId: string, isTyping: boolean) => {
     if (activeConversationId) {

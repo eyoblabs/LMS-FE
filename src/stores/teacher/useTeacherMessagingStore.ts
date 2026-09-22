@@ -8,6 +8,7 @@ import {
   MessagingContact,
   UploadedAttachment,
 } from '@/types/teacher';
+import { playNotificationDing, unlockAudio } from '@/lib/sound';
 
 interface TeacherMessagingState {
   conversations: MessagingConversation[];
@@ -369,7 +370,21 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
     },
 
     toggleSound: () => {
-      set((state) => ({ soundEnabled: !state.soundEnabled }));
+      set((state) => {
+        const next = !state.soundEnabled;
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('messaging_sound_enabled', String(next));
+          } catch {
+            // ignore
+          }
+        }
+        if (next) {
+          unlockAudio();
+          playNotificationDing();
+        }
+        return { soundEnabled: next };
+      });
     },
   }))
 );

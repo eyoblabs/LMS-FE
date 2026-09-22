@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { useNotificationsSocket, type RealtimeNotification } from "@/hooks/useNotificationsSocket";
 import { useTeacherSettingsStore, useTeacherMessagingStore } from "@/stores/teacher";
+import { playNotificationDing } from "@/lib/sound";
 
 /**
  * Invisible bridge that keeps a single live notification socket open for
@@ -31,6 +32,9 @@ export function NotificationsSocketBridge() {
       notification.channel === "messaging"
     ) {
       void useTeacherMessagingStore.getState().fetchConversations();
+      if (useTeacherMessagingStore.getState().soundEnabled) {
+        playNotificationDing();
+      }
     }
   };
 
@@ -47,6 +51,12 @@ export function NotificationsSocketBridge() {
         createdAt: (data.createdAt as string) || undefined,
       }
     );
+
+    const activeId = useTeacherMessagingStore.getState().activeConversationId;
+    const soundEnabled = useTeacherMessagingStore.getState().soundEnabled;
+    if (soundEnabled && activeId !== conversationId) {
+      playNotificationDing();
+    }
   };
 
   useNotificationsSocket({
