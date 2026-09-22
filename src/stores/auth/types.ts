@@ -12,7 +12,7 @@ export interface ProfileUpdateData {
   firstName?: string
   last_name?: string
   lastName?: string
-  phone?: string
+  phone?: string | null
   referral_source?: string
   interests?: string[]
   learning_goals?: string[]

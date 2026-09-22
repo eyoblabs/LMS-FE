@@ -65,6 +65,15 @@ function transformBody(pathname: string, body: string | null) {
     });
   }
 
+  if (normalized === '/profile' && parsed) {
+    const payload = { ...parsed };
+    if (payload.phone !== undefined) {
+      const trimmed = typeof payload.phone === 'string' ? payload.phone.trim() : payload.phone;
+      payload.phone = trimmed ? trimmed : null;
+    }
+    return JSON.stringify(payload);
+  }
+
   return body;
 }
 

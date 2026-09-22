@@ -65,7 +65,7 @@ function ProfileTabForm({
         firstName,
         last_name: lastName,
         lastName,
-        phone,
+        phone: phone.trim() ? phone.trim() : (user?.phone ? null : undefined),
         bio,
         ordinationTitle,
         subjectsTaught: subjects,

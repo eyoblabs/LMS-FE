@@ -70,6 +70,9 @@ export const createProfileSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
         payload.last_name = lastName
         payload.lastName = lastName
       }
+      if (data.phone !== undefined) {
+        payload.phone = typeof data.phone === 'string' && data.phone.trim() ? data.phone.trim() : null
+      }
 
       if (subjectsTaught && (!payload.interests || (Array.isArray(payload.interests) && payload.interests.length === 0))) {
         payload.interests = subjectsTaught
@@ -112,10 +115,10 @@ export const createProfileSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
       set((state) => ({
         user: state.user
           ? {
-              ...state.user,
-              isAiApproved: data.isAiApproved ?? state.user.isAiApproved ?? false,
-              aiAccessRequestedAt: data.aiAccessRequestedAt ?? state.user.aiAccessRequestedAt ?? null,
-            }
+            ...state.user,
+            isAiApproved: data.isAiApproved ?? state.user.isAiApproved ?? false,
+            aiAccessRequestedAt: data.aiAccessRequestedAt ?? state.user.aiAccessRequestedAt ?? null,
+          }
           : state.user,
       }))
       return data
@@ -133,11 +136,11 @@ export const createProfileSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
       set((state) => ({
         user: state.user
           ? {
-              ...state.user,
-              isApprovedTeacher: data.isApprovedTeacher ?? state.user.isApprovedTeacher ?? false,
-              teacherApprovalRequestedAt:
-                data.teacherApprovalRequestedAt ?? state.user.teacherApprovalRequestedAt ?? null,
-            }
+            ...state.user,
+            isApprovedTeacher: data.isApprovedTeacher ?? state.user.isApprovedTeacher ?? false,
+            teacherApprovalRequestedAt:
+              data.teacherApprovalRequestedAt ?? state.user.teacherApprovalRequestedAt ?? null,
+          }
           : state.user,
       }))
       return data
