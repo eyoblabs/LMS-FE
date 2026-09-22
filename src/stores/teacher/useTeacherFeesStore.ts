@@ -23,7 +23,7 @@ export const useTeacherFeesStore = create<TeacherFeesState>()(
     fetchFees: async (courseId) => {
       set({ isLoading: true, error: null });
       try {
-        const res = await axiosInstance.get<FeeSchedule[]>(`/api/teacher/courses/${courseId}/fees`);
+        const res = await axiosInstance.get<FeeSchedule[]>(`/api/teacher/fees/${courseId}`);
         set((state) => ({
           feesByCourse: { ...state.feesByCourse, [courseId]: Array.isArray(res.data) ? res.data : [] },
           isLoading: false,
@@ -36,7 +36,7 @@ export const useTeacherFeesStore = create<TeacherFeesState>()(
 
     createFee: async (courseId, payload) => {
       try {
-        const res = await axiosInstance.post<FeeSchedule>(`/api/teacher/courses/${courseId}/fees`, payload);
+        const res = await axiosInstance.post<FeeSchedule>(`/api/teacher/fees/${courseId}`, payload);
         const created = res.data;
         set((state) => ({
           feesByCourse: {
@@ -59,7 +59,7 @@ export const useTeacherFeesStore = create<TeacherFeesState>()(
     updateFee: async (courseId, feeId, payload) => {
       try {
         const res = await axiosInstance.patch<FeeSchedule>(
-          `/api/teacher/courses/${courseId}/fees/${feeId}`,
+          `/api/teacher/fees/${courseId}/${feeId}`,
           payload
         );
         const updated = res.data;
@@ -83,7 +83,7 @@ export const useTeacherFeesStore = create<TeacherFeesState>()(
 
     deleteFee: async (courseId, feeId) => {
       try {
-        await axiosInstance.delete(`/api/teacher/courses/${courseId}/fees/${feeId}`);
+        await axiosInstance.delete(`/api/teacher/fees/${courseId}/${feeId}`);
         set((state) => ({
           feesByCourse: {
             ...state.feesByCourse,
