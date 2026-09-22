@@ -3,7 +3,6 @@
 import React from "react";
 import { FuseResult } from "fuse.js";
 import {
-  Loader2,
   BookOpen,
   Users,
   ClipboardList,
@@ -76,9 +75,16 @@ export function SearchResultDropdown({
       aria-label={t("search.searchResultsLabel")}
     >
       {isDataLoading && flatResultsLength === 0 ? (
-        <div className="flex items-center gap-2 px-4 py-6 text-xs text-[#737669]">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          {t("search.preparingIndex")}
+        <div className="p-2 space-y-2">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="flex items-center gap-3 px-3 py-2">
+              <div className="w-6 h-6 rounded-md shimmer shrink-0" />
+              <div className="space-y-1.5 flex-1">
+                <div className="h-3 w-3/4 rounded shimmer-medium" />
+                <div className="h-2.5 w-1/2 rounded shimmer" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : flatResultsLength === 0 ? (
         <div className="px-4 py-6 text-center">

@@ -7,6 +7,7 @@ import { useTeacherAudioStore } from "@/stores/teacher";
 import { ModalPortal } from "@/components/ui/modal";
 import { AudioSubmission } from "@/types/teacher";
 import { useI18n } from "@/i18n";
+import { TeacherAudioSubmissionsSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherAudioFeedbackViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -20,7 +21,7 @@ const statusStyles: Record<string, string> = {
   rejected: "bg-[#F8E3E3] text-[#A33A2C]",
 };
 
-export function TeacherAudioFeedbackView({ onOpenModal }: TeacherAudioFeedbackViewProps) {
+export function TeacherAudioFeedbackView({}: TeacherAudioFeedbackViewProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<"all" | "graded" | "pending">("all");
   const [feedbackFor, setFeedbackFor] = useState<AudioSubmission | null>(null);
@@ -119,18 +120,15 @@ export function TeacherAudioFeedbackView({ onOpenModal }: TeacherAudioFeedbackVi
         );
       })()}
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent"></div>
-        </div>
-      )}
-
       {/* SUBMISSIONS TABLE */}
-      <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-b border-[#F2F1EA] flex items-center gap-2">
-          <Mic className="w-4 h-4 text-[#30402C]" />
-          <h2 className="text-sm font-bold font-bricolage text-[#292907]">{t("audioFeedback.studentSubmissions")}</h2>
-        </div>
+      {isLoading ? (
+        <TeacherAudioSubmissionsSkeleton count={4} />
+      ) : (
+        <div className="bg-white border border-[#E8E6DC] rounded-xl overflow-hidden">
+          <div className="px-4 sm:px-5 py-4 border-b border-[#F2F1EA] flex items-center gap-2">
+            <Mic className="w-4 h-4 text-[#30402C]" />
+            <h2 className="text-sm font-bold font-bricolage text-[#292907]">{t("audioFeedback.studentSubmissions")}</h2>
+          </div>
         {!isLoading && filtered.length === 0 ? (
           <div className="py-12 text-center text-xs text-[#77796E]">
             {t("audioFeedback.emptyState")}
@@ -183,6 +181,7 @@ export function TeacherAudioFeedbackView({ onOpenModal }: TeacherAudioFeedbackVi
           </div>
         )}
       </div>
+      )}
 
       {/* FEEDBACK MODAL */}
       {feedbackFor && (

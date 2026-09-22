@@ -33,8 +33,7 @@ export const TeacherDashboardOverview = ({
       <section className="dashboard-hero flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
           <h1 className="text-3xl sm:text-4xl font-bold font-bricolage text-[#1E271B] flex items-center gap-2">
-            {t(greetingKey, { name: teacherName })}{" "}
-            <span className="text-brand-gold text-2xl font-normal">✦</span>
+            {t(greetingKey, { name: teacherName })}
           </h1>
           <p className="text-xs sm:text-sm text-[#6A7365] mt-1">
             {t("dash.heroSubtitle")}

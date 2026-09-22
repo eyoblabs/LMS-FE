@@ -9,12 +9,13 @@ import {
 } from "@/stores/teacher";
 import { ModalPortal } from "@/components/ui/modal";
 import { useI18n } from "@/i18n";
+import { TeacherInsightCardsSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherProgressInsightsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
 }
 
-export const TeacherProgressInsightsView = ({ onOpenModal }: TeacherProgressInsightsViewProps) => {
+export const TeacherProgressInsightsView = ({}: TeacherProgressInsightsViewProps) => {
   const { t } = useI18n();
   const [activeFilter, setActiveFilter] = useState<"all" | "unresolved" | "resolved">("all");
   const [refreshOpen, setRefreshOpen] = useState(false);
@@ -134,15 +135,12 @@ export const TeacherProgressInsightsView = ({ onOpenModal }: TeacherProgressInsi
         })()}
       </div>
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent"></div>
-        </div>
-      )}
-
       {/* INSIGHTS LIST */}
-      <div className="space-y-3">
-        {!isLoading && filtered.length === 0 && (
+      {isLoading ? (
+        <TeacherInsightCardsSkeleton count={3} />
+      ) : (
+        <div className="space-y-3">
+          {filtered.length === 0 && (
           <div className="py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl">
             {t("progressInsights.emptyState")}
           </div>
@@ -197,6 +195,7 @@ export const TeacherProgressInsightsView = ({ onOpenModal }: TeacherProgressInsi
           </div>
         ))}
       </div>
+      )}
 
       {/* REFRESH MODAL */}
       {refreshOpen && (

@@ -28,20 +28,27 @@ export function TeacherSubmissionsCard({ onSelectView }: TeacherSubmissionsCardP
         <span className="dash-eyebrow text-[10px] font-bold tracking-wider text-[#66705B] uppercase block">
           {t("dashboard.requiresYourInput")}
         </span>
-        <h3 className="text-base font-bold font-bricolage text-[#292907] mt-1">
-          {pending === null
-            ? t("dash.checkingSubmissions")
-            : pending === 0
-            ? t("dash.allCaughtUp")
-            : t("dash.submissionsWaiting", { n: pending, s: pending === 1 ? "" : "s" })}
-        </h3>
-        <p className="text-xs text-[#69725E] mt-1">
-          {dueToday === null
-            ? ""
-            : dueToday > 0
-            ? t("dash.reviewsDueToday", { n: dueToday, s: dueToday === 1 ? "" : "s" })
-            : t("dash.nothingDueToday")}
-        </p>
+        {pending === null ? (
+          <div className="space-y-1.5 mt-2">
+            <div className="h-5 w-48 rounded shimmer-medium" />
+            <div className="h-3.5 w-32 rounded shimmer" />
+          </div>
+        ) : (
+          <>
+            <h3 className="text-base font-bold font-bricolage text-[#292907] mt-1">
+              {pending === 0
+                ? t("dash.allCaughtUp")
+                : t("dash.submissionsWaiting", { n: pending, s: pending === 1 ? "" : "s" })}
+            </h3>
+            <p className="text-xs text-[#69725E] mt-1">
+              {dueToday === null
+                ? ""
+                : dueToday > 0
+                ? t("dash.reviewsDueToday", { n: dueToday, s: dueToday === 1 ? "" : "s" })
+                : t("dash.nothingDueToday")}
+            </p>
+          </>
+        )}
       </div>
       <button
         type="button"

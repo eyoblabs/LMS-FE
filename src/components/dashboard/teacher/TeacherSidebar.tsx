@@ -136,8 +136,8 @@ export function TeacherSidebar({
             <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("courses", <BookOpen className="w-4 h-4" />, t("nav.myCourses"))}
-          {renderNav("live-classes", <Video className="w-4 h-4" />, t("nav.liveClasses"), 2)}
-          {renderNav("assignments", <FileText className="w-4 h-4" />, t("nav.assignments"), 7)}
+          {renderNav("live-classes", <Video className="w-4 h-4" />, t("nav.liveClasses"))}
+          {renderNav("assignments", <FileText className="w-4 h-4" />, t("nav.assignments"))}
           {renderNav("quizzes", <HelpCircle className="w-4 h-4" />, t("nav.quizzes"))}
         </div>
 

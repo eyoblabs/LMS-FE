@@ -6,6 +6,7 @@ import { TeacherModal } from "@/data/data";
 import { useTeacherModerationStore, useTeacherCoursesStore } from "@/stores/teacher";
 import { ModalPortal } from "@/components/ui/modal";
 import { useI18n } from "@/i18n";
+import { TeacherModerationSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherModerationViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -17,7 +18,7 @@ const statusStyles: Record<string, string> = {
   rejected: "bg-[#F8E3E3] text-[#A33A2C]",
 };
 
-export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProps) {
+export function TeacherModerationView({}: TeacherModerationViewProps) {
   const { t } = useI18n();
   const [submitOpen, setSubmitOpen] = useState(false);
   const [contentType, setContentType] = useState("course");
@@ -87,60 +88,58 @@ export function TeacherModerationView({ onOpenModal }: TeacherModerationViewProp
         </div>
       )}
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent"></div>
+      {/* QUEUE LIST */}
+      {isLoading ? (
+        <TeacherModerationSkeleton count={3} />
+      ) : (
+        <div className="space-y-3">
+          {queue.length === 0 && (
+            <div className="py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl ">
+              {t("moderation.emptyState")}
+            </div>
+          )}
+          {queue.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white border border-[#E8E6DC] rounded-xl p-4 sm:p-5 flex items-start gap-3.5 hover:border-[#D6DCBF] transition-all"
+            >
+              <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[#30402C]" />
+              </div>
+              <div className="flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-xs font-bold font-bricolage text-[#292907] capitalize">
+                    {item.contentTypeName || t("moderation.fallbackContentType")} review
+                  </h3>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusStyles[item.status] || statusStyles.pending}`}>
+                    {item.status}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#A1A397]">
+                  {t("moderation.submittedBy")}{item.requesterName || t("moderation.fallbackSubmittedBy")} ·{" "}
+                  {item.createdAt ? new Date(item.createdAt).toLocaleString() : t("moderation.fallbackTime")}
+                </p>
+                {item.reviewerName && (
+                  <p className="text-[11px] text-[#77796E]">
+                    {t("moderation.reviewedBy")}{item.reviewerName}
+                    {item.reviewedAt ? ` · ${new Date(item.reviewedAt).toLocaleString()}` : ""}
+                  </p>
+                )}
+                {item.reviewNotes && (
+                  <p className="text-[11px] text-[#4A4C40] bg-[#FAF9F3] border border-[#E8E6DC] rounded-lg px-3 py-2 mt-1">
+                    {item.reviewNotes}
+                  </p>
+                )}
+                {item.digitalSignature && (
+                  <p className="text-[10px] text-[#5F8744] font-mono break-all">
+                     {t("moderation.signatureLabel")}{item.digitalSignature.slice(0, 40)}…
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       )}
-
-      {/* QUEUE LIST */}
-      <div className="space-y-3">
-        {!isLoading && queue.length === 0 && (
-          <div className="py-12 text-center text-xs text-[#77796E] bg-white border border-dashed border-[#D8D8CC] rounded-xl ">
-            {t("moderation.emptyState")}
-          </div>
-        )}
-        {queue.map((item) => (
-          <div
-            key={item.id}
-            className="bg-white border border-[#E8E6DC] rounded-xl p-4 sm:p-5 flex items-start gap-3.5 hover:border-[#D6DCBF] transition-all"
-          >
-            <div className="w-9 h-9 rounded-lg bg-[#FAF9F3] border border-[#E8E6DC] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-[#30402C]" />
-            </div>
-            <div className="flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-xs font-bold font-bricolage text-[#292907] capitalize">
-                  {item.contentTypeName || t("moderation.fallbackContentType")} review
-                </h3>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusStyles[item.status] || statusStyles.pending}`}>
-                  {item.status}
-                </span>
-              </div>
-              <p className="text-[11px] text-[#A1A397]">
-                {t("moderation.submittedBy")}{item.requesterName || t("moderation.fallbackSubmittedBy")} ·{" "}
-                {item.createdAt ? new Date(item.createdAt).toLocaleString() : t("moderation.fallbackTime")}
-              </p>
-              {item.reviewerName && (
-                <p className="text-[11px] text-[#77796E]">
-                  {t("moderation.reviewedBy")}{item.reviewerName}
-                  {item.reviewedAt ? ` · ${new Date(item.reviewedAt).toLocaleString()}` : ""}
-                </p>
-              )}
-              {item.reviewNotes && (
-                <p className="text-[11px] text-[#4A4C40] bg-[#FAF9F3] border border-[#E8E6DC] rounded-lg px-3 py-2 mt-1">
-                  {item.reviewNotes}
-                </p>
-              )}
-              {item.digitalSignature && (
-                <p className="text-[10px] text-[#5F8744] font-mono break-all">
-                   {t("moderation.signatureLabel")}{item.digitalSignature.slice(0, 40)}…
-                </p>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
 
       {/* SUBMIT MODAL */}
       {submitOpen && (

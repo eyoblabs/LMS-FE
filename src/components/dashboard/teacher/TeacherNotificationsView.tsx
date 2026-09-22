@@ -6,6 +6,7 @@ import { TeacherModal } from "@/data/data";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n } from "@/i18n";
+import { TeacherNotificationsSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherNotificationsViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -148,14 +149,11 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
         })()}
       </div>
 
-      {isLoading && (
-        <div className="flex justify-center items-center py-6">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent"></div>
-        </div>
-      )}
-
-      {/* NOTIFICATIONS LIST */}
-      <div className="bg-white border border-[#E8E6DC] rounded-xl divide-y divide-[#EFEEE7]">
+      {isLoading && filteredItems.length === 0 ? (
+        <TeacherNotificationsSkeleton count={4} />
+      ) : (
+        /* NOTIFICATIONS LIST */
+        <div className="bg-white border border-[#E8E6DC] rounded-xl divide-y divide-[#EFEEE7]">
         {filteredItems.length > 0 ? (
           filteredItems.map((item) => (
             <div
@@ -196,6 +194,7 @@ export function TeacherNotificationsView({ onOpenModal }: TeacherNotificationsVi
           </div>
         )}
       </div>
+      )}
 
       <ConfirmDialog
         open={!!notificationToDelete}

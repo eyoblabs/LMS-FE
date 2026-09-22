@@ -6,6 +6,7 @@ import { ChartContainer, ChartConfig } from "@/components/ui/chart";
 import { useTeacherStudentsStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { TeacherView } from "@/data/data";
+import { TeacherStudentProgressSkeleton } from "./TeacherDashboardSkeleton";
 
 interface TeacherStudentProgressCardProps {
   onSelectView: (view: TeacherView) => void;
@@ -55,9 +56,7 @@ export function TeacherStudentProgressCard({ onSelectView }: TeacherStudentProgr
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-10">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-[#30402C] border-t-transparent" />
-        </div>
+        <TeacherStudentProgressSkeleton />
       ) : total === 0 ? (
         <div className="py-8 text-center">
           <p className="text-xs font-semibold text-[#292907]">{t("dash.noLearnersTitle")}</p>

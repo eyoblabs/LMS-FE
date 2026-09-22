@@ -1,8 +1,3 @@
-/**
- * Web Audio API notification sound generator.
- * Produces a crisp, modern two-tone chime without external audio file dependencies.
- */
-
 let audioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {

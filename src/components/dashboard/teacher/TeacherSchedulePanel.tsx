@@ -11,7 +11,7 @@ interface TeacherSchedulePanelProps {
 }
 
 export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps) => {
-  const { liveClasses, fetchLiveClasses } = useTeacherLiveClassesStore();
+  const { liveClasses, isLoading, fetchLiveClasses } = useTeacherLiveClassesStore();
   const notifications = useTeacherSettingsStore((s) => s.notifications);
   const { t, language } = useI18n();
 
@@ -50,7 +50,21 @@ export const TeacherSchedulePanel = ({ onSelectView }: TeacherSchedulePanelProps
       </div>
 
       {/* NEXT / LIVE SESSION */}
-      {firstClass ? (
+      {isLoading && liveClasses.length === 0 ? (
+        <div className="bg-[#FAFBF5] border border-[#E3E5D8] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-3">
+          <div className="min-w-15 space-y-1">
+            <div className="h-6 w-14 rounded shimmer-strong" />
+            <div className="h-2.5 w-10 rounded shimmer" />
+          </div>
+          <div className="hidden sm:block w-0.5 h-12 bg-[#E8E6DC] rounded" />
+          <div className="flex-1 space-y-2 w-full">
+            <div className="h-4 w-16 rounded-full shimmer" />
+            <div className="h-4 w-44 rounded shimmer-medium" />
+            <div className="h-3 w-24 rounded shimmer" />
+          </div>
+          <div className="h-8 w-24 rounded-lg shimmer-medium self-end sm:self-center" />
+        </div>
+      ) : firstClass ? (
         <div className="live-session bg-linear-to-r from-[#FDFDF7] to-[#F5F7EC] border border-[#E3E5D8] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-3">
           <div className="session-time min-w-15">
             <b className="font-bricolage text-xl text-[#292907] block leading-none">

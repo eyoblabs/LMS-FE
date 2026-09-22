@@ -412,3 +412,207 @@ export function TeacherConversationListSkeleton({ count = 6 }: { count?: number 
   );
 }
 
+export function TeacherStudentTableSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-2xl overflow-x-auto shadow-xs" role="status" aria-label="Loading student records">
+      <table className="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-[#E8E6DC] dark:border-[#2A3624] bg-[#FAF9F3] dark:bg-[#182015] text-[10px] font-bold text-[#77796E] uppercase tracking-wider">
+            <th className="py-3 px-4 w-10">
+              <div className="w-4 h-4 rounded bg-[#E8E6DC]/80 dark:bg-[#2A3624]" />
+            </th>
+            <th className="py-3 px-4">Student</th>
+            <th className="py-3 px-4">Enrolled Course</th>
+            <th className="py-3 px-4">Progress</th>
+            <th className="py-3 px-4">Attendance</th>
+            <th className="py-3 px-4">Grade</th>
+            <th className="py-3 px-4">Last Active</th>
+            <th className="py-3 px-4 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#EFEEE7] dark:divide-[#242D20]">
+          {Array.from({ length: rows }).map((_, i) => (
+            <tr key={i} className="hover:bg-[#FAFBF5] dark:hover:bg-[#1E261B] transition-colors">
+              <td className="py-3.5 px-4">
+                <div className="w-4 h-4 rounded bg-[#E8E6DC]/60 dark:bg-[#2A3624]" />
+              </td>
+              <td className="py-3.5 px-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full shimmer-medium shrink-0" />
+                  <div className="space-y-1.5">
+                    <div className="h-3.5 w-28 rounded shimmer-strong" />
+                    <div className="h-2.5 w-20 rounded shimmer" />
+                  </div>
+                </div>
+              </td>
+              <td className="py-3.5 px-4">
+                <div className="h-3.5 w-32 rounded shimmer" />
+              </td>
+              <td className="py-3.5 px-4 w-44">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-2 rounded-full shimmer-medium overflow-hidden" />
+                  <div className="h-3 w-7 rounded shimmer shrink-0" />
+                </div>
+              </td>
+              <td className="py-3.5 px-4">
+                <div className="h-3.5 w-12 rounded shimmer" />
+              </td>
+              <td className="py-3.5 px-4">
+                <div className="h-5 w-8 rounded-full shimmer-strong" />
+              </td>
+              <td className="py-3.5 px-4">
+                <div className="h-3.5 w-16 rounded shimmer" />
+              </td>
+              <td className="py-3.5 px-4 text-right">
+                <div className="h-7 w-16 rounded-lg shimmer inline-block" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function TeacherStudentProgressSkeleton() {
+  return (
+    <div className="py-4 space-y-5" role="status" aria-label="Loading student progress">
+      <div className="flex items-center justify-center gap-6 py-2">
+        <div className="relative w-28 h-28 flex items-center justify-center">
+          <div className="w-28 h-28 rounded-full shimmer-medium p-3 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-white dark:bg-[#1E261B]" />
+          </div>
+        </div>
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2">
+            <div className="w-2.5 h-2.5 rounded-full shimmer-strong" />
+            <div className="h-3 w-20 rounded shimmer" />
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-2.5 h-2.5 rounded-full shimmer-medium" />
+            <div className="h-3 w-24 rounded shimmer" />
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-2.5 h-2.5 rounded-full shimmer" />
+            <div className="h-3 w-16 rounded shimmer" />
+          </div>
+        </div>
+      </div>
+      <div className="space-y-3 pt-2 border-t border-[#EFEEE7] dark:border-[#2A3624]">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-full shimmer shrink-0" />
+              <div className="h-3 w-24 rounded shimmer-medium" />
+            </div>
+            <div className="h-3 w-12 rounded shimmer" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function TeacherInsightCardsSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="Loading progress insights">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl p-4 sm:p-5 flex items-start gap-3.5 shadow-2xs"
+        >
+          <div className="w-9 h-9 rounded-lg shimmer-medium shrink-0" />
+          <div className="flex-1 space-y-2 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-4 w-40 rounded shimmer-strong" />
+              <div className="h-4 w-16 rounded-full shimmer" />
+            </div>
+            <div className="h-3 w-5/6 rounded shimmer" />
+            <div className="h-3 w-2/3 rounded shimmer" />
+            <div className="flex items-center gap-3 pt-1">
+              <div className="h-3 w-20 rounded shimmer" />
+              <div className="h-3 w-16 rounded shimmer" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TeacherNotificationsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl divide-y divide-[#EFEEE7] dark:divide-[#2A3624] overflow-hidden" role="status" aria-label="Loading notifications">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="p-4 sm:p-5 flex items-start gap-3.5">
+          <div className="w-8 h-8 rounded-full shimmer-medium shrink-0" />
+          <div className="flex-1 space-y-2 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-3.5 w-44 rounded shimmer-strong" />
+              <div className="h-3 w-16 rounded shimmer" />
+            </div>
+            <div className="h-3 w-3/4 rounded shimmer" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TeacherModerationSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="Loading moderation items">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl p-4 sm:p-5 flex items-start gap-3.5 shadow-2xs"
+        >
+          <div className="w-9 h-9 rounded-lg shimmer-medium shrink-0" />
+          <div className="flex-1 space-y-2.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-4 w-36 rounded shimmer-strong" />
+              <div className="h-5 w-20 rounded-full shimmer" />
+            </div>
+            <div className="h-3 w-full rounded shimmer" />
+            <div className="h-3 w-3/4 rounded shimmer" />
+            <div className="flex items-center justify-between pt-2">
+              <div className="h-3 w-28 rounded shimmer" />
+              <div className="flex items-center gap-2">
+                <div className="h-7 w-20 rounded-lg shimmer-medium" />
+                <div className="h-7 w-20 rounded-lg shimmer" />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TeacherAudioSubmissionsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="bg-white dark:bg-[#1C2218] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl overflow-hidden shadow-2xs" role="status" aria-label="Loading audio submissions">
+      <div className="px-4 sm:px-5 py-4 border-b border-[#F2F1EA] dark:border-[#2A3624] flex items-center gap-2">
+        <div className="w-4 h-4 rounded shimmer" />
+        <div className="h-4 w-36 rounded shimmer-medium" />
+      </div>
+      <div className="divide-y divide-[#F2F1EA] dark:divide-[#2A3624]">
+        {Array.from({ length: count }).map((_, i) => (
+          <div key={i} className="px-4 sm:px-5 py-3.5 flex items-center gap-3.5">
+            <div className="w-8 h-8 rounded-lg shimmer-medium shrink-0" />
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="h-3.5 w-36 rounded shimmer-strong" />
+              <div className="h-3 w-48 rounded shimmer" />
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="h-3.5 w-14 rounded shimmer" />
+              <div className="h-7 w-20 rounded-lg shimmer-medium" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
