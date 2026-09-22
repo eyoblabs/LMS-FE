@@ -144,16 +144,32 @@ export const MessageThread = ({
           </button>
         )}
         <div className="relative">
-          <div className="w-8 h-8 rounded-full bg-[#30402C] flex items-center justify-center text-white text-xs font-bold">
+          <div className="w-9 h-9 rounded-full bg-[#30402C] flex items-center justify-center text-white text-xs font-bold shadow-xs">
             {otherName[0]?.toUpperCase() || "?"}
           </div>
-          {otherOnline && (
-            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-white" />
-          )}
+          <span
+            className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white transition-colors ${
+              otherOnline ? "bg-[#3FA237]" : "bg-[#C4C7BA]"
+            }`}
+          />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-[#292907]">{otherName}</h3>
-          {isTyping && <p className="text-[10px] text-[#5F8744] animate-pulse">{t("messaging.typing")}</p>}
+          <h3 className="text-sm font-bold text-[#292907] leading-tight">{otherName}</h3>
+          {isTyping ? (
+            <p className="text-[11px] text-[#5F8744] font-medium animate-pulse flex items-center gap-1">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#5F8744] animate-bounce" />
+              {t("messaging.typing")}
+            </p>
+          ) : otherOnline ? (
+            <p className="text-[11px] text-[#3FA237] dark:text-[#5F8744] font-medium flex items-center gap-1">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#3FA237] animate-pulse" />
+              {t("messaging.online")}
+            </p>
+          ) : (
+            <p className="text-[11px] text-[#888A7E] dark:text-[#A1A397]">
+              {t("messaging.offline")}
+            </p>
+          )}
         </div>
       </div>
 

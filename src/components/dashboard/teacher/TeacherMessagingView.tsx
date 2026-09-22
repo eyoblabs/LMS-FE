@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useCallback } from "react";
-import { MessageSquarePlus, MessageSquare, Wifi, WifiOff, Volume2, VolumeX, Loader2 } from "lucide-react";
+import { MessageSquarePlus, MessageSquare, Volume2, VolumeX } from "lucide-react";
 import { useTeacherMessagingStore } from "@/stores/teacher";
 import { useAuthStore } from "@/stores/authStore";
-import { useMessagingSocket, MessagingSocketStatus } from "@/hooks/useMessagingSocket";
+import { useMessagingSocket } from "@/hooks/useMessagingSocket";
 import { UploadedAttachment } from "@/types/teacher";
 import { ConversationList } from "./messaging/ConversationList";
 import { MessageThread } from "./messaging/MessageThread";
@@ -145,7 +145,7 @@ export const TeacherMessagingView = () => {
     }
   }, [activeConversationId, conversations, user, markAsRead, markMessageRead, markMyMessagesRead]);
 
-  const { connected, status, sendMessage: wsSend } = useMessagingSocket({
+  const { connected, sendMessage: wsSend } = useMessagingSocket({
     conversationId: activeConversationId,
     onMessage: onWsMessage,
     onTyping: onWsTyping,
@@ -207,29 +207,6 @@ export const TeacherMessagingView = () => {
 
   const otherOnline = !!activeConvo?.otherParticipant && onlineUsers.has(activeConvo.otherParticipant.id);
 
-  const statusContent: Record<MessagingSocketStatus, React.ReactNode> = {
-    idle: (
-      <>
-        <Wifi className="w-3 h-3 text-green-500" /> {t("messaging.ready")}
-      </>
-    ),
-    connecting: (
-      <>
-        <Loader2 className="w-3 h-3 animate-spin text-[#C9A227]" /> {t("messaging.connecting")}
-      </>
-    ),
-    connected: (
-      <>
-        <Wifi className="w-3 h-3 text-green-500" /> {t("messaging.connected")}
-      </>
-    ),
-    reconnecting: (
-      <>
-        <WifiOff className="w-3 h-3 text-[#C9A227]" /> {t("messaging.reconnecting")}
-      </>
-    ),
-  };
-
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
       {/* Header */}
@@ -243,8 +220,8 @@ export const TeacherMessagingView = () => {
               </span>
             )}
           </h1>
-          <p className="text-xs text-[#77796E] mt-1.5 flex items-center gap-1.5">
-            {statusContent[status]}
+          <p className="text-xs text-[#77796E] dark:text-[#A8AB9D] mt-1.5">
+            {t("messaging.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">

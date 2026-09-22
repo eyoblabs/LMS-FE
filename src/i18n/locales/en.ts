@@ -563,6 +563,9 @@ export const en = {
   },
   messaging: {
     title: "Messages",
+    subtitle: "Direct conversations with students, teachers, and staff",
+    online: "online",
+    offline: "last seen recently",
     connected: "Connected",
     reconnecting: "Reconnecting...",
     ready: "Ready",

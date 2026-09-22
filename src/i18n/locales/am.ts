@@ -565,6 +565,9 @@ export const am: Translations = {
   },
   messaging: {
     title: "መልዕክቶች",
+    subtitle: "ከተማሪዎች፣ ከመምህራን እና ከሰራተኞች ጋር የሚደረግ ቀጥተኛ ውይይት",
+    online: "መስመር ላይ",
+    offline: "ከመስመር ውጭ",
     connected: "ተገናኝቷል",
     reconnecting: "እንደገና በመገናኘት ላይ...",
     ready: "ዝግጁ",
