@@ -1,46 +1,89 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { BookOpen, FolderGit2, BarChart3, CheckSquare } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
+import type {
+  StudentDashboardIconType,
+  StudentDashboardMetric,
+} from "@/types/student/dashboard";
+
+const STAT_ICONS: Record<
+  StudentDashboardIconType,
+  { icon: typeof BookOpen; bg: string; color: string }
+> = {
+  programs: {
+    icon: BookOpen,
+    bg: "bg-[#E3EBDC] dark:bg-[#253320]",
+    color: "text-[#34482E] dark:text-[#A7D89B]",
+  },
+  courses: {
+    icon: FolderGit2,
+    bg: "bg-[#E3EBDC] dark:bg-[#253320]",
+    color: "text-[#34482E] dark:text-[#A7D89B]",
+  },
+  progress: {
+    icon: BarChart3,
+    bg: "bg-[#F7EDD9] dark:bg-[#3B3019]",
+    color: "text-[#A87920] dark:text-[#E2B755]",
+  },
+  attendance: {
+    icon: CheckSquare,
+    bg: "bg-[#E3EBDC] dark:bg-[#253320]",
+    color: "text-[#34482E] dark:text-[#A7D89B]",
+  },
+};
 
 export function StudentStatsGrid() {
+  const { t } = useI18n();
   const { data } = useStudentDashboardStore();
 
-  const getCardIcon = (iconType: string) => {
-    switch (iconType) {
-      case "programs":
-        return {
-          icon: BookOpen,
-          bg: "bg-[#E3EBDC] dark:bg-[#253320]",
-          color: "text-[#34482E] dark:text-[#A7D89B]",
-        };
-      case "courses":
-        return {
-          icon: FolderGit2,
-          bg: "bg-[#E3EBDC] dark:bg-[#253320]",
-          color: "text-[#34482E] dark:text-[#A7D89B]",
-        };
-      case "progress":
-        return {
-          icon: BarChart3,
-          bg: "bg-[#F7EDD9] dark:bg-[#3B3019]",
-          color: "text-[#A87920] dark:text-[#E2B755]",
-        };
-      case "attendance":
-      default:
-        return {
-          icon: CheckSquare,
-          bg: "bg-[#E3EBDC] dark:bg-[#253320]",
-          color: "text-[#34482E] dark:text-[#A7D89B]",
-        };
-    }
-  };
+  const metrics = useMemo<StudentDashboardMetric[]>(() => {
+    const m = data?.metrics;
+    if (!m) return [];
+    return [
+      {
+        id: "programs",
+        label: t("studentDashboard.statProgramsLabel"),
+        value: m.activePrograms,
+        subtext: t("studentDashboard.statProgramsSubtext", { n: m.activePrograms }),
+        iconType: "programs",
+      },
+      {
+        id: "courses",
+        label: t("studentDashboard.statCoursesLabel"),
+        value: m.activeCourses,
+        subtext: t("studentDashboard.statCoursesSubtext", { n: m.inProgressCourses }),
+        iconType: "courses",
+      },
+      {
+        id: "progress",
+        label: t("studentDashboard.statProgressLabel"),
+        value: `${m.overallProgress}%`,
+        subtext: t("studentDashboard.statProgressSubtext", { n: m.activeCourses }),
+        iconType: "progress",
+      },
+      {
+        id: "attendance",
+        label: t("studentDashboard.statAttendanceLabel"),
+        value: m.attendancePercent === null ? "—" : `${m.attendancePercent}%`,
+        subtext:
+          m.scheduledSessions > 0
+            ? t("studentDashboard.statAttendanceRatio", {
+                attended: m.attendedSessions,
+                scheduled: m.scheduledSessions,
+              })
+            : t("studentDashboard.statAttendanceEmpty"),
+        iconType: "attendance",
+      },
+    ];
+  }, [data, t]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {data.metrics.map((metric) => {
-        const { icon: Icon, bg, color } = getCardIcon(metric.iconType);
+      {metrics.map((metric) => {
+        const { icon: Icon, bg, color } = STAT_ICONS[metric.iconType];
 
         return (
           <div
@@ -60,13 +103,7 @@ export function StudentStatsGrid() {
               <span className="text-3xl font-bold tracking-tight text-[#1C2217] dark:text-[#ECF0E7]">
                 {metric.value}
               </span>
-              <p
-                className={`text-xs mt-1 font-medium ${
-                  metric.iconType === "programs"
-                    ? "text-[#364F2D] dark:text-[#A5DA98]"
-                    : "text-[#767D6E] dark:text-[#9CA394]"
-                }`}
-              >
+              <p className="text-xs mt-1 font-medium text-[#767D6E] dark:text-[#9CA394]">
                 {metric.subtext}
               </p>
             </div>

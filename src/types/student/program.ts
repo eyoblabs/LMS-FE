@@ -34,6 +34,7 @@ export interface ProgramTeacher {
   initials: string;
   course: string;
   officeHours: string;
+  avatarUrl?: string;
 }
 
 export interface ProgramDetailData {

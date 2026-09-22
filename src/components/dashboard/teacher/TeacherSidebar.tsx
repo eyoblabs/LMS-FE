@@ -22,7 +22,6 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { TeacherView } from "@/data/data";
-import { useAuthStore } from "@/stores/authStore";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -50,24 +49,13 @@ export function TeacherSidebar({
   isMobile = false,
 }: TeacherSidebarProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const { user } = useAuthStore();
   const effectiveCollapsed = isCollapsed && (hoverOpen ? !isHovered : true);
   const { t } = useI18n();
-  const teacherName = user?.name || t("common.defaultTeacherName");
   const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
 
   useEffect(() => {
     fetchUnreadCount();
   }, [fetchUnreadCount]);
-
-  const initials =
-    teacherName
-      .split(" ")
-      .map((n) => n[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || t("common.defaultTeacherInitials");
 
   const renderNav = (vKey: TeacherView, iconEl: React.ReactNode, lbl: string, bdg?: number) => (
     <SidebarNavButton
@@ -210,10 +198,8 @@ export function TeacherSidebar({
         </div>
       </div>
 
-      {/* Footer Profile */}
+      {/* Footer Collapse Control */}
       <SidebarFooterProfile
-        teacherName={teacherName}
-        initials={initials}
         effectiveCollapsed={effectiveCollapsed}
         onToggleCollapse={onToggleCollapse}
       />

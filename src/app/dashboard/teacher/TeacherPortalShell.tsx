@@ -50,7 +50,7 @@ export default function TeacherPortalShell() {
   const [isMobile, setIsMobile] = useState(false);
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { isLoading: isAuthLoading } = useAuthStore();
+  const { isLoading: isAuthLoading, initialized } = useAuthStore();
 
   // Plays the content-area shimmer for `durationMs`. The sidebar and topbar
   // stay mounted the whole time so the portal chrome feels instant.
@@ -222,7 +222,7 @@ export default function TeacherPortalShell() {
         {!isDashboardLoading && <CourseReviewBanner onSelectView={handleSelectView} />}
 
         {/* SHIMMER SKELETON LOADING OR MAIN VIEWS */}
-        {isDashboardLoading || isAuthLoading ? (
+        {isDashboardLoading || (!initialized && isAuthLoading) ? (
           view === "dashboard" ? <TeacherDashboardSkeleton /> : <TeacherSectionSkeleton />
         ) : (
           <div className="animate-fadeIn">

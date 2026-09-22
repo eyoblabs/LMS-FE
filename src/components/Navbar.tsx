@@ -6,16 +6,16 @@ import { Menu, LogOut, Settings, LayoutDashboard, Globe, Sun, Moon } from "lucid
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose, } from "@/components/ui/sheet";
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubTrigger,
+    DropdownMenuSubContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { navItems } from "@/data/data";
@@ -27,10 +27,10 @@ import { LangToggle } from "@/components/LangToggle";
 import { getHomePathForRole, ROLE_HOME_PATHS, type AppRole } from "@/lib/auth/roleRouting";
 
 function getInitials(name: string | undefined): string {
-  if (!name) return "U";
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  return parts[0][0]?.toUpperCase() ?? "U";
+    if (!name) return "U";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return parts[0][0]?.toUpperCase() ?? "U";
 }
 
 export const Navbar = () => {
@@ -147,24 +147,54 @@ export const Navbar = () => {
                                         <button
                                             type="button"
                                             data-testid="nav-profile"
-                                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#d9a441] to-[#c4902d] font-manrope text-[13px] font-bold text-white shadow-md ring-2 ring-[#d9a441]/30 transition-all duration-300 hover:scale-105 hover:ring-[#d9a441]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9a441] dark:from-[#D9A441] dark:to-[#a87c28] dark:ring-[#D9A441]/20 dark:hover:ring-[#D9A441]/50"
+                                            className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#d9a441] to-[#c4902d] font-manrope text-[13px] font-bold text-white shadow-md ring-2 ring-[#d9a441]/30 transition-all duration-300 hover:scale-105 hover:ring-[#d9a441]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9a441] dark:from-[#D9A441] dark:to-[#a87c28] dark:ring-[#D9A441]/20 dark:hover:ring-[#D9A441]/50 overflow-hidden"
                                             aria-label="User profile menu"
                                         >
-                                            {getInitials(user?.name)}
+                                            {user?.avatarUrl || user?.avatar ? (
+                                                <Image
+                                                    src={user.avatarUrl || user.avatar!}
+                                                    alt={user.name || "User profile"}
+                                                    fill
+                                                    unoptimized
+                                                    className="object-cover rounded-full"
+                                                />
+                                            ) : (
+                                                getInitials(user?.name)
+                                            )}
                                         </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
                                         align="end"
                                         sideOffset={10}
-                                        className="z-50 w-56 rounded-2xl border border-[#e7e6e6] bg-white/98 p-1.5 shadow-xl backdrop-blur-sm dark:border-[#333a2e] dark:bg-[#1e2014]/98"
+                                        className="z-50 w-64 rounded-2xl border border-[#e7e6e6] bg-white/98 p-1.5 shadow-xl backdrop-blur-sm dark:border-[#333a2e] dark:bg-[#1e2014]/98"
                                     >
-                                        <div className="border-b border-[#e7e6e6] px-3.5 py-3 dark:border-[#333a2e]">
-                                            <p className="truncate font-bricolage text-sm font-bold text-[#292907] dark:text-[#f7f5ee]">
-                                                {user?.name || "User"}
-                                            </p>
-                                            <p className="truncate font-manrope text-[11px] text-[#77785e] dark:text-[#a8a892]">
-                                                {user?.email || "Signed in"}
-                                            </p>
+                                        <div className="flex items-center gap-3 border-b border-[#e7e6e6] px-3.5 py-3 dark:border-[#333a2e]">
+                                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#d9a441] to-[#c4902d] font-manrope text-xs font-bold text-white overflow-hidden ring-1 ring-[#d9a441]/30">
+                                                {user?.avatarUrl || user?.avatar ? (
+                                                    <Image
+                                                        src={user.avatarUrl || user.avatar!}
+                                                        alt={user.name || "User"}
+                                                        fill
+                                                        unoptimized
+                                                        className="object-cover rounded-full"
+                                                    />
+                                                ) : (
+                                                    getInitials(user?.name)
+                                                )}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate font-bricolage text-sm font-bold text-[#292907] dark:text-[#f7f5ee]">
+                                                    {user?.name || "User"}
+                                                </p>
+                                                <p className="truncate font-manrope text-[11px] text-[#77785e] dark:text-[#a8a892]">
+                                                    {user?.email || "Signed in"}
+                                                </p>
+                                                {user?.role && (
+                                                    <span className="inline-block mt-0.5 rounded-full bg-[#d9a441]/15 px-2 py-0.5 font-manrope text-[10px] font-semibold text-[#8a6519] dark:text-[#e5b85e] uppercase tracking-wide">
+                                                        {user.role}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
                                         <div className="py-1">
                                             <DropdownMenuItem
@@ -250,10 +280,10 @@ export const Navbar = () => {
                                     className="group relative flex h-13 cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-base font-medium text-white transition-colors duration-500 hover:text-[#282906]"
                                 >
                                     <span
-                                        className="pointer-events-none absolute inset-y-[5px] right-[6px] w-[40px] rounded-full bg-[#FCFAF5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)]"
+                                        className="pointer-events-none absolute inset-y-1.25 right-1.25 w-10 rounded-full bg-[#FCFAF5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)]"
                                     />
                                     <span className="relative z-10">LOG IN</span>
-                                    <div className="relative z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
+                                    <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full">
                                         <Image
                                             src="/icons/icon-14.svg"
                                             alt="Arrow Right"
@@ -316,12 +346,27 @@ export const Navbar = () => {
                                     {isAuthenticated ? (
                                         <>
                                             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#e7e6e6] bg-[#fbf9f4] px-4 py-3 dark:border-[#333a2e] dark:bg-[#222208]">
-                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#d9a441] to-[#c4902d] font-manrope text-sm font-bold text-white">
-                                                    {getInitials(user?.name)}
+                                                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#d9a441] to-[#c4902d] font-manrope text-sm font-bold text-white overflow-hidden ring-1 ring-[#d9a441]/30">
+                                                    {user?.avatarUrl || user?.avatar ? (
+                                                        <Image
+                                                            src={user.avatarUrl || user.avatar!}
+                                                            alt={user.name || "User"}
+                                                            fill
+                                                            unoptimized
+                                                            className="object-cover rounded-full"
+                                                        />
+                                                    ) : (
+                                                        getInitials(user?.name)
+                                                    )}
                                                 </div>
-                                                <div className="min-w-0">
+                                                <div className="min-w-0 flex-1">
                                                     <p className="truncate font-bricolage text-sm font-bold text-[#292907] dark:text-[#f7f5ee]">{user?.name}</p>
                                                     <p className="truncate font-manrope text-[11px] text-[#77785e] dark:text-[#a8a892]">{user?.email}</p>
+                                                    {user?.role && (
+                                                        <span className="inline-block mt-0.5 rounded-full bg-[#d9a441]/15 px-2 py-0.5 font-manrope text-[10px] font-semibold text-[#8a6519] dark:text-[#e5b85e] uppercase tracking-wide">
+                                                            {user.role}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-[#e7e6e6] bg-[#fbf9f4] px-4 py-3 dark:border-[#333a2e] dark:bg-[#222208]">

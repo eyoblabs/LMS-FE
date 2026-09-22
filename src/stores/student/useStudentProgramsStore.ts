@@ -92,8 +92,13 @@ export const useStudentProgramsStore = create<StudentProgramsState>()(
       set({ isLoading: true, error: null });
       try {
         const res = await axiosInstance.get<ProgramDetailData>('/api/student/programs/active');
-        if (res.data && typeof res.data === 'object') {
-          set({ program: res.data, isLoading: false });
+        const payload =
+          (res.data as unknown as { program?: ProgramDetailData; data?: ProgramDetailData })?.program ??
+          (res.data as unknown as { data?: ProgramDetailData })?.data ??
+          res.data;
+
+        if (payload && typeof payload === 'object' && 'title' in payload) {
+          set({ program: payload as ProgramDetailData, isLoading: false });
         } else {
           set({ isLoading: false });
         }

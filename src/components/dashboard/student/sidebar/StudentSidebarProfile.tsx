@@ -1,13 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Settings, LogOut } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 
 export const StudentSidebarProfile = () => {
   const { user, logout } = useAuthStore();
+  const [imgError, setImgError] = useState(false);
   const displayName = user?.name || "Dawit Tesfaye";
+  const avatarUrl = user?.avatarUrl || user?.avatar;
   const initials = displayName
     .split(" ")
     .map((n) => n[0])
@@ -20,8 +23,19 @@ export const StudentSidebarProfile = () => {
     <div className="p-3 border-t border-[#EAE8DD] dark:border-[#2C3325] mt-auto">
       <div className="flex items-center justify-between p-2 rounded-xl bg-[#F0EEE3] dark:bg-[#20271B] transition-colors">
         <Link href="/dashboard/settings" className="flex items-center gap-3 overflow-hidden group">
-          <div className="w-8 h-8 rounded-full bg-[#1E251A] text-[#F3F4F0] flex items-center justify-center font-bold text-xs shrink-0 group-hover:ring-2 ring-[#D9A441] transition-all">
-            {initials}
+          <div className="w-8 h-8 rounded-full bg-[#1E251A] text-[#F3F4F0] flex items-center justify-center font-bold text-xs shrink-0 group-hover:ring-2 ring-[#D9A441] transition-all overflow-hidden relative">
+            {avatarUrl && !imgError ? (
+              <Image
+                src={avatarUrl}
+                alt={displayName}
+                fill
+                unoptimized
+                className="object-cover rounded-full"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              initials
+            )}
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-xs font-semibold text-[#1C2018] dark:text-[#E8ECE2] truncate">

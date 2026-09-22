@@ -184,3 +184,15 @@ export interface TeacherSettings {
   };
   language: "English" | "አማርኛ";
 }
+
+export interface TeacherProfileData {
+  id?: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  ordinationTitle: string;
+  bio: string;
+  avatarUrl?: string;
+  subjectsTaught: string[];
+  weeklyAvailability: string[];
+}

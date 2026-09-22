@@ -2,6 +2,7 @@ export interface User {
   id: string;
   name: string;
   email?: string;
+  phone?: string;
   role?: string;
   isEmailVerified?: boolean;
   interests?: string[];
@@ -12,6 +13,12 @@ export interface User {
   teacherApprovalRequestedAt?: string | null;
   isAiApproved?: boolean;
   aiAccessRequestedAt?: string | null;
+  avatar?: string;
+  avatarUrl?: string;
+  bio?: string;
+  ordinationTitle?: string;
+  subjectsTaught?: string[];
+  weeklyAvailability?: string[];
 }
 
 export type OtpStatus = "idle" | "pending" | "verified" | "failed";

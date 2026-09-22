@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { User, Settings, LogOut, Globe, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
@@ -8,11 +9,13 @@ import { useI18n } from "@/i18n";
 
 export function StudentProfileDropdown() {
   const [isOpen, setIsOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const { user, logout } = useAuthStore();
   const { language, setLanguage } = useI18n();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const studentName = user?.name || "Dawit Tesfaye";
+  const avatarUrl = user?.avatarUrl || user?.avatar;
   const userInitials = studentName
     .split(" ")
     .map((n) => n[0])
@@ -61,8 +64,19 @@ export function StudentProfileDropdown() {
         aria-label="Open student user menu"
         aria-expanded={isOpen}
       >
-        <div className="w-7 h-7 rounded-full bg-[#1D2B20] text-white flex items-center justify-center text-xs font-bold">
-          {userInitials}
+        <div className="w-7 h-7 rounded-full bg-[#1D2B20] text-white flex items-center justify-center text-xs font-bold overflow-hidden relative">
+          {avatarUrl && !imgError ? (
+            <Image
+              src={avatarUrl}
+              alt={studentName}
+              fill
+              unoptimized
+              className="object-cover rounded-full"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            userInitials
+          )}
         </div>
         <ChevronDown
           className={`w-3.5 h-3.5 text-gray-500 dark:text-[#A8AB9D] transition-transform duration-200 ${

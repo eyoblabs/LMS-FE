@@ -1,64 +1,105 @@
-export interface StudentDashboardMetric {
-  id: string;
-  label: string;
-  value: string | number;
+export type StudentDashboardIconType =
+  | 'programs'
+  | 'courses'
+  | 'progress'
+  | 'attendance';
+
+export interface StudentDashboardGreeting {
+  studentName: string;
+  dateText: string;
   subtext: string;
-  iconType: 'programs' | 'courses' | 'progress' | 'attendance';
-  badgeColor?: string;
+}
+
+export interface StudentDashboardMetrics {
+  activePrograms: number;
+  activeCourses: number;
+  inProgressCourses: number;
+  completedCourses: number;
+  overallProgress: number;
+  attendancePercent: number | null;
+  attendedSessions: number;
+  scheduledSessions: number;
 }
 
 export interface ContinueLearningItem {
-  id: string;
+  courseId: string;
   courseTitle: string;
-  programType: string;
-  moduleInfo: string;
+  thumbnail: string | null;
+  programName: string | null;
   progressPercent: number;
-  lastAccessed: string;
-  thumbnailLabel: string;
+  completedLessons: number;
+  totalLessons: number;
+  lastAccessedLabel: string;
 }
+
+export type UpcomingClassBadge = 'LIVE NOW' | 'STARTING SOON' | 'UPCOMING';
 
 export interface UpcomingClassItem {
   id: string;
-  time: string;
-  duration: string;
-  status: 'STARTING SOON' | 'UPCOMING';
   title: string;
+  courseId: string;
+  courseTitle: string;
   instructor: string;
-  location: string;
+  scheduledAt: string;
+  status: string;
+  badge: UpcomingClassBadge;
+  dateLabel: string;
+  timeLabel: string;
 }
 
 export interface StudentAttentionAssignment {
   id: string;
   title: string;
-  course: string;
-  dueDate: string;
-  status: 'In progress' | 'Pending' | 'Submitted';
+  courseId: string;
+  courseTitle: string;
+  dueDate: string | null;
+  isOverdue: boolean;
 }
 
 export interface ProgramProgressSummary {
-  programName: string;
-  period: string;
+  programName: string | null;
+  period: string | null;
   overallPercent: number;
-  attendancePercent: number;
-  activeCoursesRatio: string;
+  attendancePercent: number | null;
+  activeCourses: number;
+  programCourseCount: number | null;
+}
+
+export interface QuizNoticeItem {
+  id: string;
+  title: string;
+  description: string;
+  courseId: string;
+  courseTitle: string;
+}
+
+export interface CertificateListItem {
+  id: string;
+  certificateNumber: string;
+  courseId: string;
+  courseTitle: string;
+  issuedAt: string | null;
+  verifyUrl: string;
 }
 
 export interface StudentDashboardData {
-  greeting: {
-    studentName: string;
-    dateText: string;
-    subtext: string;
-  };
-  metrics: StudentDashboardMetric[];
-  continueLearning: ContinueLearningItem;
+  greeting: StudentDashboardGreeting;
+  metrics: StudentDashboardMetrics;
+  continueLearning: ContinueLearningItem | null;
   upcomingClasses: UpcomingClassItem[];
   assignments: StudentAttentionAssignment[];
   programProgress: ProgramProgressSummary;
-  quizNotice: {
-    title: string;
-    description: string;
-  };
+  quizNotice: QuizNoticeItem | null;
   certificates: {
     earnedCount: number;
+    recent: CertificateListItem[];
   };
+}
+
+export interface StudentDashboardMetric {
+  id: string;
+  label: string;
+  value: string | number;
+  subtext: string;
+  iconType: StudentDashboardIconType;
 }

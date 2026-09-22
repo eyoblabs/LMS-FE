@@ -10,38 +10,61 @@ export function TeacherSettingsView() {
   const { t } = useI18n();
   const [mainTab, setMainTab] = useState<"Profile" | "Settings">("Profile");
 
-  // Settings State
-  const [notifications, setNotifications] = useState({
-    submissions: true,
-    reviews: true,
-    reminders: true,
-    messages: true,
-    digest: false,
-  });
-  const [lang, setLang] = useState<"English" | "አማርኛ">("English");
-  const [saved, setSaved] = useState(false);
-
   const { settings, fetchSettings, updateSettings } = useTeacherSettingsStore();
+  const [localNotifications, setLocalNotifications] = useState<typeof settings extends null ? never : Record<string, boolean> | null>(null);
+  const [localLang, setLocalLang] = useState<"English" | "አማርኛ" | null>(null);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     fetchSettings();
   }, [fetchSettings]);
 
-  useEffect(() => {
-    if (settings) {
-      setNotifications(settings.notifications);
-      setLang(settings.language);
-    }
-  }, [settings]);
+  const notifications = (localNotifications as {
+    submissions: boolean;
+    reviews: boolean;
+    reminders: boolean;
+    messages: boolean;
+    digest: boolean;
+  } | null) ?? settings?.notifications ?? {
+    submissions: true,
+    reviews: true,
+    reminders: true,
+    messages: true,
+    digest: false,
+  };
+  const lang = localLang ?? settings?.language ?? "English";
+
+  const profileSaveRef = React.useRef<(() => Promise<void>) | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const toggleNotif = (key: keyof typeof notifications) => {
-    setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
+    setLocalNotifications((prev) => ({
+      ...notifications,
+      ...(prev || {}),
+      [key]: !notifications[key],
+    }));
+  };
+  const setLang = (l: "English" | "አማርኛ") => {
+    setLocalLang(l);
   };
 
   const handleSave = async () => {
-    setSaved(true);
-    await updateSettings({ notifications, language: lang });
-    setTimeout(() => setSaved(false), 2000);
+    setIsSaving(true);
+    try {
+      if (mainTab === "Profile") {
+        if (profileSaveRef.current) {
+          await profileSaveRef.current();
+        }
+      } else {
+        await updateSettings({ notifications, language: lang });
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch {
+      // Error handled in store
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -57,15 +80,14 @@ export function TeacherSettingsView() {
           </p>
         </div>
 
-        {mainTab === "Profile" && (
-          <button
-            type="button"
-            className="px-5 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm"
-            onClick={handleSave}
-          >
-            {saved ? t("settings.saved") : t("settings.saveChanges")}
-          </button>
-        )}
+        <button
+          type="button"
+          disabled={isSaving}
+          className="px-5 py-2.5 bg-[#30402C] text-white font-bold text-xs rounded-xl hover:bg-[#42563A] transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+          onClick={handleSave}
+        >
+          {isSaving ? "Saving..." : saved ? t("settings.saved") : t("settings.saveChanges")}
+        </button>
       </section>
 
       {/* TOP LEVEL TABS */}
@@ -87,7 +109,7 @@ export function TeacherSettingsView() {
       </div>
 
       {mainTab === "Profile" ? (
-        <ProfileTabContent />
+        <ProfileTabContent onSaveRef={profileSaveRef} />
       ) : (
         <SettingsTabContent
           notifications={notifications}

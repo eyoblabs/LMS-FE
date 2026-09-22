@@ -68,7 +68,19 @@ export function CourseCardItem({
   const { t } = useI18n();
 
   return (
-    <div className="bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] rounded-2xl flex flex-col justify-between hover:border-[#D6DCBF] dark:hover:border-[#3E4F32] hover:shadow-md transition-all relative">
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`${course.title} — ${t("courses.openInBuilder")}`}
+      onClick={() => onOpenBuilder(course.id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpenBuilder(course.id);
+        }
+      }}
+      className="bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] rounded-2xl flex flex-col justify-between hover:border-[#D6DCBF] dark:hover:border-[#3E4F32] hover:shadow-md transition-all relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A441] focus-visible:ring-offset-2"
+    >
       {/* Top Banner — real thumbnail from R2 when present, brand color fallback */}
       <div
         className={cn(
@@ -97,7 +109,7 @@ export function CourseCardItem({
           </span>
 
           {/* 3-dots Menu Button */}
-          <div className="relative" ref={menuRef}>
+          <div className="relative" ref={menuRef} onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               className="w-8 h-8 rounded-full bg-black/30 text-white flex items-center justify-center hover:bg-black/50 transition-colors cursor-pointer"
@@ -192,18 +204,13 @@ export function CourseCardItem({
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
         <div>
           <h3 className="font-bricolage text-sm sm:text-base leading-snug">
-            <button
-              type="button"
-              onClick={() => onOpenBuilder(course.id)}
-              className="group inline-flex items-start gap-1 text-left font-bold text-[#292907] hover:text-[#30402C] underline decoration-[#D9A441]/0 hover:decoration-[#D9A441] underline-offset-4 decoration-2 transition-colors cursor-pointer"
-              title={t("courses.openInBuilder")}
-            >
+            <span className="group inline-flex items-start gap-1 text-left font-bold text-[#292907] hover:text-[#30402C] underline decoration-[#D9A441]/0 hover:decoration-[#D9A441] underline-offset-4 decoration-2 transition-colors">
               {course.title}
               <ArrowUpRight
                 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#B58127] opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
                 aria-hidden="true"
               />
-            </button>
+            </span>
           </h3>
           <p className="text-xs text-[#77796E] font-medium mt-1">
             {course.delivery} · {course.categoryName}

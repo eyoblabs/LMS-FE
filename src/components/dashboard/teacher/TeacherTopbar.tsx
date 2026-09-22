@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { Search, Bell, ChevronDown, Menu, User, Settings, LogOut, HelpCircle, Globe } from "lucide-react";
 import { TeacherView } from "@/data/data";
 import { TeacherGlobalSearch } from "./TeacherGlobalSearch";
@@ -166,8 +167,18 @@ export function TeacherTopbar({
               aria-expanded={isProfileOpen}
               aria-haspopup="true"
             >
-              <div className="w-7 h-7 rounded-full bg-[#1D2B20] text-white flex items-center justify-center text-xs font-bold">
-                {userInitials}
+              <div className="w-7 h-7 rounded-full bg-[#1D2B20] text-white flex items-center justify-center text-xs font-bold overflow-hidden relative">
+                {user?.avatarUrl || user?.avatar ? (
+                  <Image
+                    src={user.avatarUrl || user.avatar!}
+                    alt={user.name || "Teacher"}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                ) : (
+                  userInitials
+                )}
               </div>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-gray-500 dark:text-[#A8AB9D] transition-transform duration-200 ${isProfileOpen ? "rotate-180" : ""

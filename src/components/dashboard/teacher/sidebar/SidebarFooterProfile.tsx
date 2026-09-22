@@ -5,64 +5,48 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useI18n } from "@/i18n";
 
 interface SidebarFooterProfileProps {
-  teacherName: string;
-  initials: string;
+  teacherName?: string;
+  initials?: string;
+  avatarUrl?: string;
   effectiveCollapsed: boolean;
   onToggleCollapse?: () => void;
 }
 
 export function SidebarFooterProfile({
-  teacherName,
-  initials,
   effectiveCollapsed,
   onToggleCollapse,
 }: SidebarFooterProfileProps) {
   const { t } = useI18n();
-  return (
-    <div
-      className={`side-bottom py-3 border-t border-[#F2F1EA] dark:border-[#2A2F22] ${
-        effectiveCollapsed ? "px-2 flex-col gap-2 justify-center" : "px-3 justify-between"
-      } flex items-center mt-auto transition-all`}
-    >
-      <div
-        className={`teacher-mini flex items-center ${
-          effectiveCollapsed ? "justify-center w-full" : "gap-2.5"
-        }`}
-      >
-        <div
-          className="avatar w-8 h-8 rounded-full bg-[#D9A441] text-[#292907] font-bold text-xs flex items-center justify-center shrink-0 shadow-xs cursor-pointer"
-          title={teacherName}
-          onClick={effectiveCollapsed ? onToggleCollapse : undefined}
-        >
-          {initials}
-        </div>
-        {!effectiveCollapsed && (
-          <div className="overflow-hidden whitespace-nowrap">
-            <b className="text-xs text-[#292907] dark:text-[#ECE9DD] block font-bold truncate max-w-[120px]">
-              {teacherName}
-            </b>
-            <small className="text-[10px] text-[#77796E] dark:text-[#A8AB9D] block">{t("common.teacher")}</small>
-          </div>
-        )}
-      </div>
 
-      {/* Collapse/Expand button */}
-      {onToggleCollapse && (
+  if (!onToggleCollapse) return null;
+
+  return (
+    <div className="side-bottom p-2 border-t border-[#F2F1EA] dark:border-[#2A2F22] mt-auto transition-all">
+      {effectiveCollapsed ? (
         <button
           type="button"
           onClick={onToggleCollapse}
-          className={`p-1.5 rounded-lg text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors cursor-pointer ${
-            effectiveCollapsed ? "mx-auto" : "ml-auto"
-          }`}
-          title={effectiveCollapsed ? t("common.expandSidebar") : t("common.collapseSidebar")}
+          className="w-full flex items-center justify-center p-2 rounded-xl text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors cursor-pointer"
+          title={t("common.expandSidebar")}
+          aria-label={t("common.expandSidebar")}
         >
-          {effectiveCollapsed ? (
-            <PanelLeftOpen className="w-4 h-4" />
-          ) : (
-            <PanelLeftClose className="w-4 h-4" />
-          )}
+          <PanelLeftOpen className="w-4 h-4" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors cursor-pointer group"
+          title={t("common.collapseSidebar")}
+          aria-label={t("common.collapseSidebar")}
+        >
+          <span className="truncate text-xs font-semibold text-[#77796E] dark:text-[#A8AB9D] group-hover:text-[#292907] dark:group-hover:text-[#ECE9DD]">
+            {t("common.collapseSidebar")}
+          </span>
+          <PanelLeftClose className="w-4 h-4 text-[#77796E] dark:text-[#A8AB9D] group-hover:text-[#292907] dark:group-hover:text-[#ECE9DD] transition-colors shrink-0" />
         </button>
       )}
     </div>
   );
 }
+
