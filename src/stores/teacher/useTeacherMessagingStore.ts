@@ -227,6 +227,11 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
           }
         }
 
+        const hasConversation = state.conversations.some((c) => c.id === msg.conversation);
+        if (!hasConversation) {
+          void get().fetchConversations();
+        }
+
         const conversations = state.conversations.map((c) => {
           if (c.id !== msg.conversation) return c;
           return {
@@ -248,6 +253,12 @@ export const useTeacherMessagingStore = create<TeacherMessagingState>()(
     },
 
     realtimeUnread: (conversationId, unreadCount, payload) => {
+      const currentList = get().conversations;
+      const target = currentList.find((c) => c.id === conversationId);
+      if (!target) {
+        void get().fetchConversations();
+        return;
+      }
       set((state) => {
         const isCurrent = state.activeConversationId === conversationId;
         const count = isCurrent ? 0 : unreadCount;

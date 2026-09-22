@@ -24,6 +24,14 @@ export function NotificationsSocketBridge() {
         description: notification.body,
       });
     }
+
+    if (
+      notification.type === "message" ||
+      notification.type === "new_message" ||
+      notification.channel === "messaging"
+    ) {
+      void useTeacherMessagingStore.getState().fetchConversations();
+    }
   };
 
   const handleConversationMessage = (data: Record<string, unknown>) => {

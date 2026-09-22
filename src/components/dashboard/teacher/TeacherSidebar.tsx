@@ -57,10 +57,17 @@ export function TeacherSidebar({
   useEffect(() => {
     fetchUnreadCount();
     fetchConversations();
+
+    // Periodically sync conversations to ensure unseen message counts stay accurate
+    const interval = setInterval(() => {
+      fetchConversations();
+    }, 20000);
+    return () => clearInterval(interval);
   }, [fetchUnreadCount, fetchConversations]);
 
+  // Real-time unread messages count (strictly real unseen messages, no demo count)
   const realUnread = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
-  const unreadMessagesCount = realUnread > 0 ? realUnread : 3;
+  const unreadMessagesCount = realUnread > 0 ? realUnread : undefined;
 
   const renderNav = (vKey: TeacherView, iconEl: React.ReactNode, lbl: string, bdg?: number) => (
     <SidebarNavButton
