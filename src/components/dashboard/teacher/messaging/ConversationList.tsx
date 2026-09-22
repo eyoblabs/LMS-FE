@@ -4,6 +4,7 @@ import React from "react";
 import { Search } from "lucide-react";
 import { MessagingConversation } from "@/types/teacher";
 import { useI18n, TranslationKey } from "@/i18n";
+import { TeacherConversationListSkeleton } from "../TeacherDashboardSkeleton";
 
 interface ConversationListProps {
   conversations: MessagingConversation[];
@@ -86,9 +87,7 @@ export const ConversationList = ({
       {/* List */}
       <div className="flex-1 overflow-y-auto">
         {isLoading && conversations.length === 0 && (
-          <div className="flex justify-center py-8">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#30402C] border-t-transparent" />
-          </div>
+          <TeacherConversationListSkeleton />
         )}
 
         {!isLoading && filtered.length === 0 && (
@@ -118,6 +117,7 @@ export const ConversationList = ({
               <div className="relative shrink-0">
                 <div className="w-10 h-10 rounded-full bg-[#30402C] flex items-center justify-center text-white text-xs font-bold">
                   {p?.profilePicture ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={p.profilePicture} alt="" className="w-full h-full rounded-full object-cover" />
                   ) : (
                     getInitials(p)

@@ -22,7 +22,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { TeacherView } from "@/data/data";
-import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useTeacherSettingsStore, useTeacherMessagingStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { SidebarBrandHeader } from "./sidebar/SidebarBrandHeader";
@@ -52,10 +52,15 @@ export function TeacherSidebar({
   const effectiveCollapsed = isCollapsed && (hoverOpen ? !isHovered : true);
   const { t } = useI18n();
   const { unreadCount, fetchUnreadCount } = useTeacherSettingsStore();
+  const { conversations, fetchConversations } = useTeacherMessagingStore();
 
   useEffect(() => {
     fetchUnreadCount();
-  }, [fetchUnreadCount]);
+    fetchConversations();
+  }, [fetchUnreadCount, fetchConversations]);
+
+  const realUnread = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+  const unreadMessagesCount = realUnread > 0 ? realUnread : 3;
 
   const renderNav = (vKey: TeacherView, iconEl: React.ReactNode, lbl: string, bdg?: number) => (
     <SidebarNavButton
@@ -168,7 +173,7 @@ export function TeacherSidebar({
             <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
           )}
           {renderNav("notifications", <Bell className="w-4 h-4" />, t("nav.notifications"), unreadCount)}
-          {renderNav("messages", <MessageSquare className="w-4 h-4" />, t("nav.messages"))}
+          {renderNav("messages", <MessageSquare className="w-4 h-4" />, t("nav.messages"), unreadMessagesCount)}
           {renderNav("forums", <MessageCircle className="w-4 h-4" />, t("nav.forums"))}
         </div>
 

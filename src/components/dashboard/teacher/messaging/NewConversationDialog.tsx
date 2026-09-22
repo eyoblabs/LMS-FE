@@ -5,6 +5,7 @@ import { X, Search, Loader2, MessageSquarePlus } from "lucide-react";
 import { MessagingContact } from "@/types/teacher";
 import { useTeacherMessagingStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
+import { TeacherConversationListSkeleton } from "../TeacherDashboardSkeleton";
 
 interface NewConversationDialogProps {
   open: boolean;
@@ -23,11 +24,15 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
   useEffect(() => {
     if (open) {
       fetchContacts();
-      setSearch("");
-      setSelected(null);
-      setCreateError(null);
     }
   }, [open, fetchContacts]);
+
+  const handleClose = () => {
+    setSearch("");
+    setSelected(null);
+    setCreateError(null);
+    onClose();
+  };
 
   const filtered = contacts.filter((c) => {
     if (!search.trim()) return true;
@@ -50,7 +55,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
     const conv = await createConversation([selected.id]);
     setCreating(false);
     if (conv) {
-      onClose();
+      handleClose();
     } else {
       setCreateError(t("messaging.createFailed"));
     }
@@ -61,7 +66,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-[rgba(41,41,7,0.25)] backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-[rgba(41,41,7,0.25)] backdrop-blur-sm" onClick={handleClose} />
 
       {/* Dialog */}
       <div className="relative bg-white rounded-2xl border border-[#E8E6DC] shadow-xl w-full max-w-md mx-4 max-h-[80vh] flex flex-col">
@@ -73,7 +78,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="p-1.5 rounded-lg hover:bg-[#FAFAF5] text-[#77796E] cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -97,11 +102,7 @@ export const NewConversationDialog = ({ open, onClose }: NewConversationDialogPr
 
         {/* Contact list */}
         <div className="flex-1 overflow-y-auto px-5 pb-3">
-          {isLoadingContacts && (
-            <div className="flex justify-center py-8">
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#30402C] border-t-transparent" />
-            </div>
-          )}
+          {isLoadingContacts && <TeacherConversationListSkeleton count={4} />}
 
           {!isLoadingContacts && filtered.length === 0 && (
             <div className="py-8 text-center text-xs text-[#77796E]">
@@ -189,6 +190,7 @@ const ContactItem = ({
     >
       <div className="w-8 h-8 rounded-full bg-[#30402C] flex items-center justify-center text-white text-xs font-bold shrink-0">
         {contact.profilePicture ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
           <img src={contact.profilePicture} alt="" className="w-full h-full rounded-full object-cover" />
         ) : (
           initials

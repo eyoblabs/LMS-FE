@@ -342,3 +342,73 @@ export function TeacherTableSkeleton({ rows = 6 }: { rows?: number }) {
   );
 }
 
+export function TeacherChatThreadSkeleton() {
+  return (
+    <div className="flex flex-col space-y-4 py-4 w-full" role="status" aria-label="Loading chat messages">
+      {/* 1. Incoming message */}
+      <div className="flex items-end gap-2 justify-start max-w-[80%]">
+        <div className="w-7 h-7 rounded-full shimmer shrink-0 mb-1" />
+        <div className="rounded-2xl rounded-bl-xs p-3.5 space-y-2 bg-[#F0F3E8]/70 dark:bg-[#202B1D]/50 border border-[#E2E6D5]/60 dark:border-[#2A3624]/40 w-52">
+          <div className="h-3 w-36 rounded shimmer-medium" />
+          <div className="h-3 w-24 rounded shimmer" />
+        </div>
+      </div>
+
+      {/* 2. Outgoing message */}
+      <div className="flex items-end gap-2 justify-end self-end max-w-[80%]">
+        <div className="rounded-2xl rounded-br-xs p-3.5 space-y-2 bg-[#30402C]/15 dark:bg-[#30402C]/30 border border-[#30402C]/20 w-64">
+          <div className="h-3 w-48 rounded shimmer-strong" />
+          <div className="h-3 w-32 rounded shimmer-medium" />
+        </div>
+      </div>
+
+      {/* 3. Incoming voice / media */}
+      <div className="flex items-end gap-2 justify-start max-w-[80%]">
+        <div className="w-7 h-7 rounded-full shimmer shrink-0 mb-1" />
+        <div className="rounded-2xl rounded-bl-xs p-3.5 flex items-center gap-3 bg-[#F0F3E8]/70 dark:bg-[#202B1D]/50 border border-[#E2E6D5]/60 dark:border-[#2A3624]/40 w-56">
+          <div className="w-8 h-8 rounded-full shimmer-medium shrink-0" />
+          <div className="flex-1 space-y-1.5">
+            <div className="h-2 w-full rounded shimmer-medium" />
+            <div className="h-2 w-16 rounded shimmer" />
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Outgoing short reply */}
+      <div className="flex items-end gap-2 justify-end self-end max-w-[80%]">
+        <div className="rounded-2xl rounded-br-xs p-3.5 space-y-1.5 bg-[#30402C]/15 dark:bg-[#30402C]/30 border border-[#30402C]/20 w-40">
+          <div className="h-3 w-28 rounded shimmer-strong" />
+        </div>
+      </div>
+
+      {/* 5. Incoming message */}
+      <div className="flex items-end gap-2 justify-start max-w-[80%]">
+        <div className="w-7 h-7 rounded-full shimmer shrink-0 mb-1" />
+        <div className="rounded-2xl rounded-bl-xs p-3.5 space-y-2 bg-[#F0F3E8]/70 dark:bg-[#202B1D]/50 border border-[#E2E6D5]/60 dark:border-[#2A3624]/40 w-60">
+          <div className="h-3 w-48 rounded shimmer-medium" />
+          <div className="h-3 w-40 rounded shimmer" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function TeacherConversationListSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div className="space-y-1 p-2" role="status" aria-label="Loading conversations">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 p-3 rounded-xl">
+          <div className="w-11 h-11 rounded-full shimmer-medium shrink-0" />
+          <div className="flex-1 space-y-2 min-w-0">
+            <div className="flex justify-between items-center">
+              <div className="h-3.5 w-28 rounded shimmer-strong" />
+              <div className="h-2.5 w-10 rounded shimmer" />
+            </div>
+            <div className="h-3 w-40 rounded shimmer" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+

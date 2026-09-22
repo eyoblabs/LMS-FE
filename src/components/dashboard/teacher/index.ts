@@ -17,7 +17,12 @@ export { TeacherSettingsView } from "./TeacherSettingsView";
 export { TeacherStudentManagementView } from "./TeacherStudentManagementView";
 export { TeacherCourseBuilder } from "./TeacherCourseBuilder";
 export { TeacherModals } from "./TeacherModals";
-export { TeacherDashboardSkeleton, TeacherSectionSkeleton } from "./TeacherDashboardSkeleton";
+export {
+  TeacherDashboardSkeleton,
+  TeacherSectionSkeleton,
+  TeacherChatThreadSkeleton,
+  TeacherConversationListSkeleton,
+} from "./TeacherDashboardSkeleton";
 export { TeacherProgressInsightsView } from "./TeacherProgressInsightsView";
 export { TeacherCohortsView } from "./TeacherCohortsView";
 export { TeacherCertificatesView } from "./TeacherCertificatesView";

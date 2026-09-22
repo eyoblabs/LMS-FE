@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Send, ArrowLeft, List, Loader2, Play, Pause, Download, Check, CheckCheck } from "lucide-react";
 import { MessagingMessage, UploadedAttachment } from "@/types/teacher";
 import { useI18n } from "@/i18n";
+import { TeacherChatThreadSkeleton } from "../TeacherDashboardSkeleton";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { FilePicker } from "./FilePicker";
 
@@ -179,11 +180,7 @@ export const MessageThread = ({
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto px-4 py-3 space-y-3"
       >
-        {isLoading && messages.length === 0 && (
-          <div className="flex justify-center py-8">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#30402C] border-t-transparent" />
-          </div>
-        )}
+        {isLoading && messages.length === 0 && <TeacherChatThreadSkeleton />}
 
         {hasMore && messages.length > 0 && (
           <button
