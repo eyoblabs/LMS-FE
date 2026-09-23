@@ -59,7 +59,7 @@ export function AdminTourCard({
   return (
     <div
       style={cardStyle}
-      className="z-50 bg-white dark:bg-[#1A2216] border border-[#E8E6DC] dark:border-[#2E3B27] rounded-2xl shadow-2xl p-5 font-manrope animate-in fade-in duration-200"
+      className="z-[10001] pointer-events-auto bg-white dark:bg-[#1A2216] border border-[#E8E6DC] dark:border-[#2E3B27] rounded-2xl shadow-2xl p-5 font-manrope animate-in fade-in duration-200"
     >
       {/* DOT CHAIN */}
       <div className="flex items-center gap-1.5 mb-3">

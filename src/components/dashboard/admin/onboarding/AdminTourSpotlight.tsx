@@ -20,34 +20,37 @@ export function AdminTourSpotlight({ rect, onClose }: AdminTourSpotlightProps) {
       <div
         role="presentation"
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 z-[9999] bg-[#141A10]/75 transition-opacity duration-200"
       />
     );
   }
 
   const pad = 6;
-  const top = Math.max(0, rect.top - pad);
-  const left = Math.max(0, rect.left - pad);
-  const width = rect.width + pad * 2;
-  const height = rect.height + pad * 2;
+  const maxLeft = typeof window !== "undefined" ? Math.max(0, window.innerWidth - (rect.width + pad * 2)) : 0;
+  const maxTop = typeof window !== "undefined" ? Math.max(0, window.innerHeight - (rect.height + pad * 2)) : 0;
+  const spotLeft = Math.min(Math.max(0, rect.left - pad), maxLeft);
+  const spotTop = Math.min(Math.max(0, rect.top - pad), maxTop);
+  const spotWidth = rect.width + pad * 2;
+  const spotHeight = rect.height + pad * 2;
 
   return (
     <>
+      {/* Clickable transparent backdrop to close tour on outside click */}
       <div
         role="presentation"
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs pointer-events-auto"
+        className="fixed inset-0 z-[9999] pointer-events-auto"
       />
-      {/* Spotlight cutout using box-shadow */}
+      {/* Spotlight cutout: Box shadow creates the dark mask everywhere EXCEPT inside the cutout (no blur on selected component) */}
       <div
         style={{
-          top: `${top}px`,
-          left: `${left}px`,
-          width: `${width}px`,
-          height: `${height}px`,
-          boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.6), 0 0 15px rgba(217, 164, 65, 0.5)",
+          top: `${spotTop}px`,
+          left: `${spotLeft}px`,
+          width: `${spotWidth}px`,
+          height: `${spotHeight}px`,
+          boxShadow: "0 0 0 9999px rgba(20, 26, 16, 0.72)",
         }}
-        className="fixed z-50 pointer-events-none rounded-xl border-2 border-[#D9A441] transition-all duration-300 ease-out"
+        className="fixed z-[10000] pointer-events-none rounded-xl ring-2 ring-[#D9A441] transition-all duration-200 ease-out"
       />
     </>
   );
