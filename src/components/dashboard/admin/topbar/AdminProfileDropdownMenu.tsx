@@ -1,11 +1,10 @@
 "use client";
 
 import React from "react";
-import { User, Settings, LogOut, Globe, ShieldCheck, HelpCircle, Sparkles } from "lucide-react";
+import { User, Settings, LogOut, Globe, ShieldCheck, HelpCircle } from "lucide-react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { ADMIN_TOUR_EVENT } from "../onboarding/adminTourSteps";
 
 interface AdminProfileDropdownMenuProps {
   fullName: string;
@@ -32,7 +31,7 @@ export function AdminProfileDropdownMenu({
         <p className="text-xs font-bold text-[#292907] dark:text-[#ECE9DD] truncate leading-tight">{fullName}</p>
         <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D] truncate mt-0.5">{email}</p>
         <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-[#304831] dark:text-[#93A68F] bg-[#E9F0E8] dark:bg-[#2A3727] px-2 py-0.5 rounded-full">
-          <ShieldCheck className="w-3 h-3 text-[#D9A441]" />
+          <ShieldCheck className="w-3 h-3 text-brand-gold" />
           Super Administrator
         </span>
       </div>
@@ -62,17 +61,6 @@ export function AdminProfileDropdownMenu({
         >
           <HelpCircle className="w-3.5 h-3.5 text-[#737669] dark:text-[#A8AB9D]" />
           Help Center & Guides
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onClose();
-            window.dispatchEvent(new Event(ADMIN_TOUR_EVENT));
-          }}
-          className="flex items-center gap-3 w-full px-4 py-2 text-xs text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F5F4EE] dark:hover:bg-[#283224] transition-colors cursor-pointer"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-          Follow Along Tour
         </button>
       </div>
 
