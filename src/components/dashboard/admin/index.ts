@@ -3,7 +3,7 @@ export { AdminSidebar } from "./sidebar/AdminSidebar";
 export { AdminSidebarBrand } from "./sidebar/AdminSidebarBrand";
 export { AdminSidebarNav } from "./sidebar/AdminSidebarNav";
 export { AdminSidebarFooter } from "./sidebar/AdminSidebarFooter";
-export { AdminHeader } from "./header/AdminHeader";
+export { AdminTopbar } from "./topbar/AdminTopbar";
 export { AdminSettingsView } from "./settings/AdminSettingsView";
 export { SettingsTabsNav } from "./settings/SettingsTabsNav";
 export { SecuritySettingsForm } from "./settings/SecuritySettingsForm";

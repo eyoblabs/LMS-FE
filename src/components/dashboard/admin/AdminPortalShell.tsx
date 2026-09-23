@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { AdminSidebar } from "./sidebar/AdminSidebar";
-import { AdminHeader } from "./topbar/AdminHeader";
+import { AdminTopbar } from "./topbar/AdminTopbar";
 import { AdminDashboardOverview } from "./views/dashboard/AdminDashboardOverview";
 import { AdminDataTable } from "./views/tables/AdminDataTable";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
@@ -49,7 +49,7 @@ export function AdminPortalShell() {
   };
 
   return (
-    <div className="portal-shell bg-[#F8F7F0] min-h-screen text-[#1E231B] transition-colors">
+    <div className="portal-shell bg-[#F8F7F0] dark:bg-[#121610] min-h-screen text-[#1E231B] dark:text-[#ECE9DD] transition-colors">
       <AdminSidebar isMobile={isMobile} />
 
       {/* Main Content Area matching TeacherPortalShell margin & width */}
@@ -63,7 +63,7 @@ export function AdminPortalShell() {
             : "ml-0 md:ml-[248px] md:w-[calc(100%-248px)]"
         )}
       >
-        <AdminHeader />
+        <AdminTopbar />
         <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
           {renderContent()}
         </div>
