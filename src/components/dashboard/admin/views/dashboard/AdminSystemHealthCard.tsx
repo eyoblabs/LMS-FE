@@ -1,14 +1,39 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { ServerCrash, Activity } from "lucide-react";
+import axiosInstance from "@/lib/axios";
+import type { AdminHealthResponse } from "@/types/admin/analytics";
 
-const HEALTH_ITEMS = [
-  { label: "API availability", sla: "99.99%" },
-  { label: "Learning delivery", sla: "99.97%" },
-  { label: "Payment gateway", sla: "99.91%" },
-];
+const formatMs = (ms: number | null) => (ms == null ? "—" : `${ms}ms`);
 
 export function AdminSystemHealthCard() {
+  const [health, setHealth] = useState<AdminHealthResponse | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await axiosInstance.get<AdminHealthResponse>("/api/admin/health");
+        if (!cancelled) setHealth(res.data);
+      } catch {
+        if (!cancelled) {
+          setHealth({ status: "degraded", services: { database: "error", cache: "error" }, latencyMs: null });
+        }
+      }
+    };
+    check();
+    const timer = setInterval(check, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const healthy = health?.status === "ok";
+  const dbOk = health?.services.database === "ok";
+  const cacheOk = health?.services.cache === "ok";
+
   return (
     <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs flex flex-col justify-between">
       <div className="flex items-start justify-between">
@@ -17,28 +42,44 @@ export function AdminSystemHealthCard() {
             SYSTEM HEALTH
           </span>
           <h4 className="text-sm font-bold font-bricolage text-[#1E281C] mt-1">
-            All systems operational
+            {health == null ? "Checking…" : healthy ? "All systems operational" : "Degraded"}
           </h4>
         </div>
 
-        <div className="w-11 h-11 rounded-full border-2 border-[#3E6B39] flex items-center justify-center font-bold text-xs text-[#284924] bg-[#F1F6F0]">
-          99.9%
+        <div
+          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center font-bold text-xs bg-[#F1F6F0] ${
+            healthy ? "border-[#3E6B39] text-[#284924]" : "border-[#D9A441] text-[#9E731C]"
+          }`}
+        >
+          {health?.latencyMs != null ? formatMs(health.latencyMs) : "—"}
         </div>
       </div>
 
       <div className="mt-4 space-y-2 font-manrope">
-        {HEALTH_ITEMS.map((item) => (
-          <div
-            key={item.label}
-            className="flex items-center justify-between text-xs text-[#525B4C]"
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#3E6B39]" />
-              <span>{item.label}</span>
-            </div>
-            <span className="font-semibold text-[#1E281C]">{item.sla}</span>
+        <div className="flex items-center justify-between text-xs text-[#525B4C]">
+          <div className="flex items-center gap-2">
+            <span className={`w-1.5 h-1.5 rounded-full ${healthy ? "bg-[#3E6B39]" : "bg-[#D9A441]"}`} />
+            <Activity className="w-3.5 h-3.5 text-[#7A8272]" />
+            <span>API latency</span>
           </div>
-        ))}
+          <span className="font-semibold text-[#1E281C]">{health ? formatMs(health.latencyMs) : "—"}</span>
+        </div>
+        <div className="flex items-center justify-between text-xs text-[#525B4C]">
+          <div className="flex items-center gap-2">
+            <span className={`w-1.5 h-1.5 rounded-full ${dbOk ? "bg-[#3E6B39]" : "bg-[#D9A441]"}`} />
+            <ServerCrash className="w-3.5 h-3.5 text-[#7A8272]" />
+            <span>Database</span>
+          </div>
+          <span className="font-semibold text-[#1E281C]">{health ? (dbOk ? "ok" : "error") : "—"}</span>
+        </div>
+        <div className="flex items-center justify-between text-xs text-[#525B4C]">
+          <div className="flex items-center gap-2">
+            <span className={`w-1.5 h-1.5 rounded-full ${cacheOk ? "bg-[#3E6B39]" : "bg-[#D9A441]"}`} />
+            <Activity className="w-3.5 h-3.5 text-[#7A8272]" />
+            <span>Cache</span>
+          </div>
+          <span className="font-semibold text-[#1E281C]">{health ? (cacheOk ? "ok" : "error") : "—"}</span>
+        </div>
       </div>
     </div>
   );

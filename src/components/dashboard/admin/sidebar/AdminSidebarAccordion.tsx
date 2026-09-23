@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Plus, Minus } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminSection, AdminNavSubItem } from "@/types/admin";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
@@ -29,75 +30,104 @@ export function AdminSidebarAccordion({
     setSection,
   } = useAdminUIStore();
 
-  const isExpanded = expandedAccordions.includes(id);
+  const isExpanded = !isCollapsed && expandedAccordions.includes(id);
   const isSectionActive = currentSection === id;
 
-  const handleGroupClick = () => {
-    if (isCollapsed) return;
+  const handleHeaderClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     toggleAccordion(id);
-    if (!subItems.length) {
-      setSection(id);
-    }
-  };
-
-  const handleSubItemClick = (subId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSection(id, subId);
   };
 
   return (
-    <div className="space-y-0.5">
+    <div className="relative group w-full">
+      {/* Accordion Trigger Button */}
       <button
         type="button"
-        onClick={handleGroupClick}
+        onClick={handleHeaderClick}
+        title={isCollapsed ? label : undefined}
         className={cn(
-          "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all group select-none text-left cursor-pointer",
+          "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all cursor-pointer select-none",
+          isCollapsed ? "justify-center px-0 w-10 h-10 mx-auto" : "",
           isSectionActive
-            ? "bg-[#283F29] text-[#E8ECE2] shadow-xs font-semibold"
-            : "text-[#B8C4B5] hover:bg-[#203220] hover:text-[#FFFFFF]"
+            ? isCollapsed
+              ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
+              : "bg-[#EAECE3] dark:bg-[#232D1F] text-[#1E281C] dark:text-[#ECE9DD] font-semibold"
+            : "text-[#414E3A] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
         )}
       >
-        <Icon
+        <span
           className={cn(
-            "w-4 h-4 shrink-0 transition-colors",
-            isSectionActive ? "text-[#D9A441]" : "text-[#8E9F8C] group-hover:text-white"
+            "shrink-0",
+            isSectionActive
+              ? isCollapsed
+                ? "text-white"
+                : "text-[#283C25] dark:text-[#96A886]"
+              : "text-[#5A6B52] dark:text-[#93A085]"
           )}
-        />
+        >
+          <Icon className="w-4 h-4" />
+        </span>
+
         {!isCollapsed && (
           <>
-            <span className="truncate flex-1 font-manrope">{label}</span>
-            {subItems.length > 0 && (
-              <span className="text-[#8E9F8C] group-hover:text-white text-[11px] p-0.5">
-                {isExpanded ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-              </span>
-            )}
+            <span className="truncate flex-1 text-left font-manrope text-xs font-semibold">
+              {label}
+            </span>
+            <span className="p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              <ChevronDown
+                className={cn(
+                  "w-3.5 h-3.5 shrink-0 transition-transform duration-200",
+                  isSectionActive
+                    ? "text-[#4A5741] dark:text-[#A8AB9D]"
+                    : "text-[#77796E] dark:text-[#A8AB9D] group-hover:text-[#292907] dark:group-hover:text-[#ECE9DD]",
+                  isExpanded && "rotate-180"
+                )}
+              />
+            </span>
           </>
         )}
       </button>
 
-      {!isCollapsed && isExpanded && subItems.length > 0 && (
-        <div className="pl-6 space-y-0.5 pt-0.5 animate-in fade-in duration-150">
+      {/* Floating Tooltip in Collapsed Mode */}
+      {isCollapsed && (
+        <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 hidden group-hover:flex items-center gap-2 px-3 py-1.5 bg-[#282907] dark:bg-[#1C2016] text-white text-xs font-semibold rounded-lg shadow-2xl border border-[#D9A441]/30 whitespace-nowrap">
+          <span>{label}</span>
+          <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#282907] dark:border-r-[#1C2016]" />
+        </div>
+      )}
+
+      {/* Sub-Items List with subtle tree guide line */}
+      {isExpanded && subItems.length > 0 && (
+        <div className="ml-5 pl-3 border-l border-[#E2E0D4] dark:border-[#2C3526] space-y-1 my-1.5 animate-in fade-in duration-150">
           {subItems.map((sub) => {
             const isSubActive = isSectionActive && currentSubItem === sub.id;
+            const subHref = `/dashboard/admin/${id}/${sub.id}`;
             return (
-              <button
+              <Link
                 key={sub.id}
-                type="button"
-                onClick={(e) => handleSubItemClick(sub.id, e)}
+                href={subHref}
+                onClick={() => setSection(id, sub.id)}
                 className={cn(
-                  "w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs font-medium transition-all text-left cursor-pointer",
+                  "w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs transition-colors text-left cursor-pointer",
                   isSubActive
-                    ? "bg-[#304831] text-white font-semibold shadow-xs"
-                    : "text-[#9EAEA0] hover:text-white hover:bg-[#223321]"
+                    ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
+                    : "text-[#54604C] dark:text-[#9EA895] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] font-medium"
                 )}
               >
                 <span className="truncate font-manrope">{sub.label}</span>
                 {sub.badge !== undefined && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#1C2C1C] text-[#D9A441] border border-[#D9A441]/30">
+                  <span
+                    className={cn(
+                      "text-[10px] px-1.5 py-0.2 rounded-full",
+                      isSubActive
+                        ? "bg-[#D9A441] text-[#292907] font-bold"
+                        : "bg-[#1C2C1C] text-[#D9A441] border border-[#D9A441]/30"
+                    )}
+                  >
                     {sub.badge}
                   </span>
                 )}
-              </button>
+              </Link>
             );
           })}
         </div>

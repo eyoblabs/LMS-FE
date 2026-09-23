@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AdminGlobalSearch } from "./AdminGlobalSearch";
 import { AdminProfileDropdown } from "./AdminProfileDropdown";
 import { AdminHelpCenter } from "../help/AdminHelpCenter";
+import { getAdminBreadcrumb } from "./adminBreadcrumbData";
 
 interface AdminTopbarProps {
   onToggleMobileSidebar?: () => void;
@@ -17,13 +18,7 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  const formatBreadcrumb = () => {
-    const sec = currentSection.toUpperCase().replace("-", " ");
-    if (!currentSubItem) return sec;
-    const sub = currentSubItem.toUpperCase().replace("-", " ");
-    return `${sec} / ${sub}`;
-  };
-
+  const { sectionTitle, subItemTitle } = getAdminBreadcrumb(currentSection, currentSubItem);
   const handleToggleSidebar = onToggleMobileSidebar || toggleSidebar;
 
   return (
@@ -41,9 +36,17 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
           </button>
 
           <div className="crumb text-xs text-[#737669] dark:text-[#A8AB9D] truncate min-w-0 max-w-[150px] sm:max-w-none font-manrope">
-            <span className="hidden sm:inline">SUPER ADMIN</span>
+            <span className="hidden sm:inline">Portal</span>
             <span className="hidden sm:inline mx-1.5 text-gray-300 dark:text-[#4A5142]">/</span>
-            <b className="text-[#292907] dark:text-[#ECE9DD] font-bold">{formatBreadcrumb()}</b>
+            {subItemTitle ? (
+              <>
+                <span className="hidden sm:inline">{sectionTitle}</span>
+                <span className="hidden sm:inline mx-1.5 text-gray-300 dark:text-[#4A5142]">/</span>
+                <b className="text-[#292907] dark:text-[#ECE9DD] font-bold">{subItemTitle}</b>
+              </>
+            ) : (
+              <b className="text-[#292907] dark:text-[#ECE9DD] font-bold">{sectionTitle}</b>
+            )}
           </div>
         </div>
 

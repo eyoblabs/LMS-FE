@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { X } from "lucide-react";
 
+import { useAuthStore } from "@/stores/authStore";
+
 interface AdminSidebarBrandProps {
   effectiveCollapsed: boolean;
   isMobile?: boolean;
@@ -16,6 +18,9 @@ export function AdminSidebarBrand({
   isMobile = false,
   onToggleCollapse,
 }: AdminSidebarBrandProps) {
+  const user = useAuthStore((s) => s.user);
+  const userName = user?.name?.trim() || (user?.email ? user.email.split("@")[0] : "Admin");
+
   return (
     <div
       className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] h-16 transition-all ${
@@ -41,12 +46,12 @@ export function AdminSidebarBrand({
 
         {(!effectiveCollapsed || isMobile) && (
           <div className="brand-text overflow-hidden whitespace-nowrap">
-            <b className="font-bricolage text-sm text-[#292907] dark:text-[#ECE9DD] block leading-tight tracking-tight">
-              Gubae LMS
+            <b
+              className="font-bricolage text-sm text-[#292907] dark:text-[#ECE9DD] block leading-tight tracking-tight truncate max-w-[150px]"
+              title={userName}
+            >
+              {userName}
             </b>
-            <span className="text-[11px] text-[#737669] dark:text-[#A8AB9D] block font-medium">
-              Super Admin Portal
-            </span>
           </div>
         )}
       </Link>

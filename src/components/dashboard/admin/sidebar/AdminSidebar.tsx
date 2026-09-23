@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 
 interface AdminSidebarProps {
   isMobile?: boolean;
+  onHoverChange?: (hovered: boolean) => void;
 }
 
-export function AdminSidebar({ isMobile = false }: AdminSidebarProps) {
+export function AdminSidebar({ isMobile = false, onHoverChange }: AdminSidebarProps) {
   const { isSidebarCollapsed, toggleSidebar } = useAdminUIStore();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -33,11 +34,13 @@ export function AdminSidebar({ isMobile = false }: AdminSidebarProps) {
         onMouseEnter={() => {
           if (hoverOpen && isSidebarCollapsed && !isMobile) {
             setIsHovered(true);
+            onHoverChange?.(true);
           }
         }}
         onMouseLeave={() => {
           if (!isMobile) {
             setIsHovered(false);
+            onHoverChange?.(false);
           }
         }}
         data-tour="admin-sidebar"

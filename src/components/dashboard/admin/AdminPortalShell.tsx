@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { AdminSection } from "@/types/admin";
 import { AdminSidebar } from "./sidebar/AdminSidebar";
 import { AdminTopbar } from "./topbar/AdminTopbar";
 import { AdminDashboardOverview } from "./views/dashboard/AdminDashboardOverview";
@@ -13,9 +15,24 @@ import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 import { cn } from "@/lib/utils";
 
 export function AdminPortalShell() {
-  const { currentSection, currentSubItem, isSidebarCollapsed, setSidebarCollapsed } =
+  const { currentSection, currentSubItem, isSidebarCollapsed, setSidebarCollapsed, setSection } =
     useAdminUIStore();
   const [isMobile, setIsMobile] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const pathname = usePathname();
+
+  // Sync route path to AdminUIStore on URL navigation / browser history
+  useEffect(() => {
+    if (!pathname) return;
+    const relative = pathname.replace(/^\/dashboard\/admin\/?/, "");
+    const parts = relative ? relative.split("/").filter(Boolean) : [];
+    const section = (parts[0] || "dashboard") as AdminSection;
+    const subItem = parts[1] || "";
+
+    if (currentSection !== section || currentSubItem !== subItem) {
+      setSection(section, subItem);
+    }
+  }, [pathname, currentSection, currentSubItem, setSection]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -27,6 +44,8 @@ export function AdminPortalShell() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [setSidebarCollapsed]);
+
+  const effectiveCollapsed = isSidebarCollapsed && !isHovered;
 
   const renderContent = () => {
     if (currentSection === "dashboard") {
@@ -51,22 +70,22 @@ export function AdminPortalShell() {
 
   return (
     <div className="portal-shell bg-[#F8F7F0] dark:bg-[#121610] min-h-screen text-[#1E231B] dark:text-[#ECE9DD] transition-colors">
-      <AdminSidebar isMobile={isMobile} />
+      <AdminSidebar isMobile={isMobile} onHoverChange={setIsHovered} />
       <AdminProductTour />
 
-      {/* Main Content Area matching TeacherPortalShell margin & width */}
+      {/* Main Content Area smoothly shifting margin when sidebar hovers open so content is never covered */}
       <main
         className={cn(
-          "main transition-all duration-300 min-h-screen relative z-10 flex flex-col",
+          "main transition-[margin-left,width] duration-300 min-h-screen relative z-10 flex flex-col",
           isMobile
             ? "ml-0 w-full"
-            : isSidebarCollapsed
-            ? "ml-0 md:ml-[72px] md:w-[calc(100%-72px)]"
-            : "ml-0 md:ml-[248px] md:w-[calc(100%-248px)]"
+            : effectiveCollapsed
+              ? "ml-0 md:ml-18 md:w-[calc(100%-72px)]"
+              : "ml-0 md:ml-62 md:w-[calc(100%-248px)]"
         )}
       >
         <AdminTopbar />
-        <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-350 w-full mx-auto">
           {renderContent()}
         </div>
       </main>

@@ -1,32 +1,57 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Sparkles, Plus, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
 import { AdminMetricCards } from "./AdminMetricCards";
+import { AdminLiturgicalTodayCard } from "./AdminLiturgicalTodayCard";
 import { AdminRevenueChartCard } from "./AdminRevenueChartCard";
 import { AdminSystemHealthCard } from "./AdminSystemHealthCard";
 import { AdminStorageCard, AdminWorkflowQueueCard } from "./AdminStorageActivityCards";
+import { AdminDashboardSkeleton } from "./AdminDashboardSkeleton";
+import { CreateAnnouncementModal } from "../../modals/CreateAnnouncementModal";
 
 export function AdminDashboardOverview() {
+  const [isAnnouncementOpen, setIsAnnouncementOpen] = useState(false);
+  const [isShimmering, setIsShimmering] = useState(true);
   const user = useAuthStore((s) => s.user);
-  const firstName = user?.name?.split(" ")[0] || "Dawit";
+  const displayName = user?.name?.split(" ")[0] || (user?.email ? user.email.split("@")[0] : "Admin");
   const { setSection } = useAdminUIStore();
+  const { fetchAnalytics, isLoading: analyticsLoading, data: analyticsData } = useAdminAnalyticsStore();
+
+  useEffect(() => {
+    fetchAnalytics();
+    const timer = setTimeout(() => {
+      setIsShimmering(false);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [fetchAnalytics]);
+
+  if (isShimmering || (analyticsLoading && !analyticsData)) {
+    return <AdminDashboardSkeleton />;
+  }
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const formattedDate = new Date()
+    .toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+    .toUpperCase();
 
   return (
     <div className="space-y-6">
       {/* Top Welcome Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold tracking-wider text-[#7B8573] uppercase font-manrope">
-            THURSDAY · JULY 30, 2026
+          <span className="text-[11px] font-bold tracking-wider text-[#7B8573] dark:text-[#A8AB9D] uppercase font-manrope">
+            {formattedDate}
           </span>
-          <h2 className="text-2xl font-bold font-bricolage text-[#1E281C] flex items-center gap-2 mt-0.5">
-            Good morning, {firstName}
+          <h2 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] flex items-center gap-2 mt-0.5">
+            {greeting}, {displayName}
             <Sparkles className="w-5 h-5 text-[#D9A441]" />
           </h2>
-          <p className="text-xs text-[#7A8272] font-manrope">
+          <p className="text-xs text-[#7A8272] dark:text-[#A8AB9D] font-manrope">
             Here&apos;s the full platform pulse at a glance.
           </p>
         </div>
@@ -42,7 +67,7 @@ export function AdminDashboardOverview() {
           </button>
           <button
             type="button"
-            onClick={() => setSection("notifications", "push")}
+            onClick={() => setIsAnnouncementOpen(true)}
             className="px-4 py-2 bg-[#253924] text-white rounded-xl text-xs font-semibold hover:bg-[#1B2B1B] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs font-manrope"
           >
             <Plus className="w-4 h-4" />
@@ -50,6 +75,9 @@ export function AdminDashboardOverview() {
           </button>
         </div>
       </div>
+
+      {/* TODAY IN THE LITURGICAL CALENDAR */}
+      <AdminLiturgicalTodayCard />
 
       {/* Top 4 Metrics Cards */}
       <AdminMetricCards />
@@ -69,6 +97,12 @@ export function AdminDashboardOverview() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <AdminWorkflowQueueCard />
       </div>
+
+      {/* CREATE ANNOUNCEMENT MODAL WITH BACKDROP BLUR */}
+      <CreateAnnouncementModal
+        open={isAnnouncementOpen}
+        onClose={() => setIsAnnouncementOpen(false)}
+      />
     </div>
   );
 }
