@@ -30,6 +30,11 @@ const GENERIC_ERROR_PATTERN =
   /^(?:sign ?up|log ?in|registration) failed$|^internal server error$|^an error occurred$|^something went wrong$|^request failed with status code \d+$/i;
 
 const toFriendlyMessage = (message: string): string | null => {
+  // If the message already includes specific wait/countdown time (e.g. from DRF Throttled),
+  // retain that helpful detail instead of stripping it into generic text.
+  if (/expected available in|\d+\s*(?:seconds?|minutes?|hours?)/i.test(message) && /throttl|too many|rate ?limit/i.test(message)) {
+    return message;
+  }
   for (const [pattern, friendly] of FRIENDLY_ERROR_RULES) {
     if (pattern.test(message)) return friendly;
   }
@@ -53,8 +58,17 @@ const collectApiErrorMessages = (data: unknown): string[] => {
   const record = data as Record<string, unknown>;
   const messages: string[] = [];
 
+  // Support DRF structured error envelopes:
+  // { success: false, error: { message: "...", details: ... } }
+  if (record.error && typeof record.error === 'object') {
+    messages.push(...collectApiErrorMessages(record.error));
+  }
+  if (record.details && typeof record.details === 'object') {
+    messages.push(...collectApiErrorMessages(record.details));
+  }
+
   for (const [key, value] of Object.entries(record)) {
-    if (['error', 'detail', 'message', 'non_field_errors'].includes(key)) continue;
+    if (['error', 'detail', 'message', 'non_field_errors', 'details', 'success'].includes(key)) continue;
     if (Array.isArray(value)) {
       messages.push(...value.filter((v): v is string => typeof v === 'string'));
     } else if (typeof value === 'string' && value) {
@@ -76,13 +90,32 @@ export function extractErrorMessage(error: unknown, defaultMessage = 'An error o
   const err = error as {
     response?: { data?: unknown; status?: number };
     code?: unknown;
+    status?: number;
+    message?: string;
   };
+
+  const status = err.response?.status ?? (typeof err.status === 'number' ? err.status : undefined);
 
   if (!err.response && (err.code === 'ERR_NETWORK' || err.code === 'ECONNABORTED')) {
     return 'Unable to reach the server. Please check your internet connection and try again.';
   }
 
   const candidates = collectApiErrorMessages(err.response?.data);
+
+  if (err.message && typeof err.message === 'string' && !candidates.includes(err.message)) {
+    candidates.push(err.message);
+  }
+
+  // Handle 429 Too Many Requests explicitly
+  if (status === 429) {
+    const throttleCandidate = candidates.find((c) =>
+      /throttl|too many (?:attempts|requests)|rate ?limit|expected available/i.test(c)
+    );
+    if (throttleCandidate) {
+      return toFriendlyMessage(throttleCandidate) || throttleCandidate;
+    }
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
 
   for (const candidate of candidates) {
     const friendly = toFriendlyMessage(candidate);
@@ -94,7 +127,7 @@ export function extractErrorMessage(error: unknown, defaultMessage = 'An error o
     .find((candidate) => candidate && !GENERIC_ERROR_PATTERN.test(candidate));
   if (specific) return specific;
 
-  if (err.response && (err.response.status ?? 0) >= 500) {
+  if (status && status >= 500) {
     return 'Something went wrong on our end. Please try again in a moment.';
   }
 

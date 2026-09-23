@@ -22,6 +22,10 @@ export interface CourseCurriculumModuleItem {
   isCompleted?: boolean;
   isActive?: boolean;
   isLocked?: boolean;
+  videoUrl?: string;
+  hlsMasterUrl?: string;
+  audioUrl?: string;
+  pdfUrl?: string;
 }
 
 export interface CourseCurriculumModule {

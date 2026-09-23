@@ -3,21 +3,50 @@
 import React, { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import { ClassroomVideoPlayer } from "@/components/dashboard/student/classroom/ClassroomVideoPlayer";
+import { VideoPlayer } from "@/components/ui/video-player";
 import { CourseContentSidebar } from "@/components/dashboard/student/classroom/CourseContentSidebar";
 import { LessonMetaInfo } from "@/components/dashboard/student/classroom/LessonMetaInfo";
 import { LessonObjectivesAndResources } from "@/components/dashboard/student/classroom/LessonObjectivesAndResources";
 import { NextActivityBanner } from "@/components/dashboard/student/classroom/NextActivityBanner";
+import { LessonResourceItem } from "@/components/dashboard/student/classroom/LessonResources";
 import { useStudentCourseViewStore } from "@/stores/student/useStudentCourseViewStore";
+import { useAuthStore } from "@/stores/authStore";
+import { CourseCurriculumModuleItem } from "@/types/student/courseDetail";
 import BrandSplash from "@/components/ui/brand-splash";
 
 const STUDENT_ROLES = ["student", "committee", "admission"] as const;
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
+function resolveUrl(url?: string): string {
+  if (!url) return "";
+  return url.startsWith("/") ? `${BACKEND_URL}${url}` : url;
+}
+
+function buildResources(
+  item: CourseCurriculumModuleItem | undefined,
+  video: string,
+): LessonResourceItem[] {
+  if (!item) return [];
+  const list: LessonResourceItem[] = [];
+  if (item.pdfUrl) {
+    list.push({ id: `${item.id}-pdf`, title: item.title, kind: "pdf", url: resolveUrl(item.pdfUrl) });
+  }
+  if (item.audioUrl) {
+    list.push({ id: `${item.id}-audio`, title: "Lesson audio", kind: "audio", url: resolveUrl(item.audioUrl) });
+  }
+  if (video) {
+    list.push({ id: `${item.id}-video`, title: "Lesson video", kind: "video", url: video });
+  }
+  return list;
+}
 
 export default function StudentClassroomPage() {
   const { ready, allowed } = useRoleGuard(STUDENT_ROLES);
   const params = useParams();
   const courseId = (params?.id as string) || "geez-1";
   const { courseDetail, fetchCourseDetail } = useStudentCourseViewStore();
+  const user = useAuthStore((s) => s.user);
+  const watermark = user?.name ? `${user.name}${user.email ? ` · ${user.email}` : ""}` : "";
 
   useEffect(() => {
     if (ready && allowed) {
@@ -29,12 +58,24 @@ export default function StudentClassroomPage() {
     return <BrandSplash className="min-h-[80vh]" />;
   }
 
+  const allItems = courseDetail.modules.flatMap((m) => m.items);
+  const currentItem = allItems.find((i) => i.isActive) ?? allItems[0];
+  const currentVideo = resolveUrl(currentItem?.hlsMasterUrl || currentItem?.videoUrl);
+  const currentFallback = resolveUrl(currentItem?.videoUrl);
+  const hasVideo = Boolean(currentVideo);
+
   return (
     <div className="space-y-6 pb-12">
       {/* Top Main Section: 16:9 Video Canvas + Course Content Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8">
-          <ClassroomVideoPlayer />
+        <div className="lg:col-span-8" id="lesson-player" data-lesson-player>
+          {hasVideo ? (
+            <VideoPlayer src={currentVideo} fallbackSrc={currentFallback} protect watermark={watermark} />
+          ) : (
+            <div className="w-full aspect-video rounded-lg bg-[#EFEEE7] flex items-center justify-center text-sm text-[#77796E]">
+              No video available for this lesson.
+            </div>
+          )}
         </div>
         <div className="lg:col-span-4">
           <CourseContentSidebar
@@ -53,7 +94,10 @@ export default function StudentClassroomPage() {
       />
 
       {/* 2-Column Section: Learning Objectives & Resources */}
-      <LessonObjectivesAndResources />
+      <LessonObjectivesAndResources
+        objectives={courseDetail.learningObjectives}
+        resources={buildResources(currentItem, currentVideo)}
+      />
 
       {/* Next Activity Banner */}
       <NextActivityBanner

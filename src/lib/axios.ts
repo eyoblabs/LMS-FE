@@ -11,9 +11,12 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const data = error.response?.data as Record<string, unknown> | undefined;
+    const errorObj = data && typeof data.error === "object" ? (data.error as Record<string, unknown>) : undefined;
     const backendMessage =
       (data && typeof data.error === "string" && data.error) ||
-      (data && typeof data.detail === "string" && data.detail);
+      (data && typeof data.detail === "string" && data.detail) ||
+      (errorObj && typeof errorObj.message === "string" && (errorObj.message as string)) ||
+      (errorObj && typeof errorObj.detail === "string" && (errorObj.detail as string));
     if (backendMessage && error.message !== backendMessage) {
       error.message = backendMessage;
     }

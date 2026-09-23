@@ -19,6 +19,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const isTeacherPortal = pathname?.startsWith("/dashboard/teacher");
+  const isAdminPortal = pathname?.startsWith("/dashboard/admin");
 
   // Guard runs unconditionally (rules of hooks) but only gates the student shell.
   const { ready, allowed } = useRoleGuard(STUDENT_SHELL_ROLES);
@@ -41,8 +42,8 @@ export default function DashboardLayout({
     return () => clearTimeout(shimmerTimer);
   }, [loadingPhase]);
 
-  // Teacher portal renders its own shell; the page-level guard handles access.
-  if (isTeacherPortal) {
+  // Teacher & Admin portals render their own shell; the page-level guard handles access.
+  if (isTeacherPortal || isAdminPortal) {
     return <>{children}</>;
   }
 

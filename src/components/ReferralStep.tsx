@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,15 +14,15 @@ interface ReferralStepProps {
 }
 
 const referralOptions = [
-  { id: "facebook", label: "Facebook", icon: "📘" },
-  { id: "instagram", label: "Instagram", icon: "📸" },
-  { id: "telegram", label: "Telegram", icon: "✈️" },
-  { id: "tiktok", label: "TikTok", icon: "🎵" },
-  { id: "youtube", label: "YouTube", icon: "▶️" },
+  { id: "facebook", label: "Facebook", icon: "/assets/facebook.png" },
+  { id: "instagram", label: "Instagram", icon: "/assets/instagram.png" },
+  { id: "telegram", label: "Telegram", icon: "/assets/telegram.png" },
+  { id: "tiktok", label: "TikTok", icon: "/assets/tiktok.png" },
+  { id: "youtube", label: "YouTube", icon: "/assets/youtube.png" },
   { id: "twitter", label: "Twitter / X", icon: "🐦" },
   { id: "friend", label: "Friend / Family", icon: "👥" },
   { id: "church", label: "Church", icon: "⛪" },
-  { id: "other", label: "Other", icon: "🔗" },
+  { id: "other", label: "Other", icon: "/assets/other.png" },
 ];
 
 export function ReferralStep({
@@ -42,14 +43,26 @@ export function ReferralStep({
         {referralOptions.map(({ id, label, icon }) => (
           <Card
             key={id}
-            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:scale-105 bg-white text-center ${
+            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:scale-105 bg-white text-center flex flex-col items-center justify-center ${
               referralSource === id
                 ? "border-[#d9a441] bg-[#faf8f2]"
                 : "border-[#e9e9e9] hover:border-[#d9a441]/50"
             }`}
             onClick={() => onSelectSource(id)}
           >
-            <span className="text-2xl block mb-1">{icon}</span>
+            <div className="w-8 h-8 mb-2 flex items-center justify-center">
+              {icon.startsWith("/") ? (
+                <Image
+                  src={icon}
+                  alt={label}
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 object-contain"
+                />
+              ) : (
+                <span className="text-2xl leading-none">{icon}</span>
+              )}
+            </div>
             <p className="font-manrope text-sm font-medium text-[#292907]">{label}</p>
           </Card>
         ))}

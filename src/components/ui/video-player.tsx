@@ -2,21 +2,27 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
+import { useVideoProtection, blockContentActions } from "@/hooks/useVideoProtection";
+import { VideoWatermark } from "@/components/ui/video-watermark";
 
 interface VideoPlayerProps {
   src: string;
   fallbackSrc?: string;
   poster?: string;
   className?: string;
+  protect?: boolean;
+  watermark?: string;
 }
 
-export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoPlayerProps) {
+export function VideoPlayer({ src, fallbackSrc, poster, className = "", protect = false, watermark = "" }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
   const [prevSrc, setPrevSrc] = useState(src);
+
+  useVideoProtection(protect);
 
   if (prevSrc !== src) {
     setPrevSrc(src);
@@ -130,7 +136,10 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
   }, [activeSrc, isHls, destroy, handleFallback]);
 
   return (
-    <div className={`relative bg-black rounded-lg overflow-hidden ${className}`}>
+    <div
+      className={`relative bg-black rounded-lg overflow-hidden ${protect ? "select-none" : ""} ${className}`}
+      {...(protect ? blockContentActions : {})}
+    >
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#292907]/80 z-10">
           <div className="flex flex-col items-center gap-2">
@@ -144,12 +153,15 @@ export function VideoPlayer({ src, fallbackSrc, poster, className = "" }: VideoP
           <span className="text-xs text-red-400">{error}</span>
         </div>
       )}
+      {watermark && <VideoWatermark text={watermark} />}
       <video
         ref={videoRef}
         poster={poster}
         controls
         playsInline
         crossOrigin="anonymous"
+        disablePictureInPicture={protect}
+        controlsList={protect ? "nodownload noplaybackrate" : undefined}
         className="w-full aspect-video"
       />
     </div>

@@ -43,7 +43,6 @@ export { LearningObjectivesCard } from "./course-detail/LearningObjectivesCard";
 export { CourseRequirementsCard } from "./course-detail/CourseRequirementsCard";
 
 // Classroom / Lesson Player Components
-export { ClassroomVideoPlayer } from "./classroom/ClassroomVideoPlayer";
 export { CourseContentSidebar } from "./classroom/CourseContentSidebar";
 export { LessonMetaInfo } from "./classroom/LessonMetaInfo";
 export { LessonObjectivesAndResources } from "./classroom/LessonObjectivesAndResources";
