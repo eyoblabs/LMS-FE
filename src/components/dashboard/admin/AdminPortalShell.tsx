@@ -8,6 +8,7 @@ import { AdminDashboardOverview } from "./views/dashboard/AdminDashboardOverview
 import { AdminDataTable } from "./views/tables/AdminDataTable";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
+import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,7 @@ export function AdminPortalShell() {
   return (
     <div className="portal-shell bg-[#F8F7F0] dark:bg-[#121610] min-h-screen text-[#1E231B] dark:text-[#ECE9DD] transition-colors">
       <AdminSidebar isMobile={isMobile} />
+      <AdminProductTour />
 
       {/* Main Content Area matching TeacherPortalShell margin & width */}
       <main

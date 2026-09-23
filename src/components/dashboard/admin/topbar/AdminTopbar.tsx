@@ -66,7 +66,9 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
           </button>
 
           {/* THEME TOGGLE — shadcn (light / dark / system) */}
-          <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
+          <div data-tour="theme-toggle">
+            <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
+          </div>
 
           {/* NOTIFICATIONS BELL */}
           <button
@@ -81,7 +83,9 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
           </button>
 
           {/* USER PROFILE AVATAR DROPDOWN */}
-          <AdminProfileDropdown onOpenHelp={() => setIsHelpOpen(true)} />
+          <div data-tour="admin-profile">
+            <AdminProfileDropdown onOpenHelp={() => setIsHelpOpen(true)} />
+          </div>
         </div>
       </header>
 

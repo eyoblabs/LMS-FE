@@ -40,6 +40,7 @@ export function AdminSidebar({ isMobile = false }: AdminSidebarProps) {
             setIsHovered(false);
           }
         }}
+        data-tour="admin-sidebar"
         className={cn(
           "side transition-all duration-300 ease-in-out bg-white dark:bg-[#1a2318] text-[#292907] dark:text-[#ECE9DD] flex flex-col shrink-0 select-none",
           isMobile

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Search, ChevronDown, HelpCircle, X } from "lucide-react";
+import { Search, ChevronDown, HelpCircle, X, Sparkles } from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ADMIN_HELP_ARTICLES, AdminHelpArticle } from "./adminHelpData";
+import { ADMIN_TOUR_EVENT } from "../onboarding/adminTourSteps";
 
 interface AdminHelpCenterProps {
   open: boolean;
@@ -18,10 +19,7 @@ export function AdminHelpCenter({ open, onClose }: AdminHelpCenterProps) {
     const q = query.trim().toLowerCase();
     if (!q) return ADMIN_HELP_ARTICLES;
     return ADMIN_HELP_ARTICLES.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.intro.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q)
+      (a) => a.title.toLowerCase().includes(q) || a.intro.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
     );
   }, [query]);
 
@@ -39,12 +37,8 @@ export function AdminHelpCenter({ open, onClose }: AdminHelpCenterProps) {
                 <HelpCircle className="w-4 h-4" />
               </span>
               <div>
-                <h2 className="text-sm font-bold text-[#1E281C] dark:text-[#ECE9DD]">
-                  Super Admin Help Center
-                </h2>
-                <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D]">
-                  Platform operation guides & procedures
-                </p>
+                <h2 className="text-sm font-bold text-[#1E281C] dark:text-[#ECE9DD]">Super Admin Help Center</h2>
+                <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D]">Platform operations & guides</p>
               </div>
             </div>
             <button
@@ -71,19 +65,13 @@ export function AdminHelpCenter({ open, onClose }: AdminHelpCenterProps) {
         {/* ARTICLES LIST */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredArticles.length === 0 ? (
-            <div className="py-8 text-center text-xs text-gray-500">
-              No matching help topics found.
-            </div>
+            <div className="py-8 text-center text-xs text-gray-500">No matching help topics found.</div>
           ) : (
             filteredArticles.map((article: AdminHelpArticle) => {
               const Icon = article.icon;
               const isExpanded = expandedId === article.id;
-
               return (
-                <div
-                  key={article.id}
-                  className="bg-white dark:bg-[#1A2216] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl overflow-hidden shadow-xs"
-                >
+                <div key={article.id} className="bg-white dark:bg-[#1A2216] border border-[#E8E6DC] dark:border-[#2A3624] rounded-xl overflow-hidden shadow-xs">
                   <button
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : article.id)}
@@ -94,19 +82,11 @@ export function AdminHelpCenter({ open, onClose }: AdminHelpCenterProps) {
                         <Icon className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
-                          {article.title}
-                        </p>
-                        <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D] truncate mt-0.5">
-                          {article.intro}
-                        </p>
+                        <p className="text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">{article.title}</p>
+                        <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D] truncate mt-0.5">{article.intro}</p>
                       </div>
                     </div>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-gray-400 transition-transform shrink-0 ml-2 ${
-                        isExpanded ? "rotate-180" : ""
-                      }`}
-                    />
+                    <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform shrink-0 ml-2 ${isExpanded ? "rotate-180" : ""}`} />
                   </button>
 
                   {isExpanded && (
@@ -124,9 +104,7 @@ export function AdminHelpCenter({ open, onClose }: AdminHelpCenterProps) {
                       {article.tips && (
                         <div className="mt-3 bg-[#FBF4E4] dark:bg-[#231E12] border border-[#EBDDBB] dark:border-[#3D3319] rounded-lg p-2.5">
                           {article.tips.map((tip, i) => (
-                            <p key={i} className="text-[11px] text-[#6B5A20] dark:text-[#E6C875]">
-                              💡 {tip}
-                            </p>
+                            <p key={i} className="text-[11px] text-[#6B5A20] dark:text-[#E6C875]">💡 {tip}</p>
                           ))}
                         </div>
                       )}
@@ -139,9 +117,20 @@ export function AdminHelpCenter({ open, onClose }: AdminHelpCenterProps) {
         </div>
 
         {/* FOOTER */}
-        <div className="p-4 border-t border-[#E8E6DC] dark:border-[#2A3624] bg-white dark:bg-[#1A2216] text-center">
-          <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D]">
-            Need engineering support? Contact{" "}
+        <div className="p-4 border-t border-[#E8E6DC] dark:border-[#2A3624] bg-white dark:bg-[#1A2216] space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              window.dispatchEvent(new Event(ADMIN_TOUR_EVENT));
+            }}
+            className="w-full flex items-center justify-center gap-1.5 px-4 py-2 border border-[#D8D8CC] dark:border-[#2A3624] rounded-lg text-xs font-bold text-[#38452E] dark:text-[#D1D5DB] hover:bg-gray-50 dark:hover:bg-[#1F291B] transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
+            Replay Guided Tour
+          </button>
+          <p className="text-[11px] text-[#7A8272] dark:text-[#A8AB9D] text-center">
+            Need support?{" "}
             <a href="mailto:supportgubaye@gmail.com" className="font-bold text-[#40572D] dark:text-[#A3C982] underline">
               supportgubaye@gmail.com
             </a>
