@@ -8,3 +8,4 @@ export { AdminSettingsView } from "./settings/AdminSettingsView";
 export { SettingsTabsNav } from "./settings/SettingsTabsNav";
 export { SecuritySettingsForm } from "./settings/SecuritySettingsForm";
 export { AdminDashboardSkeleton } from "./views/dashboard/AdminDashboardSkeleton";
+export { AdminStudentManagementView } from "./views/users/AdminStudentManagementView";

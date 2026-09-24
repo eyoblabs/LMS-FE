@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthBackground } from "@/components/AuthBackground";
 import { useAuthStore } from "@/stores/authStore";
@@ -72,9 +73,7 @@ export default function ForgotPasswordPage() {
                                     href="/login"
                                     className="inline-flex items-center gap-2 font-manrope text-sm font-medium text-[#575757] transition-colors hover:text-[#292907]"
                                 >
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
+                                    <ArrowLeft className="w-4 h-4" />
                                     Back to login
                                 </Link>
 

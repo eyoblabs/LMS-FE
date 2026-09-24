@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeClosedIcon, Phone } from "lucide-react";
+import { Eye, EyeClosedIcon, Phone, ShieldAlert, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthBackground } from "@/components/AuthBackground";
 import { useAuthStore } from "@/stores/authStore";
@@ -23,6 +23,7 @@ export default function LoginPage() {
     const [localLoading, setLocalLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    const [suspensionError, setSuspensionError] = useState<string | null>(null);
     const isLoading = globalLoading || localLoading || isGoogleLoading;
     const googleBtnRef = useRef<HTMLDivElement>(null);
 
@@ -60,14 +61,26 @@ export default function LoginPage() {
 
     const onSubmit = async (data: LoginFormSchema) => {
         setLocalLoading(true);
+        setSuspensionError(null);
         try {
             await login(data);
             await useAuthStore.getState().fetchCurrentUser();
             toast.success("Welcome back! You're now signed in.");
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: unknown) {
-            const msg = extractErrorMessage(error, "Incorrect email or password. Please try again.");
-            toast.error(msg, { duration: 6000 });
+            const errData = (error as { response?: { data?: Record<string, unknown> } })?.response?.data;
+            const isSuspended =
+                errData?.is_suspended === true ||
+                errData?.code === 'ACCOUNT_SUSPENDED' ||
+                (typeof errData?.error === 'object' && (errData.error as Record<string, unknown>)?.code === 'ACCOUNT_SUSPENDED') ||
+                JSON.stringify(errData || {}).toLowerCase().includes('suspended');
+
+            if (isSuspended) {
+                setSuspensionError("Your Gubaye account has been suspended by an administrator. Please contact support.");
+            } else {
+                const msg = extractErrorMessage(error, "Incorrect email or password. Please try again.");
+                toast.error(msg, { duration: 6000 });
+            }
         } finally {
             setLocalLoading(false);
         }
@@ -123,6 +136,38 @@ export default function LoginPage() {
                                     </p>
                                 </header>
 
+                                {/* Suspension Banner */}
+                                {suspensionError && (
+                                    <div
+                                        role="alert"
+                                        aria-live="assertive"
+                                        className="rounded-xl border border-red-200 bg-red-50/95 p-4 shadow-xs transition-all"
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                                                <ShieldAlert className="h-5 w-5" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="font-bricolage text-sm font-bold text-red-950">
+                                                    Account Suspended
+                                                </h3>
+                                                <p className="mt-1 font-manrope text-xs leading-relaxed text-red-800">
+                                                    {suspensionError}
+                                                </p>
+                                                <div className="mt-3 flex items-center gap-2">
+                                                    <a
+                                                        href="mailto:supportgubaye@gmail.com?subject=Gubaye%20Account%20Suspension%20Inquiry"
+                                                        className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3.5 py-1.5 font-manrope text-xs font-semibold text-white shadow-xs hover:bg-red-700 transition-colors"
+                                                    >
+                                                        <Mail className="h-3.5 w-3.5" />
+                                                        Contact Support
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
                                 {/* Form */}
                                 <div className="flex flex-col gap-4.25">
                                     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
@@ -143,7 +188,11 @@ export default function LoginPage() {
                                                         placeholder="Enter your email"
                                                         disabled={isLoading}
                                                         className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                        {...register("email")}
+                                                        {...register("email", {
+                                                            onChange: () => {
+                                                                if (suspensionError) setSuspensionError(null);
+                                                            },
+                                                        })}
                                                     />
                                                 </label>
                                                 {errors.email && (
@@ -166,7 +215,11 @@ export default function LoginPage() {
                                                             placeholder="Enter your password"
                                                             disabled={isLoading}
                                                             className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                            {...register("password")}
+                                                            {...register("password", {
+                                                                onChange: () => {
+                                                                    if (suspensionError) setSuspensionError(null);
+                                                                },
+                                                            })}
                                                         />
                                                         <button
                                                             type="button"
@@ -228,12 +281,13 @@ export default function LoginPage() {
                                                     {isGoogleLoading ? (
                                                         <Spinner className="mr-2" />
                                                     ) : (
-                                                        <svg className="h-5 w-5" viewBox="0 0 24 24">
-                                                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-                                                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                                                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                                                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                                                        </svg>
+                                                        <Image
+                                                            src="/icons/google.svg"
+                                                            alt="Google"
+                                                            width={20}
+                                                            height={20}
+                                                            className="h-5 w-5"
+                                                        />
                                                     )}
                                                     Continue with Google
                                                 </button>

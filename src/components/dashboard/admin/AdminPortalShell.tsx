@@ -8,6 +8,7 @@ import { AdminSidebar } from "./sidebar/AdminSidebar";
 import { AdminTopbar } from "./topbar/AdminTopbar";
 import { AdminDashboardOverview } from "./views/dashboard/AdminDashboardOverview";
 import { AdminDataTable } from "./views/tables/AdminDataTable";
+import { AdminStudentManagementView } from "./views/users/AdminStudentManagementView";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
@@ -50,6 +51,9 @@ export function AdminPortalShell() {
   const renderContent = () => {
     if (currentSection === "dashboard") {
       return <AdminDashboardOverview />;
+    }
+    if (currentSection === "users" && (currentSubItem === "students" || !currentSubItem)) {
+      return <AdminStudentManagementView />;
     }
     if (currentSection === "reports") {
       return <AdminReportsView title={currentSubItem || "Platform Reports"} />;

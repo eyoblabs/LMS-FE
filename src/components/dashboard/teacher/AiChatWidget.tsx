@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { Sparkles, AlertTriangle } from "lucide-react";
 import {
   useTeacherAiChatStore,
@@ -19,23 +20,13 @@ import { QuizGeneratorTab } from "./ai-chat/QuizGeneratorTab";
 
 function RobotFace({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect x="22.75" y="3.5" width="2.5" height="8.5" rx="1.25" fill="#F0C75E" />
-      <circle cx="24" cy="4" r="2.75" fill="#F0C75E" />
-      <rect
-        x="8"
-        y="12"
-        width="32"
-        height="28"
-        rx="10"
-        fill="#FFF9E8"
-        stroke="#F0C75E"
-        strokeWidth="1.5"
-      />
-      <rect className="robot-eye" x="15.5" y="21" width="5.5" height="8" rx="2.75" fill="#30402C" />
-      <rect className="robot-eye" x="27" y="21" width="5.5" height="8" rx="2.75" fill="#30402C" />
-      <rect x="21" y="33" width="6" height="2.5" rx="1.25" fill="#30402C" />
-    </svg>
+    <Image
+      src="/icons/robot-face.svg"
+      alt="AI Assistant"
+      width={24}
+      height={24}
+      className={className}
+    />
   );
 }
 
@@ -136,7 +127,6 @@ onClick={() => setOpen(true)}
 
           {audioSrc && (
             <div className="p-2.5 bg-[#FAF9F3] border-t border-[#E8E6DC] flex items-center gap-2 shrink-0">
-              {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
               <audio src={audioSrc} controls autoPlay className="w-full h-7" />
             </div>
           )}

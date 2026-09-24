@@ -1,0 +1,140 @@
+"use client";
+
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { X, Power } from "lucide-react";
+import { AdminStudentUser } from "@/types/admin/student";
+import { AdminStudentDrawerTabs, DrawerTab } from "./AdminStudentDrawerTabs";
+
+interface AdminStudentDetailDrawerProps {
+  student: AdminStudentUser | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onToggleStatus: (id: string, nextStatus: boolean) => Promise<boolean>;
+}
+
+const emptySubscribe = () => () => {};
+
+export function AdminStudentDetailDrawer({
+  student,
+  isOpen,
+  onClose,
+  onToggleStatus,
+}: AdminStudentDetailDrawerProps) {
+  const [activeTab, setActiveTab] = useState<DrawerTab>("Progress");
+  const [isUpdating, setIsUpdating] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
+  if (!mounted || !isOpen || !student) return null;
+
+  const fullName = student.name?.trim() || `${student.firstName} ${student.lastName}`.trim() || student.email.split("@")[0];
+  const initials = fullName.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "ST";
+
+  const handleToggle = async () => {
+    setIsUpdating(true);
+    await onToggleStatus(student.id, !student.isActive);
+    setIsUpdating(false);
+  };
+
+  return createPortal(
+    <div
+      className="overlay-scope fixed inset-0 z-[99999] flex justify-end transition-all duration-300"
+      onClick={onClose}
+    >
+      {/* Blurred Backdrop matching Teacher portal */}
+      <div
+        className="absolute inset-0 bg-black/20 backdrop-blur-md"
+        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+      />
+
+      {/* Slide-in Drawer from Right */}
+      <div
+        className="relative w-full max-w-sm sm:max-w-md bg-white dark:bg-[#182016] text-[#292907] dark:text-[#ECE9DD] shadow-2xl flex flex-col h-full z-10 transition-transform duration-300 ease-out border-l border-[#EFEEE7] dark:border-[#2C3826]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header matching Teacher portal */}
+        <div className="px-5 py-4 border-b border-[#EFEEE7] dark:border-[#2A3424] flex items-center justify-between shrink-0 bg-[#FAFAF6] dark:bg-[#1E271B]">
+          <h3 className="text-sm font-bold font-bricolage text-[#292907] dark:text-[#ECE9DD] truncate max-w-[280px]">
+            {fullName}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            title="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Student Identity matching Teacher */}
+        <div className="px-5 pt-4 pb-3 flex items-center gap-3 shrink-0">
+          <div className="w-11 h-11 rounded-full bg-[#1D321F] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <b className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD] block leading-tight truncate">
+              {fullName}
+            </b>
+            <span className="text-xs text-[#77796E] dark:text-[#9DA694] truncate block">
+              {student.email}
+            </span>
+          </div>
+        </div>
+
+        {/* Tab Bar matching Teacher */}
+        <div className="px-5 border-b border-[#E8E6DC] dark:border-[#2A3424] flex gap-5 text-xs font-semibold shrink-0">
+          {(["Progress", "Details", "Account"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`pb-2.5 pt-1 transition-colors cursor-pointer relative ${
+                activeTab === tab
+                  ? "text-[#292907] dark:text-[#ECE9DD] font-bold"
+                  : "text-[#77796E] dark:text-[#9DA694] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
+              }`}
+            >
+              {tab}
+              {activeTab === tab && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#292907] dark:bg-[#ECE9DD] rounded-full" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        <div className="flex-1 overflow-y-auto p-5">
+          <AdminStudentDrawerTabs activeTab={activeTab} student={student} />
+        </div>
+
+        {/* Footer Action */}
+        <div className="p-5 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B]">
+          <button
+            type="button"
+            onClick={handleToggle}
+            disabled={isUpdating}
+            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${
+              student.isActive
+                ? "bg-[#C53030] hover:bg-[#A82828] text-white"
+                : "bg-[#285E2B] hover:bg-[#1F4B22] text-white"
+            }`}
+          >
+            <Power className="w-4 h-4" />
+            {isUpdating ? "Updating..." : student.isActive ? "Suspend Student Account" : "Activate Student Account"}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
