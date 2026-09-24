@@ -7,9 +7,10 @@ import { ROLES } from "../rbacConstants";
 interface RbacRoleCardsProps {
   permissions: PermissionDefinition[];
   roleCounts: Record<SystemRole, number>;
+  isLoading?: boolean;
 }
 
-export function RbacRoleCards({ permissions, roleCounts }: RbacRoleCardsProps) {
+export function RbacRoleCards({ permissions, roleCounts, isLoading }: RbacRoleCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       {ROLES.map(({ id, label, color, icon: Icon }) => {
@@ -27,12 +28,21 @@ export function RbacRoleCards({ permissions, roleCounts }: RbacRoleCardsProps) {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694]">
                   {label}
                 </p>
-                <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] mt-1">
-                  {count} users
-                </div>
-                <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-0.5">
-                  {permCount} permission grants
-                </p>
+                {isLoading ? (
+                  <div className="space-y-1.5 mt-2">
+                    <div className="w-16 h-6 rounded shimmer-medium" />
+                    <div className="w-28 h-3 rounded shimmer" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] mt-1">
+                      {count} users
+                    </div>
+                    <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-0.5">
+                      {permCount} permission grants
+                    </p>
+                  </>
+                )}
               </div>
               <div className={`p-2.5 rounded-xl ${color} shrink-0`}>
                 <Icon className="w-5 h-5" />

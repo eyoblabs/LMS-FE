@@ -33,7 +33,7 @@ interface AdminProgramsState {
 export const useAdminProgramsStore = create<AdminProgramsState>((set) => ({
   programs: [],
   stats: null,
-  isLoading: false,
+  isLoading: true,
   error: null,
   searchQuery: "",
   typeFilter: "All",

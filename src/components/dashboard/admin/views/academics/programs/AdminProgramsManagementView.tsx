@@ -89,7 +89,7 @@ export function AdminProgramsManagementView() {
         onExport={handleExportCsv}
       />
 
-      <ProgramStatsCards stats={stats} />
+      <ProgramStatsCards stats={stats} isLoading={isLoading} />
 
       <ProgramToolbar
         searchQuery={searchQuery}
@@ -126,6 +126,7 @@ export function AdminProgramsManagementView() {
       ) : (
         <ProgramTable
           programs={filteredPrograms}
+          isLoading={isLoading}
           onInspect={openDrawer}
           onEdit={openForm}
           onDelete={deleteProgram}

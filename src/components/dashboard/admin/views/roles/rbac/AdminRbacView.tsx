@@ -110,7 +110,7 @@ export function AdminRbacView() {
         </div>
       </div>
 
-      <RbacRoleCards permissions={permissions} roleCounts={roleCounts} />
+      <RbacRoleCards permissions={permissions} roleCounts={roleCounts} isLoading={isLoading} />
 
       <RbacToolbar
         searchQuery={searchQuery}
@@ -120,7 +120,11 @@ export function AdminRbacView() {
         totalFiltered={filteredPermissions.length}
       />
 
-      <RbacMatrixTable permissions={paginatedPermissions} roleCounts={roleCounts} />
+      <RbacMatrixTable
+        permissions={paginatedPermissions}
+        roleCounts={roleCounts}
+        isLoading={isLoading}
+      />
 
       <RbacPagination
         currentPage={currentPage}

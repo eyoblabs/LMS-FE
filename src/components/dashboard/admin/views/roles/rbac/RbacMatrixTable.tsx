@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 interface RbacMatrixTableProps {
   permissions: PermissionDefinition[];
   roleCounts: Record<SystemRole, number>;
+  isLoading?: boolean;
 }
 
-export function RbacMatrixTable({ permissions, roleCounts }: RbacMatrixTableProps) {
+export function RbacMatrixTable({ permissions, roleCounts, isLoading }: RbacMatrixTableProps) {
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden">
       <div className="overflow-x-auto">
@@ -35,8 +36,25 @@ export function RbacMatrixTable({ permissions, roleCounts }: RbacMatrixTableProp
               ))}
             </tr>
           </thead>
-          <tbody>
-            {permissions.length === 0 ? (
+          <tbody className="divide-y divide-[#F0EFEA] dark:divide-[#2A3424]">
+            {isLoading ? (
+              Array.from({ length: 8 }).map((_, i) => (
+                <tr key={i} className="border-b border-[#F0EFEA] dark:border-[#2A3424]">
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="w-16 h-4 rounded shimmer" />
+                      <div className={`h-4 rounded shimmer-medium ${i % 2 === 0 ? "w-44" : "w-36"}`} />
+                    </div>
+                    <div className={`h-2.5 rounded shimmer ${i % 3 === 0 ? "w-28" : "w-20"}`} />
+                  </td>
+                  {ROLES.map((r) => (
+                    <td key={r.id} className="px-4 py-3.5 text-center">
+                      <div className="inline-flex items-center justify-center w-7 h-7 rounded-lg shimmer mx-auto" />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : permissions.length === 0 ? (
               <tr>
                 <td colSpan={1 + ROLES.length} className="px-5 py-12 text-center text-[#7B8573] dark:text-[#9DA694]">
                   <ShieldAlert className="w-8 h-8 mx-auto mb-2 opacity-40" />

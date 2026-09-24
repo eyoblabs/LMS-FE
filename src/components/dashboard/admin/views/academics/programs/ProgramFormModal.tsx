@@ -49,7 +49,7 @@ export function ProgramFormModal({ program, onSave, onCancel }: ProgramFormModal
   };
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center font-manrope" onClick={onCancel}>
+    <div className="fixed inset-0 z-99999 flex items-center justify-center font-manrope" onClick={onCancel}>
       <div className="absolute inset-0 bg-black/20 backdrop-blur-md" />
       <div
         className="relative w-full max-w-xl max-h-[90vh] bg-white dark:bg-[#182016] rounded-2xl shadow-2xl flex flex-col border border-[#EFEEE7] dark:border-[#2C3826] m-4"

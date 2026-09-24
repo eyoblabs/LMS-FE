@@ -4,9 +4,11 @@ import React from "react";
 import { Edit3, Trash2, ArrowUpRight } from "lucide-react";
 import { AcademicProgram } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
+import { ProgramTableSkeleton } from "./ProgramTableSkeleton";
 
 interface ProgramTableProps {
   programs: AcademicProgram[];
+  isLoading?: boolean;
   onInspect: (prog: AcademicProgram) => void;
   onEdit: (prog: AcademicProgram) => void;
   onDelete: (id: string) => void;
@@ -19,7 +21,13 @@ const STATUS_STYLES: Record<string, string> = {
   Archived: "bg-[#F0EFEA] text-[#7A8272] dark:bg-[#282E24] dark:text-[#C5CCBE]",
 };
 
-export function ProgramTable({ programs, onInspect, onEdit, onDelete }: ProgramTableProps) {
+export function ProgramTable({
+  programs,
+  isLoading,
+  onInspect,
+  onEdit,
+  onDelete,
+}: ProgramTableProps) {
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden font-manrope">
       <div className="overflow-x-auto">
@@ -50,7 +58,10 @@ export function ProgramTable({ programs, onInspect, onEdit, onDelete }: ProgramT
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F0EFEA] dark:divide-[#2A3424]">
-            {programs.map((p) => (
+            {isLoading ? (
+              <ProgramTableSkeleton rows={programs.length > 0 ? programs.length : 6} />
+            ) : (
+              programs.map((p) => (
               <tr
                 key={p.id}
                 className="hover:bg-[#FAF9F5] dark:hover:bg-[#1E2519] transition-colors"
@@ -124,7 +135,8 @@ export function ProgramTable({ programs, onInspect, onEdit, onDelete }: ProgramT
                   </div>
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

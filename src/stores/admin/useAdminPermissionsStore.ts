@@ -39,7 +39,7 @@ export const useAdminPermissionsStore = create<AdminPermissionsState>()(
     permissions: [],
     stats: null,
     roleCounts: { admin: 0, committee: 0, teacher: 0, student: 0 },
-    isLoading: false,
+    isLoading: true,
     error: null,
     searchQuery: '',
     moduleFilter: 'All',

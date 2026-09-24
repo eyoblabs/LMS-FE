@@ -6,9 +6,10 @@ import { ProgramStats } from "@/types/admin/academics";
 
 interface ProgramStatsCardsProps {
   stats: ProgramStats | null;
+  isLoading?: boolean;
 }
 
-export function ProgramStatsCards({ stats }: ProgramStatsCardsProps) {
+export function ProgramStatsCards({ stats, isLoading }: ProgramStatsCardsProps) {
   const cards = [
     {
       label: "TOTAL PROGRAMS",
@@ -54,10 +55,19 @@ export function ProgramStatsCards({ stats }: ProgramStatsCardsProps) {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694]">
                   {c.label}
                 </p>
-                <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] mt-1">
-                  {c.value}
-                </div>
-                <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-0.5">{c.sub}</p>
+                {isLoading ? (
+                  <div className="space-y-1.5 mt-2">
+                    <div className="w-16 h-6 rounded shimmer-medium" />
+                    <div className="w-28 h-3 rounded shimmer" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] mt-1">
+                      {c.value}
+                    </div>
+                    <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-0.5">{c.sub}</p>
+                  </>
+                )}
               </div>
               <div className={`p-2.5 rounded-xl ${c.color} shrink-0`}>
                 <Icon className="w-5 h-5" />
