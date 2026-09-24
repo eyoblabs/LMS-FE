@@ -14,6 +14,9 @@ import { AdminGemgamiManagementView } from "./views/gemgami/AdminGemgamiManageme
 import { AdminAdminsManagementView } from "./views/admins/AdminAdminsManagementView";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminPermissionsManagementView } from "./views/roles/permissions/AdminPermissionsManagementView";
+import { AdminRbacView } from "./views/roles/rbac/AdminRbacView";
+import { AdminCustomRolesView } from "./views/roles/custom/AdminCustomRolesView";
+import { AdminProgramsManagementView } from "./views/academics/programs/AdminProgramsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
@@ -69,7 +72,18 @@ export function AdminPortalShell() {
       return <AdminStudentManagementView />;
     }
     if (currentSection === "roles") {
+      if (currentSubItem === "rbac") {
+        return <AdminRbacView />;
+      }
+      if (currentSubItem === "custom-roles") {
+        return <AdminCustomRolesView />;
+      }
       return <AdminPermissionsManagementView />;
+    }
+    if (currentSection === "academics") {
+      if (currentSubItem === "programs" || !currentSubItem) {
+        return <AdminProgramsManagementView />;
+      }
     }
     if (currentSection === "reports") {
       return <AdminReportsView title={currentSubItem || "Platform Reports"} />;
