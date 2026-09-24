@@ -13,6 +13,7 @@ import { AdminTeacherManagementView } from "./views/teachers/AdminTeacherManagem
 import { AdminGemgamiManagementView } from "./views/gemgami/AdminGemgamiManagementView";
 import { AdminAdminsManagementView } from "./views/admins/AdminAdminsManagementView";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
+import { AdminPermissionsManagementView } from "./views/roles/permissions/AdminPermissionsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
@@ -66,6 +67,9 @@ export function AdminPortalShell() {
         return <AdminAdminsManagementView />;
       }
       return <AdminStudentManagementView />;
+    }
+    if (currentSection === "roles") {
+      return <AdminPermissionsManagementView />;
     }
     if (currentSection === "reports") {
       return <AdminReportsView title={currentSubItem || "Platform Reports"} />;
