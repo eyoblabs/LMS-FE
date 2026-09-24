@@ -1,6 +1,8 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { heroSlides, type HeroSlide } from "./slides";
-import { CardAnimation, frontAnimate, backResting, coinFlipAnimate, hiddenAnimate } from "./cardAnimations";
+import { CardAnimation, frontAnimate, backResting, cardPeelAnimate, hiddenAnimate } from "./cardAnimations";
 import { SlideFace } from "./SlideFace";
 
 interface HeroCardProps {
@@ -31,7 +33,7 @@ export function HeroCard({
   const activeAnimation: CardAnimation = isFront
     ? frontAnimate(offsetX, offsetY)
     : isExiting
-      ? coinFlipAnimate(offsetX, offsetY)
+      ? cardPeelAnimate(offsetX, offsetY)
       : isBack
         ? backResting()
         : hiddenAnimate();
@@ -49,27 +51,15 @@ export function HeroCard({
       initial={false}
       animate={activeAnimation}
       transition={{
-        duration: shouldReduceMotion ? 0 : 0.7,
-        times: isExiting ? [0, 0.3, 0.65, 1] : undefined,
-        ease: isExiting ? [0.45, 0.05, 0.55, 0.95] : [0.22, 1, 0.36, 1],
+        duration: shouldReduceMotion ? 0 : 0.85,
+        times: isExiting ? [0, 0.35, 0.7, 1] : undefined,
+        ease: isExiting ? [0.25, 1, 0.5, 1] : [0.22, 1, 0.36, 1],
       }}
       style={{
-        transformStyle: "preserve-3d",
-        transformOrigin: "center center",
+        transformOrigin: "bottom left",
       }}
     >
-      <div
-        className="absolute inset-0 [backface-visibility:hidden]"
-        style={{ transform: "rotateY(0deg)" }}
-      >
-        <SlideFace slide={slide} />
-      </div>
-      <div
-        className="absolute inset-0 [backface-visibility:hidden]"
-        style={{ transform: "rotateY(180deg)" }}
-      >
-        <SlideFace slide={isExiting ? heroSlides[currentIndex] : slide} isBackFace={true} />
-      </div>
+      <SlideFace slide={slide} isBackFace={!isFront && !isExiting} />
     </motion.div>
   );
 }

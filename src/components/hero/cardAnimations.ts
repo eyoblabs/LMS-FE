@@ -1,4 +1,4 @@
-/** Animation targets for the hero card stack's coin-flip rotation. */
+/** Animation targets for the hero card stack's deck-slide / card-peel rotation. */
 
 import type { Target } from "framer-motion";
 
@@ -24,25 +24,25 @@ export function backResting(): CardAnimation {
     y: 0,
     scale: 0.95,
     rotateY: 0,
-    rotateX: 2,
-    rotateZ: 0.5,
+    rotateX: 0,
+    rotateZ: 0.8,
     opacity: 0.88,
-    filter: "blur(2.5px)",
+    filter: "blur(2px)",
     zIndex: 10,
   };
 }
 
-export function coinFlipAnimate(offsetX: number, offsetY: number): CardAnimation {
+export function cardPeelAnimate(offsetX: number, offsetY: number): CardAnimation {
   return {
-    x: [-offsetX, -offsetX * 0.6, -offsetX * 0.2, 0],
-    y: [offsetY, offsetY * 0.5, offsetY * 0.15, 0],
-    scale: [1, 0.88, 0.85, 0.95],
-    rotateY: [0, -120, -240, -360],
-    rotateX: [0, 4, 3, 2],
-    rotateZ: [0, -1.5, 0.8, 0.5],
-    opacity: [1, 0.7, 0.65, 0.88],
-    filter: ["blur(0px)", "blur(1.5px)", "blur(2px)", "blur(2.5px)"],
-    zIndex: [30, 30, 15, 10],
+    x: [-offsetX, -offsetX - 95, -offsetX - 40, 0],
+    y: [offsetY, offsetY - 35, offsetY * 0.35, 0],
+    scale: [1, 1.03, 0.96, 0.95],
+    rotateZ: [0, -6, -2, 0.8],
+    rotateY: 0,
+    rotateX: 0,
+    opacity: [1, 0.95, 0.9, 0.88],
+    filter: ["blur(0px)", "blur(0px)", "blur(1px)", "blur(2px)"],
+    zIndex: [30, 30, 10, 10],
   };
 }
 
@@ -52,8 +52,8 @@ export function hiddenAnimate(): CardAnimation {
     y: -10,
     scale: 0.9,
     rotateY: 0,
-    rotateX: 2,
-    rotateZ: 0.5,
+    rotateX: 0,
+    rotateZ: 0.8,
     opacity: 0,
     filter: "blur(4px)",
     zIndex: 1,
