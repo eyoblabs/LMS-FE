@@ -54,4 +54,5 @@ export interface AdminTableRecord {
   status: "Active" | "Pending" | "Suspended" | "Review";
   lastActivity: string;
   avatarColor?: string;
+  profilePicture?: string | null;
 }

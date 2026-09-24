@@ -4,6 +4,7 @@ import React from "react";
 import { AdminPortalUser } from "@/types/admin/adminUser";
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
+import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 
 interface AdminAdminsTableRowProps {
   adminUser: AdminPortalUser;
@@ -32,9 +33,13 @@ export function AdminAdminsTableRow({ adminUser, onManage }: AdminAdminsTableRow
       {/* Name & Email */}
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#182319] text-[#A2C799] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-            {initials}
-          </div>
+          <AdminUserAvatar
+            src={adminUser.profilePicture}
+            role="admin"
+            name={fullName}
+            initials={initials}
+            size="sm"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <p className="font-semibold text-[#1E281C] dark:text-[#ECE9DD] truncate leading-tight">

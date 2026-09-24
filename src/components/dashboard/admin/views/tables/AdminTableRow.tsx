@@ -2,6 +2,7 @@
 
 import React from "react";
 import { AdminTableRecord } from "@/types/admin";
+import { AdminUserAvatar, AdminRoleType } from "../../ui/AdminUserAvatar";
 
 interface AdminTableRowProps {
   record: AdminTableRecord;
@@ -19,13 +20,28 @@ export function AdminTableRow({ record: r }: AdminTableRowProps) {
     }
   };
 
+  const roleLower = r.role.toLowerCase();
+  const roleType: AdminRoleType = roleLower.includes("student")
+    ? "student"
+    : roleLower.includes("teacher") || roleLower.includes("instructor")
+    ? "teacher"
+    : roleLower.includes("gemgami")
+    ? "gemgami"
+    : "admin";
+
+  const initials = r.name.slice(0, 2).toUpperCase();
+
   return (
     <tr className="hover:bg-[#FAF9F5] transition-colors">
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#E5E9E4] text-[#293B27] flex items-center justify-center font-bold text-xs shrink-0">
-            {r.name.slice(0, 2).toUpperCase()}
-          </div>
+          <AdminUserAvatar
+            src={r.profilePicture}
+            role={roleType}
+            name={r.nameAmharic || r.name}
+            initials={initials}
+            size="sm"
+          />
           <div className="min-w-0">
             <p className="font-semibold text-[#1E281C] truncate leading-tight">
               {r.nameAmharic || r.name}

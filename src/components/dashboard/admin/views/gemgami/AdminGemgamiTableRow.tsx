@@ -3,6 +3,7 @@
 import React from "react";
 import { AdminGemgamiUser } from "@/types/admin/gemgami";
 import { CheckCircle2, Shield } from "lucide-react";
+import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 
 interface AdminGemgamiTableRowProps {
   reviewer: AdminGemgamiUser;
@@ -25,9 +26,12 @@ export function AdminGemgamiTableRow({ reviewer, onManage }: AdminGemgamiTableRo
       {/* Name, Title & Email */}
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#3B2F1D] text-[#E8C88B] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-            {initials}
-          </div>
+          <AdminUserAvatar
+            src={reviewer.profilePicture}
+            role="gemgami"
+            initials={initials}
+            size="sm"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               {reviewer.ordinationTitle && (

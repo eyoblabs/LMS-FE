@@ -3,6 +3,7 @@
 import React from "react";
 import { AdminStudentUser } from "@/types/admin/student";
 import { CheckCircle2 } from "lucide-react";
+import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 
 interface AdminStudentTableRowProps {
   student: AdminStudentUser;
@@ -30,9 +31,13 @@ export function AdminStudentTableRow({ student, onManage }: AdminStudentTableRow
       {/* Name and Email */}
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#E5E9E4] dark:bg-[#2A3826] text-[#293B27] dark:text-[#D5E0CC] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-            {initials}
-          </div>
+          <AdminUserAvatar
+            src={student.profilePicture}
+            role="student"
+            name={fullName}
+            initials={initials}
+            size="sm"
+          />
           <div className="min-w-0">
             <p className="font-semibold text-[#1E281C] dark:text-[#ECE9DD] truncate leading-tight">
               {fullName}

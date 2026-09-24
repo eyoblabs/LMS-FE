@@ -7,6 +7,7 @@ import { AdminPortalUser } from "@/types/admin/adminUser";
 import { AdminAdminsDrawerTabs, AdminDrawerTab } from "./AdminAdminsDrawerTabs";
 import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
+import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 
 interface AdminAdminsDetailDrawerProps {
   adminUser: AdminPortalUser | null;
@@ -82,9 +83,13 @@ export function AdminAdminsDetailDrawer({
 
         {/* Identity */}
         <div className="px-5 pt-4 pb-3 flex items-center gap-3 shrink-0">
-          <div className="w-11 h-11 rounded-full bg-[#182319] text-[#A2C799] flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-            {initials}
-          </div>
+          <AdminUserAvatar
+            src={adminUser.profilePicture}
+            role="admin"
+            name={fullName}
+            initials={initials}
+            size="lg"
+          />
           <div className="min-w-0 flex-1">
             <b className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD] block leading-tight truncate">
               {fullName}
