@@ -27,6 +27,8 @@ export interface ProfileUpdateData {
   weekly_availability?: string[]
   weeklyAvailability?: string[]
   preferences?: Record<string, unknown>
+  language_preference?: string
+  languagePreference?: string
 }
 
 export interface AuthState {

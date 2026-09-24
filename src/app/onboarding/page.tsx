@@ -10,6 +10,7 @@ import {
   OnboardingProgressBar,
   OnboardingStep,
 } from "@/components/OnboardingProgressBar";
+import { LanguageStep } from "@/components/LanguageStep";
 import { RoleStep } from "@/components/RoleStep";
 import { ProfileStep } from "@/components/ProfileStep";
 import { PhoneStep } from "@/components/PhoneStep";
@@ -17,8 +18,10 @@ import { ReferralStep } from "@/components/ReferralStep";
 import { InterestsStep } from "@/components/InterestsStep";
 import { GoalsStep } from "@/components/GoalsStep";
 import { CompleteStep } from "@/components/CompleteStep";
+import { useI18n } from "@/i18n";
 
 interface UserProfile {
+  languagePreference: "am" | "en";
   role: "student" | "teacher" | "admin" | null;
   firstName: string;
   lastName: string;
@@ -30,6 +33,9 @@ interface UserProfile {
 }
 
 const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
+  languagePreference:
+    (user?.languagePreference as "am" | "en") ||
+    (typeof window !== "undefined" && window.localStorage.getItem("gubaye-lang") === "am" ? "am" : "en"),
   role: (user?.role as UserProfile["role"]) || "student",
   firstName: user?.name?.split(" ")[0] || "",
   lastName: user?.name?.split(" ").slice(1).join(" ") || "",
@@ -41,6 +47,7 @@ const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
 });
 
 const allSteps: OnboardingStep[] = [
+  "language",
   "role",
   "profile",
   "phone",
@@ -54,12 +61,13 @@ export default function OnboardingPage() {
   const router = useRouter();
   const { width, height } = useWindowSize();
   const { updateProfile, fetchCurrentUser, user } = useAuthStore();
+  const { setLanguage } = useI18n();
   const [step, setStep] = useState<OnboardingStep>(() => {
     if (typeof window !== "undefined") {
       const saved = sessionStorage.getItem("onboarding_step") as OnboardingStep | null;
       if (saved) return saved;
     }
-    return "role";
+    return "language";
   });
   const [profile, setProfile] = useState<UserProfile>(() => {
     let initial = buildProfileFromUser(user);
@@ -126,7 +134,9 @@ export default function OnboardingPage() {
         daily_target: profile.dailyTarget,
         is_onboarding_complete: true,
         role: profile.role || "student",
+        language_preference: profile.languagePreference,
       };
+      setLanguage(profile.languagePreference);
       await updateProfile(payload);
       await fetchCurrentUser();
       await new Promise((resolve) => setTimeout(resolve, 200));
@@ -166,12 +176,24 @@ export default function OnboardingPage() {
       <OnboardingProgressBar step={step} allSteps={allSteps} />
 
       <div className="w-full max-w-2xl mt-16 z-10">
+        {step === "language" && (
+          <LanguageStep
+            selectedLanguage={profile.languagePreference}
+            onSelectLanguage={(lang) => {
+              setProfile((prev) => ({ ...prev, languagePreference: lang }));
+              setLanguage(lang);
+              setStep("role");
+            }}
+          />
+        )}
+
         {step === "role" && (
           <RoleStep
             onSelectRole={(role) => {
               setProfile({ ...profile, role });
               setStep("profile");
             }}
+            onBack={() => setStep("language")}
           />
         )}
 

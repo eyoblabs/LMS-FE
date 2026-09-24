@@ -73,6 +73,13 @@ export const createProfileSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
       if (data.phone !== undefined) {
         payload.phone = typeof data.phone === 'string' && data.phone.trim() ? data.phone.trim() : null
       }
+      if (data.languagePreference !== undefined) {
+        payload.language_preference = data.languagePreference
+        payload.languagePreference = data.languagePreference
+      } else if (data.language_preference !== undefined) {
+        payload.language_preference = data.language_preference
+        payload.languagePreference = data.language_preference
+      }
 
       if (subjectsTaught && (!payload.interests || (Array.isArray(payload.interests) && payload.interests.length === 0))) {
         payload.interests = subjectsTaught

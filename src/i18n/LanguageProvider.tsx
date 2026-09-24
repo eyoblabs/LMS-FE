@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useAuthStore } from "@/stores/authStore";
 import {
   LANG_STORAGE_KEY,
   Language,
@@ -42,50 +43,70 @@ function lookup(lang: Language, key: TranslationKey): string {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  // Cached choice covers the first paint before settings arrive.
-  const [cached, setCached] = useState<Language>("en");
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
+  // Local storage state covers unauthenticated visitors or before user profile loads
+  const [localLang, setLocalLang] = useState<Language>(() => {
+    if (typeof window !== "undefined") {
       try {
-        if (window.localStorage.getItem(LANG_STORAGE_KEY) === "am") setCached("am");
+        const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+        if (stored === "am" || stored === "en") return stored;
       } catch {
         /* storage unavailable */
       }
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
+    }
+    return "en";
+  });
+
+  const user = useAuthStore((s) => s.user);
+  const authUserLanguage =
+    user?.languagePreference === "am" || user?.languagePreference === "en"
+      ? user.languagePreference
+      : undefined;
 
   const settingsLanguage = useTeacherSettingsStore((s) => s.settings?.language);
   const fetchSettings = useTeacherSettingsStore((s) => s.fetchSettings);
   const changeLanguageRemote = useTeacherSettingsStore((s) => s.changeLanguage);
 
-  // Load saved preferences once so the chosen language follows the account.
+  // Load teacher preferences once if authenticated as teacher
   useEffect(() => {
-    void fetchSettings();
-  }, [fetchSettings]);
+    if (user?.role === "teacher") {
+      void fetchSettings();
+    }
+  }, [fetchSettings, user?.role]);
 
-  // Server settings are the source of truth once loaded; until then we
-  // fall back to the locally cached choice.
-  const language: Language = settingsLanguage
-    ? languageFromSettings(settingsLanguage)
-    : cached;
+  // Derived effective language: teacher settings > user profile preference > local storage
+  const language: Language =
+    user?.role === "teacher" && settingsLanguage
+      ? languageFromSettings(settingsLanguage)
+      : authUserLanguage ?? localLang;
 
-  // Reflect language on <html lang> for a11y and translation tools.
+  // Reflect language on <html lang> and synchronize localStorage
   useEffect(() => {
     document.documentElement.lang = language === "am" ? "am" : "en";
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, language);
+    } catch {
+      /* ignore */
+    }
   }, [language]);
 
   const setLanguage = useCallback(
     (lang: Language) => {
-      setCached(lang);
+      setLocalLang(lang);
       try {
         window.localStorage.setItem(LANG_STORAGE_KEY, lang);
       } catch {
         /* ignore */
       }
-      // Persist quietly in the background; UI already switched optimistically.
-      void changeLanguageRemote(languageToSettings(lang));
+      document.documentElement.lang = lang === "am" ? "am" : "en";
+
+      // Persist quietly in background across user profile and teacher settings
+      const currentUser = useAuthStore.getState().user;
+      if (currentUser) {
+        void useAuthStore.getState().updateProfile({ language_preference: lang });
+        if (currentUser.role === "teacher") {
+          void changeLanguageRemote(languageToSettings(lang));
+        }
+      }
     },
     [changeLanguageRemote]
   );

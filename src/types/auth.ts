@@ -19,6 +19,8 @@ export interface User {
   ordinationTitle?: string;
   subjectsTaught?: string[];
   weeklyAvailability?: string[];
+  languagePreference?: string;
+  language_preference?: string;
 }
 
 export type OtpStatus = "idle" | "pending" | "verified" | "failed";

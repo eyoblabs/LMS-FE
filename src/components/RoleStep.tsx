@@ -6,9 +6,10 @@ import { Card } from "@/components/ui/card";
 
 interface RoleStepProps {
   onSelectRole: (role: "student" | "teacher" | "admin") => void;
+  onBack?: () => void;
 }
 
-export function RoleStep({ onSelectRole }: RoleStepProps) {
+export function RoleStep({ onSelectRole, onBack }: RoleStepProps) {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       <div className="text-center space-y-2 mb-8">
@@ -34,6 +35,18 @@ export function RoleStep({ onSelectRole }: RoleStepProps) {
           </Card>
         ))}
       </div>
+
+      {onBack && (
+        <div className="flex justify-start max-w-lg mx-auto pt-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#575757] hover:text-[#292907] transition-colors cursor-pointer"
+          >
+            ← Back to language selection
+          </button>
+        </div>
+      )}
     </div>
   );
 }

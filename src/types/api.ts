@@ -60,5 +60,7 @@ export interface ApiUserPayload {
   weekly_availability?: string[];
   weeklyAvailability?: string[];
   preferences?: Record<string, unknown>;
+  language_preference?: string;
+  languagePreference?: string;
   user?: ApiUserPayload;
 }

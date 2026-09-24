@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 
+import { LanguageProvider } from "@/i18n";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 
 const geistSans = Geist({
@@ -148,9 +149,11 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <GoogleProvider>
             <AuthProvider>
-              {children}
-              <CookieConsentBanner />
-              <Toaster position="top-right" richColors closeButton />
+              <LanguageProvider>
+                {children}
+                <CookieConsentBanner />
+                <Toaster position="top-right" richColors closeButton />
+              </LanguageProvider>
             </AuthProvider>
           </GoogleProvider>
         </ThemeProvider>

@@ -76,5 +76,6 @@ export const normalizeUser = (payload: unknown): User => {
     ordinationTitle,
     subjectsTaught,
     weeklyAvailability,
+    languagePreference: profile?.languagePreference ?? profile?.language_preference ?? 'am',
   }
 }
