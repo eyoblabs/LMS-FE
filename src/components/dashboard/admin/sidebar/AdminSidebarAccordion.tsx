@@ -55,31 +55,18 @@ export function AdminSidebarAccordion({
             : "text-[#414E3A] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
         )}
       >
-        <span
-          className={cn(
-            "shrink-0",
-            isSectionActive
-              ? isCollapsed
-                ? "text-white"
-                : "text-[#283C25] dark:text-[#96A886]"
-              : "text-[#5A6B52] dark:text-[#93A085]"
-          )}
-        >
+        <span className={cn("shrink-0", isSectionActive ? (isCollapsed ? "text-white" : "text-[#283C25] dark:text-[#96A886]") : "text-[#5A6B52] dark:text-[#93A085]")}>
           <Icon className="w-4 h-4" />
         </span>
 
         {!isCollapsed && (
           <>
-            <span className="truncate flex-1 text-left font-manrope text-xs font-semibold">
-              {label}
-            </span>
+            <span className="truncate flex-1 text-left font-manrope text-xs font-semibold">{label}</span>
             <span className="p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
               <ChevronDown
                 className={cn(
                   "w-3.5 h-3.5 shrink-0 transition-transform duration-200",
-                  isSectionActive
-                    ? "text-[#4A5741] dark:text-[#A8AB9D]"
-                    : "text-[#77796E] dark:text-[#A8AB9D] group-hover:text-[#292907] dark:group-hover:text-[#ECE9DD]",
+                  isSectionActive ? "text-[#4A5741] dark:text-[#A8AB9D]" : "text-[#77796E] dark:text-[#A8AB9D] group-hover:text-[#292907] dark:group-hover:text-[#ECE9DD]",
                   isExpanded && "rotate-180"
                 )}
               />
@@ -96,38 +83,49 @@ export function AdminSidebarAccordion({
         </div>
       )}
 
-      {/* Sub-Items List with subtle tree guide line */}
+      {/* Sub-Items List with branching tree guide lines */}
       {isExpanded && subItems.length > 0 && (
-        <div className="ml-5 pl-3 border-l border-[#E2E0D4] dark:border-[#2C3526] space-y-1 my-1.5 animate-in fade-in duration-150">
-          {subItems.map((sub) => {
+        <div className="relative pt-0.5 pb-1 space-y-0.5 animate-in fade-in duration-150">
+          {/* Stem connecting parent header icon to first branch */}
+          <span aria-hidden="true" className="absolute left-5 top-0 h-1.5 w-px bg-[#D5D3C5] dark:bg-[#34402E] pointer-events-none" />
+          {subItems.map((sub, idx) => {
             const isSubActive = isSectionActive && currentSubItem === sub.id;
+            const isLast = idx === subItems.length - 1;
             const subHref = `/dashboard/admin/${id}/${sub.id}`;
             return (
-              <Link
-                key={sub.id}
-                href={subHref}
-                onClick={() => setSection(id, sub.id)}
-                className={cn(
-                  "w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs transition-colors text-left cursor-pointer",
-                  isSubActive
-                    ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
-                    : "text-[#54604C] dark:text-[#9EA895] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] font-medium"
+              <div key={sub.id} className="relative flex items-center">
+                {/* L-shaped curved branch line into the sub-item */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute left-5 -top-1 w-2.5 h-[calc(50%+4px)] border-l border-b rounded-bl-md pointer-events-none transition-colors",
+                    isSubActive
+                      ? "border-[#40572D] dark:border-[#96A886]"
+                      : "border-[#D5D3C5] dark:border-[#34402E]"
+                  )}
+                />
+                {/* Continuing vertical stem for subsequent items */}
+                {!isLast && (
+                  <span aria-hidden="true" className="absolute left-5 top-1/2 -bottom-1 w-px bg-[#D5D3C5] dark:bg-[#34402E] pointer-events-none" />
                 )}
-              >
-                <span className="truncate font-manrope">{sub.label}</span>
-                {sub.badge !== undefined && (
-                  <span
-                    className={cn(
-                      "text-[10px] px-1.5 py-0.2 rounded-full",
-                      isSubActive
-                        ? "bg-[#D9A441] text-[#292907] font-bold"
-                        : "bg-[#1C2C1C] text-[#D9A441] border border-[#D9A441]/30"
-                    )}
-                  >
-                    {sub.badge}
-                  </span>
-                )}
-              </Link>
+                <Link
+                  href={subHref}
+                  onClick={() => setSection(id, sub.id)}
+                  className={cn(
+                    "w-full ml-[30px] flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors text-left cursor-pointer",
+                    isSubActive
+                      ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
+                      : "text-[#54604C] dark:text-[#9EA895] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] font-medium"
+                  )}
+                >
+                  <span className="truncate font-manrope">{sub.label}</span>
+                  {sub.badge !== undefined && (
+                    <span className={cn("text-[10px] px-1.5 py-0.2 rounded-full", isSubActive ? "bg-[#D9A441] text-[#292907] font-bold" : "bg-[#1C2C1C] text-[#D9A441] border border-[#D9A441]/30")}>
+                      {sub.badge}
+                    </span>
+                  )}
+                </Link>
+              </div>
             );
           })}
         </div>
