@@ -42,3 +42,34 @@ export interface ProgramStats {
   totalCourses: number;
   traditionalTracks: number;
 }
+
+export type CurriculumStatus = "Active" | "Draft" | "Review" | "Archived";
+
+export interface CurriculumModule {
+  id: string;
+  code: string;
+  title: string;
+  titleAmharic: string;
+  programId: string;
+  programName: string;
+  academicYear: number;
+  semester: number;
+  credits: number;
+  lectureHours: number;
+  practicalHours: number;
+  passingScore: number;
+  totalLessons: number;
+  competencies: string[];
+  prerequisites: string[];
+  assessmentMethod: string;
+  status: CurriculumStatus;
+  description: string;
+  updatedAt: string;
+}
+
+export interface CurriculumStats {
+  totalModules: number;
+  activeModules: number;
+  totalCreditHours: number;
+  totalLessons: number;
+}

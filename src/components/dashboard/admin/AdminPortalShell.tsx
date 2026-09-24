@@ -17,6 +17,7 @@ import { AdminPermissionsManagementView } from "./views/roles/permissions/AdminP
 import { AdminRbacView } from "./views/roles/rbac/AdminRbacView";
 import { AdminCustomRolesView } from "./views/roles/custom/AdminCustomRolesView";
 import { AdminProgramsManagementView } from "./views/academics/programs/AdminProgramsManagementView";
+import { AdminCurriculumManagementView } from "./views/academics/curriculum/AdminCurriculumManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
@@ -83,6 +84,9 @@ export function AdminPortalShell() {
     if (currentSection === "academics") {
       if (currentSubItem === "programs" || !currentSubItem) {
         return <AdminProgramsManagementView />;
+      }
+      if (currentSubItem === "curriculum") {
+        return <AdminCurriculumManagementView />;
       }
     }
     if (currentSection === "reports") {
