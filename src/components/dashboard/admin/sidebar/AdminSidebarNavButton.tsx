@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { AdminSection } from "@/types/admin";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { cn } from "@/lib/utils";
@@ -23,13 +22,20 @@ export function AdminSidebarNavButton({
 }: AdminSidebarNavButtonProps) {
   const { currentSection, setSection } = useAdminUIStore();
   const isActive = currentSection === id;
-  const href = id === "dashboard" ? "/dashboard/admin" : `/dashboard/admin/${id}`;
+
+  /** Navigate without a full Next.js route transition — just update Zustand +
+   *  push the URL so it stays bookmarkable. */
+  const handleClick = () => {
+    setSection(id);
+    const href = id === "dashboard" ? "/dashboard/admin" : `/dashboard/admin/${id}`;
+    window.history.pushState(null, "", href);
+  };
 
   return (
     <div className="relative group w-full">
-      <Link
-        href={href}
-        onClick={() => setSection(id)}
+      <button
+        type="button"
+        onClick={handleClick}
         title={effectiveCollapsed ? label : undefined}
         className={cn(
           "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all cursor-pointer select-none",
@@ -58,7 +64,7 @@ export function AdminSidebarNavButton({
             )}
           </>
         )}
-      </Link>
+      </button>
 
       {/* Floating Tooltip in Collapsed Mode */}
       {effectiveCollapsed && (

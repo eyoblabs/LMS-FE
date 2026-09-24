@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminSection, AdminNavSubItem } from "@/types/admin";
@@ -36,6 +35,14 @@ export function AdminSidebarAccordion({
   const handleHeaderClick = (e: React.MouseEvent) => {
     e.preventDefault();
     toggleAccordion(id);
+  };
+
+  /** Navigate without a full Next.js route transition — just update Zustand +
+   *  push the URL so it stays bookmarkable. */
+  const handleSubClick = (subId: string) => {
+    setSection(id, subId);
+    const href = `/dashboard/admin/${id}/${subId}`;
+    window.history.pushState(null, "", href);
   };
 
   return (
@@ -85,20 +92,19 @@ export function AdminSidebarAccordion({
 
       {/* Sub-Items List with branching tree guide lines */}
       {isExpanded && subItems.length > 0 && (
-        <div className="relative pt-0.5 pb-1 space-y-0.5 animate-in fade-in duration-150">
+        <div className="relative pt-1 pb-1.5 space-y-1 animate-in fade-in duration-150">
           {/* Stem connecting parent header icon to first branch */}
-          <span aria-hidden="true" className="absolute left-5 top-0 h-1.5 w-px bg-[#D5D3C5] dark:bg-[#34402E] pointer-events-none" />
+          <span aria-hidden="true" className="absolute left-5 top-0 h-2 w-px bg-[#D5D3C5] dark:bg-[#34402E] pointer-events-none" />
           {subItems.map((sub, idx) => {
             const isSubActive = isSectionActive && currentSubItem === sub.id;
             const isLast = idx === subItems.length - 1;
-            const subHref = `/dashboard/admin/${id}/${sub.id}`;
             return (
               <div key={sub.id} className="relative flex items-center">
                 {/* L-shaped curved branch line into the sub-item */}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute left-5 -top-1 w-2.5 h-[calc(50%+4px)] border-l border-b rounded-bl-md pointer-events-none transition-colors",
+                    "absolute left-5 -top-1.5 w-2.5 h-[calc(50%+6px)] border-l border-b rounded-bl-md pointer-events-none transition-colors",
                     isSubActive
                       ? "border-[#40572D] dark:border-[#96A886]"
                       : "border-[#D5D3C5] dark:border-[#34402E]"
@@ -106,13 +112,13 @@ export function AdminSidebarAccordion({
                 />
                 {/* Continuing vertical stem for subsequent items */}
                 {!isLast && (
-                  <span aria-hidden="true" className="absolute left-5 top-1/2 -bottom-1 w-px bg-[#D5D3C5] dark:bg-[#34402E] pointer-events-none" />
+                  <span aria-hidden="true" className="absolute left-5 top-1/2 -bottom-1.5 w-px bg-[#D5D3C5] dark:bg-[#34402E] pointer-events-none" />
                 )}
-                <Link
-                  href={subHref}
-                  onClick={() => setSection(id, sub.id)}
+                <button
+                  type="button"
+                  onClick={() => handleSubClick(sub.id)}
                   className={cn(
-                    "w-full ml-[30px] flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors text-left cursor-pointer",
+                    "w-full ml-[30px] flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors text-left cursor-pointer",
                     isSubActive
                       ? "bg-[#283C25] dark:bg-[#3A4A31] text-white font-bold shadow-xs"
                       : "text-[#54604C] dark:text-[#9EA895] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] font-medium"
@@ -124,7 +130,7 @@ export function AdminSidebarAccordion({
                       {sub.badge}
                     </span>
                   )}
-                </Link>
+                </button>
               </div>
             );
           })}
