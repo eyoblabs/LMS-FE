@@ -68,7 +68,7 @@ export function HeroCard({
         className="absolute inset-0 [backface-visibility:hidden]"
         style={{ transform: "rotateY(180deg)" }}
       >
-        <SlideFace slide={isExiting ? heroSlides[currentIndex] : slide} />
+        <SlideFace slide={isExiting ? heroSlides[currentIndex] : slide} isBackFace={true} />
       </div>
     </motion.div>
   );

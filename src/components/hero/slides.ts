@@ -1,12 +1,21 @@
 export interface HeroSlide {
   id: string;
   src: string;
+  videoSrc?: string;
   badge: string;
   title: string;
   desc: string;
 }
 
 export const heroSlides: HeroSlide[] = [
+  {
+    id: "liturgy",
+    src: "/assets/image2.jpg",
+    videoSrc: "/assets/hero-liturgy.mp4",
+    badge: "Sacred Liturgy",
+    title: "Voices of Living Faith.",
+    desc: "Deep liturgical traditions, ecclesiastical chants, and church history.",
+  },
   {
     id: "classroom",
     src: "/icons/hero.svg",
@@ -20,13 +29,6 @@ export const heroSlides: HeroSlide[] = [
     badge: "Sacred Scripture",
     title: "Preserving Holy Heritage.",
     desc: "Authentic Orthodox biblical study, patristics, and spiritual formation.",
-  },
-  {
-    id: "liturgy",
-    src: "/assets/image2.jpg",
-    badge: "Sacred Liturgy",
-    title: "Voices of Living Faith.",
-    desc: "Deep liturgical traditions, ecclesiastical chants, and church history.",
   },
   {
     id: "tradition",
