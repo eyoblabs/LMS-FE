@@ -1,17 +1,16 @@
 "use client";
 
 import React, { useEffect, useMemo, useCallback } from "react";
-import { BookMarked } from "lucide-react";
 import { useAdminCurriculumStore } from "@/stores/admin/useAdminCurriculumStore";
 import { useAdminProgramsStore } from "@/stores/admin/useAdminProgramsStore";
 import { CurriculumHeader } from "./CurriculumHeader";
 import { CurriculumStatsCards } from "./CurriculumStatsCards";
 import { CurriculumToolbar } from "./CurriculumToolbar";
-import { CurriculumCard } from "./CurriculumCard";
-import { CurriculumTable } from "./CurriculumTable";
+import { CurriculumContent } from "./CurriculumContent";
 import { CurriculumDetailDrawer } from "./CurriculumDetailDrawer";
 import { CurriculumFormModal } from "./CurriculumFormModal";
 import { CurriculumSkeleton } from "./CurriculumSkeleton";
+import { exportCurriculumCsv } from "./curriculumCsvExport";
 
 export function AdminCurriculumManagementView() {
   const {
@@ -46,15 +45,11 @@ export function AdminCurriculumManagementView() {
 
   useEffect(() => {
     fetchCurriculum();
-    if (programs.length === 0) {
-      fetchPrograms();
-    }
+    if (programs.length === 0) fetchPrograms();
   }, [fetchCurriculum, fetchPrograms, programs.length]);
 
   const programsList = useMemo(() => {
-    if (programs.length > 0) {
-      return programs.map((p) => ({ id: p.id, name: p.name }));
-    }
+    if (programs.length > 0) return programs.map((p) => ({ id: p.id, name: p.name }));
     return [
       { id: "prog-zema", name: "Zema Bet — Liturgical Chants & Digua" },
       { id: "prog-qene", name: "Qene Bet — Poetry & Rhetoric" },
@@ -81,44 +76,10 @@ export function AdminCurriculumManagementView() {
   }, [modules, programFilter, yearFilter, statusFilter, searchQuery]);
 
   const handleExportCsv = useCallback(() => {
-    const headers = [
-      "Code",
-      "Title",
-      "Amharic",
-      "Program",
-      "Year",
-      "Semester",
-      "Credits",
-      "LectureHours",
-      "PracticalHours",
-      "Lessons",
-      "Status",
-    ];
-    const rows = filteredModules.map((m) => [
-      m.code,
-      `"${m.title.replaceAll('"', '""')}"`,
-      `"${m.titleAmharic}"`,
-      `"${m.programName}"`,
-      m.academicYear,
-      m.semester,
-      m.credits,
-      m.lectureHours,
-      m.practicalHours,
-      m.totalLessons,
-      m.status,
-    ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    link.setAttribute("download", `academic_curriculum_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportCurriculumCsv(filteredModules);
   }, [filteredModules]);
 
-  if (isLoading && modules.length === 0) {
-    return <CurriculumSkeleton />;
-  }
+  if (isLoading && modules.length === 0) return <CurriculumSkeleton />;
 
   return (
     <div className="space-y-5 font-manrope">
@@ -146,54 +107,24 @@ export function AdminCurriculumManagementView() {
         programsList={programsList}
       />
 
-      {filteredModules.length === 0 ? (
-        <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs">
-          <BookMarked className="w-8 h-8 mx-auto text-[#7A8272] opacity-40 mb-2" />
-          <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">
-            No curriculum modules found
-          </h3>
-          <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-1">
-            Try adjusting your search terms or filters.
-          </p>
-        </div>
-      ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredModules.map((mod) => (
-            <CurriculumCard
-              key={mod.id}
-              module={mod}
-              onInspect={openDrawer}
-              onEdit={openForm}
-              onDelete={deleteModule}
-            />
-          ))}
-        </div>
-      ) : (
-        <CurriculumTable
-          modules={filteredModules}
-          isLoading={isLoading}
-          onInspect={openDrawer}
-          onEdit={openForm}
-          onDelete={deleteModule}
-        />
-      )}
-
-      <CurriculumDetailDrawer
-        module={selectedModule}
-        isOpen={isDrawerOpen}
-        onClose={closeDrawer}
+      <CurriculumContent
+        modules={filteredModules}
+        viewMode={viewMode}
+        isLoading={isLoading}
+        onInspect={openDrawer}
+        onEdit={openForm}
+        onDelete={deleteModule}
       />
+
+      <CurriculumDetailDrawer module={selectedModule} isOpen={isDrawerOpen} onClose={closeDrawer} />
 
       {isFormOpen && (
         <CurriculumFormModal
           module={editingModule}
           programsList={programsList}
           onSave={(data) => {
-            if (editingModule) {
-              updateModule(editingModule.id, data);
-            } else {
-              createModule(data);
-            }
+            if (editingModule) updateModule(editingModule.id, data);
+            else createModule(data);
           }}
           onCancel={closeForm}
         />

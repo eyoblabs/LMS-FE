@@ -10,6 +10,7 @@ import { RbacRoleCards } from "./RbacRoleCards";
 import { RbacMatrixTable } from "./RbacMatrixTable";
 import { RbacToolbar } from "./RbacToolbar";
 import { RbacPagination } from "./RbacPagination";
+import { exportRbacCsv } from "./rbacExport";
 
 export function AdminRbacView() {
   const { permissions, roleCounts, isLoading, fetchPermissions } =
@@ -56,20 +57,7 @@ export function AdminRbacView() {
   };
 
   const handleExportMatrix = useCallback(() => {
-    const headers = ["Module", "Permission", "Code", ...ROLES.map((r) => r.label)];
-    const rows = filteredPermissions.map((p) => [
-      p.module,
-      `"${p.name.replaceAll('"', '""')}"`,
-      p.code,
-      ...ROLES.map((r) => (p.roles.includes(r.id) ? "✓" : "—")),
-    ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    link.setAttribute("download", `rbac_matrix_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportRbacCsv(filteredPermissions);
   }, [filteredPermissions]);
 
   if (isLoading && permissions.length === 0) return <RbacSkeleton />;

@@ -11,6 +11,7 @@ import { ProgramTable } from "./ProgramTable";
 import { ProgramDetailDrawer } from "./ProgramDetailDrawer";
 import { ProgramFormModal } from "./ProgramFormModal";
 import { ProgramSkeleton } from "./ProgramSkeleton";
+import { exportProgramsCsv } from "./programCsvExport";
 
 export function AdminProgramsManagementView() {
   const {
@@ -58,24 +59,7 @@ export function AdminProgramsManagementView() {
   }, [programs, typeFilter, statusFilter, searchQuery]);
 
   const handleExportCsv = useCallback(() => {
-    const headers = ["Code", "Name", "Amharic", "Type", "Duration", "Students", "Courses", "Status"];
-    const rows = filteredPrograms.map((p) => [
-      p.code,
-      `"${p.name.replaceAll('"', '""')}"`,
-      `"${p.nameAmharic}"`,
-      p.type,
-      p.duration,
-      p.enrolledStudents,
-      p.courseCount,
-      p.status,
-    ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    link.setAttribute("download", `academic_programs_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportProgramsCsv(filteredPrograms);
   }, [filteredPrograms]);
 
   if (isLoading && programs.length === 0) return <ProgramSkeleton />;

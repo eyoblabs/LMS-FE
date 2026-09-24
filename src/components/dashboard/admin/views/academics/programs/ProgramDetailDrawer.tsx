@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X, GraduationCap, BookOpen, Clock, Users, Award, ShieldCheck } from "lucide-react";
+import { X, BookOpen, Clock, Users, Award, ShieldCheck } from "lucide-react";
 import { AcademicProgram } from "@/types/admin/academics";
+import { ProgramDrawerCoursesTab } from "./ProgramDrawerCoursesTab";
 
 interface ProgramDetailDrawerProps {
   program: AcademicProgram | null;
@@ -120,28 +121,7 @@ export function ProgramDetailDrawer({ program, isOpen, onClose }: ProgramDetailD
               </div>
             </>
           ) : (
-            <div className="space-y-2.5">
-              <p className="font-bold text-[11px] uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694]">
-                Program Sequence ({program.courses?.length || 0} Listed)
-              </p>
-              {program.courses?.map((c) => (
-                <div
-                  key={c.id}
-                  className="p-3 rounded-xl bg-[#F8F7F0] dark:bg-[#1E2519] border border-[#E8E6DC] dark:border-[#2A3424] flex items-center justify-between"
-                >
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[9px] font-bold text-[#7A8272]">{c.code}</span>
-                      <strong className="text-[#1E281C] dark:text-[#ECE9DD]">{c.title}</strong>
-                    </div>
-                    <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694] mt-0.5">
-                      Semester {c.semester} · {c.credits} Credits
-                    </p>
-                  </div>
-                  <GraduationCap className="w-4 h-4 text-[#556B3A] shrink-0" />
-                </div>
-              ))}
-            </div>
+            <ProgramDrawerCoursesTab courses={program.courses} />
           )}
         </div>
       </div>
