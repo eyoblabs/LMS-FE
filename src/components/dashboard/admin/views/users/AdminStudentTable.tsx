@@ -4,6 +4,7 @@ import React from "react";
 import { AdminStudentUser } from "@/types/admin/student";
 import { AdminStudentTableRow } from "./AdminStudentTableRow";
 import { AdminStudentPagination } from "./AdminStudentPagination";
+import { AdminStudentTableSkeleton } from "./AdminStudentTableSkeleton";
 import { Users } from "lucide-react";
 
 interface AdminStudentTableProps {
@@ -39,32 +40,8 @@ export function AdminStudentTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F0EFEA] dark:divide-[#2A3424]">
-            {isLoading && students.length === 0 ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="animate-pulse">
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800" />
-                      <div className="space-y-1.5 flex-1">
-                        <div className="h-3.5 bg-gray-200 dark:bg-gray-800 rounded w-28" />
-                        <div className="h-2.5 bg-gray-200 dark:bg-gray-800 rounded w-36" />
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-24" />
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="h-5 bg-gray-200 dark:bg-gray-800 rounded-full w-16" />
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-20" />
-                  </td>
-                  <td className="px-5 py-4 text-right">
-                    <div className="h-7 bg-gray-200 dark:bg-gray-800 rounded-lg w-16 ml-auto" />
-                  </td>
-                </tr>
-              ))
+            {isLoading ? (
+              <AdminStudentTableSkeleton rows={students.length > 0 ? Math.min(students.length, pageSize) : 6} />
             ) : students.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-5 py-12 text-center text-[#7A8272] dark:text-[#9DA694]">

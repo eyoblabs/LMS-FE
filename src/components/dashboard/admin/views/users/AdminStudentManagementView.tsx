@@ -39,13 +39,9 @@ export function AdminStudentManagementView() {
 
   const handleExportCsv = () => {
     const headers = ["ID", "Name", "Email", "Phone", "Status", "JoinedDate"];
-    const rows = students.map((s) => [
-      s.id, `"${s.name || `${s.firstName} ${s.lastName}`.trim()}"`,
-      s.email, s.phone || "", s.isActive ? "Active" : "Suspended", s.createdAt,
-    ]);
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const rows = students.map((s) => [s.id, `"${s.name || `${s.firstName} ${s.lastName}`.trim()}"`, s.email, s.phone || "", s.isActive ? "Active" : "Suspended", s.createdAt]);
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8;" }));
+    link.href = URL.createObjectURL(new Blob([[headers.join(","), ...rows.map((r) => r.join(","))].join("\n")], { type: "text/csv;charset=utf-8;" }));
     link.setAttribute("download", `students_export_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
@@ -62,7 +58,11 @@ export function AdminStudentManagementView() {
               Students Management
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#E8E6DC] dark:bg-[#2A3624] text-[#292907] dark:text-[#ECE9DD]">
-              {totalCount} Total
+              {isLoading && totalCount === 0 ? (
+                <span className="inline-block w-12 h-3 rounded shimmer align-middle" />
+              ) : (
+                `${totalCount} Total`
+              )}
             </span>
           </div>
           <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-0.5">

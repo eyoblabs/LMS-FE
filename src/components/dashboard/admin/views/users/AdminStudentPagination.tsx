@@ -27,9 +27,15 @@ export function AdminStudentPagination({
   return (
     <div className="p-4 border-t border-[#F0EFEA] dark:border-[#2A3424] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7A8272] dark:text-[#9DA694]">
       <span>
-        Showing <b className="text-[#20291C] dark:text-[#ECE9DD]">{startItem}</b> to{" "}
-        <b className="text-[#20291C] dark:text-[#ECE9DD]">{endItem}</b> of{" "}
-        <b className="text-[#20291C] dark:text-[#ECE9DD]">{totalCount}</b> students
+        {isLoading && totalCount === 0 ? (
+          <span className="inline-block w-36 h-3.5 rounded shimmer align-middle" />
+        ) : (
+          <>
+            Showing <b className="text-[#20291C] dark:text-[#ECE9DD]">{startItem}</b> to{" "}
+            <b className="text-[#20291C] dark:text-[#ECE9DD]">{endItem}</b> of{" "}
+            <b className="text-[#20291C] dark:text-[#ECE9DD]">{totalCount}</b> students
+          </>
+        )}
       </span>
 
       <div className="flex items-center gap-1.5">
