@@ -9,6 +9,7 @@ import { AdminTopbar } from "./topbar/AdminTopbar";
 import { AdminDashboardOverview } from "./views/dashboard/AdminDashboardOverview";
 import { AdminDataTable } from "./views/tables/AdminDataTable";
 import { AdminStudentManagementView } from "./views/users/AdminStudentManagementView";
+import { AdminTeacherManagementView } from "./views/teachers/AdminTeacherManagementView";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
@@ -52,7 +53,10 @@ export function AdminPortalShell() {
     if (currentSection === "dashboard") {
       return <AdminDashboardOverview />;
     }
-    if (currentSection === "users" && (currentSubItem === "students" || !currentSubItem)) {
+    if (currentSection === "users") {
+      if (currentSubItem === "teachers") {
+        return <AdminTeacherManagementView />;
+      }
       return <AdminStudentManagementView />;
     }
     if (currentSection === "reports") {

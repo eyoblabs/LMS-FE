@@ -18,6 +18,7 @@ export const GET = async (req: NextRequest) => {
     const pageSize = searchParams.get('page_size') || '10';
     const q = searchParams.get('q') || '';
     const isActive = searchParams.get('is_active');
+    const isApprovedTeacher = searchParams.get('is_approved_teacher');
 
     const params: Record<string, string> = {
       role,
@@ -27,6 +28,9 @@ export const GET = async (req: NextRequest) => {
     if (q) params.q = q;
     if (isActive !== null && isActive !== undefined && isActive !== '') {
       params.is_active = isActive;
+    }
+    if (isApprovedTeacher !== null && isApprovedTeacher !== undefined && isApprovedTeacher !== '') {
+      params.is_approved_teacher = isApprovedTeacher;
     }
 
     const res = await serverAxiosInstance.get('/auth/users/', {
