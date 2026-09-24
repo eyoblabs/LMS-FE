@@ -29,7 +29,6 @@ export const PLATFORM_GROUPS: NavGroupConfig[] = [
       { id: "students", label: "Students" },
       { id: "teachers", label: "Teachers" },
       { id: "gemgami", label: "Gemgami" },
-      { id: "officers", label: "Admission Officers" },
       { id: "admins", label: "Admins" },
     ],
   },

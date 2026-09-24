@@ -18,6 +18,27 @@ export const PATCH = async (
 
     const body = await req.json();
 
+    // Prevent administrators from suspending their own account
+    const isSuspending = body.is_active === false || body.isActive === false;
+    if (isSuspending) {
+      try {
+        const parts = token.split('.');
+        if (parts[1]) {
+          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
+          const currentUserId = String(payload.user_id ?? payload.id ?? payload.sub ?? '').trim();
+          const targetId = String(id).trim();
+          if (currentUserId && targetId && currentUserId === targetId) {
+            return NextResponse.json(
+              { error: 'Administrators cannot suspend their own account.' },
+              { status: 400 }
+            );
+          }
+        }
+      } catch (jwtErr) {
+        console.warn('Could not parse token payload:', jwtErr);
+      }
+    }
+
     const res = await serverAxiosInstance.patch(`/auth/users/${id}/`, body, {
       headers: {
         Authorization: `Bearer ${token}`,

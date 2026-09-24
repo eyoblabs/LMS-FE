@@ -13,7 +13,8 @@ export const GET = async (req: NextRequest) => {
     }
 
     const { searchParams } = req.nextUrl;
-    const role = searchParams.get('role') || 'student';
+    const requestedRole = searchParams.get('role') || 'student';
+    const role = requestedRole === 'gemgami' ? 'committee' : requestedRole;
     const page = searchParams.get('page') || '1';
     const pageSize = searchParams.get('page_size') || '10';
     const q = searchParams.get('q') || '';

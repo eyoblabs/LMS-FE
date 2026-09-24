@@ -18,7 +18,6 @@ export const SUBITEM_TITLES: Record<string, string> = {
   students: "Students",
   teachers: "Teachers",
   gemgami: "Gemgami",
-  officers: "Admission Officers",
   admins: "Admins",
   permissions: "Permissions",
   rbac: "RBAC",

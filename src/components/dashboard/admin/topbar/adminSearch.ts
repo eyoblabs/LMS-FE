@@ -21,7 +21,7 @@ export const ADMIN_NAV_RECORDS: AdminSearchRecord[] = [
   { id: "nav-students", kind: "user", title: "Student Management", subtitle: "Enrolled student records & progress", tag: "Users", section: "users", subItem: "students", keywords: ["learners", "pupils"] },
   { id: "nav-teachers", kind: "user", title: "Teacher Accreditation", subtitle: "Educator profiles & course assignments", tag: "Users", section: "users", subItem: "teachers", keywords: ["instructors", "faculty"] },
   { id: "nav-gemgami", kind: "user", title: "Gemgami Committee", subtitle: "Theological review board members", tag: "Users", section: "users", subItem: "gemgami", keywords: ["reviewers", "theology"] },
-  { id: "nav-officers", kind: "user", title: "Admission Officers", subtitle: "Staff handling intake & interviews", tag: "Users", section: "users", subItem: "officers", keywords: ["admissions", "intake"] },
+  { id: "nav-admins", kind: "user", title: "Administrators", subtitle: "Platform administrators & security roles", tag: "Users", section: "users", subItem: "admins", keywords: ["admins", "security", "superuser"] },
   { id: "nav-rbac", kind: "governance", title: "Role Management & RBAC", subtitle: "Permissions matrix & staff access", tag: "Roles", section: "roles", subItem: "rbac", keywords: ["permissions", "access"] },
   { id: "nav-curriculum", kind: "course", title: "Curriculum & Programs", subtitle: "Academic tracks, degrees & certificates", tag: "Academics", section: "academics", subItem: "curriculum", keywords: ["programs", "syllabus"] },
   { id: "nav-courses", kind: "course", title: "Course Oversight", subtitle: "Catalog audit, syllabus & module review", tag: "Courses", section: "courses", subItem: "monitor", keywords: ["classes", "lessons"] },

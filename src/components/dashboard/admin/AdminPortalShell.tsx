@@ -10,6 +10,8 @@ import { AdminDashboardOverview } from "./views/dashboard/AdminDashboardOverview
 import { AdminDataTable } from "./views/tables/AdminDataTable";
 import { AdminStudentManagementView } from "./views/users/AdminStudentManagementView";
 import { AdminTeacherManagementView } from "./views/teachers/AdminTeacherManagementView";
+import { AdminGemgamiManagementView } from "./views/gemgami/AdminGemgamiManagementView";
+import { AdminAdminsManagementView } from "./views/admins/AdminAdminsManagementView";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
@@ -56,6 +58,12 @@ export function AdminPortalShell() {
     if (currentSection === "users") {
       if (currentSubItem === "teachers") {
         return <AdminTeacherManagementView />;
+      }
+      if (currentSubItem === "gemgami") {
+        return <AdminGemgamiManagementView />;
+      }
+      if (currentSubItem === "admins") {
+        return <AdminAdminsManagementView />;
       }
       return <AdminStudentManagementView />;
     }
