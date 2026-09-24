@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import { heroSlides, SLIDE_INTERVAL } from "./slides";
 import { HeroCopy } from "./HeroCopy";
@@ -28,12 +29,15 @@ export const Hero = () => {
   useEffect(() => {
     if (shouldReduceMotion || isHovered) return;
 
-    const interval = window.setInterval(() => {
-      nextSlide();
-    }, SLIDE_INTERVAL);
+    const currentSlide = heroSlides[currentIndex];
+    const duration = currentSlide?.duration ?? (currentSlide?.videoSrc ? 10000 : SLIDE_INTERVAL);
 
-    return () => window.clearInterval(interval);
-  }, [shouldReduceMotion, isHovered, nextSlide]);
+    const timer = window.setTimeout(() => {
+      nextSlide();
+    }, duration);
+
+    return () => window.clearTimeout(timer);
+  }, [shouldReduceMotion, isHovered, nextSlide, currentIndex]);
 
   const handleExplore = () => {
     const el = document.querySelector("#courses");
@@ -76,13 +80,13 @@ function HeroBackdrop() {
         className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-[0.14] mix-blend-multiply dark:opacity-[0.06]"
         aria-hidden="true"
       >
-        <img
+        <Image
           src="/assets/bg--mask-group-1.png"
           alt=""
           width={1280}
           height={480}
           className="h-full w-full object-cover object-top"
-          loading="eager"
+          priority
         />
       </div>
       <div

@@ -16,6 +16,11 @@ export function SlideFace({ slide, isBackFace }: SlideFaceProps) {
     const video = videoRef.current;
     if (!video || !slide.videoSrc || isBackFace) return;
 
+    try {
+      video.currentTime = 0;
+    } catch {
+      // ignore
+    }
     video.defaultMuted = true;
     video.muted = true;
     const playPromise = video.play();

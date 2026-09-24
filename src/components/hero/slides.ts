@@ -2,6 +2,7 @@ export interface HeroSlide {
   id: string;
   src: string;
   videoSrc?: string;
+  duration?: number;
   badge: string;
   title: string;
   desc: string;
@@ -12,6 +13,7 @@ export const heroSlides: HeroSlide[] = [
     id: "liturgy",
     src: "/assets/image2.jpg",
     videoSrc: "/assets/hero-liturgy.mp4",
+    duration: 10000,
     badge: "Sacred Liturgy",
     title: "Voices of Living Faith.",
     desc: "Deep liturgical traditions, ecclesiastical chants, and church history.",
