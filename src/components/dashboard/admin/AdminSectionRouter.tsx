@@ -58,7 +58,7 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
     return <AdminPaymentsManagementView />;
   }
   if (currentSection === "reports") {
-    return <AdminReportsView title={currentSubItem || "Platform Reports"} />;
+    return <AdminReportsView />;
   }
   if (currentSection === "settings") {
     return <AdminSettingsView />;
