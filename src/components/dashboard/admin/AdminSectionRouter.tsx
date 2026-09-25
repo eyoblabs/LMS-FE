@@ -19,6 +19,7 @@ import { AdminCourseTypesManagementView } from "./views/academics/course-types/A
 import { AdminAcademicCalendarView } from "./views/academics/calendar/AdminAcademicCalendarView";
 import { AdminCoursesManagementView } from "./views/courses/AdminCoursesManagementView";
 import { AdminAdmissionsManagementView } from "./views/admissions/AdminAdmissionsManagementView";
+import { AdminPaymentsManagementView } from "./views/payments/AdminPaymentsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 
@@ -52,6 +53,9 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
   }
   if (currentSection === "admissions") {
     return <AdminAdmissionsManagementView />;
+  }
+  if (currentSection === "payments") {
+    return <AdminPaymentsManagementView />;
   }
   if (currentSection === "reports") {
     return <AdminReportsView title={currentSubItem || "Platform Reports"} />;
