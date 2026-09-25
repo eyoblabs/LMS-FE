@@ -67,10 +67,7 @@ export function CourseSidebar({ course, onEnroll, isEnrolling = false }: CourseS
               className="h-14 w-full rounded-[40px] border-[#292907] bg-transparent font-sans text-sm font-semibold tracking-wide text-[#292907] transition-colors hover:bg-[#292907] hover:text-white disabled:opacity-70"
             >
               {isEnrolling ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>PROCESSING...</span>
-                </span>
+                <Loader2 className="h-5 w-5 animate-spin mx-auto" />
               ) : isFree ? (
                 "ENROLL FOR FREE"
               ) : (

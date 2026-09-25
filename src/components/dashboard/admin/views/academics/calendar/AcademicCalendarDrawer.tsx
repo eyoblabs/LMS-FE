@@ -16,7 +16,11 @@ export function AcademicCalendarDrawer({ event, isOpen, onClose, onEdit }: Acade
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden font-manrope">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-2xs transition-opacity" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity"
+        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        onClick={onClose}
+      />
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md bg-white dark:bg-[#1A2217] border-l border-[#EBE8DC] dark:border-[#2C3826] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
           <div className="p-6 border-b border-[#EBE8DC] dark:border-[#2C3826] flex items-center justify-between">

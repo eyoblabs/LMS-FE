@@ -56,3 +56,5 @@ export interface AdminTableRecord {
   avatarColor?: string;
   profilePicture?: string | null;
 }
+
+export * from "./courses";

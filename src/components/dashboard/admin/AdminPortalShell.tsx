@@ -21,6 +21,7 @@ import { AdminCurriculumManagementView } from "./views/academics/curriculum/Admi
 import { AdminCategoriesManagementView } from "./views/academics/categories/AdminCategoriesManagementView";
 import { AdminCourseTypesManagementView } from "./views/academics/course-types/AdminCourseTypesManagementView";
 import { AdminAcademicCalendarView } from "./views/academics/calendar/AdminAcademicCalendarView";
+import { AdminCoursesManagementView } from "./views/courses/AdminCoursesManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
@@ -100,6 +101,9 @@ export function AdminPortalShell() {
       if (currentSubItem === "calendar") {
         return <AdminAcademicCalendarView />;
       }
+    }
+    if (currentSection === "courses") {
+      return <AdminCoursesManagementView subItem={currentSubItem || "monitor"} />;
     }
     if (currentSection === "reports") {
       return <AdminReportsView title={currentSubItem || "Platform Reports"} />;

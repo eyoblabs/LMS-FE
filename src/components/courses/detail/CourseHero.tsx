@@ -83,10 +83,7 @@ export function CourseHero({ course, onEnroll, isEnrolling = false }: CourseHero
                 className="h-14 w-full rounded-[40px] bg-[#292907] font-sans text-sm font-semibold tracking-wide text-white transition-opacity hover:bg-[#292907]/90 disabled:opacity-75"
               >
                 {isEnrolling ? (
-                  <span className="flex items-center gap-2">
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    <span>PROCESSING ACCESS...</span>
-                  </span>
+                  <Loader2 className="h-5 w-5 animate-spin mx-auto" />
                 ) : isFree ? (
                   "ENROLL FOR FREE"
                 ) : (
