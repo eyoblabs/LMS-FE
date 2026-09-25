@@ -18,6 +18,9 @@ import { AdminRbacView } from "./views/roles/rbac/AdminRbacView";
 import { AdminCustomRolesView } from "./views/roles/custom/AdminCustomRolesView";
 import { AdminProgramsManagementView } from "./views/academics/programs/AdminProgramsManagementView";
 import { AdminCurriculumManagementView } from "./views/academics/curriculum/AdminCurriculumManagementView";
+import { AdminCategoriesManagementView } from "./views/academics/categories/AdminCategoriesManagementView";
+import { AdminCourseTypesManagementView } from "./views/academics/course-types/AdminCourseTypesManagementView";
+import { AdminAcademicCalendarView } from "./views/academics/calendar/AdminAcademicCalendarView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
@@ -87,6 +90,15 @@ export function AdminPortalShell() {
       }
       if (currentSubItem === "curriculum") {
         return <AdminCurriculumManagementView />;
+      }
+      if (currentSubItem === "categories") {
+        return <AdminCategoriesManagementView />;
+      }
+      if (currentSubItem === "course-types") {
+        return <AdminCourseTypesManagementView />;
+      }
+      if (currentSubItem === "calendar") {
+        return <AdminAcademicCalendarView />;
       }
     }
     if (currentSection === "reports") {

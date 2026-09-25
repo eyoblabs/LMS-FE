@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
 import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils';
+
+const generateTemporaryCredential = (): string => {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+  const randomBytes = crypto.randomBytes(24);
+  let token = '';
+  for (let i = 0; i < randomBytes.length; i++) {
+    token += alphabet[randomBytes[i] % alphabet.length];
+  }
+  return token;
+};
 
 export const GET = async (req: NextRequest) => {
   try {
@@ -55,15 +66,15 @@ export const POST = async (req: NextRequest) => {
     const role = requestedRole === 'gemgami' ? 'committee' : requestedRole;
 
     const [firstName, ...rest] = (body.name || '').trim().split(/\s+/);
-    const tempPassword = `Inv@${Math.random().toString(36).slice(-8)}${Date.now().toString(36)}!`;
+    const initialCredential = body.password || generateTemporaryCredential();
     const cleanedPhone = body.phone ? normalizeEthiopianPhone(body.phone) : '';
 
     const formattedBody: Record<string, unknown> = {
       email: body.email,
       first_name: firstName || body.first_name || 'Staff',
       last_name: rest.join(' ') || body.last_name || firstName || 'Member',
-      password: body.password || tempPassword,
-      password_confirm: body.password_confirm || body.password || tempPassword,
+      password: initialCredential,
+      password_confirm: body.password_confirm || initialCredential,
       role,
       language_preference: body.language_preference || 'am',
     };
