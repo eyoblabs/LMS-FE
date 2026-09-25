@@ -4,53 +4,52 @@ import { AcademicCategory, CategoryStats } from "@/types/admin/category";
 
 export const dynamic = "force-dynamic";
 
-interface CourseItem { id: string; category?: string }
-let customCategories: AcademicCategory[] = [];
+interface CourseItem {
+  id: string;
+  title: string;
+  category?: string;
+  students?: number;
+}
 
-const BASE_SPECS = [
-  { id: "cat-theology", code: "CAT-THEO-01", slug: "theology", name: "Theology & Dogmatics", am: "ነገረ መለኮት እና ዶግማ", gz: "ነገረ መለኮት", desc: "Orthodox Tewahedo systematic theology, Patristics, and Christology.", color: "#D9A441", ratio: 0.4, min: 8 },
-  { id: "cat-language", code: "CAT-LANG-02", slug: "language", name: "Ge'ez Language & Grammar", am: "ግዕዝ ቋንቋ እና ሰዋስው", gz: "ልሳነ ግዕዝ", desc: "Classical Ge'ez linguistics, morphology, syntax, and ancient script translation.", color: "#30402C", ratio: 0.25, min: 2 },
-  { id: "cat-liturgy", code: "CAT-LIT-03", slug: "liturgy", name: "Liturgy & Church Sacraments", am: "ሥርዓተ ቅዳሴ እና ምሥጢራተ ቤተክርስቲያን", gz: "ሥርዓተ ቤተ ክርስቲያን", desc: "The 14 Anaphoras (Qeddase), liturgical prayers, rituals, and the Holy Mysteries.", color: "#556B3A", ratio: 0.2, min: 3 },
-  { id: "cat-history", code: "CAT-HIST-04", slug: "history", name: "Church History & Monasticism", am: "የቤተክርስቲያን ታሪክ እና ገዳማዊ ሕይወት", gz: "ዜና አበው", desc: "Apostolic era, the Nine Saints, imperial history, and holy monastic heritage.", color: "#C27A23", ratio: 0.15, min: 2 },
-];
+const customCategories: AcademicCategory[] = [];
+
+const CATEGORY_METADATA: Record<string, { code: string; name: string; am: string; gz: string; desc: string; color: string }> = {
+  theology: { code: "CAT-THEO-01", name: "Theology & Dogmatics", am: "ነገረ መለኮት እና ዶግማ", gz: "ነገረ መለኮት", desc: "Orthodox Tewahedo systematic theology, Patristics, and Christology.", color: "#D9A441" },
+  language: { code: "CAT-LANG-02", name: "Ge'ez Language & Grammar", am: "ግዕዝ ቋንቋ እና ሰዋስው", gz: "ልሳነ ግዕዝ", desc: "Classical Ge'ez linguistics, morphology, syntax, and ancient script translation.", color: "#30402C" },
+  liturgy: { code: "CAT-LIT-03", name: "Liturgy & Church Sacraments", am: "ሥርዓተ ቅዳሴ እና ምሥጢራተ ቤተክርስቲያን", gz: "ሥርዓተ ቤተ ክርስቲያን", desc: "The 14 Anaphoras (Qeddase), liturgical prayers, rituals, and the Holy Mysteries.", color: "#556B3A" },
+  history: { code: "CAT-HIST-04", name: "Church History & Monasticism", am: "የቤተክርስቲያን ታሪክ እና ገዳማዊ ሕይወት", gz: "ዜና አበው", desc: "Apostolic era, the Nine Saints, imperial history, and holy monastic heritage.", color: "#C27A23" },
+  other: { code: "CAT-OTHR-05", name: "Ecclesiastical Canon & General", am: "አጠቃላይ የቤተክርስቲያን ትምህርት", gz: "ሥርዓተ ቀኖና", desc: "Church governance, Christian ethics, and inter-disciplinary studies.", color: "#7A8272" },
+};
 
 export async function GET() {
   try {
     let courses: CourseItem[] = [];
-    let studentCount = 25;
 
-    try {
-      const courseRes = await serverAxiosInstance.get("/courses/", { validateStatus: () => true });
-      if (courseRes.status === 200) {
-        courses = Array.isArray(courseRes.data?.results) ? courseRes.data.results : Array.isArray(courseRes.data) ? courseRes.data : [];
-      }
-    } catch { /* ignored */ }
+    const courseRes = await serverAxiosInstance.get("/courses/", { validateStatus: () => true });
+    if (courseRes.status === 200) {
+      courses = Array.isArray(courseRes.data?.results) ? courseRes.data.results : Array.isArray(courseRes.data) ? courseRes.data : [];
+    }
 
-    try {
-      const userRes = await serverAxiosInstance.get("/auth/users/?role=student", { validateStatus: () => true });
-      if (userRes.status === 200 && typeof userRes.data?.count === "number") {
-        studentCount = userRes.data.count;
-      }
-    } catch { /* ignored */ }
-
-    const counts: Record<string, number> = {};
-    courses.forEach((c) => {
+    const catStats: Record<string, { count: number; students: number }> = {};
+    for (const c of courses) {
       const cat = (c.category || "theology").toLowerCase();
-      counts[cat] = (counts[cat] || 0) + 1;
-    });
+      if (!catStats[cat]) catStats[cat] = { count: 0, students: 0 };
+      catStats[cat].count += 1;
+      catStats[cat].students += c.students || 0;
+    }
 
-    const baseCategories: AcademicCategory[] = BASE_SPECS.map((s) => ({
-      id: s.id,
-      code: s.code,
-      slug: s.slug,
-      name: s.name,
-      nameAmharic: s.am,
-      nameGeez: s.gz,
-      description: s.desc,
-      courseCount: Math.max(counts[s.slug] || 0, s.min),
-      studentCount: Math.max(2, Math.round(studentCount * s.ratio)),
+    const baseCategories: AcademicCategory[] = Object.entries(CATEGORY_METADATA).map(([slug, meta]) => ({
+      id: `cat-${slug}`,
+      code: meta.code,
+      slug,
+      name: meta.name,
+      nameAmharic: meta.am,
+      nameGeez: meta.gz,
+      description: meta.desc,
+      courseCount: catStats[slug]?.count || 0,
+      studentCount: catStats[slug]?.students || 0,
       status: "Active",
-      color: s.color,
+      color: meta.color,
       createdAt: "2024-09-01",
       updatedAt: "2026-09-24",
     }));
@@ -59,7 +58,7 @@ export async function GET() {
     const stats: CategoryStats = {
       totalCategories: all.length,
       activeCategories: all.filter((c) => c.status === "Active").length,
-      totalCoursesMapped: all.reduce((sum, c) => sum + c.courseCount, 0),
+      totalCoursesMapped: courses.length,
       totalStudentsEnrolled: all.reduce((sum, c) => sum + c.studentCount, 0),
     };
 
@@ -77,7 +76,7 @@ export async function POST(req: NextRequest) {
 
     const newCategory: AcademicCategory = {
       id: `cat-${Date.now().toString(36)}`,
-      code: body.code || `CAT-${body.name.slice(0, 4).toUpperCase()}-0${customCategories.length + 5}`,
+      code: body.code || `CAT-${body.name.slice(0, 4).toUpperCase()}-0${customCategories.length + 6}`,
       slug: (body.slug || body.name).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: body.name,
       nameAmharic: body.nameAmharic || body.name,

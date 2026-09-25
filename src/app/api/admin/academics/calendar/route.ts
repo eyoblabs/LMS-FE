@@ -1,147 +1,113 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { ENV } from "@/lib/env";
+import serverAxiosInstance from "@/lib/server-axios";
 import { AcademicCalendarEvent, AcademicCalendarStats } from "@/types/admin/calendar";
 
 export const dynamic = "force-dynamic";
 
+interface BackendHoliday {
+  key: string;
+  name: string;
+  description?: string;
+  ethiopian?: { year: number; month: number; month_name?: string; day: number };
+  gregorian?: { year: number; month: number; day: number; formatted?: string } | string;
+}
+
+interface BackendCohort {
+  id: string;
+  name: string;
+  nameAmharic?: string;
+  startsAt?: string;
+  endsAt?: string;
+}
+
 const customEvents: AcademicCalendarEvent[] = [];
 
-const BASE_EVENTS: AcademicCalendarEvent[] = [
-  {
-    id: "cal-01",
-    title: "Meskerem Term Admission & Registration Deadline",
-    titleAmharic: "የመስከረም መንፈቀ ዓመት ምዝገባ ማጠናቀቂያ",
-    eventType: "Admission",
-    startDate: "2026-09-11",
-    endDate: "2026-09-26",
-    ethiopianStartDate: "መስከረም 1, 2019",
-    ethiopianEndDate: "መስከረም 16, 2019",
-    semester: "Semester I",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "Final registration, entrance interview verification, and clerical candidate screening.",
-    scope: "All",
-    priority: "High",
-    status: "Completed",
-    isPublicHoliday: false,
-    createdAt: "2026-08-15",
-  },
-  {
-    id: "cal-02",
-    title: "Feast of the Holy Cross (Meskel) Recess",
-    titleAmharic: "የደመራ እና የመስቀል በዓል ዕረፍት",
-    eventType: "Holiday",
-    startDate: "2026-09-27",
-    endDate: "2026-09-29",
-    ethiopianStartDate: "መስከረም 17, 2019",
-    ethiopianEndDate: "መስከረም 19, 2019",
-    semester: "Semester I",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "Feast of the Discovery of the True Cross. Academic offices and live classes are suspended.",
-    scope: "All",
-    priority: "Normal",
-    status: "Scheduled",
-    isPublicHoliday: true,
-    createdAt: "2026-08-15",
-  },
-  {
-    id: "cal-03",
-    title: "Semester I Formal Lectures Commence",
-    titleAmharic: "የመጀመሪያ መንፈቀ ዓመት መደበኛ ትምህርት መጀመሪያ",
-    eventType: "Academic",
-    startDate: "2026-10-01",
-    ethiopianStartDate: "መስከረም 21, 2019",
-    semester: "Semester I",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "All live cohort classes, traditional Gubaye sessions, and asynchronous modules begin.",
-    scope: "All",
-    priority: "High",
-    status: "Scheduled",
-    isPublicHoliday: false,
-    createdAt: "2026-08-15",
-  },
-  {
-    id: "cal-04",
-    title: "Midterm Assessment & Zema Viva Voice Evaluations",
-    titleAmharic: "የመንፈቀ ዓመት መካከለኛ የዜማ እና የጽሑፍ ፈተና",
-    eventType: "Exam",
-    startDate: "2026-11-20",
-    endDate: "2026-11-27",
-    ethiopianStartDate: "ኅዳር 11, 2019",
-    ethiopianEndDate: "ኅዳር 18, 2019",
-    semester: "Semester I",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "Comprehensive mid-semester testing across theological doctrine and oral chanting mastery.",
-    scope: "Seminary",
-    priority: "High",
-    status: "Scheduled",
-    isPublicHoliday: false,
-    createdAt: "2026-08-15",
-  },
-  {
-    id: "cal-05",
-    title: "Nativity (Genna) & Theophany (Timkat) Liturgical Recess",
-    titleAmharic: "የልደት (ገና) እና የጥምቀት በዓላት ዕረፍት",
-    eventType: "Holiday",
-    startDate: "2027-01-06",
-    endDate: "2027-01-21",
-    ethiopianStartDate: "ታኅሣሥ 28, 2019",
-    ethiopianEndDate: "ጥር 13, 2019",
-    semester: "Semester I",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "Church festival period across Ethiopian dioceses. Seminary dormitories remain open.",
-    scope: "All",
-    priority: "Normal",
-    status: "Scheduled",
-    isPublicHoliday: true,
-    createdAt: "2026-08-15",
-  },
-  {
-    id: "cal-06",
-    title: "Semester I Final Examinations & Digua Defense",
-    titleAmharic: "የመጀመሪያ መንፈቀ ዓመት ማጠቃለያ ፈተና",
-    eventType: "Exam",
-    startDate: "2027-02-05",
-    endDate: "2027-02-18",
-    ethiopianStartDate: "ጥር 28, 2019",
-    ethiopianEndDate: "የካቲት 11, 2019",
-    semester: "Semester I",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "Final written examinations, online quizzes, and senior oral thesis defenses.",
-    scope: "All",
-    priority: "High",
-    status: "Scheduled",
-    isPublicHoliday: false,
-    createdAt: "2026-08-15",
-  },
-  {
-    id: "cal-07",
-    title: "Holy Week (Himamat) & Resurrection (Fasika) Fast Observance",
-    titleAmharic: "የሰሙነ ሕማማት ጾም እና የትንሣኤ በዓል",
-    eventType: "Holiday",
-    startDate: "2027-04-26",
-    endDate: "2027-05-04",
-    ethiopianStartDate: "ሚያዝያ 18, 2019",
-    ethiopianEndDate: "ሚያዝያ 26, 2019",
-    semester: "Semester II",
-    academicYear: "2019 E.C. (2026/2027)",
-    description: "Solemn liturgical prayer, prostrations, and Paschal celebrations.",
-    scope: "All",
-    priority: "High",
-    status: "Scheduled",
-    isPublicHoliday: true,
-    createdAt: "2026-08-15",
-  },
-];
-
 export async function GET() {
-  const allEvents = [...BASE_EVENTS, ...customEvents];
-  const stats: AcademicCalendarStats = {
-    currentYear: "2019 E.C. (2026/2027)",
-    activeSemester: "Semester I",
-    upcomingEventsCount: allEvents.filter((e) => e.status === "Scheduled").length,
-    holidaysCount: allEvents.filter((e) => e.isPublicHoliday).length,
-    examPeriodsCount: allEvents.filter((e) => e.eventType === "Exam").length,
-  };
-  return NextResponse.json({ events: allEvents, stats }, { status: 200 });
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ENV.jwtCookieName)?.value;
+    const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+
+    let holidays: BackendHoliday[] = [];
+    let cohorts: BackendCohort[] = [];
+
+    try {
+      const holRes = await serverAxiosInstance.get("/liturgical-calendar/holidays/?eth_year=2019&christian_only=true", {
+        headers: authHeaders,
+        validateStatus: () => true,
+      });
+      if (holRes.status === 200 && Array.isArray(holRes.data?.holidays)) {
+        holidays = holRes.data.holidays;
+      }
+    } catch { /* fallback to direct */ }
+
+    try {
+      const cohRes = await serverAxiosInstance.get("/cohorts/", {
+        headers: authHeaders,
+        validateStatus: () => true,
+      });
+      if (cohRes.status === 200) {
+        cohorts = Array.isArray(cohRes.data?.results) ? cohRes.data.results : Array.isArray(cohRes.data) ? cohRes.data : [];
+      }
+    } catch { /* fallback */ }
+
+    const holidayEvents: AcademicCalendarEvent[] = holidays.map((h, idx) => {
+      const ethStr = h.ethiopian ? `${h.ethiopian.month_name || `Month ${h.ethiopian.month}`} ${h.ethiopian.day}, ${h.ethiopian.year}` : "2019 E.C.";
+      const gregStr = typeof h.gregorian === "string" ? h.gregorian : h.gregorian ? `${h.gregorian.year}-${String(h.gregorian.month).padStart(2, "0")}-${String(h.gregorian.day).padStart(2, "0")}` : "2026-09-27";
+
+      return {
+        id: `hol-${h.key || idx}`,
+        title: h.name,
+        titleAmharic: h.name,
+        eventType: "Holiday",
+        startDate: gregStr,
+        ethiopianStartDate: ethStr,
+        semester: (h.ethiopian?.month || 1) <= 6 ? "Semester I" : "Semester II",
+        academicYear: "2019 E.C. (2026/2027)",
+        description: h.description || "Canonical Christian liturgical feast observed across the Ethiopian Orthodox Church.",
+        scope: "All",
+        priority: "High",
+        status: "Scheduled",
+        isPublicHoliday: true,
+        createdAt: "2026-08-15",
+      };
+    });
+
+    const cohortEvents: AcademicCalendarEvent[] = cohorts.map((c) => ({
+      id: `coh-${c.id}`,
+      title: `${c.name} — Cohort Term`,
+      titleAmharic: c.nameAmharic || c.name,
+      eventType: "Academic",
+      startDate: c.startsAt ? c.startsAt.split("T")[0] : "2026-10-01",
+      endDate: c.endsAt ? c.endsAt.split("T")[0] : undefined,
+      ethiopianStartDate: "መስከረም 21, 2019",
+      semester: "Semester I",
+      academicYear: "2019 E.C. (2026/2027)",
+      description: "Scheduled course delivery cohort with synchronized lectures and evaluations.",
+      scope: "Seminary",
+      priority: "Normal",
+      status: "Scheduled",
+      isPublicHoliday: false,
+      createdAt: "2026-08-15",
+    }));
+
+    const allEvents = [...cohortEvents, ...holidayEvents, ...customEvents];
+
+    const stats: AcademicCalendarStats = {
+      currentYear: "2019 E.C. (2026/2027)",
+      activeSemester: "Semester I",
+      upcomingEventsCount: allEvents.filter((e) => e.status === "Scheduled").length,
+      holidaysCount: allEvents.filter((e) => e.isPublicHoliday).length,
+      examPeriodsCount: allEvents.filter((e) => e.eventType === "Exam").length,
+    };
+
+    return NextResponse.json({ events: allEvents, stats }, { status: 200 });
+  } catch (error: unknown) {
+    console.error("Calendar API error:", error);
+    return NextResponse.json({ error: "Failed to load calendar events" }, { status: 500 });
+  }
 }
 
 export async function POST(req: NextRequest) {

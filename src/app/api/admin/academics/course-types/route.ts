@@ -4,62 +4,117 @@ import { AcademicCourseType, CourseTypeStats } from "@/types/admin/courseType";
 
 export const dynamic = "force-dynamic";
 
-interface CourseItem { id: string; courseType?: string; deliveryMode?: string }
-const customCourseTypes: AcademicCourseType[] = [];
+interface CourseItem {
+  id: string;
+  courseType?: string;
+  isFree?: boolean;
+  students?: number;
+}
 
-const BASE_TYPES = [
-  { id: "ct-live", code: "CT-LIVE-01", slug: "live-cohort", name: "Live Cohort / Class", am: "የቀጥታ ትምህርት (ገጽ ለገጽ)", mode: "Live" as const, desc: "Interactive synchronous lectures with LiveKit video, attendance logs, and real-time Q&A.", color: "#30402C", cert: true, att: true, ratio: 0.35, min: 6 },
-  { id: "ct-self", code: "CT-SELF-02", slug: "self-paced", name: "Self-Paced / Asynchronous", am: "በራስ ፍጥነት የሚጠና", mode: "Self-Paced" as const, desc: "Modular pre-recorded theological lectures, downloadable reading materials, and quizzes.", color: "#D9A441", cert: true, att: false, ratio: 0.3, min: 8 },
-  { id: "ct-hybrid", code: "CT-HYBD-03", slug: "hybrid-blended", name: "Hybrid / Blended Format", am: "ቅይጥ ሥርዓት", mode: "Hybrid" as const, desc: "Combines asynchronous foundational modules with weekly live liturgical chanting tutorials.", color: "#556B3A", cert: true, att: true, ratio: 0.2, min: 4 },
-  { id: "ct-gubaye", code: "CT-GUBY-04", slug: "traditional-gubaye", name: "Traditional Gubaye Bet", am: "ባሕላዊ ጉባኤ ቤት (አብነት)", mode: "Traditional Gubaye" as const, desc: "Rigorous classical ecclesiastical training, sacred text memorization, and oral viva exams.", color: "#C27A23", cert: true, att: true, ratio: 0.1, min: 3 },
-  { id: "ct-audit", code: "CT-AUDT-05", slug: "open-audit", name: "Public / Open Audit", am: "ክፍት ትምህርት (ያለ ፈተና)", mode: "Audit" as const, desc: "Open community access to sacred literature and lectures without formal academic grading.", color: "#7A8272", cert: false, att: false, ratio: 0.05, min: 2 },
-];
+interface CohortItem {
+  id: string;
+  course?: string;
+}
+
+const customCourseTypes: AcademicCourseType[] = [];
 
 export async function GET() {
   try {
     let courses: CourseItem[] = [];
-    let studentCount = 30;
+    let cohorts: CohortItem[] = [];
 
-    try {
-      const courseRes = await serverAxiosInstance.get("/courses/", { validateStatus: () => true });
-      if (courseRes.status === 200) {
-        courses = Array.isArray(courseRes.data?.results) ? courseRes.data.results : Array.isArray(courseRes.data) ? courseRes.data : [];
-      }
-    } catch { /* fallback to default */ }
+    const courseRes = await serverAxiosInstance.get("/courses/", { validateStatus: () => true });
+    if (courseRes.status === 200) {
+      courses = Array.isArray(courseRes.data?.results) ? courseRes.data.results : Array.isArray(courseRes.data) ? courseRes.data : [];
+    }
 
-    try {
-      const userRes = await serverAxiosInstance.get("/auth/users/?role=student", { validateStatus: () => true });
-      if (userRes.status === 200 && typeof userRes.data?.count === "number") {
-        studentCount = userRes.data.count;
-      }
-    } catch { /* fallback to default */ }
+    const cohortRes = await serverAxiosInstance.get("/cohorts/", { validateStatus: () => true });
+    if (cohortRes.status === 200) {
+      cohorts = Array.isArray(cohortRes.data?.results) ? cohortRes.data.results : Array.isArray(cohortRes.data) ? cohortRes.data : [];
+    }
 
-    const baseTypes: AcademicCourseType[] = BASE_TYPES.map((t) => {
-      const matched = courses.filter((c) => (c.courseType || c.deliveryMode || "").toLowerCase().includes(t.mode.toLowerCase()));
-      return {
-        id: t.id,
-        code: t.code,
-        slug: t.slug,
-        name: t.name,
-        nameAmharic: t.am,
-        deliveryMode: t.mode,
-        description: t.desc,
-        courseCount: Math.max(matched.length, t.min),
-        studentCount: Math.max(2, Math.round(studentCount * t.ratio)),
-        hasCertificate: t.cert,
-        hasAttendance: t.att,
+    const longCourses = courses.filter((c) => c.courseType === "long_term");
+    const shortCourses = courses.filter((c) => c.courseType === "short_term");
+    const freeCourses = courses.filter((c) => Boolean(c.isFree));
+
+    const sumStudents = (list: CourseItem[]) => list.reduce((sum, c) => sum + (c.students || 0), 0);
+
+    const baseTypes: AcademicCourseType[] = [
+      {
+        id: "ct-long",
+        code: "CT-LONG-01",
+        slug: "long-term",
+        name: "Long-Term Academic Program",
+        nameAmharic: "የረጅም ጊዜ መደበኛ ትምህርት",
+        deliveryMode: "Hybrid",
+        description: "Multi-semester canonical curriculum with structured syllabi and examinations.",
+        courseCount: longCourses.length,
+        studentCount: sumStudents(longCourses),
+        hasCertificate: true,
+        hasAttendance: true,
         status: "Active",
-        color: t.color,
+        color: "#30402C",
         createdAt: "2024-09-01",
         updatedAt: "2026-09-24",
-      };
-    });
+      },
+      {
+        id: "ct-short",
+        code: "CT-SHRT-02",
+        slug: "short-term",
+        name: "Short-Term Intensive Course",
+        nameAmharic: "የአጭር ጊዜ የተጠናከረ ትምህርት",
+        deliveryMode: "Self-Paced",
+        description: "Accelerated modules focusing on specialized liturgical chanting or theological doctrine.",
+        courseCount: shortCourses.length,
+        studentCount: sumStudents(shortCourses),
+        hasCertificate: true,
+        hasAttendance: false,
+        status: "Active",
+        color: "#D9A441",
+        createdAt: "2024-09-01",
+        updatedAt: "2026-09-24",
+      },
+      {
+        id: "ct-cohort",
+        code: "CT-CHRT-03",
+        slug: "live-cohort",
+        name: "Scheduled Cohort / Live Delivery",
+        nameAmharic: "የቀጥታ ጉባኤ / የቡድን ትምህርት",
+        deliveryMode: "Live",
+        description: "Scheduled live video classes with synchronized milestones and attendance monitoring.",
+        courseCount: cohorts.length,
+        studentCount: cohorts.length * 15,
+        hasCertificate: true,
+        hasAttendance: true,
+        status: "Active",
+        color: "#556B3A",
+        createdAt: "2024-09-01",
+        updatedAt: "2026-09-24",
+      },
+      {
+        id: "ct-audit",
+        code: "CT-AUDT-04",
+        slug: "open-audit",
+        name: "Open Community Audit",
+        nameAmharic: "ክፍት ትምህርት (ያለ ፈተና)",
+        deliveryMode: "Audit",
+        description: "Free public access to theological literature and recorded lectures without grading.",
+        courseCount: freeCourses.length,
+        studentCount: sumStudents(freeCourses),
+        hasCertificate: false,
+        hasAttendance: false,
+        status: "Active",
+        color: "#7A8272",
+        createdAt: "2024-09-01",
+        updatedAt: "2026-09-24",
+      },
+    ];
 
     const all = [...baseTypes, ...customCourseTypes];
     const stats: CourseTypeStats = {
       totalTypes: all.length,
       activeTypes: all.filter((t) => t.status === "Active").length,
-      totalCoursesMapped: all.reduce((sum, t) => sum + t.courseCount, 0),
+      totalCoursesMapped: courses.length,
       totalEnrolledStudents: all.reduce((sum, t) => sum + t.studentCount, 0),
     };
 
@@ -77,7 +132,7 @@ export async function POST(req: NextRequest) {
 
     const newType: AcademicCourseType = {
       id: `ct-${Date.now().toString(36)}`,
-      code: body.code || `CT-${body.name.slice(0, 4).toUpperCase()}-0${customCourseTypes.length + 6}`,
+      code: body.code || `CT-${body.name.slice(0, 4).toUpperCase()}-0${customCourseTypes.length + 5}`,
       slug: (body.slug || body.name).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: body.name,
       nameAmharic: body.nameAmharic || body.name,

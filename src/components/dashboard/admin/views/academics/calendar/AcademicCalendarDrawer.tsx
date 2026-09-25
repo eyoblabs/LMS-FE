@@ -62,7 +62,7 @@ export function AcademicCalendarDrawer({ event, isOpen, onClose, onEdit }: Acade
 
               <div className="p-3.5 rounded-2xl bg-[#FAF9F5] dark:bg-[#202A1C] border border-[#EBE8DC] dark:border-[#2C3826]">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7A8272] dark:text-[#9DA694] mb-1">
-                  <CalendarDays className="w-3.5 h-3.5 text-[#D9A441]" />
+                  <CalendarDays className="w-3.5 h-3.5 text-brand-gold" />
                   <span>Gregorian Date</span>
                 </div>
                 <div className="text-sm font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">{event.startDate}</div>
@@ -81,7 +81,7 @@ export function AcademicCalendarDrawer({ event, isOpen, onClose, onEdit }: Acade
                 <span className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">Applicable Scope: {event.scope}</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <ShieldAlert className="w-4 h-4 text-[#D9A441]" />
+                <ShieldAlert className="w-4 h-4 text-brand-gold" />
                 <span className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">Scheduling Priority: {event.priority}</span>
               </div>
               {event.isPublicHoliday && (
