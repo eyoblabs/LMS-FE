@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Search, Download, RefreshCw } from "lucide-react";
+import { Search, Download, RefreshCw, UserPlus } from "lucide-react";
 import { useAdminAdminsStore } from "@/stores/admin/useAdminAdminsStore";
 import { AdminAdminsTable } from "./AdminAdminsTable";
 import { AdminAdminsDetailDrawer } from "./AdminAdminsDetailDrawer";
+import { InviteAdminModal } from "./InviteAdminModal";
 
 function rSafe(str: string) {
   return `"${str.replaceAll('"', '""')}"`;
@@ -74,6 +75,14 @@ export function AdminAdminsManagementView() {
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
             Export CSV
           </button>
+          <button
+            type="button"
+            onClick={store.openInvite}
+            className="px-3.5 py-2 bg-[#30402C] hover:bg-[#3D5238] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            Invite Admin
+          </button>
         </div>
       </div>
 
@@ -123,13 +132,14 @@ export function AdminAdminsManagementView() {
         onManage={store.openDrawer}
       />
 
-      {/* Drawer */}
+      {/* Modals & Drawers */}
       <AdminAdminsDetailDrawer
         adminUser={store.selectedAdmin}
         isOpen={store.isDrawerOpen}
         onClose={store.closeDrawer}
         onToggleStatus={store.toggleStatus}
       />
+      <InviteAdminModal />
     </div>
   );
 }

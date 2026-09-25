@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import { setAuthCookies } from '@/lib/auth-cookies';
 import serverAxiosInstance from '@/lib/server-axios';
@@ -26,7 +26,7 @@ async function refreshSession(): Promise<{ access?: string; refresh?: string } |
   }
 }
 
-export const GET = async (req: NextRequest) => {
+export const GET = async () => {
   try {
     const cookieStore = await cookies();
     let token = cookieStore.get(ENV.jwtCookieName)?.value;
@@ -64,9 +64,9 @@ export const GET = async (req: NextRequest) => {
 
     if (res.status < 200 || res.status >= 300) {
       return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'Failed to fetch profile' },
+        { error: res.data?.detail || res.data?.message || 'Failed to fetch profile', ...(typeof res.data === 'object' ? res.data : {}) },
         { status: res.status }
-      );
+      ); 1
     }
 
     const responseData = { success: true, user: res.data };
@@ -121,7 +121,7 @@ export const PATCH = async (req: NextRequest) => {
 
     if (res.status < 200 || res.status >= 300) {
       return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'Failed to update profile' },
+        { error: res.data?.detail || res.data?.message || 'Failed to update profile', ...(typeof res.data === 'object' ? res.data : {}) },
         { status: res.status }
       );
     }

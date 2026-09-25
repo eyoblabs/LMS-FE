@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import axiosInstance from '@/lib/axios';
+import { toast } from 'sonner';
+import { extractErrorMessage } from '@/lib/utils';
 import { AdminTeacherUser, AdminTeachersPaginatedResponse } from '@/types/admin/teacher';
 
 interface AdminTeachersState {
@@ -14,6 +16,7 @@ interface AdminTeachersState {
   error: string | null;
   selectedTeacher: AdminTeacherUser | null;
   isDrawerOpen: boolean;
+  isInviteOpen: boolean;
 
   fetchTeachers: (page?: number) => Promise<void>;
   setSearchQuery: (query: string) => void;
@@ -21,8 +24,11 @@ interface AdminTeachersState {
   setPage: (page: number) => void;
   openTeacherDrawer: (teacher: AdminTeacherUser) => void;
   closeTeacherDrawer: () => void;
+  openInvite: () => void;
+  closeInvite: () => void;
   toggleTeacherStatus: (id: string, isActive: boolean) => Promise<boolean>;
   approveTeacher: (id: string, isApproved: boolean) => Promise<boolean>;
+  inviteTeacher: (payload: { name: string; email: string; phone?: string; ordinationTitle?: string; subjectsTaught?: string[] }) => Promise<boolean>;
 }
 
 export const useAdminTeachersStore = create<AdminTeachersState>()(
@@ -37,6 +43,23 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
     error: null,
     selectedTeacher: null,
     isDrawerOpen: false,
+    isInviteOpen: false,
+
+    openInvite: () => set({ isInviteOpen: true }),
+    closeInvite: () => set({ isInviteOpen: false }),
+
+    inviteTeacher: async (payload) => {
+      try {
+        await axiosInstance.post('/api/admin/users', { ...payload, role: 'teacher', is_approved_teacher: true });
+        toast.success(`Teacher invitation sent to ${payload.email}`);
+        get().closeInvite();
+        await get().fetchTeachers(1);
+        return true;
+      } catch (err: unknown) {
+        toast.error(extractErrorMessage(err, 'Failed to send teacher invitation'));
+        return false;
+      }
+    },
 
     fetchTeachers: async (page) => {
       const state = get();
@@ -49,33 +72,17 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
           page: pageToFetch,
           page_size: state.pageSize,
         };
+        if (state.searchQuery.trim()) params.q = state.searchQuery.trim();
 
-        if (state.searchQuery.trim()) {
-          params.q = state.searchQuery.trim();
-        }
-
-        const res = await axiosInstance.get<AdminTeachersPaginatedResponse>('/api/admin/users', {
-          params,
-        });
-
+        const res = await axiosInstance.get<AdminTeachersPaginatedResponse>('/api/admin/users', { params });
         let results = res.data.results || [];
-        if (state.statusFilter === 'active') {
-          results = results.filter((t) => t.isActive);
-        } else if (state.statusFilter === 'inactive') {
-          results = results.filter((t) => !t.isActive);
-        } else if (state.statusFilter === 'pending') {
-          results = results.filter((t) => !t.isApprovedTeacher);
-        }
+        if (state.statusFilter === 'active') results = results.filter((t) => t.isActive);
+        else if (state.statusFilter === 'inactive') results = results.filter((t) => !t.isActive);
+        else if (state.statusFilter === 'pending') results = results.filter((t) => !t.isApprovedTeacher);
 
-        set({
-          teachers: results,
-          totalCount: res.data.count || 0,
-          currentPage: pageToFetch,
-          isLoading: false,
-        });
+        set({ teachers: results, totalCount: res.data.count || 0, currentPage: pageToFetch, isLoading: false });
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Failed to fetch teachers';
-        set({ error: msg, isLoading: false });
+        set({ error: extractErrorMessage(err, 'Failed to fetch teachers'), isLoading: false });
       }
     },
 
@@ -94,13 +101,8 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
       get().fetchTeachers(currentPage);
     },
 
-    openTeacherDrawer: (teacher) => {
-      set({ selectedTeacher: teacher, isDrawerOpen: true });
-    },
-
-    closeTeacherDrawer: () => {
-      set({ isDrawerOpen: false, selectedTeacher: null });
-    },
+    openTeacherDrawer: (teacher) => set({ selectedTeacher: teacher, isDrawerOpen: true }),
+    closeTeacherDrawer: () => set({ isDrawerOpen: false, selectedTeacher: null }),
 
     toggleTeacherStatus: async (id, isActive) => {
       try {
@@ -111,7 +113,7 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
         }));
         return true;
       } catch (err: unknown) {
-        console.error('Failed to toggle teacher status:', err);
+        toast.error(extractErrorMessage(err, 'Failed to update teacher status'));
         return false;
       }
     },
@@ -125,7 +127,7 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
         }));
         return true;
       } catch (err: unknown) {
-        console.error('Failed to approve teacher:', err);
+        toast.error(extractErrorMessage(err, 'Failed to update teacher approval'));
         return false;
       }
     },

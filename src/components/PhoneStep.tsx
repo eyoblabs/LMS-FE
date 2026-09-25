@@ -37,9 +37,13 @@ export function PhoneStep({ phone, onChangePhone, onBack, onNext }: PhoneStepPro
             onChange={(e) => onChangePhone(e.target.value)}
             className="w-full h-10 px-3 rounded-lg border border-[#babab4] bg-transparent font-manrope text-sm text-[#292907] placeholder:text-[#babab4] outline-none focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20"
           />
-          {isInvalidPhone && (
+          {isInvalidPhone ? (
             <p className="mt-1 text-xs text-red-500">
               Enter a valid Ethiopian phone (e.g. +251912345678)
+            </p>
+          ) : (
+            <p className="mt-2 text-xs text-[#7A8272] dark:text-[#9DA694]">
+              Optional. If your phone is already associated with another account, you can skip this step.
             </p>
           )}
         </div>

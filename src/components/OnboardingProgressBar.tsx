@@ -3,8 +3,8 @@
 import React from "react";
 
 export type OnboardingStep =
+  | "welcome"
   | "language"
-  | "role"
   | "profile"
   | "phone"
   | "referral"

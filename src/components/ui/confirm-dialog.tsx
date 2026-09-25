@@ -69,7 +69,7 @@ export const ConfirmDialog = ({
                         {highlightText && (
                             <p
                                 id="confirm-dialog-highlight"
-                                className="mt-1.5 break-words rounded-lg  px-2.5 py-1.5 font-manrope text-xs font-semibold text-[#292907]"
+                                className="mt-1.5 wrap-break-word rounded-lg  px-2.5 py-1.5 font-manrope text-xs font-semibold text-[#292907]"
                             >
                                 &ldquo;{highlightText}&rdquo;
                             </p>

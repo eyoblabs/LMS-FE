@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
+import { extractErrorMessage } from '@/lib/utils';
 
 export const PATCH = async (
   req: NextRequest,
@@ -11,10 +12,7 @@ export const PATCH = async (
     const { id } = await params;
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
 
@@ -40,21 +38,14 @@ export const PATCH = async (
     }
 
     const res = await serverAxiosInstance.patch(`/auth/users/${id}/`, body, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
       validateStatus: () => true,
     });
 
-    if (res.status === 401) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
+    if (res.status === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (res.status < 200 || res.status >= 300) {
-      return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'Failed to update user' },
-        { status: res.status }
-      );
+      const error = extractErrorMessage({ response: res }, 'Failed to update user');
+      return NextResponse.json({ error }, { status: res.status });
     }
 
     return NextResponse.json(res.data);
@@ -72,23 +63,16 @@ export const GET = async (
     const { id } = await params;
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const res = await serverAxiosInstance.get(`/auth/users/${id}/`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
       validateStatus: () => true,
     });
 
     if (res.status < 200 || res.status >= 300) {
-      return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'Failed to fetch user' },
-        { status: res.status }
-      );
+      const error = extractErrorMessage({ response: res }, 'Failed to fetch user');
+      return NextResponse.json({ error }, { status: res.status });
     }
 
     return NextResponse.json(res.data);

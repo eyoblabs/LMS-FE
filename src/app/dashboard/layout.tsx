@@ -10,7 +10,7 @@ import {
 } from "@/components/dashboard/student";
 import BrandSplash from "@/components/ui/brand-splash";
 
-const STUDENT_SHELL_ROLES = ["student", "committee", "admission"] as const;
+const STUDENT_SHELL_ROLES = ["student", "committee", "gemgami", "admission"] as const;
 
 export default function DashboardLayout({
   children,

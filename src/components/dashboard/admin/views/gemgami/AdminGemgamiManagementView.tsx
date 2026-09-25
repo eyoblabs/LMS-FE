@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Search, Download, RefreshCw } from "lucide-react";
+import { Search, Download, RefreshCw, UserPlus } from "lucide-react";
 import { useAdminGemgamiStore } from "@/stores/admin/useAdminGemgamiStore";
 import { AdminGemgamiTable } from "./AdminGemgamiTable";
 import { AdminGemgamiDetailDrawer } from "./AdminGemgamiDetailDrawer";
+import { InviteGemgamiModal } from "./InviteGemgamiModal";
 
 export function AdminGemgamiManagementView() {
   const store = useAdminGemgamiStore();
@@ -70,6 +71,14 @@ export function AdminGemgamiManagementView() {
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
             Export CSV
           </button>
+          <button
+            type="button"
+            onClick={store.openInvite}
+            className="px-3.5 py-2 bg-[#936417] hover:bg-[#A8741C] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            Invite Reviewer
+          </button>
         </div>
       </div>
 
@@ -119,13 +128,14 @@ export function AdminGemgamiManagementView() {
         onManage={store.openDrawer}
       />
 
-      {/* Drawer */}
+      {/* Modals & Drawers */}
       <AdminGemgamiDetailDrawer
         reviewer={store.selectedReviewer}
         isOpen={store.isDrawerOpen}
         onClose={store.closeDrawer}
         onToggleStatus={store.toggleStatus}
       />
+      <InviteGemgamiModal />
     </div>
   );
 }

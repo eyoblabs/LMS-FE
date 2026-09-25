@@ -11,14 +11,16 @@ import {
   OnboardingStep,
 } from "@/components/OnboardingProgressBar";
 import { LanguageStep } from "@/components/LanguageStep";
-import { RoleStep } from "@/components/RoleStep";
 import { ProfileStep } from "@/components/ProfileStep";
 import { PhoneStep } from "@/components/PhoneStep";
 import { ReferralStep } from "@/components/ReferralStep";
 import { InterestsStep } from "@/components/InterestsStep";
 import { GoalsStep } from "@/components/GoalsStep";
 import { CompleteStep } from "@/components/CompleteStep";
+import { WelcomeStep } from "@/components/WelcomeStep";
 import { useI18n } from "@/i18n";
+import { getHomePathForRole } from "@/lib/auth/roleRouting";
+import { extractErrorMessage } from "@/lib/utils";
 
 interface UserProfile {
   languagePreference: "am" | "en";
@@ -36,7 +38,7 @@ const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
   languagePreference:
     (user?.languagePreference as "am" | "en") ||
     (typeof window !== "undefined" && window.localStorage.getItem("gubaye-lang") === "am" ? "am" : "en"),
-  role: (user?.role as UserProfile["role"]) || "student",
+  role: user?.role === "teacher" || user?.role === "admin" ? user.role : "student",
   firstName: user?.name?.split(" ")[0] || "",
   lastName: user?.name?.split(" ").slice(1).join(" ") || "",
   phone: "",
@@ -47,8 +49,8 @@ const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
 });
 
 const allSteps: OnboardingStep[] = [
+  "welcome",
   "language",
-  "role",
   "profile",
   "phone",
   "referral",
@@ -65,9 +67,9 @@ export default function OnboardingPage() {
   const [step, setStep] = useState<OnboardingStep>(() => {
     if (typeof window !== "undefined") {
       const saved = sessionStorage.getItem("onboarding_step") as OnboardingStep | null;
-      if (saved) return saved;
+      if (saved && allSteps.includes(saved)) return saved;
     }
-    return "language";
+    return "welcome";
   });
   const [profile, setProfile] = useState<UserProfile>(() => {
     let initial = buildProfileFromUser(user);
@@ -98,8 +100,7 @@ export default function OnboardingPage() {
     if (user?.isOnboardingComplete) {
       sessionStorage.removeItem("onboarding_step");
       sessionStorage.removeItem("onboarding_profile");
-      if (user.role === "teacher") router.replace("/dashboard/teacher");
-      else router.replace("/dashboard");
+      router.replace(getHomePathForRole(user.role));
     }
   }, [router, user]);
 
@@ -156,11 +157,16 @@ export default function OnboardingPage() {
       sessionStorage.removeItem("onboarding_step");
       sessionStorage.removeItem("onboarding_profile");
 
-      const targetRole = freshUser?.role || profile.role;
-      if (targetRole === "teacher") router.push("/dashboard/teacher");
-      else router.push("/dashboard");
-    } catch {
-      toast.error("Failed to complete onboarding. Please try again.");
+      const targetRole = freshUser?.role || profile.role || user?.role;
+      router.push(getHomePathForRole(targetRole || undefined));
+    } catch (err: unknown) {
+      const errMsg = extractErrorMessage(err, "Failed to complete onboarding. Please try again.");
+      if (/phone.*already exists|unique.*phone/i.test(errMsg)) {
+        toast.error("This phone number is already registered to another account. Please use a different phone or skip.");
+        setStep("phone");
+      } else {
+        toast.error(errMsg);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -176,24 +182,22 @@ export default function OnboardingPage() {
       <OnboardingProgressBar step={step} allSteps={allSteps} />
 
       <div className="w-full max-w-2xl mt-16 z-10">
+        {step === "welcome" && (
+          <WelcomeStep
+            userName={profile.firstName || user?.name || user?.email}
+            onStart={() => setStep("language")}
+          />
+        )}
+
         {step === "language" && (
           <LanguageStep
             selectedLanguage={profile.languagePreference}
             onSelectLanguage={(lang) => {
               setProfile((prev) => ({ ...prev, languagePreference: lang }));
               setLanguage(lang);
-              setStep("role");
-            }}
-          />
-        )}
-
-        {step === "role" && (
-          <RoleStep
-            onSelectRole={(role) => {
-              setProfile({ ...profile, role });
               setStep("profile");
             }}
-            onBack={() => setStep("language")}
+            onBack={() => setStep("welcome")}
           />
         )}
 
@@ -203,7 +207,7 @@ export default function OnboardingPage() {
             lastName={profile.lastName}
             onChangeFirst={(v) => setProfile({ ...profile, firstName: v })}
             onChangeLast={(v) => setProfile({ ...profile, lastName: v })}
-            onBack={() => setStep("role")}
+            onBack={() => setStep("language")}
             onNext={() => setStep("phone")}
           />
         )}

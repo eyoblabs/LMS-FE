@@ -16,8 +16,10 @@ import {
   Award,
   Bell,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { StudentNavButton } from "./StudentNavButton";
+import { useAuthStore } from "@/stores/authStore";
 
 interface StudentSidebarNavProps {
   effectiveCollapsed: boolean;
@@ -75,10 +77,23 @@ export function StudentSidebarNav({
   onItemClick,
 }: StudentSidebarNavProps) {
   const pathname = usePathname();
+  const user = useAuthStore((s) => s.user);
+  const isCommittee = ["committee", "gemgami", "admin"].includes(user?.role?.toLowerCase() ?? "");
+
+  const activeGroups = React.useMemo<NavGroup[]>(() => {
+    if (!isCommittee) return GROUPS;
+    return [
+      {
+        title: "Evaluation",
+        items: [{ label: "Theological Review", href: "/dashboard/gemgami", icon: ShieldCheck }],
+      },
+      ...GROUPS,
+    ];
+  }, [isCommittee]);
 
   return (
     <div className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
-      {GROUPS.map((group, idx) => (
+      {activeGroups.map((group, idx) => (
         <div key={group.title} className="space-y-0.5">
           {!effectiveCollapsed ? (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">

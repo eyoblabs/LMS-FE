@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Search, Download, RefreshCw } from "lucide-react";
+import { Search, Download, RefreshCw, UserPlus } from "lucide-react";
 import { useAdminTeachersStore } from "@/stores/admin/useAdminTeachersStore";
 import { AdminTeacherTable } from "./AdminTeacherTable";
 import { AdminTeacherDetailDrawer } from "./AdminTeacherDetailDrawer";
+import { InviteTeacherModal } from "./InviteTeacherModal";
 
 export function AdminTeacherManagementView() {
   const store = useAdminTeachersStore();
@@ -70,6 +71,14 @@ export function AdminTeacherManagementView() {
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
             Export CSV
           </button>
+          <button
+            type="button"
+            onClick={store.openInvite}
+            className="px-3.5 py-2 bg-[#30402C] hover:bg-[#3E5239] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            Invite Teacher
+          </button>
         </div>
       </div>
 
@@ -121,7 +130,7 @@ export function AdminTeacherManagementView() {
         onManage={store.openTeacherDrawer}
       />
 
-      {/* Slide-In Detail Drawer with Blur */}
+      {/* Modals & Drawers */}
       <AdminTeacherDetailDrawer
         teacher={store.selectedTeacher}
         isOpen={store.isDrawerOpen}
@@ -129,6 +138,7 @@ export function AdminTeacherManagementView() {
         onToggleStatus={store.toggleTeacherStatus}
         onApprove={store.approveTeacher}
       />
+      <InviteTeacherModal />
     </div>
   );
 }

@@ -2,15 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
+import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils';
 
 export const GET = async (req: NextRequest) => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = req.nextUrl;
     const requestedRole = searchParams.get('role') || 'student';
@@ -21,41 +19,81 @@ export const GET = async (req: NextRequest) => {
     const isActive = searchParams.get('is_active');
     const isApprovedTeacher = searchParams.get('is_approved_teacher');
 
-    const params: Record<string, string> = {
-      role,
-      page,
-      page_size: pageSize,
-    };
+    const params: Record<string, string> = { role, page, page_size: pageSize };
     if (q) params.q = q;
-    if (isActive !== null && isActive !== undefined && isActive !== '') {
-      params.is_active = isActive;
-    }
+    if (isActive !== null && isActive !== undefined && isActive !== '') params.is_active = isActive;
     if (isApprovedTeacher !== null && isApprovedTeacher !== undefined && isApprovedTeacher !== '') {
       params.is_approved_teacher = isApprovedTeacher;
     }
 
     const res = await serverAxiosInstance.get('/auth/users/', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
       params,
       validateStatus: () => true,
     });
 
-    if (res.status === 401) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
+    if (res.status === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (res.status < 200 || res.status >= 300) {
-      return NextResponse.json(
-        { error: res.data?.detail || res.data?.message || 'Failed to fetch users' },
-        { status: res.status }
-      );
+      const error = extractErrorMessage({ response: res }, 'Failed to fetch users');
+      return NextResponse.json({ error }, { status: res.status });
     }
-
     return NextResponse.json(res.data);
   } catch (error: unknown) {
     console.error('Admin Users API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 };
+
+export const POST = async (req: NextRequest) => {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ENV.jwtCookieName)?.value;
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const body = await req.json();
+    const requestedRole = body.role || 'committee';
+    const role = requestedRole === 'gemgami' ? 'committee' : requestedRole;
+
+    const [firstName, ...rest] = (body.name || '').trim().split(/\s+/);
+    const tempPassword = `Inv@${Math.random().toString(36).slice(-8)}${Date.now().toString(36)}!`;
+    const cleanedPhone = body.phone ? normalizeEthiopianPhone(body.phone) : '';
+
+    const formattedBody: Record<string, unknown> = {
+      email: body.email,
+      first_name: firstName || body.first_name || 'Staff',
+      last_name: rest.join(' ') || body.last_name || firstName || 'Member',
+      password: body.password || tempPassword,
+      password_confirm: body.password_confirm || body.password || tempPassword,
+      role,
+      language_preference: body.language_preference || 'am',
+    };
+    if (cleanedPhone) formattedBody.phone = cleanedPhone;
+
+    const res = await serverAxiosInstance.post('/auth/users/', formattedBody, {
+      headers: { Authorization: `Bearer ${token}` },
+      validateStatus: () => true,
+    });
+
+    if (res.status === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (res.status < 200 || res.status >= 300) {
+      let errorMsg = extractErrorMessage({ response: res }, 'Failed to create user');
+      const payloadStr = JSON.stringify(res.data || '');
+      if (/already (?:exists|registered|in use)|unique/i.test(payloadStr) || /already registered/i.test(errorMsg)) {
+        errorMsg = `An account with ${body.email} is already registered. Please change the email or promote the existing account.`;
+      }
+      return NextResponse.json({ error: errorMsg, success: false }, { status: res.status });
+    }
+
+    try {
+      await serverAxiosInstance.post('/auth/password/reset/', { email: formattedBody.email });
+    } catch {
+      // Non-blocking password reset invite trigger
+    }
+
+    return NextResponse.json(res.data, { status: 201 });
+  } catch (error: unknown) {
+    console.error('Admin Users create API error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+};
+

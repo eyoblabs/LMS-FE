@@ -8,11 +8,13 @@ import { Language } from "@/i18n/types";
 interface LanguageStepProps {
   selectedLanguage: Language;
   onSelectLanguage: (lang: Language) => void;
+  onBack?: () => void;
 }
 
 export function LanguageStep({
   selectedLanguage,
   onSelectLanguage,
+  onBack,
 }: LanguageStepProps) {
   const languages: Array<{
     code: Language;
@@ -97,6 +99,18 @@ export function LanguageStep({
           );
         })}
       </div>
+
+      {onBack && (
+        <div className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className="text-xs font-semibold text-[#7A8272] hover:text-[#292907] transition-colors cursor-pointer"
+          >
+            ← Back to Welcome
+          </button>
+        </div>
+      )}
     </div>
   );
 }
