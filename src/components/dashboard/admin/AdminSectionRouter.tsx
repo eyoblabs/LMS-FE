@@ -8,7 +8,6 @@ import { AdminStudentManagementView } from "./views/users/AdminStudentManagement
 import { AdminTeacherManagementView } from "./views/teachers/AdminTeacherManagementView";
 import { AdminGemgamiManagementView } from "./views/gemgami/AdminGemgamiManagementView";
 import { AdminAdminsManagementView } from "./views/admins/AdminAdminsManagementView";
-import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminPermissionsManagementView } from "./views/roles/permissions/AdminPermissionsManagementView";
 import { AdminRbacView } from "./views/roles/rbac/AdminRbacView";
 import { AdminCustomRolesView } from "./views/roles/custom/AdminCustomRolesView";
@@ -20,6 +19,8 @@ import { AdminAcademicCalendarView } from "./views/academics/calendar/AdminAcade
 import { AdminCoursesManagementView } from "./views/courses/AdminCoursesManagementView";
 import { AdminAdmissionsManagementView } from "./views/admissions/AdminAdmissionsManagementView";
 import { AdminPaymentsManagementView } from "./views/payments/AdminPaymentsManagementView";
+import { AdminReportsView } from "./views/reports/AdminReportsView";
+import { AdminNotificationsManagementView } from "./views/notifications/AdminNotificationsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 
@@ -59,6 +60,9 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
   }
   if (currentSection === "reports") {
     return <AdminReportsView />;
+  }
+  if (currentSection === "notifications") {
+    return <AdminNotificationsManagementView />;
   }
   if (currentSection === "settings") {
     return <AdminSettingsView />;
