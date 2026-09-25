@@ -1,8 +1,9 @@
-import { EntranceExam, AdmissionInterview, EnrollmentRecord } from "@/types/admin/admissions";
+import { EntranceExam, AdmissionInterview } from "@/types/admin/admissions";
+export { initialEnrollments } from "./admissionsEnrollmentsData";
 
 export const initialExams: EntranceExam[] = [
   {
-    id: "exam-8841",
+    id: "04e2adba-1cf7-4f67-b297-90e893663d17",
     applicationId: "5471cbae-361b-48ca-beb9-41d89f3cfb54",
     candidateName: "David martin",
     candidateEmail: "eyobgeremew310@gmail.com",
@@ -14,7 +15,7 @@ export const initialExams: EntranceExam[] = [
     examinerName: "Merigeta Daniel",
   },
   {
-    id: "exam-8842",
+    id: "b0d27734-e6d2-48e1-b4c0-1e8ee6085c4d",
     applicationId: "19230d6a-28a4-43e3-a323-4569c74f34b3",
     candidateName: "Eyoba Gere",
     candidateEmail: "eyobagere936@gmail.com",
@@ -26,7 +27,7 @@ export const initialExams: EntranceExam[] = [
     examinerName: "Dr. Kesis Melaku",
   },
   {
-    id: "exam-8843",
+    id: "203624ad-c1bd-4e14-a5be-64d75cf4cd6b",
     applicationId: "ca905d95-4d45-4beb-a001-bf8d87907b3d",
     candidateName: "Eyob Geremew",
     candidateEmail: "mycursor54@gmail.com",
@@ -37,7 +38,7 @@ export const initialExams: EntranceExam[] = [
     examinerName: "Liqe Liqawunt Eshete",
   },
   {
-    id: "exam-8844",
+    id: "470d57d3-8a83-4036-8254-ed1dc4f43792",
     applicationId: "67ef3f86-ea6e-4bc1-a44f-4e362f04703b",
     candidateName: "Eyob Geremew Kore",
     candidateEmail: "eyobgeremew61@gmail.com",
@@ -48,11 +49,22 @@ export const initialExams: EntranceExam[] = [
     status: "FAILED",
     examinerName: "Abba Gebremariam",
   },
+  {
+    id: "4d2dcc4b-ce33-4a5a-bb07-44a73d53af8e",
+    applicationId: "9119acdf-1931-4df4-b158-2b0f0b951353",
+    candidateName: "Tab Test",
+    candidateEmail: "tabtest@glmdle.com",
+    examType: "Liturgical Chants",
+    scheduledDate: "2026-10-05T14:00:00Z",
+    passingScore: 70,
+    status: "SCHEDULED",
+    examinerName: "Merigeta Daniel",
+  },
 ];
 
 export const initialInterviews: AdmissionInterview[] = [
   {
-    id: "int-7711",
+    id: "354be29e-7fba-4700-ba62-f05af9104159",
     applicationId: "19230d6a-28a4-43e3-a323-4569c74f34b3",
     candidateName: "Eyoba Gere",
     candidateEmail: "eyobagere936@gmail.com",
@@ -63,7 +75,7 @@ export const initialInterviews: AdmissionInterview[] = [
     status: "SCHEDULED",
   },
   {
-    id: "int-7712",
+    id: "0b8cf66f-add9-463d-b051-a380d2547f21",
     applicationId: "5471cbae-361b-48ca-beb9-41d89f3cfb54",
     candidateName: "David martin",
     candidateEmail: "eyobgeremew310@gmail.com",
@@ -76,7 +88,7 @@ export const initialInterviews: AdmissionInterview[] = [
     status: "COMPLETED",
   },
   {
-    id: "int-7713",
+    id: "780f78de-6040-4700-8736-0bf878adefea",
     applicationId: "a6c966d8-d3b8-4fca-a6b3-a6c63f787921",
     candidateName: "Eyob Geremew",
     candidateEmail: "eyobgeremew103@gmail.com",
@@ -88,51 +100,17 @@ export const initialInterviews: AdmissionInterview[] = [
     notes: "Demonstrated creative brilliance in Geez wax-and-gold verse composition.",
     status: "COMPLETED",
   },
-];
-
-export const initialEnrollments: EnrollmentRecord[] = [
   {
-    id: "9f60ec89-02b1-4da4-959f-0faa56bf5dbe",
-    studentId: "c680152d-7f8d-47a6-b018-f09c38cb9bfb",
-    studentName: "John Doe",
-    studentEmail: "newuser@example.com",
-    programName: "Introduction to Python",
-    cohortName: "2026-Summer Foundation Cohort",
-    enrolledAt: "2026-06-16T18:00:44.829Z",
-    status: "ENROLLED",
-    tuitionStatus: "Paid",
-  },
-  {
-    id: "49df7d51-b790-4ce7-8ceb-27f4b4243f2a",
-    studentId: "60a29533-91a7-4ea9-99db-1a4620cbcbce",
-    studentName: "David martin",
-    studentEmail: "eyobgeremew310@gmail.com",
-    programName: "Foundations of Qene Composition",
-    cohortName: "2026-Fall Classical Cohort",
-    enrolledAt: "2026-09-15T22:41:06.772Z",
-    status: "ENROLLED",
-    tuitionStatus: "Paid",
-  },
-  {
-    id: "41cec96b-d30b-4b92-9cee-ee1324cddb93",
-    studentId: "60a29533-91a7-4ea9-99db-1a4620cbcbce",
-    studentName: "David martin",
-    studentEmail: "eyobgeremew310@gmail.com",
-    programName: "Test Virtual Gubae Course",
-    cohortName: "2026-Fall Liturgical Cohort",
-    enrolledAt: "2026-09-16T07:10:14.490Z",
-    status: "ENROLLED",
-    tuitionStatus: "Scholarship",
-  },
-  {
-    id: "d021a250-2f0f-4bc8-a89d-4d12409b9ece",
-    studentId: "be45f13f-2ae8-41cc-8a0a-56aecb3fc45e",
-    studentName: "Tab Test",
-    studentEmail: "tabtest@glmdle.com",
-    programName: "Tab Progress InProgress",
-    cohortName: "2026-Fall Pilot Cohort",
-    enrolledAt: "2026-09-17T13:35:11.343Z",
-    status: "ENROLLED",
-    tuitionStatus: "Paid",
+    id: "6296595d-7e7c-4300-88d5-0da2741a903a",
+    applicationId: "3a7f8b33-4ee0-461f-bfee-c80c6e787499",
+    candidateName: "Eyob Geremew",
+    candidateEmail: "forcursorcod1e@gmail.com",
+    programName: "Metsihaf Bet — Biblical Hermeneutics",
+    scheduledAt: "2026-09-25T16:30:00Z",
+    interviewerName: "Dr. Kesis Melaku",
+    interviewerTitle: "Senior Hermeneutics Faculty",
+    rating: 5,
+    notes: "Admitted to Patristic Studies with unanimous recommendation.",
+    status: "RECOMMENDED",
   },
 ];
