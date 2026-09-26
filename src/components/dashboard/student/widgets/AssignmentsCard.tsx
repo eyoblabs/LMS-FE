@@ -3,16 +3,11 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { FileText, ArrowRight, Check } from "lucide-react";
-import { useI18n } from "@/i18n";
+import { useI18n, formatStudentDate } from "@/i18n";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 
-const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
-  day: "numeric",
-  month: "short",
-});
-
 export function AssignmentsCard() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { data } = useStudentDashboardStore();
 
   const items = useMemo(() => data?.assignments ?? [], [data]);
@@ -20,10 +15,10 @@ export function AssignmentsCard() {
     () =>
       items.map((a) => {
         const dueDate = a.dueDate ? new Date(a.dueDate) : null;
-        const dateLabel = dueDate && !Number.isNaN(dueDate.getTime()) ? DATE_FORMAT.format(dueDate) : "";
+        const dateLabel = dueDate && !Number.isNaN(dueDate.getTime()) ? formatStudentDate(dueDate, language) : "";
         return { ...a, dateLabel };
       }),
-    [items],
+    [items, language],
   );
 
   if (!data) return null;

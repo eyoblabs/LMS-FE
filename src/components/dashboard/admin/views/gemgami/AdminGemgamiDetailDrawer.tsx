@@ -6,6 +6,7 @@ import { X, Power } from "lucide-react";
 import { AdminGemgamiUser } from "@/types/admin/gemgami";
 import { AdminGemgamiDrawerTabs, GemgamiDrawerTab } from "./AdminGemgamiDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 interface AdminGemgamiDetailDrawerProps {
   reviewer: AdminGemgamiUser | null;
@@ -16,12 +17,21 @@ interface AdminGemgamiDetailDrawerProps {
 
 const emptySubscribe = () => () => {};
 
+const DRAWER_TABS = ["Overview", "Details", "Account"] as const;
+
+const TAB_LABEL_KEY: Record<GemgamiDrawerTab, TranslationKey> = {
+  Overview: "adminCourses.tabOverview",
+  Details: "adminUsers.tabDetails",
+  Account: "adminUsers.tabAccount",
+};
+
 export function AdminGemgamiDetailDrawer({
   reviewer,
   isOpen,
   onClose,
   onToggleStatus,
 }: AdminGemgamiDetailDrawerProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<GemgamiDrawerTab>("Overview");
   const [isUpdating, setIsUpdating] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -56,7 +66,7 @@ export function AdminGemgamiDetailDrawer({
           <h3 className="text-sm font-bold font-bricolage text-[#292907] dark:text-[#ECE9DD] truncate max-w-[280px]">
             {fullName}
           </h3>
-          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title="Close">
+          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title={t("adminCommon.close")} aria-label={t("adminCommon.close")}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -86,9 +96,9 @@ export function AdminGemgamiDetailDrawer({
 
         {/* Tab Bar */}
         <div className="px-5 border-b border-[#E8E6DC] dark:border-[#2A3424] flex gap-5 text-xs font-semibold shrink-0">
-          {(["Overview", "Details", "Account"] as const).map((tab) => (
+          {DRAWER_TABS.map((tab) => (
             <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`pb-2.5 pt-1 transition-colors cursor-pointer relative ${activeTab === tab ? "text-[#292907] dark:text-[#ECE9DD] font-bold" : "text-[#77796E] dark:text-[#9DA694] hover:text-[#292907] dark:hover:text-[#ECE9DD]"}`}>
-              {tab}
+              {t(TAB_LABEL_KEY[tab])}
               {activeTab === tab && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#292907] dark:bg-[#ECE9DD] rounded-full" />}
             </button>
           ))}
@@ -103,7 +113,11 @@ export function AdminGemgamiDetailDrawer({
         <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B]">
           <button type="button" onClick={handleToggle} disabled={isUpdating} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${reviewer.isActive ? "bg-[#C53030] hover:bg-[#A82828] text-white" : "bg-[#285E2B] hover:bg-[#1F4B22] text-white"}`}>
             <Power className="w-4 h-4" />
-            {isUpdating ? "Updating..." : reviewer.isActive ? "Suspend Committee Reviewer" : "Activate Committee Reviewer"}
+            {isUpdating
+              ? t("adminCommon.updating")
+              : reviewer.isActive
+                ? t("adminGemgami.suspendReviewer")
+                : t("adminGemgami.activateReviewer")}
           </button>
         </div>
       </div>

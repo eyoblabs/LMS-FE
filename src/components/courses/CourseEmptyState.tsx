@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 
 interface CourseEmptyStateProps {
@@ -9,8 +9,15 @@ interface CourseEmptyStateProps {
 export function CourseEmptyState({ activeCategory, onResetCategory }: CourseEmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-[#babab4]/40 bg-white/60 p-12 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f4f2e6]">
-        <BookOpen className="h-8 w-8 text-[#30402C]" />
+      <div className="mb-4 flex h-20 w-20 items-center justify-center">
+        <Image
+          src="/icons/icons8-magnifying-glass.gif"
+          alt="Searching"
+          width={72}
+          height={72}
+          unoptimized
+          className="object-contain"
+        />
       </div>
       <h3 className="mb-2 font-bricolage text-2xl font-bold text-[#292907]">
         No Courses Found

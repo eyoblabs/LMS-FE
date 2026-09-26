@@ -1,3 +1,5 @@
+import type { TranslationKey } from "@/i18n";
+
 export type AdminSection =
   | "dashboard"
   | "users"
@@ -34,13 +36,13 @@ export interface SecuritySettingsData {
 
 export interface AdminNavSubItem {
   id: string;
-  label: string;
+  labelKey: TranslationKey;
   badge?: number | string;
 }
 
 export interface AdminNavAccordionItem {
   id: AdminSection;
-  label: string;
+  labelKey: TranslationKey;
   icon: string;
   subItems?: AdminNavSubItem[];
 }

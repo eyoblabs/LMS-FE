@@ -3,9 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { Play } from "lucide-react";
+import { formatStudentNumber, useI18n } from "@/i18n";
 import { CourseDetailFull } from "@/types/student/courseDetail";
 
 export function CourseDetailHero({ detail }: { detail: CourseDetailFull }) {
+  const { t, language } = useI18n();
+
   return (
     <div className="p-6 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -37,7 +40,9 @@ export function CourseDetailHero({ detail }: { detail: CourseDetailFull }) {
                 />
               </div>
               <span className="text-xs font-bold text-[#2A3B24] dark:text-[#A9DD9C] shrink-0">
-                {detail.progressPercent}% complete
+                {t("studentCourseDetail.percentComplete", {
+                  n: formatStudentNumber(detail.progressPercent, language),
+                })}
               </span>
             </div>
           </div>
@@ -49,7 +54,7 @@ export function CourseDetailHero({ detail }: { detail: CourseDetailFull }) {
           className="w-full md:w-auto px-6 py-3 rounded-xl bg-[#283922] text-white hover:bg-[#344A2C] text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-xs shrink-0 self-end md:self-center"
         >
           <Play className="w-3.5 h-3.5 fill-current" />
-          <span>Continue learning</span>
+          <span>{t("studentCourseDetail.continueLearning")}</span>
         </Link>
       </div>
     </div>

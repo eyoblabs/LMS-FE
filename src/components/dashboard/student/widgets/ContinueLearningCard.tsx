@@ -4,12 +4,12 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Play, ArrowRight, BookOpen } from "lucide-react";
-import { useI18n } from "@/i18n";
+import { useI18n, formatStudentNumber } from "@/i18n";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 import { cn } from "@/lib/utils";
 
 export function ContinueLearningCard() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { data } = useStudentDashboardStore();
 
   if (!data) return null;
@@ -108,6 +108,7 @@ export function ContinueLearningCard() {
               {item.courseTitle}
             </h3>
             <p className="text-xs text-[#707769] dark:text-[#A3AA9B] mt-0.5 truncate">
+              {/* TODO(i18n): lastAccessedLabel — English label baked by the API, no dictionary key */}
               {item.lastAccessedLabel}
             </p>
           </div>
@@ -120,7 +121,7 @@ export function ContinueLearningCard() {
               />
             </div>
             <span className="text-xs font-bold text-[#2A3B24] dark:text-[#A9DD9C] shrink-0">
-              {item.progressPercent}%
+              {formatStudentNumber(item.progressPercent, language)}%
             </span>
           </div>
         </div>

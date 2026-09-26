@@ -9,6 +9,7 @@ import { LessonMetaInfo } from "@/components/dashboard/student/classroom/LessonM
 import { LessonObjectivesAndResources } from "@/components/dashboard/student/classroom/LessonObjectivesAndResources";
 import { NextActivityBanner } from "@/components/dashboard/student/classroom/NextActivityBanner";
 import { LessonResourceItem } from "@/components/dashboard/student/classroom/LessonResources";
+import { useI18n, type TranslationKey } from "@/i18n";
 import { useStudentCourseViewStore } from "@/stores/student/useStudentCourseViewStore";
 import { useAuthStore } from "@/stores/authStore";
 import { CourseCurriculumModuleItem } from "@/types/student/courseDetail";
@@ -16,6 +17,8 @@ import BrandSplash from "@/components/ui/brand-splash";
 
 const STUDENT_ROLES = ["student", "committee", "admission"] as const;
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
+type TFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
 function resolveUrl(url?: string): string {
   if (!url) return "";
@@ -25,6 +28,7 @@ function resolveUrl(url?: string): string {
 function buildResources(
   item: CourseCurriculumModuleItem | undefined,
   video: string,
+  t: TFn,
 ): LessonResourceItem[] {
   if (!item) return [];
   const list: LessonResourceItem[] = [];
@@ -32,15 +36,16 @@ function buildResources(
     list.push({ id: `${item.id}-pdf`, title: item.title, kind: "pdf", url: resolveUrl(item.pdfUrl) });
   }
   if (item.audioUrl) {
-    list.push({ id: `${item.id}-audio`, title: "Lesson audio", kind: "audio", url: resolveUrl(item.audioUrl) });
+    list.push({ id: `${item.id}-audio`, title: t("studentClassroom.lessonAudio"), kind: "audio", url: resolveUrl(item.audioUrl) });
   }
   if (video) {
-    list.push({ id: `${item.id}-video`, title: "Lesson video", kind: "video", url: video });
+    list.push({ id: `${item.id}-video`, title: t("studentClassroom.lessonVideo"), kind: "video", url: video });
   }
   return list;
 }
 
 export default function StudentClassroomPage() {
+  const { t } = useI18n();
   const { ready, allowed } = useRoleGuard(STUDENT_ROLES);
   const params = useParams();
   const courseId = (params?.id as string) || "geez-1";
@@ -73,7 +78,7 @@ export default function StudentClassroomPage() {
             <VideoPlayer src={currentVideo} fallbackSrc={currentFallback} protect watermark={watermark} />
           ) : (
             <div className="w-full aspect-video rounded-lg bg-[#EFEEE7] flex items-center justify-center text-sm text-[#77796E]">
-              No video available for this lesson.
+              {t("studentClassroom.noVideoAvailable")}
             </div>
           )}
         </div>
@@ -96,7 +101,7 @@ export default function StudentClassroomPage() {
       {/* 2-Column Section: Learning Objectives & Resources */}
       <LessonObjectivesAndResources
         objectives={courseDetail.learningObjectives}
-        resources={buildResources(currentItem, currentVideo)}
+        resources={buildResources(currentItem, currentVideo, t)}
       />
 
       {/* Next Activity Banner */}

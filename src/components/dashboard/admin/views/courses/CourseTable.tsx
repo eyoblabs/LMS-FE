@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { AdminCourse } from "@/types/admin/courses";
 import { CourseTableRow } from "./CourseTableRow";
 import { CourseTableSkeleton } from "./CourseTableSkeleton";
-import { BookOpen } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface CourseTableProps {
   courses: AdminCourse[];
@@ -22,13 +23,26 @@ export function CourseTable({
   onOpenDrawer,
   onOpenModal,
 }: CourseTableProps) {
+  const { t } = useI18n();
+
   if (!isLoading && courses.length === 0) {
     return (
-      <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
-        <BookOpen className="w-10 h-10 mx-auto text-[#7A8272] opacity-40 mb-2" />
-        <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">No courses found</h3>
+      <div className="p-10 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
+        <div className="w-16 h-16 mx-auto mb-2 flex items-center justify-center">
+          <Image
+            src="/icons/icons8-magnifying-glass.gif"
+            alt={t("adminCourses.noCoursesAlt")}
+            width={56}
+            height={56}
+            unoptimized
+            className="object-contain"
+          />
+        </div>
+        <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">
+          {t("adminCourses.noCoursesFound")}
+        </h3>
         <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-1">
-          Try adjusting your search terms or filter criteria.
+          {t("adminCourses.noCoursesHint")}
         </p>
       </div>
     );
@@ -40,13 +54,13 @@ export function CourseTable({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#EBE8DC] dark:border-[#2C3826] bg-[#F8F7F0]/60 dark:bg-[#141B12]/60 text-[11px] font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694] select-none">
-              <th className="py-3 px-4">Course & Program</th>
-              <th className="py-3 px-4">Category & Track</th>
-              <th className="py-3 px-4">Instructor</th>
-              <th className="py-3 px-4">Governance Status</th>
-              <th className="py-3 px-4">Curriculum Metrics</th>
-              <th className="py-3 px-4">Pricing</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4">{t("adminCourses.colCourseProgram")}</th>
+              <th className="py-3 px-4">{t("adminCourses.colCategoryTrack")}</th>
+              <th className="py-3 px-4">{t("adminCourses.colInstructor")}</th>
+              <th className="py-3 px-4">{t("adminCourses.colGovernanceStatus")}</th>
+              <th className="py-3 px-4">{t("adminCourses.colCurriculumMetrics")}</th>
+              <th className="py-3 px-4">{t("adminCourses.colPricing")}</th>
+              <th className="py-3 px-4 text-right">{t("adminCourses.colActions")}</th>
             </tr>
           </thead>
           <tbody>

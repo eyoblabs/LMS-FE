@@ -27,7 +27,16 @@ export function GoalsStep({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="text-center space-y-2 mb-8">
-        <Target className="w-12 h-12 mx-auto text-[#d9a441]" />
+        <div className="w-16 h-16 mx-auto flex items-center justify-center">
+          <Image
+            src="/icons/icons8-mind-map.gif"
+            alt="Learning Goals"
+            width={56}
+            height={56}
+            unoptimized
+            className="object-contain"
+          />
+        </div>
         <h1 className="text-3xl font-bricolage font-bold text-[#292907]">What&apos;s Your Goal?</h1>
         <p className="font-manrope text-[#575757]">Select your primary learning objective</p>
       </div>

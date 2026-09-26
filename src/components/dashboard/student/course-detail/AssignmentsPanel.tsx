@@ -2,9 +2,11 @@
 
 import React from "react";
 import { FileText, ArrowRight } from "lucide-react";
+import { formatStudentDate, formatStudentNumber, useI18n } from "@/i18n";
 import { useCourseTabDataStore } from "@/stores/student/useStudentCourseViewStore";
 
 export function AssignmentsPanel() {
+  const { t, language } = useI18n();
   const { assignments, isLoadingAssignments } = useCourseTabDataStore();
 
   if (isLoadingAssignments) {
@@ -22,10 +24,10 @@ export function AssignmentsPanel() {
       <div className="p-10 text-center space-y-2">
         <FileText className="w-8 h-8 text-[#9EA695] mx-auto" />
         <h3 className="text-sm font-semibold text-[#1B2117] dark:text-[#EAEFE6]">
-          No assignments yet
+          {t("studentCourseDetail.assignmentEmptyTitle")}
         </h3>
         <p className="text-xs text-[#7A8172] dark:text-[#8D9685]">
-          Assignments will appear here once your instructor publishes them.
+          {t("studentCourseDetail.assignmentEmptyBody")}
         </p>
       </div>
     );
@@ -35,10 +37,15 @@ export function AssignmentsPanel() {
     <div className="bg-white dark:bg-[#1A2117] border border-[#E8E6DC] dark:border-[#2D3528] rounded-2xl overflow-hidden shadow-2xs">
       <div className="p-5 border-b border-[#E8E6DC] dark:border-[#2D3528]">
         <h3 className="text-sm font-bold text-[#1B2117] dark:text-[#EAEFE6]">
-          Course assignments
+          {t("studentCourseDetail.assignmentsTitle")}
         </h3>
         <p className="text-[10px] text-[#7A8172] dark:text-[#8D9685] mt-0.5">
-          {assignments.length} assignment{assignments.length !== 1 ? "s" : ""}
+          {t(
+            assignments.length === 1
+              ? "studentCourseDetail.assignmentCountSingular"
+              : "studentCourseDetail.assignmentCountPlural",
+            { n: formatStudentNumber(assignments.length, language) },
+          )}
         </p>
       </div>
 
@@ -46,8 +53,10 @@ export function AssignmentsPanel() {
         {assignments.map((assignment) => {
           const dueDate = assignment.dueDate ? new Date(assignment.dueDate) : null;
           const dueLabel = dueDate
-            ? `Due ${dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
-            : "No due date";
+            ? t("studentCourseDetail.dueLabel", {
+                date: formatStudentDate(dueDate, language),
+              })
+            : t("studentCourseDetail.noDueDate");
 
           return (
             <div
@@ -68,7 +77,10 @@ export function AssignmentsPanel() {
                 </span>
                     {assignment.maxScore > 0 && (
                       <span className="text-[10px] text-[#7A8272] dark:text-[#8D9685]">
-                        &middot; {assignment.maxScore} pts
+                        &middot;{" "}
+                        {t("studentCommon.pointsShort", {
+                          n: formatStudentNumber(assignment.maxScore, language),
+                        })}
                       </span>
                     )}
                   </div>

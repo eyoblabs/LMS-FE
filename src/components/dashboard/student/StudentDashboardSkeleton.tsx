@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 type ShimmerTone = "soft" | "medium" | "strong";
 
@@ -34,8 +37,10 @@ const glassCardInner =
 
 /* Shown during shimmer phase after brand splash (~1.5s) and on route transitions. */
 export function StudentDashboardSkeleton() {
+  const { t } = useI18n();
+
   return (
-    <div className="space-y-6 pb-12" role="status" aria-label="Loading student dashboard">
+    <div className="space-y-6 pb-12" role="status" aria-label={t("studentDashboard.loadingDashboard")}>
       {/* Greeting header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
@@ -154,7 +159,7 @@ export function StudentDashboardSkeleton() {
           </div>
         </div>
       </div>
-      <span className="sr-only">Loading student dashboard content</span>
+      <span className="sr-only">{t("studentDashboard.loadingDashboardContent")}</span>
     </div>
   );
 }

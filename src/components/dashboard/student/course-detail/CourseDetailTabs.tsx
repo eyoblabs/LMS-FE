@@ -1,10 +1,21 @@
 "use client";
 
 import React from "react";
+import { useI18n, type TranslationKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export const COURSE_TABS = ["Overview", "Content", "Assignments", "Assessments", "Discussion", "Resources"] as const;
 export type CourseTab = (typeof COURSE_TABS)[number];
+
+/** Tab values stay stable for state; only their rendered labels are localized. */
+const TAB_LABEL_KEYS: Record<CourseTab, TranslationKey> = {
+  Overview: "studentCourseDetail.tabOverview",
+  Content: "studentCourseDetail.tabContent",
+  Assignments: "studentCourseDetail.tabAssignments",
+  Assessments: "studentCourseDetail.tabAssessments",
+  Discussion: "studentCourseDetail.tabDiscussion",
+  Resources: "studentCourseDetail.tabResources",
+};
 
 interface CourseDetailTabsProps {
   activeTab: CourseTab;
@@ -12,6 +23,8 @@ interface CourseDetailTabsProps {
 }
 
 export function CourseDetailTabs({ activeTab, onTabChange }: CourseDetailTabsProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex items-center gap-6 border-b border-[#EAE7DC] dark:border-[#2C3425] text-xs font-semibold overflow-x-auto scrollbar-none">
       {COURSE_TABS.map((tab) => {
@@ -28,7 +41,7 @@ export function CourseDetailTabs({ activeTab, onTabChange }: CourseDetailTabsPro
                 : "text-[#757C6D] dark:text-[#9EA595] hover:text-[#1C2018] dark:hover:text-white"
             )}
           >
-            {tab}
+            {t(TAB_LABEL_KEYS[tab])}
             {isActive && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1C2018] dark:bg-[#ECF0E7] rounded-full" />
             )}

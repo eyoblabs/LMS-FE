@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { SlidersHorizontal, Plus, Download } from "lucide-react";
 import { AdminTableRecord } from "@/types/admin";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { useI18n } from "@/i18n";
 import { AdminTableRow } from "./AdminTableRow";
 import { AdminTablePagination } from "./AdminTablePagination";
 
@@ -13,8 +14,19 @@ interface AdminDataTableProps {
   records: AdminTableRecord[];
 }
 
+/** Tab ids stay backend enums so filtering never depends on translated text. */
+const TABS = ["All", "Active", "Pending"] as const;
+type TableTab = (typeof TABS)[number];
+
+const TAB_LABEL_KEY = {
+  All: "adminTables.tabAll",
+  Active: "adminTables.tabActive",
+  Pending: "adminTables.tabPending",
+} as const;
+
 export function AdminDataTable({ title, subtitle, records }: AdminDataTableProps) {
-  const [activeTab, setActiveTab] = useState<"All" | "Active" | "Pending">("All");
+  const [activeTab, setActiveTab] = useState<TableTab>("All");
+  const { t } = useI18n();
   const { searchQuery } = useAdminUIStore();
 
   const filteredRecords = records.filter((r) => {
@@ -48,14 +60,14 @@ export function AdminDataTable({ title, subtitle, records }: AdminDataTableProps
             className="px-3.5 py-2 bg-white border border-[#E0DED4] text-[#292907] rounded-xl text-xs font-semibold hover:bg-black/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#7B8272]" />
-            Filters
+            {t("adminCommon.filters")}
           </button>
           <button
             type="button"
             className="px-4 py-2 bg-[#253924] text-white rounded-xl text-xs font-semibold hover:bg-[#1B2B1B] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            Add {title.replace(/s$/, "")}
+            {t("adminTables.addEntity", { entity: title.replace(/s$/, "") })}
           </button>
         </div>
       </div>
@@ -64,7 +76,7 @@ export function AdminDataTable({ title, subtitle, records }: AdminDataTableProps
       <div className="bg-white rounded-2xl border border-[#EBE8DC] shadow-xs overflow-hidden">
         <div className="p-4 border-b border-[#F0EFEA] flex items-center justify-between gap-4">
           <div className="flex items-center gap-1.5 bg-[#F6F5F0] p-1 rounded-xl">
-            {(["All", "Active", "Pending"] as const).map((tab) => (
+            {TABS.map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -75,7 +87,7 @@ export function AdminDataTable({ title, subtitle, records }: AdminDataTableProps
                     : "text-[#7A8272] hover:text-[#1E281C]"
                 }`}
               >
-                {tab}
+                {t(TAB_LABEL_KEY[tab])}
               </button>
             ))}
           </div>
@@ -85,7 +97,7 @@ export function AdminDataTable({ title, subtitle, records }: AdminDataTableProps
             className="px-3 py-1.5 bg-white border border-[#E0DED4] rounded-lg text-xs font-semibold text-[#292907] hover:bg-black/5 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
-            Export CSV
+            {t("adminCommon.exportCsv")}
           </button>
         </div>
 
@@ -94,11 +106,11 @@ export function AdminDataTable({ title, subtitle, records }: AdminDataTableProps
           <table className="w-full text-left text-xs">
             <thead className="bg-[#FAF9F5] border-b border-[#F0EFEA] text-[10px] font-bold text-[#7B8573] tracking-wider uppercase">
               <tr>
-                <th className="px-5 py-3">NAME</th>
-                <th className="px-5 py-3">ROLE / TYPE</th>
-                <th className="px-5 py-3">STATUS</th>
-                <th className="px-5 py-3">LAST ACTIVITY</th>
-                <th className="px-5 py-3 text-right">ACTIONS</th>
+                <th className="px-5 py-3">{t("adminTables.columnName")}</th>
+                <th className="px-5 py-3">{t("adminTables.columnRoleType")}</th>
+                <th className="px-5 py-3">{t("adminTables.columnStatus")}</th>
+                <th className="px-5 py-3">{t("adminTables.columnLastActivity")}</th>
+                <th className="px-5 py-3 text-right">{t("adminTables.columnActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F0EFEA]">

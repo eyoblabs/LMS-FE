@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useI18n, formatStudentNumber } from "@/i18n";
 import { CourseProgressItem } from "@/types/student";
 
 interface ProgressListItemProps {
@@ -10,11 +11,20 @@ interface ProgressListItemProps {
 }
 
 export function ProgressListItem({ item }: ProgressListItemProps) {
+  const { t, language } = useI18n();
+
+  const complete = formatStudentNumber(item.completionPercent, language);
   const statText = item.gradeAverage
-    ? `${item.completionPercent}% complete · ${item.gradeAverage} average`
+    ? t("studentProgress.statCompleteAverage", {
+        complete,
+        average: item.gradeAverage,
+      })
     : item.attendancePercent
-    ? `${item.completionPercent}% complete · Attendance ${item.attendancePercent}%`
-    : `${item.completionPercent}% complete`;
+      ? t("studentProgress.statCompleteAttendance", {
+          complete,
+          attendance: formatStudentNumber(item.attendancePercent, language),
+        })
+      : t("studentProgress.statCompleteOnly", { complete });
 
   return (
     <Link

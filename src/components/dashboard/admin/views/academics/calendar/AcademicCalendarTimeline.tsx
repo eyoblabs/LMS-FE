@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { MoreHorizontal, Eye, Edit3, Trash2, Calendar, Flame, GraduationCap, Sparkles } from "lucide-react";
 import { AcademicCalendarEvent, CalendarEventType } from "@/types/admin/calendar";
+import { useI18n, formatStudentDate, type TranslationKey } from "@/i18n";
 
 interface AcademicCalendarTimelineProps {
   events: AcademicCalendarEvent[];
@@ -21,6 +22,29 @@ const TYPE_CONFIG: Record<CalendarEventType, { color: string; icon: typeof Calen
   Graduation: { color: "text-[#1E281C] bg-[#E5E5DF] dark:bg-[#2F342B] dark:text-[#ECE9DD]", icon: GraduationCap },
 };
 
+const EVENT_TYPE_KEY: Record<CalendarEventType, TranslationKey> = {
+  Academic: "adminAcademicCalendar.typeAcademic",
+  Holiday: "adminAcademicCalendar.typeHoliday",
+  Exam: "adminAcademicCalendar.typeExam",
+  Admission: "adminAcademicCalendar.typeAdmission",
+  Semester: "adminAcademicCalendar.typeSemester",
+  Graduation: "adminAcademicCalendar.typeGraduation",
+};
+
+const SEMESTER_SHORT_KEY: Record<AcademicCalendarEvent["semester"], TranslationKey> = {
+  "Semester I": "adminAcademicCalendar.semesterOneShort",
+  "Semester II": "adminAcademicCalendar.semesterTwoShort",
+  "Summer Kiremt": "adminAcademicCalendar.summerShort",
+  Annual: "adminAcademicCalendar.annualShort",
+};
+
+const EVENT_STATUS_KEY: Record<AcademicCalendarEvent["status"], TranslationKey> = {
+  Scheduled: "adminStatus.scheduled",
+  Ongoing: "adminStatus.ongoing",
+  Completed: "adminStatus.completed",
+  Postponed: "adminAcademicCalendar.statusPostponed",
+};
+
 export function AcademicCalendarTimeline({
   events,
   calendarFormat,
@@ -28,6 +52,7 @@ export function AcademicCalendarTimeline({
   onEdit,
   onDelete,
 }: AcademicCalendarTimelineProps) {
+  const { t, language } = useI18n();
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
   return (
@@ -35,8 +60,18 @@ export function AcademicCalendarTimeline({
       {events.map((event) => {
         const conf = TYPE_CONFIG[event.eventType] || TYPE_CONFIG.Academic;
         const Icon = conf.icon;
-        const primaryDate = calendarFormat === "ethiopian" ? event.ethiopianStartDate : event.startDate;
-        const secondaryDate = calendarFormat === "ethiopian" ? event.startDate : event.ethiopianStartDate;
+        const primaryDate = calendarFormat === "ethiopian"
+          ? event.ethiopianStartDate
+          : formatStudentDate(event.startDate, language, { year: "numeric", month: "short", day: "numeric" });
+        const secondaryDate = calendarFormat === "ethiopian"
+          ? formatStudentDate(event.startDate, language, { year: "numeric", month: "short", day: "numeric" })
+          : event.ethiopianStartDate;
+        const endDate = calendarFormat === "ethiopian" ? event.ethiopianEndDate : event.endDate
+          ? formatStudentDate(event.endDate, language, { year: "numeric", month: "short", day: "numeric" })
+          : undefined;
+        const primaryBadge = calendarFormat === "ethiopian"
+          ? event.ethiopianStartDate.split(" ")[0]
+          : formatStudentDate(event.startDate, language, { year: "numeric" });
 
         return (
           <div
@@ -46,10 +81,10 @@ export function AcademicCalendarTimeline({
             <div className="flex items-start sm:items-center gap-3.5">
               <div className="w-14 h-14 rounded-2xl bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#EBE8DC] dark:border-[#2C3826] flex flex-col items-center justify-center shrink-0">
                 <span className="text-[10px] uppercase font-bold text-[#7A8272] dark:text-[#9DA694]">
-                  {event.semester.slice(0, 3)}
+                  {t(SEMESTER_SHORT_KEY[event.semester])}
                 </span>
                 <span className="text-xs font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                  {primaryDate.split(" ")[0]}
+                  {primaryBadge}
                 </span>
               </div>
 
@@ -57,11 +92,11 @@ export function AcademicCalendarTimeline({
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${conf.color}`}>
                     <Icon className="w-3 h-3" />
-                    {event.eventType}
+                    {t(EVENT_TYPE_KEY[event.eventType])}
                   </span>
                   <span className="text-[10px] font-mono text-[#7A8272] dark:text-[#9DA694]">
                     {primaryDate}
-                    {event.endDate && ` — ${calendarFormat === "ethiopian" ? event.ethiopianEndDate : event.endDate}`}
+                    {endDate && ` — ${endDate}`}
                   </span>
                   <span className="text-[10px] text-[#A6ADA0] dark:text-[#64705D]">
                     ({secondaryDate})
@@ -90,13 +125,15 @@ export function AcademicCalendarTimeline({
                       : "bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2E1B] dark:text-[#A9DEA5]"
                 }`}
               >
-                {event.status}
+                {t(EVENT_STATUS_KEY[event.status])}
               </span>
 
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setActiveMenuId(activeMenuId === event.id ? null : event.id)}
+                  title={t("adminCommon.moreActions")}
+                  aria-label={t("adminCommon.moreActions")}
                   className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   <MoreHorizontal className="w-4 h-4" />
@@ -111,21 +148,21 @@ export function AcademicCalendarTimeline({
                       onClick={() => { setActiveMenuId(null); onInspect(event); }}
                       className="w-full px-3 py-1.5 text-left text-[#1E281C] dark:text-[#ECE9DD] hover:bg-black/5 flex items-center gap-2"
                     >
-                      <Eye className="w-3.5 h-3.5" /> Inspect
+                      <Eye className="w-3.5 h-3.5" /> {t("adminCommon.inspect")}
                     </button>
                     <button
                       type="button"
                       onClick={() => { setActiveMenuId(null); onEdit(event); }}
                       className="w-full px-3 py-1.5 text-left text-[#1E281C] dark:text-[#ECE9DD] hover:bg-black/5 flex items-center gap-2"
                     >
-                      <Edit3 className="w-3.5 h-3.5" /> Edit
+                      <Edit3 className="w-3.5 h-3.5" /> {t("adminCommon.edit")}
                     </button>
                     <button
                       type="button"
                       onClick={() => { setActiveMenuId(null); onDelete(event.id); }}
                       className="w-full px-3 py-1.5 text-left text-red-600 hover:bg-red-50 flex items-center gap-2"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                      <Trash2 className="w-3.5 h-3.5" /> {t("adminCommon.delete")}
                     </button>
                   </div>
                 )}

@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { AdminCourse } from "@/types/admin/courses";
 import { CourseCard } from "./CourseCard";
 import { CourseGridSkeleton } from "./CourseGridSkeleton";
-import { BookOpen } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface CourseGridProps {
   courses: AdminCourse[];
@@ -22,17 +23,30 @@ export function CourseGrid({
   onOpenDrawer,
   onOpenModal,
 }: CourseGridProps) {
+  const { t } = useI18n();
+
   if (isLoading) {
     return <CourseGridSkeleton cards={courses.length > 0 ? courses.length : 6} />;
   }
 
   if (courses.length === 0) {
     return (
-      <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
-        <BookOpen className="w-10 h-10 mx-auto text-[#7A8272] opacity-40 mb-2" />
-        <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">No courses found</h3>
+      <div className="p-10 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
+        <div className="w-16 h-16 mx-auto mb-2 flex items-center justify-center">
+          <Image
+            src="/icons/icons8-magnifying-glass.gif"
+            alt={t("adminCourses.noCoursesAlt")}
+            width={56}
+            height={56}
+            unoptimized
+            className="object-contain"
+          />
+        </div>
+        <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">
+          {t("adminCourses.noCoursesFound")}
+        </h3>
         <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-1">
-          Try adjusting your search terms or filter criteria.
+          {t("adminCourses.noCoursesHint")}
         </p>
       </div>
     );

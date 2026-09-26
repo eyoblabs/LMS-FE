@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { ArrowDownToLine, FileCheck, X } from "lucide-react";
+import { formatStudentFileSize, useI18n } from "@/i18n";
 
 interface AssignmentUploadDropzoneProps {
   file: File | null;
@@ -12,6 +13,7 @@ export function AssignmentUploadDropzone({
   file,
   onFileSelect,
 }: AssignmentUploadDropzoneProps) {
+  const { t, language } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
 
@@ -63,11 +65,12 @@ export function AssignmentUploadDropzone({
               {file.name}
             </span>
             <span className="text-[11px] text-[#7A8272] dark:text-[#8D9685]">
-              ({(file.size / (1024 * 1024)).toFixed(2)} MB)
+              ({formatStudentFileSize(file.size, language)})
             </span>
             <button
               type="button"
               onClick={() => onFileSelect(null)}
+              aria-label={t("studentAssignments.removeFile")}
               className="ml-2 text-[#7A8272] hover:text-[#C53030] cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -81,10 +84,10 @@ export function AssignmentUploadDropzone({
           </div>
           <div>
             <p className="text-sm font-semibold text-[#1E231B] dark:text-[#F3F5EE]">
-              Drop your file here
+              {t("studentAssignments.dropFileHere")}
             </p>
             <p className="text-xs text-[#7A8272] dark:text-[#8D9685] mt-1">
-              PDF, image, audio, or document · max 20 MB
+              {t("studentAssignments.dropFileHint")}
             </p>
           </div>
           <button
@@ -92,7 +95,7 @@ export function AssignmentUploadDropzone({
             onClick={() => inputRef.current?.click()}
             className="inline-flex items-center px-4 py-2 bg-white dark:bg-[#222A1D] hover:bg-[#F3F2EA] dark:hover:bg-[#2B3525] border border-[#D5D2C4] dark:border-[#384232] rounded-lg text-xs font-semibold text-[#292E24] dark:text-[#E2E8DC] shadow-xs transition-colors cursor-pointer"
           >
-            Choose file
+            {t("studentAssignments.chooseFile")}
           </button>
         </div>
       )}

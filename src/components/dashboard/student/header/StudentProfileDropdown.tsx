@@ -11,10 +11,10 @@ export function StudentProfileDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const { user, logout } = useAuthStore();
-  const { language, setLanguage } = useI18n();
+  const { language, setLanguage, t } = useI18n();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const studentName = user?.name || "Dawit Tesfaye";
+  const studentName = user?.name || t("studentHeader.studentFallbackName");
   const avatarUrl = user?.avatarUrl || user?.avatar;
   const userInitials = studentName
     .split(" ")
@@ -61,7 +61,7 @@ export function StudentProfileDropdown() {
           isOpen ? "ring-2 ring-[#7B9860]/40" : ""
         }`}
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Open student user menu"
+        aria-label={t("studentHeader.openUserMenu")}
         aria-expanded={isOpen}
       >
         <div className="w-7 h-7 rounded-full bg-[#1D2B20] text-white flex items-center justify-center text-xs font-bold overflow-hidden relative">
@@ -96,7 +96,7 @@ export function StudentProfileDropdown() {
             onClick={() => setIsOpen(false)}
           >
             <User className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
-            <span>My Profile</span>
+            <span>{t("studentHeader.myProfile")}</span>
           </Link>
 
           <Link
@@ -105,14 +105,16 @@ export function StudentProfileDropdown() {
             onClick={() => setIsOpen(false)}
           >
             <Settings className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
-            <span>Settings</span>
+            <span>{t("studentHeader.settingsLabel")}</span>
           </Link>
 
           {/* Language Switcher */}
           <div className="px-4 py-2">
             <div className="flex items-center gap-3 mb-1.5">
               <Globe className="w-4 h-4 text-[#737669] dark:text-[#A8AB9D]" />
-              <span className="text-xs text-[#737669] dark:text-[#A8AB9D] font-medium">Language</span>
+              <span className="text-xs text-[#737669] dark:text-[#A8AB9D] font-medium">
+                {t("studentHeader.languageName")}
+              </span>
             </div>
             <div className="flex items-center bg-[#F0F1E7] dark:bg-[#1C211A] p-0.5 rounded-full border border-[#E8E6DC] dark:border-[#333A2E]">
               <button
@@ -123,8 +125,9 @@ export function StudentProfileDropdown() {
                     : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
                 }`}
                 onClick={() => setLanguage("en")}
+                aria-label={t("lang.english")}
               >
-                EN
+                {t("studentHeader.badgeEnglish")}
               </button>
               <button
                 type="button"
@@ -134,8 +137,9 @@ export function StudentProfileDropdown() {
                     : "text-gray-600 dark:text-[#A8AB9D] hover:text-gray-900 dark:hover:text-[#ECE9DD]"
                 }`}
                 onClick={() => setLanguage("am")}
+                aria-label={t("lang.amharic")}
               >
-                አማ
+                {t("studentHeader.badgeAmharicShort")}
               </button>
             </div>
           </div>
@@ -148,7 +152,7 @@ export function StudentProfileDropdown() {
             onClick={handleSignOut}
           >
             <LogOut className="w-4 h-4 text-[#C84B31]" />
-            <span>Sign Out</span>
+            <span>{t("studentHeader.signOut")}</span>
           </button>
         </div>
       )}

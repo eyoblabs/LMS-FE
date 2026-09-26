@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Play, FileText, Music, Check, Lock } from "lucide-react";
+import { formatStudentNumber, useI18n } from "@/i18n";
 import type { BackendCourseLesson } from "@/types/student/courseDetail";
 import { useCourseTabDataStore } from "@/stores/student/useStudentCourseViewStore";
 
@@ -12,6 +13,7 @@ interface ContentPanelProps {
 }
 
 export function ContentPanel({ lessons, courseId }: ContentPanelProps) {
+  const { t, language } = useI18n();
   const { isLoadingCourse } = useCourseTabDataStore();
 
   if (isLoadingCourse) {
@@ -29,10 +31,10 @@ export function ContentPanel({ lessons, courseId }: ContentPanelProps) {
       <div className="p-10 text-center space-y-2">
         <FileText className="w-8 h-8 text-[#9EA695] mx-auto" />
         <h3 className="text-sm font-semibold text-[#1B2117] dark:text-[#EAEFE6]">
-          No content available
+          {t("studentCourseDetail.contentEmptyTitle")}
         </h3>
         <p className="text-xs text-[#7A8172] dark:text-[#8D9685]">
-          Course content has not been published yet.
+          {t("studentCourseDetail.contentEmptyBody")}
         </p>
       </div>
     );
@@ -42,10 +44,15 @@ export function ContentPanel({ lessons, courseId }: ContentPanelProps) {
     <div className="bg-white dark:bg-[#1A2117] border border-[#E8E6DC] dark:border-[#2D3528] rounded-2xl overflow-hidden shadow-2xs">
       <div className="p-5 border-b border-[#E8E6DC] dark:border-[#2D3528]">
         <h3 className="text-sm font-bold text-[#1B2117] dark:text-[#EAEFE6]">
-          Course lessons
+          {t("studentCourseDetail.contentTitle")}
         </h3>
         <p className="text-[10px] text-[#7A8172] dark:text-[#8D9685] mt-0.5">
-          {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
+          {t(
+            lessons.length === 1
+              ? "studentCourseDetail.lessonCountSingular"
+              : "studentCourseDetail.lessonCountPlural",
+            { n: formatStudentNumber(lessons.length, language) },
+          )}
         </p>
       </div>
 
@@ -67,12 +74,14 @@ export function ContentPanel({ lessons, courseId }: ContentPanelProps) {
               <div className="flex items-center gap-2 mt-0.5">
                 {lesson.durationSeconds != null && (
                   <span className="text-[10px] text-[#7A8272] dark:text-[#8D9685]">
-                    {Math.ceil(lesson.durationSeconds / 60)} min
+                    {t("studentCommon.minutesShort", {
+                      n: formatStudentNumber(Math.ceil(lesson.durationSeconds / 60), language),
+                    })}
                   </span>
                 )}
                 {lesson.isPreview && (
                   <span className="text-[10px] font-semibold text-[#416834] dark:text-[#88C57C] bg-[#E7EFE1] dark:bg-[#24331F] px-1.5 py-0.5 rounded-full">
-                    Preview
+                    {t("studentCourseDetail.previewBadge")}
                   </span>
                 )}
               </div>

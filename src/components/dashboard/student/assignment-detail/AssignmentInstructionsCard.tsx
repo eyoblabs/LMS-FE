@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FileText, Download } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { AssignmentAttachment } from "@/types/student";
 
 interface AssignmentInstructionsCardProps {
@@ -13,10 +14,17 @@ export function AssignmentInstructionsCard({
   instructions,
   attachment,
 }: AssignmentInstructionsCardProps) {
+  const { t } = useI18n();
+
+  // The store ships a pre-composed English attachment name; map the known one.
+  // Only the rendered label is translated — the `download` filename is left intact.
+  const attachmentLabel = (name: string): string =>
+    name === "Assignment reference sheet" ? t("studentAssignments.attachmentReferenceSheet") : name;
+
   return (
     <div className="space-y-4">
       <h2 className="text-base sm:text-lg font-bold text-[#1E231B] dark:text-[#F3F5EE]">
-        Instructions
+        {t("studentAssignments.instructions")}
       </h2>
       <p className="text-sm text-[#4E5647] dark:text-[#B4C0AB] leading-relaxed">
         {instructions}
@@ -31,7 +39,7 @@ export function AssignmentInstructionsCard({
           <div className="flex items-center gap-3 min-w-0">
             <FileText className="w-4 h-4 text-[#5A6E4F] dark:text-[#8AA87A] shrink-0" />
             <span className="text-xs sm:text-sm font-medium text-[#2E3529] dark:text-[#D7DFD0] truncate">
-              {attachment.name}
+              {attachmentLabel(attachment.name)}
             </span>
             {attachment.fileSize && (
               <span className="text-[11px] text-[#7A8272] dark:text-[#8D9685]">

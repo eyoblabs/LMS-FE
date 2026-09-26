@@ -105,9 +105,11 @@ export function UpcomingClassesCard() {
                 {/* Time Box */}
                 <div className="flex flex-col shrink-0 min-w-[70px]">
                   <span className="text-xl font-extrabold text-[#1B2117] dark:text-[#ECF0E7] leading-none">
+                    {/* TODO(i18n): time — clock time baked by the API, should use formatStudentTime */}
                     {time}
                   </span>
                   <span className="text-[10px] font-semibold text-[#808778] dark:text-[#9DA495] mt-1 uppercase">
+                    {/* TODO(i18n): period (AM/PM) and dateLabel — hand-formatted English baked by the API */}
                     {period} · {c.dateLabel}
                   </span>
                 </div>

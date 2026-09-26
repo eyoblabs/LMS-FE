@@ -1,11 +1,24 @@
+"use client";
+
+import React from "react";
 import { AlertCircle, ClipboardList, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n, statusKey, type TranslationKey } from "@/i18n";
 import { recentAssignmentsData } from "@/data/data";
 
+/** Baked status values stay English for comparison; only the label is localized. */
+const STATUS_LABEL_KEY: Record<string, TranslationKey> = {
+  URGENT: "studentLegacy.statusUrgent",
+  "TO DO": "studentLegacy.statusToDo",
+  SUBMITTED: "studentLegacy.statusSubmitted",
+};
+
 export function RecentAssignments() {
+  const { t } = useI18n();
+
   return (
     <div className="flex flex-col gap-4 rounded-3xl bg-[#F9F8F4] p-6 mt-4">
-      <h2 className="font-bricolage text-lg font-bold text-foreground">Recent Assignments</h2>
+      <h2 className="font-bricolage text-lg font-bold text-foreground">{t("studentLegacy.recentAssignments")}</h2>
       
       <div className="flex flex-col gap-3">
         {recentAssignmentsData.map((assignment, i) => (
@@ -19,6 +32,7 @@ export function RecentAssignments() {
               </div>
               <div className="flex flex-col justify-center gap-0.5">
                 <h3 className="text-sm font-semibold text-foreground group-hover:text-brand-gold transition-colors">{assignment.title}</h3>
+                {/* TODO(i18n): Due in 4 hours / Due Oct 25 / Submitted Oct 22 — baked English in src/data/data.ts, outside this file's scope */}
                 <span className={cn("text-[10px] font-medium", assignment.status === "URGENT" ? "text-red-500" : "text-muted-foreground")}>
                   {assignment.time}
                 </span>
@@ -26,7 +40,7 @@ export function RecentAssignments() {
             </div>
             
             <div className={cn("rounded px-2 py-0.5 text-[9px] font-bold tracking-wider transition-transform group-hover:scale-105", assignment.statusColor)}>
-              {assignment.status}
+              {t(statusKey(STATUS_LABEL_KEY, assignment.status, "studentLegacy.statusToDo"))}
             </div>
           </div>
         ))}

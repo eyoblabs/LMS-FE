@@ -7,6 +7,7 @@ import { AdminCourse } from "@/types/admin/courses";
 import { CourseStatusBadge } from "./CourseStatusBadge";
 import { CourseCategoryBadge } from "./CourseCategoryBadge";
 import { CourseActionMenu } from "./CourseActionMenu";
+import { useI18n, formatNumber } from "@/i18n";
 
 interface CourseCardProps {
   course: AdminCourse;
@@ -18,7 +19,10 @@ interface CourseCardProps {
 }
 
 export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProps) {
-  const initials = (course.teacherName || "Unassigned")
+  const { t, language } = useI18n();
+  const teacherName = course.teacherName || t("adminCourses.unassigned");
+
+  const initials = teacherName
     .split(" ")
     .map((n) => n[0])
     .join("")
@@ -55,7 +59,7 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
 
         <div className="absolute top-2.5 right-2.5">
           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/60 backdrop-blur-md text-white border border-white/20">
-            {course.isFree ? "Free" : `${course.price} ${course.currency}`}
+            {course.isFree ? t("adminCourses.free") : `${course.price} ${course.currency}`}
           </span>
         </div>
       </div>
@@ -66,7 +70,11 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <CourseCategoryBadge category={course.category} />
             <span className="text-[10px] text-[#7B8573] dark:text-[#9DA694] font-medium">
-              {course.courseType === "long_term" ? "Long Term" : "Short Term"}
+              {t(
+                course.courseType === "long_term"
+                  ? "adminCourses.typeLongTerm"
+                  : "adminCourses.typeShortTerm"
+              )}
             </span>
           </div>
 
@@ -80,7 +88,7 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
           )}
 
           <p className="text-xs text-[#7B8573] dark:text-[#9DA694] line-clamp-2 mt-1.5">
-            {course.description || "No description provided."}
+            {course.description || t("adminCourses.noDescription")}
           </p>
         </div>
 
@@ -91,7 +99,7 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
               {course.teacherAvatar ? (
                 <img
                   src={course.teacherAvatar}
-                  alt={course.teacherName || "Teacher"}
+                  alt={course.teacherName || t("adminCourses.teacherAlt")}
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
@@ -100,7 +108,7 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
             </div>
             <div className="min-w-0">
               <span className="text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] truncate block">
-                {course.teacherName || "Unassigned"}
+                {teacherName}
               </span>
             </div>
           </div>
@@ -108,11 +116,11 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
           <div className="flex items-center justify-between text-xs text-[#7B8573] dark:text-[#9DA694]">
             <div className="flex items-center gap-1">
               <Users className="w-3.5 h-3.5" />
-              <span>{course.students} Learners</span>
+              <span>{t("adminCourses.learnersCount", { n: formatNumber(course.students, language) })}</span>
             </div>
             <div className="flex items-center gap-1">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>{course.lessonsCount} Lessons</span>
+              <span>{t("adminCourses.lessonsCount", { n: formatNumber(course.lessonsCount, language) })}</span>
             </div>
           </div>
         </div>
@@ -129,7 +137,7 @@ export function CourseCard({ course, onOpenDrawer, onOpenModal }: CourseCardProp
           className="text-xs font-semibold text-[#8C6218] dark:text-[#F3CA7E] hover:underline flex items-center gap-1 cursor-pointer"
         >
           <Eye className="w-3.5 h-3.5" />
-          Details
+          {t("adminCourses.details")}
         </button>
 
         <CourseActionMenu

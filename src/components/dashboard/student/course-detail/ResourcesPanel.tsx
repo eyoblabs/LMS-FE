@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FileText, Download, Music, Video } from "lucide-react";
+import { formatStudentNumber, useI18n, type TranslationKey } from "@/i18n";
 import type { BackendCourseLesson } from "@/types/student/courseDetail";
 
 interface ResourcesPanelProps {
@@ -9,17 +10,18 @@ interface ResourcesPanelProps {
 }
 
 export function ResourcesPanel({ lessons }: ResourcesPanelProps) {
-  const resources = buildResources(lessons);
+  const { t, language } = useI18n();
+  const resources = React.useMemo(() => buildResources(lessons, t), [lessons, t]);
 
   if (resources.length === 0) {
     return (
       <div className="p-10 text-center space-y-2">
         <FileText className="w-8 h-8 text-[#9EA695] mx-auto" />
         <h3 className="text-sm font-semibold text-[#1B2117] dark:text-[#EAEFE6]">
-          No resources available
+          {t("studentCourseDetail.resourcesEmptyTitle")}
         </h3>
         <p className="text-xs text-[#7A8172] dark:text-[#8D9685]">
-          Downloadable resources will appear here once your instructor uploads them.
+          {t("studentCourseDetail.resourcesEmptyBody")}
         </p>
       </div>
     );
@@ -29,10 +31,15 @@ export function ResourcesPanel({ lessons }: ResourcesPanelProps) {
     <div className="bg-white dark:bg-[#1A2117] border border-[#E8E6DC] dark:border-[#2D3528] rounded-2xl overflow-hidden shadow-2xs">
       <div className="p-5 border-b border-[#E8E6DC] dark:border-[#2D3528]">
         <h3 className="text-sm font-bold text-[#1B2117] dark:text-[#EAEFE6]">
-          Downloadable resources
+          {t("studentCourseDetail.resourcesTitle")}
         </h3>
         <p className="text-[10px] text-[#7A8172] dark:text-[#8D9685] mt-0.5">
-          {resources.length} file{resources.length !== 1 ? "s" : ""}
+          {t(
+            resources.length === 1
+              ? "studentCourseDetail.resourceCountSingular"
+              : "studentCourseDetail.resourceCountPlural",
+            { n: formatStudentNumber(resources.length, language) },
+          )}
         </p>
       </div>
 
@@ -60,7 +67,7 @@ export function ResourcesPanel({ lessons }: ResourcesPanelProps) {
                   {resource.title}
                 </h4>
                 <span className="text-[10px] text-[#7A8272] dark:text-[#8D9685] uppercase font-medium">
-                  {resource.kind}
+                  {t(RESOURCE_KIND_KEYS[resource.kind])}
                 </span>
               </div>
             </div>
@@ -80,35 +87,41 @@ interface ResourceItem {
   url: string;
 }
 
-function buildResources(lessons: BackendCourseLesson[]): ResourceItem[] {
+const RESOURCE_KIND_KEYS: Record<ResourceItem["kind"], TranslationKey> = {
+  pdf: "studentCourseDetail.resourceKindPdf",
+  audio: "studentCourseDetail.resourceKindAudio",
+  video: "studentCourseDetail.resourceKindVideo",
+};
+
+const RESOURCE_TITLE_KEYS: Record<ResourceItem["kind"], TranslationKey> = {
+  pdf: "studentCourseDetail.resourceTitlePdf",
+  audio: "studentCourseDetail.resourceTitleAudio",
+  video: "studentCourseDetail.resourceTitleVideo",
+};
+
+type TFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
+
+function buildResources(lessons: BackendCourseLesson[], t: TFn): ResourceItem[] {
   const resources: ResourceItem[] = [];
   if (!lessons) return resources;
 
+  const push = (
+    lesson: BackendCourseLesson,
+    kind: ResourceItem["kind"],
+    url: string,
+  ): void => {
+    resources.push({
+      id: `${lesson.id}-${kind}`,
+      title: t(RESOURCE_TITLE_KEYS[kind], { title: lesson.title }),
+      kind,
+      url,
+    });
+  };
+
   for (const lesson of lessons) {
-    if (lesson.pdfUrl) {
-      resources.push({
-        id: `${lesson.id}-pdf`,
-        title: `${lesson.title} — PDF`,
-        kind: "pdf",
-        url: lesson.pdfUrl,
-      });
-    }
-    if (lesson.audioUrl) {
-      resources.push({
-        id: `${lesson.id}-audio`,
-        title: `${lesson.title} — Audio`,
-        kind: "audio",
-        url: lesson.audioUrl,
-      });
-    }
-    if (lesson.videoUrl) {
-      resources.push({
-        id: `${lesson.id}-video`,
-        title: `${lesson.title} — Video`,
-        kind: "video",
-        url: lesson.videoUrl,
-      });
-    }
+    if (lesson.pdfUrl) push(lesson, "pdf", lesson.pdfUrl);
+    if (lesson.audioUrl) push(lesson, "audio", lesson.audioUrl);
+    if (lesson.videoUrl) push(lesson, "video", lesson.videoUrl);
   }
 
   return resources;

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface AdminStudentPaginationProps {
   currentPage: number;
@@ -9,6 +10,8 @@ interface AdminStudentPaginationProps {
   pageSize: number;
   onPageChange: (page: number) => void;
   isLoading?: boolean;
+  /** Translation key for the entity noun, e.g. `adminNav.students`. */
+  entityKey?: TranslationKey;
 }
 
 export function AdminStudentPagination({
@@ -17,7 +20,9 @@ export function AdminStudentPagination({
   pageSize,
   onPageChange,
   isLoading = false,
+  entityKey = "adminNav.students",
 }: AdminStudentPaginationProps) {
+  const { t, language } = useI18n();
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const startItem = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalCount);
@@ -30,11 +35,12 @@ export function AdminStudentPagination({
         {isLoading && totalCount === 0 ? (
           <span className="inline-block w-36 h-3.5 rounded shimmer align-middle" />
         ) : (
-          <>
-            Showing <b className="text-[#20291C] dark:text-[#ECE9DD]">{startItem}</b> to{" "}
-            <b className="text-[#20291C] dark:text-[#ECE9DD]">{endItem}</b> of{" "}
-            <b className="text-[#20291C] dark:text-[#ECE9DD]">{totalCount}</b> students
-          </>
+          t("adminTables.showingRange", {
+            from: formatNumber(startItem, language),
+            to: formatNumber(endItem, language),
+            total: formatNumber(totalCount, language),
+            entity: t(entityKey),
+          })
         )}
       </span>
 
@@ -44,7 +50,8 @@ export function AdminStudentPagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1 || isLoading}
           className="p-1.5 rounded-lg border border-[#E0DED4] dark:border-[#2F3A29] hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          title="Previous page"
+          title={t("adminCommon.previousPage")}
+          aria-label={t("adminCommon.previousPage")}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -70,7 +77,8 @@ export function AdminStudentPagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages || isLoading}
           className="p-1.5 rounded-lg border border-[#E0DED4] dark:border-[#2F3A29] hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          title="Next page"
+          title={t("adminCommon.nextPage")}
+          aria-label={t("adminCommon.nextPage")}
         >
           <ChevronRight className="w-4 h-4" />
         </button>

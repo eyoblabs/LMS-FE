@@ -2,7 +2,16 @@
 
 import React, { useState } from "react";
 import { X, CheckCircle2, XCircle, Clock, FileText, UserCheck, Phone, Mail } from "lucide-react";
-import { AdmissionApplication, ApplicationStatus } from "@/types/admin/admissions";
+import { AdmissionApplication, ApplicationDocument, ApplicationStatus } from "@/types/admin/admissions";
+import { useI18n, type TranslationKey } from "@/i18n";
+
+const DOCUMENT_TYPE_KEY: Record<ApplicationDocument["type"], TranslationKey> = {
+  NATIONAL_ID: "adminAdmissions.docTypeNationalId",
+  BAPTISM_CERTIFICATE: "adminAdmissions.docTypeBaptismCertificate",
+  TRANSCRIPT: "adminAdmissions.docTypeTranscript",
+  PHOTO: "adminAdmissions.docTypePhoto",
+  OTHER: "adminAdmissions.docTypeOther",
+};
 
 interface AdmissionsDetailDrawerProps {
   application: AdmissionApplication | null;
@@ -12,6 +21,7 @@ interface AdmissionsDetailDrawerProps {
 }
 
 export function AdmissionsDetailDrawer({ application, isOpen, onClose, onStatusChange }: AdmissionsDetailDrawerProps) {
+  const { t } = useI18n();
   const [adminNotes, setAdminNotes] = useState(application?.notes || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -42,10 +52,10 @@ export function AdmissionsDetailDrawer({ application, isOpen, onClose, onStatusC
           <div className="p-6 overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-[#E8E6DC] dark:border-[#2A2F22]">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">Dossier Inspection</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">{t("adminAdmissions.dossierInspection")}</span>
                 <h2 className="text-lg font-bold text-[#292907] dark:text-[#ECE9DD] font-manrope">{application.studentName}</h2>
               </div>
-              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-[#7E8272]">
+              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-[#7E8272]" title={t("adminCommon.close")} aria-label={t("adminCommon.close")}>
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -58,9 +68,9 @@ export function AdmissionsDetailDrawer({ application, isOpen, onClose, onStatusC
               </div>
 
               <div>
-                <h4 className="font-bold text-[#292907] dark:text-[#ECE9DD] uppercase text-[10px] tracking-wider mb-2">Supporting Documents ({application.documents.length})</h4>
+                <h4 className="font-bold text-[#292907] dark:text-[#ECE9DD] uppercase text-[10px] tracking-wider mb-2">{t("adminAdmissions.supportingDocuments", { n: application.documents.length })}</h4>
                 {application.documents.length === 0 ? (
-                  <p className="text-[#7E8272] italic text-[11px]">No external files attached to this candidate record.</p>
+                  <p className="text-[#7E8272] italic text-[11px]">{t("adminAdmissions.noDocumentsAttached")}</p>
                 ) : (
                   <div className="space-y-2">
                     {application.documents.map((doc) => (
@@ -69,7 +79,7 @@ export function AdmissionsDetailDrawer({ application, isOpen, onClose, onStatusC
                           <FileText className="w-4 h-4 text-[#D9A441] shrink-0" />
                           <span className="truncate text-xs font-medium text-[#292907] dark:text-[#ECE9DD]">{doc.originalName}</span>
                         </div>
-                        <span className="text-[10px] uppercase font-bold text-[#7E8272] shrink-0">{doc.type.replace("_", " ")}</span>
+                        <span className="text-[10px] uppercase font-bold text-[#7E8272] shrink-0">{t(DOCUMENT_TYPE_KEY[doc.type])}</span>
                       </div>
                     ))}
                   </div>
@@ -77,11 +87,11 @@ export function AdmissionsDetailDrawer({ application, isOpen, onClose, onStatusC
               </div>
 
               <div>
-                <h4 className="font-bold text-[#292907] dark:text-[#ECE9DD] uppercase text-[10px] tracking-wider mb-1.5">Reviewer Notes & Evaluation</h4>
+                <h4 className="font-bold text-[#292907] dark:text-[#ECE9DD] uppercase text-[10px] tracking-wider mb-1.5">{t("adminAdmissions.reviewerNotes")}</h4>
                 <textarea
                   value={adminNotes}
                   onChange={(e) => setAdminNotes(e.target.value)}
-                  placeholder="Record admissions board findings, canonical prerequisites, or exam waivers..."
+                  placeholder={t("adminAdmissions.reviewerNotesPlaceholder")}
                   rows={3}
                   className="w-full p-2.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#D9A441]"
                 />
@@ -91,13 +101,13 @@ export function AdmissionsDetailDrawer({ application, isOpen, onClose, onStatusC
 
           <div className="p-4 border-t border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0]/50 dark:bg-[#141B12]/50 flex items-center justify-end gap-2">
             <button onClick={() => handleAction("REJECTED")} disabled={isSubmitting} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-rose-300 dark:border-rose-900/50 text-rose-600 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/20 disabled:opacity-50">
-              <XCircle className="w-3.5 h-3.5" /> Reject
+              <XCircle className="w-3.5 h-3.5" /> {t("adminAdmissions.actionReject")}
             </button>
             <button onClick={() => handleAction("UNDER_REVIEW")} disabled={isSubmitting} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-900/50 text-blue-600 text-xs font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/20 disabled:opacity-50">
-              <Clock className="w-3.5 h-3.5" /> Under Review
+              <Clock className="w-3.5 h-3.5" /> {t("adminStatus.underReview")}
             </button>
             <button onClick={() => handleAction("APPROVED")} disabled={isSubmitting} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#40572D] text-white text-xs font-bold shadow-sm disabled:opacity-50">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#D9A441]" /> Approve Admission
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#D9A441]" /> {t("adminAdmissions.approveAdmission")}
             </button>
           </div>
         </div>

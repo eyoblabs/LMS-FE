@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Clock3, Play, Users } from "lucide-react";
+import { Play, Users } from "lucide-react";
 
 interface PanelProps {
   onExplore: () => void;
@@ -123,23 +123,18 @@ function NextLiveCard() {
   return (
     <div className="flex flex-col justify-between rounded-[18px] border border-[#e1ddd0] bg-[#f5f1e7] p-3.5 dark:border-[#d9a441]/15 dark:bg-[#222208]">
       <div className="flex items-center justify-between">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e5d8b7] text-[#927021] dark:bg-[#D9A441]/20 dark:text-[#e5b85e]">
-          <Clock3 className="h-4 w-4" strokeWidth={1.8} />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e5d8b7] overflow-hidden">
+          <img src="/icons/icons8-live-video-on.gif" alt="Live" className="w-5 h-5 object-contain" />
         </div>
-        <span className="rounded-md bg-[#d9a441]/15 px-2 py-0.5 font-manrope text-[9px] font-bold uppercase tracking-wider text-[#927021] dark:text-[#e5b85e]">
-          In 2 days
+        <span className="rounded-md bg-[#d9a441]/15 px-2 py-0.5 font-manrope text-[9px] font-bold uppercase tracking-wider text-[#927021] dark:text-[#e5b85e] flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+          Live
         </span>
       </div>
       <div className="mt-3">
-        <p className="font-manrope text-[9px] font-bold uppercase tracking-[0.11em] text-[#898a72] dark:text-[#a8a892]">
-          Next live class
-        </p>
-        <p className="mt-0.5 font-bricolage text-[13px] font-bold text-[#292907] dark:text-[#f7f5ee]">
-          Thursday · 19:00
-        </p>
-        <p className="mt-0.5 font-manrope text-[10px] text-[#77785e] dark:text-[#c5c3ab]">
-          With Abba Gebremariam
-        </p>
+        <p className="font-manrope text-[9px] font-bold uppercase tracking-[0.11em] text-[#898a72] dark:text-[#a8a892]">Next live class</p>
+        <p className="mt-0.5 font-bricolage text-[13px] font-bold text-[#292907] dark:text-[#f7f5ee]">Thursday · 19:00</p>
+        <p className="mt-0.5 font-manrope text-[10px] text-[#77785e] dark:text-[#c5c3ab]">With Abba Gebremariam</p>
       </div>
     </div>
   );

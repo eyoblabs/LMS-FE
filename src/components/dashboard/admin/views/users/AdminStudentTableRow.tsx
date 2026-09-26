@@ -4,6 +4,7 @@ import React from "react";
 import { AdminStudentUser } from "@/types/admin/student";
 import { CheckCircle2 } from "lucide-react";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { useI18n, formatStudentDate } from "@/i18n";
 
 interface AdminStudentTableRowProps {
   student: AdminStudentUser;
@@ -11,6 +12,7 @@ interface AdminStudentTableRowProps {
 }
 
 export function AdminStudentTableRow({ student, onManage }: AdminStudentTableRowProps) {
+  const { t, language } = useI18n();
   const fullName = student.name?.trim() || `${student.firstName} ${student.lastName}`.trim() || student.email.split("@")[0];
   const initials = fullName
     .split(" ")
@@ -20,7 +22,7 @@ export function AdminStudentTableRow({ student, onManage }: AdminStudentTableRow
     .slice(0, 2)
     .toUpperCase() || "ST";
 
-  const joinedDate = new Date(student.createdAt).toLocaleDateString("en-US", {
+  const joinedDate = formatStudentDate(student.createdAt, language, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -52,7 +54,7 @@ export function AdminStudentTableRow({ student, onManage }: AdminStudentTableRow
         <div className="flex items-center gap-1.5">
           <span className="font-mono text-xs">{student.phone || "—"}</span>
           {student.isPhoneVerified && (
-            <span title="Phone verified">
+            <span title={t("adminUsers.phoneVerified")}>
               <CheckCircle2 className="w-3.5 h-3.5 text-[#304831] dark:text-[#5F8C49] shrink-0" />
             </span>
           )}
@@ -68,7 +70,7 @@ export function AdminStudentTableRow({ student, onManage }: AdminStudentTableRow
               : "bg-[#FDECEC] dark:bg-[#3D1E1E] text-[#A62828] dark:text-[#F39C9C]"
           }`}
         >
-          {student.isActive ? "Active" : "Suspended"}
+          {student.isActive ? t("adminStatus.active") : t("adminStatus.suspended")}
         </span>
       </td>
 
@@ -84,7 +86,7 @@ export function AdminStudentTableRow({ student, onManage }: AdminStudentTableRow
           onClick={() => onManage(student)}
           className="px-3.5 py-1.5 bg-white dark:bg-[#20271B] border border-[#E0DED4] dark:border-[#35402D] rounded-lg text-xs font-semibold text-[#292907] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/10 hover:border-[#D9A441] transition-colors cursor-pointer shadow-2xs"
         >
-          Manage
+          {t("adminCommon.manage")}
         </button>
       </td>
     </tr>

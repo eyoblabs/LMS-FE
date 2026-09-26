@@ -2,6 +2,8 @@
 
 import React from "react";
 import { CourseStatus } from "@/types/admin/courses";
+import { useI18n } from "@/i18n";
+import { COURSE_STATUS_KEY } from "@/i18n/status";
 
 interface CourseStatusBadgeProps {
   status: CourseStatus;
@@ -9,6 +11,7 @@ interface CourseStatusBadgeProps {
 }
 
 export function CourseStatusBadge({ status, size = "sm" }: CourseStatusBadgeProps) {
+  const { t } = useI18n();
   const styles: Record<CourseStatus, { bg: string; text: string; dot: string }> = {
     Published: {
       bg: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/50",
@@ -45,7 +48,7 @@ export function CourseStatusBadge({ status, size = "sm" }: CourseStatusBadgeProp
       className={`inline-flex items-center gap-1.5 font-semibold rounded-full border shadow-2xs select-none ${current.bg} ${current.text} ${padding}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${current.dot}`} />
-      {status}
+      {t(COURSE_STATUS_KEY[status] ?? COURSE_STATUS_KEY.Draft)}
     </span>
   );
 }

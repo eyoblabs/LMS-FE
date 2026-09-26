@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminSection, AdminNavSubItem } from "@/types/admin";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { useI18n } from "@/i18n";
 
 interface AdminSidebarAccordionProps {
   id: AdminSection;
@@ -21,6 +22,7 @@ export function AdminSidebarAccordion({
   subItems = [],
   isCollapsed = false,
 }: AdminSidebarAccordionProps) {
+  const { t } = useI18n();
   const {
     currentSection,
     currentSubItem,
@@ -124,7 +126,7 @@ export function AdminSidebarAccordion({
                       : "text-[#54604C] dark:text-[#9EA895] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] font-medium"
                   )}
                 >
-                  <span className="truncate font-manrope">{sub.label}</span>
+                  <span className="truncate font-manrope">{t(sub.labelKey)}</span>
                   {sub.badge !== undefined && (
                     <span className={cn("text-[10px] px-1.5 py-0.2 rounded-full", isSubActive ? "bg-[#D9A441] text-[#292907] font-bold" : "bg-[#1C2C1C] text-[#D9A441] border border-[#D9A441]/30")}>
                       {sub.badge}

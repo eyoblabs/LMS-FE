@@ -4,8 +4,9 @@ import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X, Power } from "lucide-react";
 import { AdminStudentUser } from "@/types/admin/student";
-import { AdminStudentDrawerTabs, DrawerTab } from "./AdminStudentDrawerTabs";
+import { AdminStudentDrawerTabs } from "./AdminStudentDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 interface AdminStudentDetailDrawerProps {
   student: AdminStudentUser | null;
@@ -16,13 +17,23 @@ interface AdminStudentDetailDrawerProps {
 
 const emptySubscribe = () => () => {};
 
+/** Tab ids stay stable so tab state never depends on translated text. */
+const DRAWER_TABS = ["Progress", "Details", "Account"] as const;
+
+const TAB_LABEL_KEY: Record<(typeof DRAWER_TABS)[number], TranslationKey> = {
+  Progress: "adminUsers.tabProgress",
+  Details: "adminUsers.tabDetails",
+  Account: "adminUsers.tabAccount",
+};
+
 export function AdminStudentDetailDrawer({
   student,
   isOpen,
   onClose,
   onToggleStatus,
 }: AdminStudentDetailDrawerProps) {
-  const [activeTab, setActiveTab] = useState<DrawerTab>("Progress");
+  const { t } = useI18n();
+  const [activeTab, setActiveTab] = useState<(typeof DRAWER_TABS)[number]>("Progress");
   const [isUpdating, setIsUpdating] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
@@ -71,7 +82,8 @@ export function AdminStudentDetailDrawer({
             type="button"
             onClick={onClose}
             className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Close"
+            title={t("adminCommon.close")}
+            aria-label={t("adminCommon.close")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -97,7 +109,7 @@ export function AdminStudentDetailDrawer({
 
         {/* Tab Bar matching Teacher */}
         <div className="px-5 border-b border-[#E8E6DC] dark:border-[#2A3424] flex gap-5 text-xs font-semibold shrink-0">
-          {(["Progress", "Details", "Account"] as const).map((tab) => (
+          {DRAWER_TABS.map((tab) => (
             <button
               key={tab}
               type="button"
@@ -108,7 +120,7 @@ export function AdminStudentDetailDrawer({
                   : "text-[#77796E] dark:text-[#9DA694] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
               }`}
             >
-              {tab}
+              {t(TAB_LABEL_KEY[tab])}
               {activeTab === tab && (
                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#292907] dark:bg-[#ECE9DD] rounded-full" />
               )}
@@ -134,7 +146,11 @@ export function AdminStudentDetailDrawer({
             }`}
           >
             <Power className="w-4 h-4" />
-            {isUpdating ? "Updating..." : student.isActive ? "Suspend Student Account" : "Activate Student Account"}
+            {isUpdating
+              ? t("adminCommon.updating")
+              : student.isActive
+                ? t("adminUsers.suspendAccount", { entity: t("adminNav.students") })
+                : t("adminUsers.activateAccount", { entity: t("adminNav.students") })}
           </button>
         </div>
       </div>

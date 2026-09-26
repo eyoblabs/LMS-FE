@@ -1,10 +1,17 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 
 export function CourseCardGridSkeleton({ count = 3 }: { count?: number }) {
+  const { t } = useI18n();
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label="Loading courses">
+    <div
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      aria-busy="true"
+      aria-label={t("studentDashboard.loadingCourses")}
+    >
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}

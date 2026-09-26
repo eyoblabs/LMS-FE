@@ -18,6 +18,7 @@ export function StudentGreeting() {
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div className="space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-[#858C7E] dark:text-[#9BA294]">
+          {/* TODO(i18n): dateText — date string baked by the API, not a dictionary key */}
           {greeting.dateText}
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1A2016] dark:text-[#ECF0E7] flex items-center gap-2">
@@ -25,6 +26,7 @@ export function StudentGreeting() {
           <span className="text-[#D9A441] text-2xl select-none" aria-hidden="true">✦</span>
         </h1>
         <p className="text-xs text-[#707669] dark:text-[#A4AB9D]">
+          {/* TODO(i18n): subtext — greeting blurb baked by the API, no dictionary key */}
           {greeting.subtext}
         </p>
       </div>

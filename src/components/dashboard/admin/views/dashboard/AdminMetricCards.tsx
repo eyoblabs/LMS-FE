@@ -3,12 +3,7 @@
 import React from "react";
 import { RefreshCw, Users, BookOpen, Clock } from "lucide-react";
 import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
-
-const formatETB = (n: number) =>
-  n.toLocaleString("en-US", { maximumFractionDigits: n >= 1000 ? 0 : 2 });
-
-const deltaText = (delta: number, suffix: string) =>
-  `${delta >= 0 ? "↗" : "↘"} ${Math.abs(delta)}% ${suffix}`;
+import { useI18n, formatCompactAmount, formatNumber } from "@/i18n";
 
 function MetricCard({
   label,
@@ -52,35 +47,43 @@ function SkeletonCard() {
 }
 
 export function AdminMetricCards() {
+  const { t, language } = useI18n();
   const { data, isLoading } = useAdminAnalyticsStore();
+
+  const deltaText = (delta: number) =>
+    `${delta >= 0 ? "↗" : "↘"} ${Math.abs(delta)}% ${t("adminDashboard.vsLastMonth")}`;
 
   const cards = data
     ? [
         {
-          label: "Platform revenue",
-          value: `ETB ${formatETB(data.totalRevenue)}`,
-          subtext: deltaText(data.revenueDelta, "vs last month"),
+          label: t("adminDashboard.metricRevenue"),
+          value: `ETB ${formatCompactAmount(data.totalRevenue, language)}`,
+          subtext: deltaText(data.revenueDelta),
           icon: RefreshCw as React.ComponentType<{ className?: string }>,
           iconBg: "bg-[#F5EEDB] text-[#9E731C]",
         },
         {
-          label: "Active users",
-          value: data.totalUsers.toLocaleString(),
-          subtext: deltaText(data.usersDelta, "vs last month"),
+          label: t("adminDashboard.metricActiveUsers"),
+          value: formatNumber(data.totalUsers, language),
+          subtext: deltaText(data.usersDelta),
           icon: Users,
           iconBg: "bg-[#F1ECE1] text-[#7A6436]",
         },
         {
-          label: "Courses live",
-          value: data.totalCourses.toLocaleString(),
-          subtext: `${data.newCoursesThisMonth} new this month`,
+          label: t("adminDashboard.metricCoursesLive"),
+          value: formatNumber(data.totalCourses, language),
+          subtext: t("adminDashboard.newThisMonth", {
+            n: formatNumber(data.newCoursesThisMonth, language),
+          }),
           icon: BookOpen,
           iconBg: "bg-[#F3EFE7] text-[#8C7646]",
         },
         {
-          label: "Pending approvals",
-          value: data.pendingApprovals.toLocaleString(),
-          subtext: `${data.pendingDueToday} due today`,
+          label: t("adminDashboard.metricPendingApprovals"),
+          value: formatNumber(data.pendingApprovals, language),
+          subtext: t("adminDashboard.dueToday", {
+            n: formatNumber(data.pendingDueToday, language),
+          }),
           icon: Clock,
           iconBg: "bg-[#F6EFE3] text-[#A67E28]",
         },

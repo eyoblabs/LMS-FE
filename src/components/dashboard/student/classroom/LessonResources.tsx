@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FileText, Headphones, CirclePlay, Download } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 export interface LessonResourceItem {
   id: string;
@@ -10,10 +11,13 @@ export interface LessonResourceItem {
   url: string;
 }
 
-const KIND: Record<LessonResourceItem["kind"], { label: string; Icon: typeof FileText }> = {
-  pdf: { label: "PDF", Icon: FileText },
-  audio: { label: "Audio", Icon: Headphones },
-  video: { label: "Video", Icon: CirclePlay },
+const KIND: Record<
+  LessonResourceItem["kind"],
+  { key: TranslationKey; Icon: typeof FileText }
+> = {
+  pdf: { key: "studentCourseDetail.resourceKindPdf", Icon: FileText },
+  audio: { key: "studentCourseDetail.resourceKindAudio", Icon: Headphones },
+  video: { key: "studentCourseDetail.resourceKindVideo", Icon: CirclePlay },
 };
 
 const ROW =
@@ -24,10 +28,12 @@ function scrollToPlayer() {
 }
 
 export function LessonResources({ items }: { items: LessonResourceItem[] }) {
+  const { t } = useI18n();
+
   if (items.length === 0) {
     return (
       <p className="text-xs text-[#7E8575] dark:text-[#9DA494]">
-        No resources uploaded for this lesson yet.
+        {t("studentClassroom.noResources")}
       </p>
     );
   }
@@ -35,7 +41,7 @@ export function LessonResources({ items }: { items: LessonResourceItem[] }) {
   return (
     <div className="space-y-2">
       {items.map((res) => {
-        const { label, Icon } = KIND[res.kind];
+        const { key, Icon } = KIND[res.kind];
         const body = (
           <>
             <div className="flex items-center gap-3 min-w-0">
@@ -47,7 +53,7 @@ export function LessonResources({ items }: { items: LessonResourceItem[] }) {
                   {res.title}
                 </span>
                 <span className="text-[10px] text-[#7E8575] dark:text-[#9DA494] block">
-                  {label}
+                  {t(key)}
                 </span>
               </div>
             </div>
@@ -63,7 +69,13 @@ export function LessonResources({ items }: { items: LessonResourceItem[] }) {
 
         if (res.kind === "video") {
           return (
-            <button key={res.id} type="button" onClick={scrollToPlayer} className={ROW} title="Play in player">
+            <button
+              key={res.id}
+              type="button"
+              onClick={scrollToPlayer}
+              className={ROW}
+              title={t("studentClassroom.playInPlayer")}
+            >
               {body}
             </button>
           );

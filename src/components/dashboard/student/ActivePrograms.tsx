@@ -1,14 +1,19 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useI18n } from "@/i18n";
 import { activeProgramsData } from "@/data/data";
 
 export function ActivePrograms() {
+  const { t } = useI18n();
+
   return (
     <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="font-bricolage text-lg font-bold">Active Programs</h2>
+        <h2 className="font-bricolage text-lg font-bold">{t("studentLegacy.activePrograms")}</h2>
         <Link href="/programs" className="text-xs font-semibold text-brand-gold hover:underline">
-          View All
+          {t("studentLegacy.viewAll")}
         </Link>
       </div>
       

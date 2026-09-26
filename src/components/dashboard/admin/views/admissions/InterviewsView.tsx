@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { UserCheck, Star, Calendar, Clock, CheckCircle2, Search } from "lucide-react";
+import Image from "next/image";
+import { Star, Calendar, Clock, CheckCircle2, Search } from "lucide-react";
 import { useAdminAdmissionsStore } from "@/stores/admin/useAdminAdmissionsStore";
 import { AdmissionsSubViewSkeleton } from "./AdmissionsSubViewSkeleton";
 
@@ -73,7 +74,18 @@ export function InterviewsView() {
                 <td className="py-3 px-4">
                   {i.rating ? (
                     <div className="flex items-center gap-1 text-[#D9A441] font-bold">
-                      <Star className="w-3.5 h-3.5 fill-[#D9A441]" />
+                      {i.rating >= 5 ? (
+                        <Image
+                          src="/icons/icons8-sparkling-stars.gif"
+                          alt="Top Rating"
+                          width={16}
+                          height={16}
+                          unoptimized
+                          className="object-contain"
+                        />
+                      ) : (
+                        <Star className="w-3.5 h-3.5 fill-[#D9A441]" />
+                      )}
                       <span>{i.rating}/5</span>
                     </div>
                   ) : (

@@ -8,10 +8,12 @@ import { StudentBreadcrumbs } from "./StudentBreadcrumbs";
 import { StudentSearchBar } from "./StudentSearchBar";
 import { StudentProfileDropdown } from "./StudentProfileDropdown";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
+import { useI18n } from "@/i18n";
 
 export function StudentHeader() {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const { toggleSidebar } = useStudentDashboardStore();
+  const { t } = useI18n();
 
   return (
     <>
@@ -31,7 +33,7 @@ export function StudentHeader() {
             type="button"
             className="md:hidden w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
             onClick={() => setIsMobileSearchOpen((prev) => !prev)}
-            aria-label="Toggle mobile search"
+            aria-label={t("studentHeader.toggleMobileSearch")}
             aria-expanded={isMobileSearchOpen}
           >
             <Search className="w-3.5 h-3.5" />
@@ -44,7 +46,7 @@ export function StudentHeader() {
           <Link
             href="/dashboard/notifications"
             className="relative w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
-            aria-label="Notifications"
+            aria-label={t("studentHeader.notificationsLabel")}
           >
             <Bell className="w-3.5 h-3.5" />
             <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />

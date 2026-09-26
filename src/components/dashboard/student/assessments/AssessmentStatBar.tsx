@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatStudentNumber, useI18n } from "@/i18n";
 import { AssessmentCard } from "@/types/student";
 
 interface AssessmentStatBarProps {
@@ -8,17 +9,40 @@ interface AssessmentStatBarProps {
 }
 
 export function AssessmentStatBar({ card }: AssessmentStatBarProps) {
-  const stats = [
-    { value: card.questionCount, label: "questions" },
-    { value: `${card.timeLimitMinutes} min`, label: "time limit" },
-    { value: `${card.passingScorePercent}%`, label: "passing score" },
-    { value: card.attemptsUsed, label: "attempts" },
-  ];
+  const { t, language } = useI18n();
+
+  const stats = React.useMemo(
+    () => [
+      {
+        id: "questions",
+        value: formatStudentNumber(card.questionCount, language),
+        label: t("studentAssessments.statQuestions"),
+      },
+      {
+        id: "timeLimit",
+        value: t("studentCommon.minutesShort", {
+          n: formatStudentNumber(card.timeLimitMinutes, language),
+        }),
+        label: t("studentAssessments.statTimeLimit"),
+      },
+      {
+        id: "passingScore",
+        value: `${formatStudentNumber(card.passingScorePercent, language)}%`,
+        label: t("studentAssessments.statPassingScore"),
+      },
+      {
+        id: "attempts",
+        value: formatStudentNumber(card.attemptsUsed, language),
+        label: t("studentAssessments.statAttempts"),
+      },
+    ],
+    [card, language, t]
+  );
 
   return (
     <div className="grid grid-cols-4 divide-x divide-[#E8E6DC] dark:divide-[#2D3528] border border-[#E8E6DC] dark:border-[#2D3528] rounded-lg overflow-hidden">
       {stats.map((s) => (
-        <div key={s.label} className="py-3 px-3 sm:px-4 text-center">
+        <div key={s.id} className="py-3 px-3 sm:px-4 text-center">
           <p className="text-sm sm:text-base font-bold text-[#1E231B] dark:text-[#F3F5EE]">
             {s.value}
           </p>

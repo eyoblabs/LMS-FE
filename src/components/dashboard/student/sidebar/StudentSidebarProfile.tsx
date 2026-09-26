@@ -5,11 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Settings, LogOut } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
+import { useI18n } from "@/i18n";
 
 export const StudentSidebarProfile = () => {
   const { user, logout } = useAuthStore();
+  const { t } = useI18n();
   const [imgError, setImgError] = useState(false);
-  const displayName = user?.name || "Dawit Tesfaye";
+  const displayName = user?.name || t("studentHeader.studentFallbackName");
   const avatarUrl = user?.avatarUrl || user?.avatar;
   const initials = displayName
     .split(" ")
@@ -42,7 +44,7 @@ export const StudentSidebarProfile = () => {
               {displayName}
             </span>
             <span className="text-[10px] text-[#787F6F] dark:text-[#9AA291] truncate">
-              Student · Zema Bet
+              {t("studentSidebar.roleAndProgram")}
             </span>
           </div>
         </Link>
@@ -51,7 +53,7 @@ export const StudentSidebarProfile = () => {
           <Link
             href="/dashboard/settings"
             className="p-1 rounded-md hover:text-[#1C2018] dark:hover:text-white transition-colors"
-            title="Settings"
+            title={t("studentSidebar.settings")}
           >
             <Settings className="w-3.5 h-3.5" />
           </Link>
@@ -59,7 +61,7 @@ export const StudentSidebarProfile = () => {
             type="button"
             onClick={() => logout()}
             className="p-1 rounded-md hover:text-[#D34B36] transition-colors"
-            title="Log out"
+            title={t("studentSidebar.logOut")}
           >
             <LogOut className="w-3.5 h-3.5" />
           </button>

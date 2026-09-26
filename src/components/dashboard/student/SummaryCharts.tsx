@@ -1,38 +1,63 @@
 "use client";
 
-import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, RadialBarChart, RadialBar, PolarAngleAxis } from "recharts";
+import { useMemo } from "react";
+import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, RadialBarChart, RadialBar, PolarAngleAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { useI18n } from "@/i18n";
 
 export function SummaryCharts() {
+  const { t } = useI18n();
+
   // Chart 1: Learning Activity (Programs vs Courses)
-  const learningData = [
-    { name: "Programs", active: 2, completed: 1 },
-    { name: "Courses", active: 4, completed: 3 },
-  ];
-  const learningConfig = {
-    active: { label: "Active", color: "#D9A441" },
-    completed: { label: "Completed", color: "#F0E4CD" },
-  };
+  // `name` feeds the X axis, so it is localized; `active`/`completed` are data keys.
+  const learningData = useMemo(
+    () => [
+      { name: t("studentLegacy.chartPrograms"), active: 2, completed: 1 },
+      { name: t("studentLegacy.chartCourses"), active: 4, completed: 3 },
+    ],
+    [t],
+  );
+  // Series ids stay English so `var(--color-active)` keeps resolving; labels are localized.
+  const learningConfig = useMemo(
+    () => ({
+      active: { label: t("studentLegacy.chartLegendActive"), color: "#D9A441" },
+      completed: { label: t("studentLegacy.chartLegendCompleted"), color: "#F0E4CD" },
+    }),
+    [t],
+  );
 
   // Chart 2: Tasks & Events (Assignments vs Live Classes)
-  const taskData = [
-    { name: "Assignments Due", value: 3, color: "#EF4444" },
-    { name: "Live Classes", value: 1, color: "#3B82F6" },
-  ];
-  const taskConfig = {
-    assignments: { label: "Assignments Due", color: "#EF4444" },
-    classes: { label: "Live Classes", color: "#3B82F6" },
-  };
+  // `name` is the tooltip nameKey, so it is localized; `value`/`color` are untouched.
+  const taskData = useMemo(
+    () => [
+      { name: t("studentLegacy.chartAssignmentsDue"), value: 3, color: "#EF4444" },
+      { name: t("studentLegacy.chartLiveClasses"), value: 1, color: "#3B82F6" },
+    ],
+    [t],
+  );
+  const taskConfig = useMemo(
+    () => ({
+      assignments: { label: t("studentLegacy.chartAssignmentsDue"), color: "#EF4444" },
+      classes: { label: t("studentLegacy.chartLiveClasses"), color: "#3B82F6" },
+    }),
+    [t],
+  );
 
   // Chart 3: Performance (Attendance & GOA)
-  const performanceData = [
-    { name: "GOA", value: 96, fill: "#06B6D4" }, // 3.85 / 4.0 = 96%
-    { name: "Attendance", value: 92, fill: "#10B981" },
-  ];
-  const performanceConfig = {
-    goa: { label: "GOA (3.85)", color: "#06B6D4" },
-    attendance: { label: "Attendance (92%)", color: "#10B981" },
-  };
+  const performanceData = useMemo(
+    () => [
+      { name: "GOA", value: 96, fill: "#06B6D4" }, // 3.85 / 4.0 = 96%
+      { name: t("studentDashboard.statAttendanceLabel"), value: 92, fill: "#10B981" },
+    ],
+    [t],
+  );
+  const performanceConfig = useMemo(
+    () => ({
+      goa: { label: t("studentLegacy.chartGoaLabel", { value: 3.85 }), color: "#06B6D4" },
+      attendance: { label: t("studentLegacy.chartAttendanceLabel", { value: 92 }), color: "#10B981" },
+    }),
+    [t],
+  );
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -40,8 +65,8 @@ export function SummaryCharts() {
       {/* Chart 1: Learning Activity */}
       <div className="flex flex-col justify-between p-2">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Learning Activity</h2>
-          <p className="text-[10px] text-muted-foreground mt-1">Active vs Completed</p>
+          <h2 className="text-sm font-semibold text-foreground">{t("studentLegacy.chartLearningActivity")}</h2>
+          <p className="text-[10px] text-muted-foreground mt-1">{t("studentLegacy.chartActiveVsCompleted")}</p>
         </div>
         <div className="h-[120px] w-full mt-4">
           <ChartContainer config={learningConfig} className="h-full w-full">
@@ -61,8 +86,9 @@ export function SummaryCharts() {
       {/* Chart 2: Upcoming Workload */}
       <div className="flex flex-col justify-between p-2">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Upcoming Workload</h2>
-          <p className="text-[10px] text-muted-foreground mt-1">Assignments vs Classes</p>
+          <h2 className="text-sm font-semibold text-foreground">{t("studentLegacy.chartUpcomingWorkload")}</h2>
+          {/* TODO(i18n): "Assignments vs Classes" — no dictionary key for this compound subtitle */}
+          <p className="text-[10px] text-muted-foreground mt-1" />
         </div>
         <div className="h-[120px] w-full mt-4 relative">
           <ChartContainer config={taskConfig} className="h-full w-full">
@@ -89,7 +115,7 @@ export function SummaryCharts() {
           </ChartContainer>
           <div className="absolute inset-0 flex items-center justify-center flex-col pointer-events-none">
             <span className="font-bricolage text-2xl font-bold text-foreground leading-none">04</span>
-            <span className="text-[9px] font-medium text-muted-foreground uppercase tracking-widest mt-1">Total</span>
+            <span className="text-[9px] font-medium text-muted-foreground uppercase tracking-widest mt-1">{t("studentLegacy.chartTotal")}</span>
           </div>
         </div>
       </div>
@@ -97,8 +123,8 @@ export function SummaryCharts() {
       {/* Chart 3: Performance Metrics */}
       <div className="flex flex-col justify-between p-2">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Performance Metrics</h2>
-          <p className="text-[10px] text-muted-foreground mt-1">Attendance & GOA</p>
+          <h2 className="text-sm font-semibold text-foreground">{t("studentLegacy.chartPerformance")}</h2>
+          <p className="text-[10px] text-muted-foreground mt-1">{t("studentLegacy.chartAttendanceGoa")}</p>
         </div>
         <div className="h-[120px] w-full mt-4">
           <ChartContainer config={performanceConfig} className="h-full w-full">

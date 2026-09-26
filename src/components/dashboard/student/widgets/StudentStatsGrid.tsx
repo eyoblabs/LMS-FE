@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { BookOpen, FolderGit2, BarChart3, CheckSquare } from "lucide-react";
-import { useI18n } from "@/i18n";
+import { useI18n, formatStudentNumber } from "@/i18n";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 import type {
   StudentDashboardIconType,
@@ -36,7 +36,7 @@ const STAT_ICONS: Record<
 };
 
 export function StudentStatsGrid() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { data } = useStudentDashboardStore();
 
   const metrics = useMemo<StudentDashboardMetric[]>(() => {
@@ -60,14 +60,14 @@ export function StudentStatsGrid() {
       {
         id: "progress",
         label: t("studentDashboard.statProgressLabel"),
-        value: `${m.overallProgress}%`,
+        value: `${formatStudentNumber(m.overallProgress, language)}%`,
         subtext: t("studentDashboard.statProgressSubtext", { n: m.activeCourses }),
         iconType: "progress",
       },
       {
         id: "attendance",
         label: t("studentDashboard.statAttendanceLabel"),
-        value: m.attendancePercent === null ? "—" : `${m.attendancePercent}%`,
+        value: m.attendancePercent === null ? "—" : `${formatStudentNumber(m.attendancePercent, language)}%`,
         subtext:
           m.scheduledSessions > 0
             ? t("studentDashboard.statAttendanceRatio", {
@@ -78,7 +78,7 @@ export function StudentStatsGrid() {
         iconType: "attendance",
       },
     ];
-  }, [data, t]);
+  }, [data, t, language]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

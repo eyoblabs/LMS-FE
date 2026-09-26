@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface QuizBottomBarProps {
   onSaveAndExit: () => void;
@@ -14,6 +15,8 @@ export function QuizBottomBar({
   onSubmit,
   isSubmitting = false,
 }: QuizBottomBarProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex items-center justify-between pt-2">
       <button
@@ -22,7 +25,7 @@ export function QuizBottomBar({
         disabled={isSubmitting}
         className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg border border-[#D5D2C7] dark:border-[#384333] bg-white dark:bg-[#1A2117] text-xs sm:text-sm font-medium text-[#292907] dark:text-[#E8EBE3] hover:bg-[#F4F3EB] dark:hover:bg-[#232B1E] transition-colors"
       >
-        Save & exit
+        {t("studentAssessments.saveAndExit")}
       </button>
 
       <button
@@ -34,11 +37,11 @@ export function QuizBottomBar({
         {isSubmitting ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            Submitting...
+            {/* TODO(i18n): Submitting... — no dictionary key for a submitting label. */}
           </>
         ) : (
           <>
-            Submit answer
+            {t("studentAssessments.submitAnswer")}
             <ArrowRight className="w-4 h-4" />
           </>
         )}

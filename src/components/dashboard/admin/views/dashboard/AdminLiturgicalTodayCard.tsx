@@ -4,6 +4,7 @@ import React from "react";
 import { Cross, ArrowRight } from "lucide-react";
 import { useLiturgicalToday } from "@/hooks/useLiturgicalToday";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { useI18n } from "@/i18n";
 
 function GoldRule() {
   return (
@@ -16,6 +17,7 @@ function GoldRule() {
 }
 
 export function AdminLiturgicalTodayCard() {
+  const { t } = useI18n();
   const {
     dateAmharic,
     dateEnglish,
@@ -33,7 +35,7 @@ export function AdminLiturgicalTodayCard() {
 
   return (
     <section
-      aria-label="Ethiopian Liturgical Calendar"
+      aria-label={t("adminDashboard.liturgicalAriaLabel")}
       className="relative overflow-hidden rounded-2xl border border-[#E3D5B3] dark:border-[#4a4026] px-4 py-4 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-4 bg-[linear-gradient(120deg,#FCF8ED_0%,#F5E9C9_45%,#EBD6A4_100%)] dark:bg-[linear-gradient(120deg,#262112_0%,#2e2717_45%,#38301c_100%)] font-manrope shadow-xs"
     >
       <span
@@ -80,14 +82,14 @@ export function AdminLiturgicalTodayCard() {
         {isFastingDay && (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F1E7CC] dark:bg-[#3a3018] border border-[#D9C89A] dark:border-[#8a7540] text-[#7A5A16] dark:text-[#D9B96A] text-[11px] font-bold">
             <span className="w-1.5 h-1.5 rounded-full bg-[#B58127]" aria-hidden="true" />
-            ጾም (Fasting)
+            {t("adminDashboard.fasting")}
             {fastingPeriodNames.length > 0 && <span className="font-medium">· {fastingPeriodNames.join(", ")}</span>}
           </span>
         )}
 
         {!isLoading && !isFastingDay && feasts.length === 0 && (
           <span className="text-[11px] text-[#7d6f4e] dark:text-[#B9A87C] font-medium italic">
-            ተራ ቀን (Regular Liturgical Day)
+            {t("adminDashboard.regularLiturgicalDay")}
           </span>
         )}
 
@@ -103,7 +105,7 @@ export function AdminLiturgicalTodayCard() {
         >
           <div className="min-w-0">
             <p className="text-[10px] uppercase font-bold text-[#8A6A1F] dark:text-[#D9B96A] tracking-wider">
-              Academic Spotlight
+              {t("adminDashboard.academicSpotlight")}
             </p>
             <p className="text-xs font-semibold text-[#292907] dark:text-[#F1DFAF] truncate max-w-[220px]">
               {topRec.title}

@@ -4,10 +4,12 @@ import React, { useEffect, useState } from "react";
 import { ServerCrash, Activity } from "lucide-react";
 import axiosInstance from "@/lib/axios";
 import type { AdminHealthResponse } from "@/types/admin/analytics";
+import { useI18n } from "@/i18n";
 
 const formatMs = (ms: number | null) => (ms == null ? "—" : `${ms}ms`);
 
 export function AdminSystemHealthCard() {
+  const { t } = useI18n();
   const [health, setHealth] = useState<AdminHealthResponse | null>(null);
 
   useEffect(() => {
@@ -39,10 +41,14 @@ export function AdminSystemHealthCard() {
       <div className="flex items-start justify-between">
         <div>
           <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase font-manrope">
-            SYSTEM HEALTH
+            {t("adminDashboard.systemHealth")}
           </span>
           <h4 className="text-sm font-bold font-bricolage text-[#1E281C] mt-1">
-            {health == null ? "Checking…" : healthy ? "All systems operational" : "Degraded"}
+            {health == null
+              ? t("adminDashboard.checking")
+              : healthy
+                ? t("adminDashboard.allSystemsOperational")
+                : t("adminDashboard.degraded")}
           </h4>
         </div>
 
@@ -60,7 +66,7 @@ export function AdminSystemHealthCard() {
           <div className="flex items-center gap-2">
             <span className={`w-1.5 h-1.5 rounded-full ${healthy ? "bg-[#3E6B39]" : "bg-[#D9A441]"}`} />
             <Activity className="w-3.5 h-3.5 text-[#7A8272]" />
-            <span>API latency</span>
+            <span>{t("adminDashboard.apiLatency")}</span>
           </div>
           <span className="font-semibold text-[#1E281C]">{health ? formatMs(health.latencyMs) : "—"}</span>
         </div>
@@ -68,17 +74,21 @@ export function AdminSystemHealthCard() {
           <div className="flex items-center gap-2">
             <span className={`w-1.5 h-1.5 rounded-full ${dbOk ? "bg-[#3E6B39]" : "bg-[#D9A441]"}`} />
             <ServerCrash className="w-3.5 h-3.5 text-[#7A8272]" />
-            <span>Database</span>
+            <span>{t("adminDashboard.database")}</span>
           </div>
-          <span className="font-semibold text-[#1E281C]">{health ? (dbOk ? "ok" : "error") : "—"}</span>
+          <span className="font-semibold text-[#1E281C]">
+            {health ? (dbOk ? t("adminDashboard.serviceOk") : t("adminDashboard.serviceError")) : "—"}
+          </span>
         </div>
         <div className="flex items-center justify-between text-xs text-[#525B4C]">
           <div className="flex items-center gap-2">
             <span className={`w-1.5 h-1.5 rounded-full ${cacheOk ? "bg-[#3E6B39]" : "bg-[#D9A441]"}`} />
             <Activity className="w-3.5 h-3.5 text-[#7A8272]" />
-            <span>Cache</span>
+            <span>{t("adminDashboard.cache")}</span>
           </div>
-          <span className="font-semibold text-[#1E281C]">{health ? (cacheOk ? "ok" : "error") : "—"}</span>
+          <span className="font-semibold text-[#1E281C]">
+            {health ? (cacheOk ? t("adminDashboard.serviceOk") : t("adminDashboard.serviceError")) : "—"}
+          </span>
         </div>
       </div>
     </div>

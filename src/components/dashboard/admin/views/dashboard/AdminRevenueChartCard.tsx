@@ -10,27 +10,34 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
+import { useI18n, formatCompactAmount, type TranslationKey } from "@/i18n";
 
-const chartConfig: ChartConfig = {
-  amount: { label: "Revenue", color: "#4E6E48" },
+/** Period ids stay stable so the chart filter never depends on translated text. */
+const PERIODS = ["6m", "12m", "ytd"] as const;
+type RevenuePeriod = (typeof PERIODS)[number];
+
+const PERIOD_KEY: Record<RevenuePeriod, TranslationKey> = {
+  "6m": "adminDashboard.period6Months",
+  "12m": "adminDashboard.period12Months",
+  ytd: "adminDashboard.periodYearToDate",
 };
 
-const formatETB = (n: number) =>
-  n.toLocaleString("en-US", { maximumFractionDigits: n >= 1000 ? 0 : 2 });
-
-const PERIODS = ["Last 6 months", "Last 12 months", "Year to date"] as const;
-
 export function AdminRevenueChartCard() {
+  const { t, language } = useI18n();
   const { data } = useAdminAnalyticsStore();
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>("Last 6 months");
+  const [period, setPeriod] = useState<RevenuePeriod>("6m");
+
+  const chartConfig: ChartConfig = {
+    amount: { label: t("adminDashboard.chartRevenueLabel"), color: "#4E6E48" },
+  };
 
   const points = useMemo(() => data?.revenueByMonth ?? [], [data]);
   const currentYear = points.length ? (points[points.length - 1].month.split(" ")[1] ?? "") : "";
 
   const visible = useMemo(() => {
     if (!points.length) return [];
-    if (period === "Last 12 months") return points;
-    if (period === "Year to date") return points.filter((p) => p.month.endsWith(` ${currentYear}`));
+    if (period === "12m") return points;
+    if (period === "ytd") return points.filter((p) => p.month.endsWith(` ${currentYear}`));
     return points.slice(-6);
   }, [points, period, currentYear]);
 
@@ -41,10 +48,12 @@ export function AdminRevenueChartCard() {
       <div className="flex items-start justify-between mb-4">
         <div>
           <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase font-manrope">
-            REVENUE OVERVIEW
+            {t("adminDashboard.revenueOverview")}
           </span>
           <div className="flex items-baseline gap-2 mt-1">
-            <h3 className="text-xl font-bold font-bricolage text-[#1E281C]">ETB {formatETB(total)}</h3>
+            <h3 className="text-xl font-bold font-bricolage text-[#1E281C]">
+              ETB {formatCompactAmount(total, language)}
+            </h3>
             <span className="text-xs font-semibold text-[#3E6B39] font-manrope">
               {data && data.revenueDelta >= 0 ? "+" : ""}
               {data?.revenueDelta ?? 0}%
@@ -55,14 +64,17 @@ export function AdminRevenueChartCard() {
         <div className="relative">
           <select
             value={period}
-            onChange={(e) => setPeriod(e.target.value as (typeof PERIODS)[number])}
+            onChange={(e) => setPeriod(e.target.value as RevenuePeriod)}
+            aria-label={t("adminDashboard.revenueOverview")}
             className="appearance-none bg-white border border-[#E0DED4] rounded-lg px-3 py-1.5 pr-8 text-xs font-medium text-[#292907] cursor-pointer hover:bg-black/5 transition-colors focus:outline-none focus:ring-1 focus:ring-[#304831]"
           >
             {PERIODS.map((p) => (
-              <option key={p}>{p}</option>
+              <option key={p} value={p}>
+                {t(PERIOD_KEY[p])}
+              </option>
             ))}
           </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7B8272] pointer-events-none" />
+          <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A8272] pointer-events-none" />
         </div>
       </div>
 
@@ -74,14 +86,18 @@ export function AdminRevenueChartCard() {
               <YAxis hide domain={[0, (max: number) => max * 1.2]} />
               <ChartTooltip
                 cursor={{ fill: "#F5F6EE" }}
-                content={<ChartTooltipContent formatter={(value) => `ETB ${formatETB(Number(value))}`} />}
+                content={
+                  <ChartTooltipContent
+                    formatter={(value) => `ETB ${formatCompactAmount(Number(value), language)}`}
+                  />
+                }
               />
               <Bar dataKey="amount" fill="#4E6E48" radius={[4, 4, 0, 0]} maxBarSize={34} />
             </BarChart>
           </ChartContainer>
         ) : (
           <div className="h-full flex items-center justify-center text-xs text-[#8A9184] font-manrope">
-            Loading revenue data…
+            {t("adminDashboard.loadingRevenue")}
           </div>
         )}
       </div>

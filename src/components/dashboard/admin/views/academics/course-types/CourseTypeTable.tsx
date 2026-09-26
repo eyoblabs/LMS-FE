@@ -2,7 +2,8 @@
 
 import React from "react";
 import { Eye, Edit3, Trash2, Award, Clock } from "lucide-react";
-import { AcademicCourseType } from "@/types/admin/courseType";
+import { AcademicCourseType, CourseDeliveryMode } from "@/types/admin/courseType";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface CourseTypeTableProps {
   courseTypes: AcademicCourseType[];
@@ -12,7 +13,18 @@ interface CourseTypeTableProps {
   onDelete: (id: string) => void;
 }
 
+/** `CourseDeliveryMode` is a fixed backend enum — map it, never compare translated text. */
+const DELIVERY_MODE_LABEL_KEY: Record<CourseDeliveryMode, TranslationKey> = {
+  Live: "adminCourseTypes.modeLive",
+  "Self-Paced": "adminStatus.selfPaced",
+  Hybrid: "adminCourseTypes.modeHybrid",
+  "Traditional Gubaye": "adminCourseTypes.modeTraditionalGubaye",
+  Audit: "adminCourseTypes.modeAudit",
+};
+
 export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onDelete }: CourseTypeTableProps) {
+  const { t, language } = useI18n();
+
   if (isLoading && courseTypes.length === 0) {
     return (
       <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] p-6 space-y-3">
@@ -29,13 +41,13 @@ export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onD
         <table className="w-full text-left text-xs">
           <thead className="bg-[#FAF9F5] dark:bg-[#161D13] border-b border-[#F0EFEA] dark:border-[#2C3826] text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] tracking-wider uppercase">
             <tr>
-              <th className="px-5 py-3">MODALITY NAME</th>
-              <th className="px-5 py-3">CODE</th>
-              <th className="px-5 py-3">MODE</th>
-              <th className="px-5 py-3">COURSES</th>
-              <th className="px-5 py-3">STUDENTS</th>
-              <th className="px-5 py-3">FEATURES</th>
-              <th className="px-5 py-3 text-right">ACTIONS</th>
+              <th className="px-5 py-3">{t("adminCourseTypes.colModalityName")}</th>
+              <th className="px-5 py-3">{t("adminCommon.code")}</th>
+              <th className="px-5 py-3">{t("adminCourseTypes.colMode")}</th>
+              <th className="px-5 py-3">{t("adminCourseTypes.colCourses")}</th>
+              <th className="px-5 py-3">{t("adminCourseTypes.colStudents")}</th>
+              <th className="px-5 py-3">{t("adminCourseTypes.colFeatures")}</th>
+              <th className="px-5 py-3 text-right">{t("adminCommon.actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F0EFEA] dark:divide-[#2C3826]">
@@ -60,24 +72,24 @@ export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onD
                 </td>
                 <td className="px-5 py-3.5 font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2E1B] dark:text-[#A9DEA5]">
-                    {type.deliveryMode}
+                    {t(DELIVERY_MODE_LABEL_KEY[type.deliveryMode])}
                   </span>
                 </td>
                 <td className="px-5 py-3.5 font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
-                  {type.courseCount} courses
+                  {t("adminCourseTypes.coursesCount", { n: formatNumber(type.courseCount, language) })}
                 </td>
                 <td className="px-5 py-3.5 text-[#7A8272] dark:text-[#9DA694]">
-                  {type.studentCount} students
+                  {t("adminCourseTypes.studentsCount", { n: formatNumber(type.studentCount, language) })}
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-1.5">
                     {type.hasCertificate && (
-                      <span title="Accredited Certificate">
+                      <span title={t("adminCourseTypes.certificateTooltip")}>
                         <Award className="w-3.5 h-3.5 text-[#D9A441]" />
                       </span>
                     )}
                     {type.hasAttendance && (
-                      <span title="Attendance Tracked">
+                      <span title={t("adminCourseTypes.attendanceTooltip")}>
                         <Clock className="w-3.5 h-3.5 text-[#40572D]" />
                       </span>
                     )}
@@ -89,7 +101,8 @@ export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onD
                       type="button"
                       onClick={() => onInspect(type)}
                       className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-                      title="Inspect"
+                      title={t("adminCommon.inspect")}
+                      aria-label={t("adminCommon.inspect")}
                     >
                       <Eye className="w-3.5 h-3.5" />
                     </button>
@@ -97,7 +110,8 @@ export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onD
                       type="button"
                       onClick={() => onEdit(type)}
                       className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-                      title="Edit"
+                      title={t("adminCommon.edit")}
+                      aria-label={t("adminCommon.edit")}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -105,7 +119,8 @@ export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onD
                       type="button"
                       onClick={() => onDelete(type.id)}
                       className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-                      title="Delete"
+                      title={t("adminCommon.delete")}
+                      aria-label={t("adminCommon.delete")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

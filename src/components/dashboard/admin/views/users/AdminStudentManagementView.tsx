@@ -3,10 +3,22 @@
 import React, { useEffect, useState } from "react";
 import { Search, Download, RefreshCw } from "lucide-react";
 import { useAdminStudentsStore } from "@/stores/admin/useAdminStudentsStore";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 import { AdminStudentTable } from "./AdminStudentTable";
 import { AdminStudentDetailDrawer } from "./AdminStudentDetailDrawer";
 
+/** Tab ids stay stable so filtering never depends on translated text. */
+const STATUS_TABS = ["all", "active", "inactive"] as const;
+type StatusTab = (typeof STATUS_TABS)[number];
+
+const TAB_LABEL_KEY: Record<StatusTab, TranslationKey> = {
+  all: "adminUsers.tabAllStudents",
+  active: "adminStatus.active",
+  inactive: "adminStatus.suspended",
+};
+
 export function AdminStudentManagementView() {
+  const { t, language } = useI18n();
   const {
     students,
     totalCount,
@@ -55,18 +67,18 @@ export function AdminStudentManagementView() {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-              Students Management
+              {t("adminUsers.studentsTitle")}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#E8E6DC] dark:bg-[#2A3624] text-[#292907] dark:text-[#ECE9DD]">
               {isLoading && totalCount === 0 ? (
                 <span className="inline-block w-12 h-3 rounded shimmer align-middle" />
               ) : (
-                `${totalCount} Total`
+                t("adminUsers.totalBadge", { n: formatNumber(totalCount, language) })
               )}
             </span>
           </div>
           <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-0.5">
-            Real-time directory of enrolled students, account governance, and enrollment controls.
+            {t("adminUsers.studentsSubtitle")}
           </p>
         </div>
 
@@ -75,7 +87,7 @@ export function AdminStudentManagementView() {
             type="button"
             onClick={() => fetchStudents(currentPage)}
             className="p-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shadow-xs"
-            title="Refresh student records"
+            title={t("adminUsers.refreshRecords", { entity: t("adminNav.students") })}
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -85,7 +97,7 @@ export function AdminStudentManagementView() {
             className="px-3.5 py-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
-            Export CSV
+            {t("adminCommon.exportCsv")}
           </button>
         </div>
       </div>
@@ -99,25 +111,25 @@ export function AdminStudentManagementView() {
             type="text"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Search students by name, email, or phone..."
+            placeholder={t("adminUsers.searchStudents")}
             className="w-full pl-9 pr-4 py-2 bg-[#F6F5F0] dark:bg-[#20291D] border border-[#EBE8DC] dark:border-[#2C3826] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] placeholder:text-[#8D9684] focus:outline-none focus:ring-1 focus:ring-[#283C25]"
           />
         </form>
 
         {/* Status Tabs */}
         <div className="flex items-center gap-1 bg-[#F6F5F0] dark:bg-[#20291D] p-1 rounded-xl">
-          {(["all", "active", "inactive"] as const).map((tab) => (
+          {STATUS_TABS.map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 statusFilter === tab
                   ? "bg-white dark:bg-[#293B26] text-[#1E281C] dark:text-[#ECE9DD] shadow-xs"
                   : "text-[#7A8272] dark:text-[#9DA694] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
               }`}
             >
-              {tab === "all" ? "All Students" : tab === "active" ? "Active" : "Suspended"}
+              {t(TAB_LABEL_KEY[tab])}
             </button>
           ))}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n, type TranslationKey } from "@/i18n";
 import { AdminSidebarNavButton } from "./AdminSidebarNavButton";
 import { AdminSidebarAccordion } from "./AdminSidebarAccordion";
 import {
@@ -15,11 +16,17 @@ interface AdminSidebarNavProps {
 }
 
 export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
-  const renderSection = (title: string, groups: NavGroupConfig[], isFirst = false) => (
+  const { t } = useI18n();
+
+  const renderSection = (
+    titleKey: TranslationKey,
+    groups: NavGroupConfig[],
+    isFirst = false
+  ) => (
     <div className="space-y-0.5">
       {!effectiveCollapsed ? (
         <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate font-manrope">
-          {title}
+          {t(titleKey)}
         </div>
       ) : (
         !isFirst && <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
@@ -31,7 +38,7 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
           <AdminSidebarAccordion
             key={group.id}
             id={group.id}
-            label={group.label}
+            label={t(group.labelKey)}
             icon={Icon}
             subItems={group.subItems}
             isCollapsed={effectiveCollapsed}
@@ -40,7 +47,7 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
           <AdminSidebarNavButton
             key={group.id}
             id={group.id}
-            label={group.label}
+            label={t(group.labelKey)}
             iconEl={<Icon className="w-4 h-4" />}
             effectiveCollapsed={effectiveCollapsed}
           />
@@ -54,9 +61,9 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
       data-tour="sidebar-nav"
       className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3"
     >
-      {renderSection("OVERVIEW", OVERVIEW_GROUPS, true)}
-      {renderSection("PLATFORM", PLATFORM_GROUPS)}
-      {renderSection("GOVERNANCE", GOVERNANCE_GROUPS)}
+      {renderSection("adminNav.groupOverview", OVERVIEW_GROUPS, true)}
+      {renderSection("adminNav.groupPlatform", PLATFORM_GROUPS)}
+      {renderSection("adminNav.groupGovernance", GOVERNANCE_GROUPS)}
     </nav>
   );
 }

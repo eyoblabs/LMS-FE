@@ -11,6 +11,7 @@ import { CourseDetailDrawer } from "./CourseDetailDrawer";
 import { CourseActionModals } from "./CourseActionModals";
 import { CourseSkeleton } from "./CourseSkeleton";
 import { exportCoursesCsv } from "./courseCsvExport";
+import { useI18n, INTL_LOCALE } from "@/i18n";
 
 interface AdminCoursesManagementViewProps {
   subItem?: string;
@@ -48,6 +49,7 @@ export function AdminCoursesManagementView({ subItem }: AdminCoursesManagementVi
     setSortBy,
     setViewMode,
   } = useAdminCoursesStore();
+  const { language } = useI18n();
 
   useEffect(() => {
     fetchCourses();
@@ -87,13 +89,14 @@ export function AdminCoursesManagementView({ subItem }: AdminCoursesManagementVi
         return matchStatus && matchCategory && matchType && matchSearch;
       })
       .sort((a, b) => {
-        if (sortBy === "title") return a.title.localeCompare(b.title);
+        if (sortBy === "title")
+          return a.title.localeCompare(b.title, INTL_LOCALE[language]);
         if (sortBy === "oldest") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         if (sortBy === "students") return (b.students || 0) - (a.students || 0);
         if (sortBy === "lessons") return (b.lessonsCount || 0) - (a.lessonsCount || 0);
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
-  }, [courses, statusFilter, categoryFilter, courseTypeFilter, searchQuery, sortBy]);
+  }, [courses, statusFilter, categoryFilter, courseTypeFilter, searchQuery, sortBy, language]);
 
   const handleExportCsv = useCallback(() => {
     exportCoursesCsv(filteredCourses);

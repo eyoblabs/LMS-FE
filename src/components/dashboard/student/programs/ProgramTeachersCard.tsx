@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useI18n } from "@/i18n";
+import type { TranslationKey } from "@/i18n";
 import { useStudentProgramsStore } from "@/stores/student/useStudentProgramsStore";
 import type { ProgramTeacher } from "@/types/student/program";
 
@@ -53,35 +55,47 @@ function TeacherAvatar({ teacher }: { teacher: ProgramTeacher }) {
 }
 
 export function ProgramTeachersCard() {
+  const { t } = useI18n();
   const { program } = useStudentProgramsStore();
+
+  // officeHours arrives as English text from the store. Map the values we know;
+  // anything else falls through untranslated.
+  // TODO(i18n): no key exists for office hour values outside this one.
+  const officeHoursKeys = React.useMemo<Record<string, TranslationKey>>(
+    () => ({ "Office hours Tue 3 PM": "studentPrograms.teacherOfficeHours" }),
+    []
+  );
 
   return (
     <div className="p-6 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs space-y-4">
       <h2 className="text-base font-bold text-[#1B2117] dark:text-[#EAEFE6]">
-        Your teachers
+        {t("studentPrograms.yourTeachers")}
       </h2>
 
       <div className="space-y-3">
         {program.teachers.length === 0 ? (
           <p className="text-xs text-[#707768] dark:text-[#A2A99A] py-2">
-            No instructors currently assigned.
+            {t("studentPrograms.noInstructors")}
           </p>
         ) : (
-          program.teachers.map((t) => (
+          program.teachers.map((teacher) => (
             <div
-              key={t.id}
+              key={teacher.id}
               className="flex items-center justify-between gap-4 p-3 rounded-xl bg-[#FAF9F5] dark:bg-[#20271B] border border-[#EFECE0] dark:border-[#2B3423]"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <TeacherAvatar teacher={t} />
+                <TeacherAvatar teacher={teacher} />
 
                 {/* Teacher Info */}
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold text-[#1B2117] dark:text-[#ECF0E7] truncate">
-                    {t.name}
+                    {teacher.name}
                   </h3>
                   <p className="text-xs text-[#707768] dark:text-[#A2A99A] mt-0.5 truncate">
-                    {t.course} · {t.officeHours}
+                    {teacher.course} ·{" "}
+                    {officeHoursKeys[teacher.officeHours]
+                      ? t(officeHoursKeys[teacher.officeHours])
+                      : teacher.officeHours}
                   </p>
                 </div>
               </div>
@@ -91,7 +105,7 @@ export function ProgramTeachersCard() {
                 href="/dashboard/discussions"
                 className="px-4 py-1.5 rounded-xl bg-white dark:bg-[#1E241B] border border-[#E5E3D8] dark:border-[#2F3628] text-xs font-semibold text-[#1F251A] dark:text-[#ECF0E7] hover:bg-[#F4F2E9] dark:hover:bg-[#262F22] shrink-0 transition-colors shadow-2xs"
               >
-                Message
+                {t("studentCommon.message")}
               </Link>
             </div>
           ))

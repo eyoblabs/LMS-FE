@@ -40,7 +40,7 @@ export default function AssignmentDetailPage() {
             courseTitle={currentAssignment.courseTitle}
             instructorName={currentAssignment.instructorName}
             totalPoints={currentAssignment.totalPoints}
-            dueLabel={currentAssignment.dueLabel}
+            dueDate={currentAssignment.dueDate}
           />
           <AssignmentInstructionsCard
             instructions={currentAssignment.instructions}

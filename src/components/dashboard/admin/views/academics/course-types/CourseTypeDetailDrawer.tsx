@@ -2,7 +2,8 @@
 
 import React from "react";
 import { X, BookOpen, Users, Calendar, Hash, Edit3, Award, Clock } from "lucide-react";
-import { AcademicCourseType } from "@/types/admin/courseType";
+import { AcademicCourseType, CourseDeliveryMode } from "@/types/admin/courseType";
+import { useI18n, formatNumber, formatStudentDate, type TranslationKey } from "@/i18n";
 
 interface CourseTypeDetailDrawerProps {
   courseType: AcademicCourseType | null;
@@ -11,7 +12,18 @@ interface CourseTypeDetailDrawerProps {
   onEdit: (t: AcademicCourseType) => void;
 }
 
+/** `CourseDeliveryMode` is a fixed backend enum — map it, never compare translated text. */
+const DELIVERY_MODE_LABEL_KEY: Record<CourseDeliveryMode, TranslationKey> = {
+  Live: "adminCourseTypes.modeLive",
+  "Self-Paced": "adminStatus.selfPaced",
+  Hybrid: "adminCourseTypes.modeHybrid",
+  "Traditional Gubaye": "adminCourseTypes.modeTraditionalGubaye",
+  Audit: "adminCourseTypes.modeAudit",
+};
+
 export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: CourseTypeDetailDrawerProps) {
+  const { t, language } = useI18n();
+
   if (!isOpen || !courseType) return null;
 
   return (
@@ -33,12 +45,18 @@ export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: 
               </div>
               <div>
                 <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                  Modality Profile
+                  {t("adminCourseTypes.modalityProfile")}
                 </h3>
                 <p className="text-xs text-[#7A8272] dark:text-[#9DA694] font-mono">{courseType.code}</p>
               </div>
             </div>
-            <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+              title={t("adminCommon.close")}
+              aria-label={t("adminCommon.close")}
+            >
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -46,9 +64,11 @@ export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: 
           <div className="p-6 flex-1 overflow-y-auto space-y-6">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A8272] dark:text-[#9DA694]">Format</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A8272] dark:text-[#9DA694]">
+                  {t("adminCourseTypes.formatLabel")}
+                </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2E1B] dark:text-[#A9DEA5]">
-                  {courseType.deliveryMode}
+                  {t(DELIVERY_MODE_LABEL_KEY[courseType.deliveryMode])}
                 </span>
               </div>
               <h4 className="text-lg font-bold text-[#1E281C] dark:text-[#ECE9DD] font-bricolage">{courseType.name}</h4>
@@ -56,7 +76,9 @@ export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: 
             </div>
 
             <div className="p-4 rounded-2xl bg-[#FAF9F5] dark:bg-[#202A1C] border border-[#EBE8DC] dark:border-[#2C3826] space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A8272] dark:text-[#9DA694]">Pedagogy & Delivery</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A8272] dark:text-[#9DA694]">
+                {t("adminCourseTypes.pedagogyDelivery")}
+              </span>
               <p className="text-xs text-[#1E281C] dark:text-[#ECE9DD] leading-relaxed">{courseType.description}</p>
             </div>
 
@@ -64,16 +86,24 @@ export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: 
               <div className="p-3.5 rounded-2xl bg-white dark:bg-[#202A1C] border border-[#EBE8DC] dark:border-[#2C3826] shadow-2xs">
                 <div className="flex items-center gap-2 text-[#D9A441] mb-1">
                   <BookOpen className="w-4 h-4" />
-                  <span className="text-xs font-bold text-[#7A8272] dark:text-[#9DA694]">Courses</span>
+                  <span className="text-xs font-bold text-[#7A8272] dark:text-[#9DA694]">
+                    {t("adminCourseTypes.colCourses")}
+                  </span>
                 </div>
-                <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">{courseType.courseCount}</div>
+                <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
+                  {formatNumber(courseType.courseCount, language)}
+                </div>
               </div>
               <div className="p-3.5 rounded-2xl bg-white dark:bg-[#202A1C] border border-[#EBE8DC] dark:border-[#2C3826] shadow-2xs">
                 <div className="flex items-center gap-2 text-[#40572D] dark:text-[#A9DEA5] mb-1">
                   <Users className="w-4 h-4" />
-                  <span className="text-xs font-bold text-[#7A8272] dark:text-[#9DA694]">Enrolled</span>
+                  <span className="text-xs font-bold text-[#7A8272] dark:text-[#9DA694]">
+                    {t("adminCourseTypes.enrolledLabel")}
+                  </span>
                 </div>
-                <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">{courseType.studentCount}</div>
+                <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
+                  {formatNumber(courseType.studentCount, language)}
+                </div>
               </div>
             </div>
 
@@ -81,27 +111,47 @@ export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: 
               <div className="flex items-center gap-2 text-xs">
                 <Award className={`w-4 h-4 ${courseType.hasCertificate ? "text-[#D9A441]" : "text-gray-400"}`} />
                 <span className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
-                  {courseType.hasCertificate ? "Accredited Certificate Issued Upon Completion" : "Certificate Not Included"}
+                  {courseType.hasCertificate
+                    ? t("adminCourseTypes.certificateIssued")
+                    : t("adminCourseTypes.certificateNotIncluded")}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <Clock className={`w-4 h-4 ${courseType.hasAttendance ? "text-[#40572D]" : "text-gray-400"}`} />
                 <span className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
-                  {courseType.hasAttendance ? "Strict Attendance Monitoring Enforced" : "Self-Monitored Attendance"}
+                  {courseType.hasAttendance
+                    ? t("adminCourseTypes.attendanceEnforced")
+                    : t("adminCourseTypes.attendanceSelfMonitored")}
                 </span>
               </div>
             </div>
 
             <div className="text-xs text-[#7A8272] dark:text-[#9DA694] space-y-2 pt-2 border-t border-[#F0EFEA] dark:border-[#2C3826]">
-              <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5" /><span>Created: {courseType.createdAt}</span></div>
-              <div className="flex items-center gap-2"><Hash className="w-3.5 h-3.5" /><span>Updated: {courseType.updatedAt}</span></div>
+              <div className="flex items-center gap-2">
+                <Calendar className="w-3.5 h-3.5" />
+                <span>{t("adminCourseTypes.createdOn", { date: formatStudentDate(courseType.createdAt, language) })}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Hash className="w-3.5 h-3.5" />
+                <span>{t("adminCourseTypes.updatedOn", { date: formatStudentDate(courseType.updatedAt, language) })}</span>
+              </div>
             </div>
           </div>
 
           <div className="p-4 border-t border-[#EBE8DC] dark:border-[#2C3826] bg-[#FAF9F5] dark:bg-[#161D13] flex items-center justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] cursor-pointer">Close</button>
-            <button type="button" onClick={() => { onClose(); onEdit(courseType); }} className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer">
-              <Edit3 className="w-3.5 h-3.5" /> Edit Modality
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] cursor-pointer"
+            >
+              {t("adminCommon.close")}
+            </button>
+            <button
+              type="button"
+              onClick={() => { onClose(); onEdit(courseType); }}
+              className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+            >
+              <Edit3 className="w-3.5 h-3.5" /> {t("adminCourseTypes.editModality")}
             </button>
           </div>
         </div>

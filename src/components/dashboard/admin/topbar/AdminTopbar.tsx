@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Search, Bell, Menu } from "lucide-react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { useI18n } from "@/i18n";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AdminGlobalSearch } from "./AdminGlobalSearch";
 import { AdminProfileDropdown } from "./AdminProfileDropdown";
@@ -14,11 +15,14 @@ interface AdminTopbarProps {
 }
 
 export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
+  const { t } = useI18n();
   const { currentSection, currentSubItem, toggleSidebar, setSection } = useAdminUIStore();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  const { sectionTitle, subItemTitle } = getAdminBreadcrumb(currentSection, currentSubItem);
+  const { sectionKey, subItemKey } = getAdminBreadcrumb(currentSection, currentSubItem);
+  const sectionTitle = sectionKey ? t(sectionKey) : currentSection;
+  const subItemTitle = subItemKey ? t(subItemKey) : currentSubItem;
   const handleToggleSidebar = onToggleMobileSidebar || toggleSidebar;
 
   return (
@@ -30,13 +34,13 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
             type="button"
             className="md:hidden p-2 rounded-lg text-[#292907] dark:text-[#ECE9DD] hover:bg-gray-200/60 dark:hover:bg-[#2A3424] transition-colors cursor-pointer"
             onClick={handleToggleSidebar}
-            aria-label="Toggle sidebar"
+            aria-label={t("adminCommon.toggleSidebar")}
           >
             <Menu className="w-5 h-5" />
           </button>
 
           <div className="crumb text-xs text-[#737669] dark:text-[#A8AB9D] truncate min-w-0 max-w-[150px] sm:max-w-none font-manrope">
-            <span className="hidden sm:inline">Portal</span>
+            <span className="hidden sm:inline">{t("adminBreadcrumbs.home")}</span>
             <span className="hidden sm:inline mx-1.5 text-gray-300 dark:text-[#4A5142]">/</span>
             {subItemTitle ? (
               <>
@@ -52,7 +56,7 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
 
         {/* CENTER SEARCH BAR (Desktop) */}
         <div data-tour="global-search" className="hidden md:block w-[360px] max-w-full mx-4">
-          <AdminGlobalSearch placeholder="Search platform, people, courses..." />
+          <AdminGlobalSearch placeholder={t("adminShell.searchPlaceholder")} />
         </div>
 
         {/* TOP RIGHT CONTROLS */}
@@ -62,7 +66,7 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
             type="button"
             className="md:hidden w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
             onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
-            aria-label="Search"
+            aria-label={t("adminCommon.search")}
             aria-expanded={isMobileSearchOpen}
           >
             <Search className="w-3.5 h-3.5" />
@@ -79,7 +83,7 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
             data-tour="notifications-bell"
             className="relative w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
             onClick={() => setSection("notifications", "email")}
-            aria-label="Notifications"
+            aria-label={t("adminNav.notifications")}
           >
             <Bell className="w-3.5 h-3.5" />
             <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#D9A441] ring-1 ring-white dark:ring-[#242B1F]" />
@@ -97,7 +101,7 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
         <div className="md:hidden px-4 pb-3 bg-[#FBFAF5] dark:bg-[#1B2018] border-b border-[#E8E6DC] dark:border-[#333A2E] animate-in slide-in-from-top-2 duration-150">
           <AdminGlobalSearch
             autoFocus
-            placeholder="Search platform, people, courses..."
+            placeholder={t("adminShell.searchPlaceholder")}
             onNavigate={() => setIsMobileSearchOpen(false)}
           />
         </div>

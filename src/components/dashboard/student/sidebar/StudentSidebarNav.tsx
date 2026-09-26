@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { StudentNavButton } from "./StudentNavButton";
 import { useAuthStore } from "@/stores/authStore";
+import { useI18n } from "@/i18n";
+import { TranslationKey } from "@/i18n/types";
 
 interface StudentSidebarNavProps {
   effectiveCollapsed: boolean;
@@ -27,50 +29,67 @@ interface StudentSidebarNavProps {
 }
 
 interface NavItem {
-  label: string;
+  labelKey: TranslationKey;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: number;
 }
 
 interface NavGroup {
-  title: string;
+  titleKey: TranslationKey;
   items: NavItem[];
 }
 
 const GROUPS: NavGroup[] = [
   {
-    title: "Overview",
-    items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
+    titleKey: "studentNav.groupOverview",
+    items: [{ labelKey: "studentNav.dashboard", href: "/dashboard", icon: LayoutDashboard }],
   },
   {
-    title: "My Learning",
+    titleKey: "studentNav.groupLearning",
     items: [
-      { label: "My Programs", href: "/dashboard/programs", icon: Layers },
-      { label: "My Courses", href: "/dashboard/courses", icon: BookOpen },
-      { label: "Calendar", href: "/dashboard/calendar", icon: Calendar },
-      { label: "Assignments", href: "/dashboard/assignments", icon: FileText, badge: 2 },
-      { label: "Assessments", href: "/dashboard/assessments", icon: CheckSquare },
-      { label: "Live Classes", href: "/dashboard/live-classes", icon: Video },
-      { label: "Progress", href: "/dashboard/progress", icon: BarChart2 },
+      { labelKey: "studentNav.myPrograms", href: "/dashboard/programs", icon: Layers },
+      { labelKey: "studentNav.myCourses", href: "/dashboard/courses", icon: BookOpen },
+      { labelKey: "studentNav.calendar", href: "/dashboard/calendar", icon: Calendar },
+      {
+        labelKey: "studentNav.assignments",
+        href: "/dashboard/assignments",
+        icon: FileText,
+        badge: 2,
+      },
+      { labelKey: "studentNav.assessments", href: "/dashboard/assessments", icon: CheckSquare },
+      { labelKey: "studentNav.liveClasses", href: "/dashboard/live-classes", icon: Video },
+      { labelKey: "studentNav.progress", href: "/dashboard/progress", icon: BarChart2 },
     ],
   },
   {
-    title: "Community",
+    titleKey: "studentNav.groupCommunity",
     items: [
-      { label: "Discussions", href: "/dashboard/discussions", icon: MessageSquare },
-      { label: "Digital Library", href: "/dashboard/library", icon: Library },
-      { label: "Certificates", href: "/dashboard/certificates", icon: Award },
+      { labelKey: "studentNav.discussions", href: "/dashboard/discussions", icon: MessageSquare },
+      { labelKey: "studentNav.digitalLibrary", href: "/dashboard/library", icon: Library },
+      { labelKey: "studentNav.certificates", href: "/dashboard/certificates", icon: Award },
     ],
   },
   {
-    title: "Account",
+    titleKey: "studentNav.groupAccount",
     items: [
-      { label: "Notifications", href: "/dashboard/notifications", icon: Bell, badge: 4 },
-      { label: "Profile & Settings", href: "/dashboard/settings", icon: Settings },
+      {
+        labelKey: "studentNav.notifications",
+        href: "/dashboard/notifications",
+        icon: Bell,
+        badge: 4,
+      },
+      { labelKey: "studentNav.profileSettings", href: "/dashboard/settings", icon: Settings },
     ],
   },
 ];
+
+const COMMITTEE_GROUP: NavGroup = {
+  titleKey: "studentNav.groupEvaluation",
+  items: [
+    { labelKey: "studentNav.theologicalReview", href: "/dashboard/gemgami", icon: ShieldCheck },
+  ],
+};
 
 export function StudentSidebarNav({
   effectiveCollapsed,
@@ -78,26 +97,21 @@ export function StudentSidebarNav({
 }: StudentSidebarNavProps) {
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
+  const { t } = useI18n();
   const isCommittee = ["committee", "gemgami", "admin"].includes(user?.role?.toLowerCase() ?? "");
 
   const activeGroups = React.useMemo<NavGroup[]>(() => {
     if (!isCommittee) return GROUPS;
-    return [
-      {
-        title: "Evaluation",
-        items: [{ label: "Theological Review", href: "/dashboard/gemgami", icon: ShieldCheck }],
-      },
-      ...GROUPS,
-    ];
+    return [COMMITTEE_GROUP, ...GROUPS];
   }, [isCommittee]);
 
   return (
     <div className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
       {activeGroups.map((group, idx) => (
-        <div key={group.title} className="space-y-0.5">
+        <div key={group.titleKey} className="space-y-0.5">
           {!effectiveCollapsed ? (
             <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate">
-              {group.title}
+              {t(group.titleKey)}
             </div>
           ) : idx > 0 ? (
             <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
@@ -112,10 +126,10 @@ export function StudentSidebarNav({
 
             return (
               <StudentNavButton
-                key={item.label}
+                key={item.href}
                 href={item.href}
                 iconEl={<Icon className="w-4 h-4" />}
-                lbl={item.label}
+                lbl={t(item.labelKey)}
                 badge={item.badge}
                 isActive={isActive}
                 effectiveCollapsed={effectiveCollapsed}

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ShieldCheck, BookOpen } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { GemgamiReviewerView } from "@/components/dashboard/gemgami/GemgamiReviewerView";
 import BrandSplash from "@/components/ui/brand-splash";
@@ -10,6 +11,7 @@ const GEMGAMI_ROLES = ["committee", "gemgami", "admin"] as const;
 
 export default function GemgamiPage() {
   const { ready, allowed } = useRoleGuard(GEMGAMI_ROLES);
+  const { t } = useI18n();
 
   if (!ready || !allowed) {
     return <BrandSplash className="min-h-screen" />;
@@ -26,10 +28,10 @@ export default function GemgamiPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                Theological Review Board (ገምጋሚ)
+                {t("studentGemgami.boardTitle")}
               </h1>
               <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-0.5">
-                Orthodox Christian doctrine auditing, manuscript verification, and course certification workspace.
+                {t("studentGemgami.boardSubtitle")}
               </p>
             </div>
           </div>
@@ -38,7 +40,7 @@ export default function GemgamiPage() {
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EAF1E7] text-[#2C5228] dark:bg-[#253520] dark:text-[#A9DEA5]">
             <BookOpen className="w-3.5 h-3.5" />
-            Ecclesiastical Committee Active
+            {t("studentGemgami.committeeActive")}
           </span>
         </div>
       </div>

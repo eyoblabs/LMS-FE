@@ -13,6 +13,7 @@ import type {
   BackendForumPost,
 } from "@/types/student/courseDetail";
 import { useCourseTabDataStore } from "@/stores/student/useStudentCourseViewStore";
+import { formatStudentDate, formatStudentNumber, useI18n } from "@/i18n";
 import axiosInstance from "@/lib/axios";
 
 interface DiscussionPanelProps {
@@ -20,6 +21,7 @@ interface DiscussionPanelProps {
 }
 
 export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
+  const { t, language } = useI18n();
   const { threads, threadCount, isLoadingThreads, fetchThreads } =
     useCourseTabDataStore();
   const [showNewThread, setShowNewThread] = useState(false);
@@ -46,11 +48,11 @@ export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
       setShowNewThread(false);
       fetchThreads(courseId);
     } catch {
-      setError("Failed to create thread. Please try again.");
+      setError(t("studentDiscussion.errorCreateThread"));
     } finally {
       setIsPosting(false);
     }
-  }, [courseId, newTitle, newBody, fetchThreads]);
+  }, [courseId, newTitle, newBody, fetchThreads, t]);
 
   if (isLoadingThreads) {
     return (
@@ -69,31 +71,36 @@ export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-[10px] text-[#7A8172] dark:text-[#8D9685]">
-          {threadCount} thread{threadCount !== 1 ? "s" : ""}
+          {t(
+            threadCount === 1
+              ? "studentDiscussion.threadCountSingular"
+              : "studentDiscussion.threadCountPlural",
+            { n: formatStudentNumber(threadCount, language) },
+          )}
         </p>
         <button
           type="button"
           onClick={() => setShowNewThread((s) => !s)}
           className="px-4 py-2 rounded-xl bg-[#283922] text-white hover:bg-[#344A2C] text-xs font-semibold transition-colors shadow-xs"
         >
-          {showNewThread ? "Cancel" : "New thread"}
+          {showNewThread ? t("studentCommon.cancel") : t("studentDiscussion.newThread")}
         </button>
       </div>
 
       {showNewThread && (
         <div className="p-5 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs space-y-3">
           <h3 className="text-sm font-bold text-[#1B2117] dark:text-[#EAEFE6]">
-            Start a discussion
+            {t("studentDiscussion.startDiscussion")}
           </h3>
           <input
             type="text"
-            placeholder="Thread title"
+            placeholder={t("studentDiscussion.threadTitlePlaceholder")}
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             className="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] dark:bg-[#20271B] border border-[#EFECE0] dark:border-[#2B3423] text-xs text-[#1B2117] dark:text-[#ECF0E7] placeholder:text-[#9DA495] focus:outline-none focus:ring-1 focus:ring-[#416834]"
           />
           <textarea
-            placeholder="Write your post..."
+            placeholder={t("studentDiscussion.postPlaceholder")}
             rows={4}
             value={newBody}
             onChange={(e) => setNewBody(e.target.value)}
@@ -110,7 +117,7 @@ export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
               className="px-4 py-2 rounded-xl bg-[#283922] text-white hover:bg-[#344A2C] text-xs font-semibold transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <Send className="w-3.5 h-3.5" />
-              {isPosting ? "Posting..." : "Post"}
+              {isPosting ? t("studentCommon.posting") : t("studentCommon.post")}
             </button>
           </div>
         </div>
@@ -120,10 +127,10 @@ export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
         <div className="p-10 text-center space-y-2">
           <MessageSquare className="w-8 h-8 text-[#9EA695] mx-auto" />
           <h3 className="text-sm font-semibold text-[#1B2117] dark:text-[#EAEFE6]">
-            No discussions yet
+            {t("studentDiscussion.emptyTitle")}
           </h3>
           <p className="text-xs text-[#7A8172] dark:text-[#8D9685]">
-            Start a thread to discuss the course with your classmates.
+            {t("studentDiscussion.emptyBody")}
           </p>
         </div>
       ) : (
@@ -147,6 +154,7 @@ function ThreadItem({
   courseId: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const { t, language } = useI18n();
 
   return (
     <div>
@@ -172,8 +180,10 @@ function ThreadItem({
               </h4>
             </div>
             <p className="text-[10px] text-[#7A8272] dark:text-[#8D9685] mt-0.5">
-              {thread.author?.fullName ?? "User"} &middot;{" "}
-              {thread.postCount} post{thread.postCount !== 1 ? "s" : ""}
+              {thread.author?.fullName ?? t("studentCommon.userFallback")} &middot;{" "}
+              {/* TODO(i18n): "post" / "posts" — no postCount key in studentDiscussion */}
+              {formatStudentNumber(thread.postCount, language)}{" "}
+              {thread.postCount === 1 ? "post" : "posts"}
             </p>
           </div>
         </div>
@@ -202,6 +212,7 @@ function ThreadPosts({
   const [reply, setReply] = useState("");
   const [isPosting, setIsPosting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const { t, language } = useI18n();
 
   useEffect(() => {
     let cancelled = false;
@@ -254,7 +265,7 @@ function ThreadPosts({
         </div>
       ) : posts.length === 0 ? (
         <p className="text-[10px] text-center text-[#7A8172] dark:text-[#8D9685] py-3">
-          No posts yet. Be the first to reply.
+          {t("studentDiscussion.noPostsYet")}
         </p>
       ) : (
         <div className="space-y-3 max-h-72 overflow-y-auto">
@@ -268,14 +279,9 @@ function ThreadPosts({
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-semibold text-[#1B2117] dark:text-[#ECF0E7]">
-                  {post.author?.fullName ?? "User"}
+                  {post.author?.fullName ?? t("studentCommon.userFallback")}
                   <span className="font-normal text-[#7A8172] dark:text-[#8D9685] ml-1.5">
-                    {post.createdAt
-                      ? new Date(post.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                        })
-                      : ""}
+                    {formatStudentDate(post.createdAt, language)}
                   </span>
                 </p>
                 <p className="text-xs text-[#6E7566] dark:text-[#A3AA9A] leading-relaxed mt-0.5 whitespace-pre-wrap">
@@ -291,7 +297,7 @@ function ThreadPosts({
       <div className="flex items-center gap-2 pt-1">
         <input
           type="text"
-          placeholder="Write a reply..."
+          placeholder={t("studentDiscussion.replyPlaceholder")}
           value={reply}
           onChange={(e) => setReply(e.target.value)}
           onKeyDown={(e) => {

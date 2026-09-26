@@ -2,9 +2,10 @@
 
 import React from "react";
 import { Edit3, Trash2, ArrowUpRight } from "lucide-react";
-import { AcademicProgram } from "@/types/admin/academics";
+import { AcademicProgram, ProgramStatus } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
 import { ProgramTableSkeleton } from "./ProgramTableSkeleton";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface ProgramTableProps {
   programs: AcademicProgram[];
@@ -21,6 +22,13 @@ const STATUS_STYLES: Record<string, string> = {
   Archived: "bg-[#F0EFEA] text-[#7A8272] dark:bg-[#282E24] dark:text-[#C5CCBE]",
 };
 
+const STATUS_KEY: Record<ProgramStatus, TranslationKey> = {
+  Active: "adminStatus.active",
+  Draft: "adminStatus.draft",
+  Review: "adminStatus.inReview",
+  Archived: "adminStatus.archived",
+};
+
 export function ProgramTable({
   programs,
   isLoading,
@@ -28,6 +36,7 @@ export function ProgramTable({
   onEdit,
   onDelete,
 }: ProgramTableProps) {
+  const { t, language } = useI18n();
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden font-manrope">
       <div className="overflow-x-auto">
@@ -35,25 +44,25 @@ export function ProgramTable({
           <thead className="bg-[#FAF9F5] dark:bg-[#1E271B] border-b border-[#F0EFEA] dark:border-[#2A3424]">
             <tr>
               <th className="px-5 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider">
-                PROGRAM / CODE
+                {t("adminPrograms.colProgramCode")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider">
-                DEPARTMENT
+                {t("adminPrograms.colDepartment")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider">
-                DURATION
+                {t("adminPrograms.colDuration")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-center">
-                STUDENTS
+                {t("adminPrograms.colStudents")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-center">
-                COURSES
+                {t("adminPrograms.colCourses")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-center">
-                STATUS
+                {t("adminCommon.status")}
               </th>
               <th className="px-5 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-right">
-                ACTIONS
+                {t("adminCommon.actions")}
               </th>
             </tr>
           </thead>
@@ -87,14 +96,16 @@ export function ProgramTable({
                     {p.duration}
                   </span>
                   <span className="text-[10px] text-[#7B8573] ml-1.5">
-                    ({p.totalSemesters} sem)
+                    {t("adminPrograms.semesterShort", {
+                      n: formatNumber(p.totalSemesters, language),
+                    })}
                   </span>
                 </td>
                 <td className="px-4 py-3.5 text-center font-bold text-[#2C5228] dark:text-[#A9DEA5]">
-                  {p.enrolledStudents}
+                  {formatNumber(p.enrolledStudents, language)}
                 </td>
                 <td className="px-4 py-3.5 text-center font-bold text-[#8C6218] dark:text-[#F3CA7E]">
-                  {p.courseCount}
+                  {formatNumber(p.courseCount, language)}
                 </td>
                 <td className="px-4 py-3.5 text-center">
                   <span
@@ -103,7 +114,7 @@ export function ProgramTable({
                       STATUS_STYLES[p.status] || STATUS_STYLES.Active
                     )}
                   >
-                    {p.status}
+                    {t(STATUS_KEY[p.status])}
                   </span>
                 </td>
                 <td className="px-5 py-3.5 text-right">
@@ -112,7 +123,8 @@ export function ProgramTable({
                       type="button"
                       onClick={() => onInspect(p)}
                       className="p-1.5 rounded-lg text-[#283C25] hover:bg-[#283C25]/10 dark:text-[#A9DEA5] transition-colors cursor-pointer"
-                      title="Curriculum Details"
+                      title={t("adminPrograms.curriculumDetails")}
+                      aria-label={t("adminPrograms.curriculumDetails")}
                     >
                       <ArrowUpRight className="w-4 h-4" />
                     </button>
@@ -120,7 +132,8 @@ export function ProgramTable({
                       type="button"
                       onClick={() => onEdit(p)}
                       className="p-1.5 rounded-lg text-[#7B8573] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                      title="Edit"
+                      title={t("adminCommon.edit")}
+                      aria-label={t("adminCommon.edit")}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -128,7 +141,8 @@ export function ProgramTable({
                       type="button"
                       onClick={() => onDelete(p.id)}
                       className="p-1.5 rounded-lg text-[#7B8573] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
-                      title="Delete"
+                      title={t("adminCommon.delete")}
+                      aria-label={t("adminCommon.delete")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

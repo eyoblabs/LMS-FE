@@ -22,6 +22,8 @@ import { AdminPaymentsManagementView } from "./views/payments/AdminPaymentsManag
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminNotificationsManagementView } from "./views/notifications/AdminNotificationsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
+import { AdminAuditLogsView } from "./views/audit-logs/AdminAuditLogsView";
+import { AdminWorkflowView } from "./views/workflow/AdminWorkflowView";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 
 interface AdminSectionRouterProps {
@@ -66,6 +68,12 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
   }
   if (currentSection === "settings") {
     return <AdminSettingsView />;
+  }
+  if (currentSection === "audit-logs") {
+    return <AdminAuditLogsView subItem={currentSubItem} />;
+  }
+  if (currentSection === "workflow") {
+    return <AdminWorkflowView subItem={currentSubItem} />;
   }
 
   const title = currentSubItem || currentSection;

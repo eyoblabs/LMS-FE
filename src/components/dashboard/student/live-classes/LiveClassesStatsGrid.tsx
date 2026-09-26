@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Video, Calendar, Check } from "lucide-react";
+import { formatStudentNumber, useI18n } from "@/i18n";
 import { LiveClassesStats } from "@/types/student";
 
 interface LiveClassesStatsGridProps {
@@ -9,6 +10,8 @@ interface LiveClassesStatsGridProps {
 }
 
 export function LiveClassesStatsGrid({ stats }: LiveClassesStatsGridProps) {
+  const { t, language } = useI18n();
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
       {/* Stat 1: Classes Today */}
@@ -18,10 +21,10 @@ export function LiveClassesStatsGrid({ stats }: LiveClassesStatsGridProps) {
         </div>
         <div>
           <p className="text-xl sm:text-2xl font-bold text-[#1E231B] dark:text-[#F3F5EE] leading-tight">
-            {stats.classesToday}
+            {formatStudentNumber(stats.classesToday, language)}
           </p>
           <p className="text-xs text-[#7A8272] dark:text-[#8D9685]">
-            class today
+            {t("studentLiveClasses.statClassToday")}
           </p>
         </div>
       </div>
@@ -33,10 +36,10 @@ export function LiveClassesStatsGrid({ stats }: LiveClassesStatsGridProps) {
         </div>
         <div>
           <p className="text-xl sm:text-2xl font-bold text-[#1E231B] dark:text-[#F3F5EE] leading-tight">
-            {stats.classesThisWeek}
+            {formatStudentNumber(stats.classesThisWeek, language)}
           </p>
           <p className="text-xs text-[#7A8272] dark:text-[#8D9685]">
-            this week
+            {t("studentLiveClasses.statThisWeek")}
           </p>
         </div>
       </div>
@@ -48,10 +51,10 @@ export function LiveClassesStatsGrid({ stats }: LiveClassesStatsGridProps) {
         </div>
         <div>
           <p className="text-xl sm:text-2xl font-bold text-[#1E231B] dark:text-[#F3F5EE] leading-tight">
-            {stats.attendancePercent}%
+            {formatStudentNumber(stats.attendancePercent, language)}%
           </p>
           <p className="text-xs text-[#7A8272] dark:text-[#8D9685]">
-            attendance
+            {t("studentLiveClasses.statAttendance")}
           </p>
         </div>
       </div>

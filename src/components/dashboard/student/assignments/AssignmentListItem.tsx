@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { AssignmentListItemData } from "@/stores/student/useStudentAssignmentsStore";
 
 interface AssignmentListItemProps {
@@ -10,6 +11,24 @@ interface AssignmentListItemProps {
 }
 
 export function AssignmentListItem({ item }: AssignmentListItemProps) {
+  const { t } = useI18n();
+
+  // The store ships pre-composed English status labels, so map the known shapes to keys.
+  const statusLabel = (label: string): string => {
+    if (label === "Due tomorrow · In progress") {
+      return t("studentAssignments.statusDueTomorrowInProgress");
+    }
+    if (label === "Submitted · Awaiting grade") {
+      return t("studentAssignments.statusSubmittedAwaitingGrade");
+    }
+    const graded = /^Graded\s+·\s+(\d+)\s*\/\s*(\d+)$/.exec(label);
+    if (graded) {
+      return t("studentAssignments.statusGraded", { score: graded[1], total: graded[2] });
+    }
+    // TODO(i18n): unrecognized store statusLabel — no matching studentAssignments key
+    return label;
+  };
+
   return (
     <Link
       href={`/dashboard/assignments/${item.id}`}
@@ -24,7 +43,7 @@ export function AssignmentListItem({ item }: AssignmentListItemProps) {
             {item.title}
           </h3>
           <p className="text-xs text-[#7A8272] dark:text-[#8D9685] mt-0.5">
-            {item.statusLabel}
+            {statusLabel(item.statusLabel)}
           </p>
         </div>
       </div>

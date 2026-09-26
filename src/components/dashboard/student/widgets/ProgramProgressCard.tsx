@@ -5,19 +5,21 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, LayoutDashboard } from "lucide-react";
 import { PieChart, Pie, Cell } from "recharts";
 import { ChartContainer, ChartConfig } from "@/components/ui/chart";
-import { useI18n } from "@/i18n";
+import { useI18n, formatStudentNumber } from "@/i18n";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 
 export function ProgramProgressCard() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { data } = useStudentDashboardStore();
 
   if (!data) return null;
 
   const prog = data.programProgress;
 
+  // Series ids stay English so `--color-complete`/`--color-remaining` keep resolving.
   const chartConfig: ChartConfig = {
-    complete: { label: "Complete", color: "#3B5E2F" },
+    complete: { label: t("studentDashboard.programOverall"), color: "#3B5E2F" },
+    // TODO(i18n): "Remaining" — donut legend label has no dictionary key
     remaining: { label: "Remaining", color: "var(--muted)" },
   };
 
@@ -52,9 +54,10 @@ export function ProgramProgressCard() {
     );
   }
 
+  // TODO(i18n): the " of " connector in "{active} of {total}" has no dictionary key
   const activeCoursesLabel = prog.programCourseCount
-    ? `${prog.activeCourses} of ${prog.programCourseCount}`
-    : String(prog.activeCourses);
+    ? `${formatStudentNumber(prog.activeCourses, language)} of ${formatStudentNumber(prog.programCourseCount, language)}`
+    : formatStudentNumber(prog.activeCourses, language);
 
   return (
     <div className="p-6 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs">
@@ -103,7 +106,7 @@ export function ProgramProgressCard() {
           {/* CENTER TEXT */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
             <b className="font-bricolage text-xl font-bold text-[#1B2117] dark:text-[#ECF0E7] leading-none">
-              {prog.overallPercent}%
+              {formatStudentNumber(prog.overallPercent, language)}%
             </b>
             <span className="text-[9px] text-[#7D8475] dark:text-[#9EA596] block mt-0.5 font-semibold">
               {t("studentDashboard.programOverall")}
@@ -117,7 +120,7 @@ export function ProgramProgressCard() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#3B5E2F] inline-block shrink-0" />
             <span>{t("studentDashboard.programOverall")}</span>
             <b className="text-[#1B2117] dark:text-[#ECF0E7] font-bold ml-auto pl-2">
-              {prog.overallPercent}%
+              {formatStudentNumber(prog.overallPercent, language)}%
             </b>
           </p>
           {prog.attendancePercent !== null && (
@@ -125,7 +128,7 @@ export function ProgramProgressCard() {
               <span className="w-2.5 h-2.5 rounded-full bg-[#D9A441] inline-block shrink-0" />
               <span>{t("studentDashboard.programAttendance")}</span>
               <b className="text-[#1B2117] dark:text-[#ECF0E7] font-bold ml-auto pl-2">
-                {prog.attendancePercent}%
+                {formatStudentNumber(prog.attendancePercent, language)}%
               </b>
             </p>
           )}

@@ -3,6 +3,7 @@
 import React from "react";
 import { GraduationCap, Users, BookOpen, Scroll } from "lucide-react";
 import { ProgramStats } from "@/types/admin/academics";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface ProgramStatsCardsProps {
   stats: ProgramStats | null;
@@ -10,32 +11,41 @@ interface ProgramStatsCardsProps {
 }
 
 export function ProgramStatsCards({ stats, isLoading }: ProgramStatsCardsProps) {
-  const cards = [
+  const { t, language } = useI18n();
+  const cards: {
+    label: TranslationKey;
+    value: number;
+    sub: TranslationKey;
+    subVars?: Record<string, string | number>;
+    icon: typeof GraduationCap;
+    color: string;
+  }[] = [
     {
-      label: "TOTAL PROGRAMS",
+      label: "adminPrograms.statTotalPrograms",
       value: stats?.totalPrograms ?? 0,
-      sub: `${stats?.activePrograms ?? 0} actively offering`,
+      sub: "adminPrograms.statActiveOffering",
+      subVars: { n: formatNumber(stats?.activePrograms ?? 0, language) },
       icon: GraduationCap,
       color: "bg-[#F3EFE6] text-[#8C6218] dark:bg-[#322A1E] dark:text-[#F3CA7E]",
     },
     {
-      label: "ENROLLED STUDENTS",
+      label: "adminPrograms.statEnrolledStudents",
       value: stats?.totalEnrollments ?? 0,
-      sub: "Active program cohorts",
+      sub: "adminPrograms.statActiveCohorts",
       icon: Users,
       color: "bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2C1C] dark:text-[#A9DEA5]",
     },
     {
-      label: "ASSOCIATED COURSES",
+      label: "adminPrograms.statAssociatedCourses",
       value: stats?.totalCourses ?? 0,
-      sub: "Across all curriculum tracks",
+      sub: "adminPrograms.statAcrossTracks",
       icon: BookOpen,
       color: "bg-[#EDF5FD] text-[#1E568A] dark:bg-[#1A2634] dark:text-[#88BBE6]",
     },
     {
-      label: "TRADITIONAL TRACKS",
+      label: "adminPrograms.statTraditionalTracks",
       value: stats?.traditionalTracks ?? 0,
-      sub: "Zema, Qene, Metsihaf",
+      sub: "adminPrograms.statTrackNames",
       icon: Scroll,
       color: "bg-[#FFF8EB] text-[#D9A441] dark:bg-[#2C2417] dark:text-[#EFC784]",
     },
@@ -53,7 +63,7 @@ export function ProgramStatsCards({ stats, isLoading }: ProgramStatsCardsProps) 
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694]">
-                  {c.label}
+                  {t(c.label)}
                 </p>
                 {isLoading ? (
                   <div className="space-y-1.5 mt-2">
@@ -63,9 +73,11 @@ export function ProgramStatsCards({ stats, isLoading }: ProgramStatsCardsProps) 
                 ) : (
                   <>
                     <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] mt-1">
-                      {c.value}
+                      {formatNumber(c.value, language)}
                     </div>
-                    <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-0.5">{c.sub}</p>
+                    <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-0.5">
+                      {t(c.sub, c.subVars)}
+                    </p>
                   </>
                 )}
               </div>

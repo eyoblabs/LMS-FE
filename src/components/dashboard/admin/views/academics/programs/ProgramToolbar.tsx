@@ -3,6 +3,7 @@
 import React from "react";
 import { Search, LayoutGrid, List, Plus } from "lucide-react";
 import { ProgramType, ProgramStatus } from "@/types/admin/academics";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 interface ProgramToolbarProps {
   searchQuery: string;
@@ -16,11 +17,20 @@ interface ProgramToolbarProps {
   onNewProgram: () => void;
 }
 
-const TYPE_OPTIONS: { id: ProgramType | "All"; label: string }[] = [
-  { id: "All", label: "All Types" },
-  { id: "long_term", label: "Traditional" },
-  { id: "diploma", label: "Diploma" },
-  { id: "certificate", label: "Certificate" },
+/** Filter ids stay stable so filtering never depends on translated text. */
+const TYPE_OPTIONS: { id: ProgramType | "All"; labelKey: TranslationKey }[] = [
+  { id: "All", labelKey: "adminPrograms.allTypes" },
+  { id: "long_term", labelKey: "adminStatus.traditional" },
+  { id: "diploma", labelKey: "adminPrograms.typeDiploma" },
+  { id: "certificate", labelKey: "adminPrograms.typeCertificate" },
+];
+
+const STATUS_OPTIONS: { id: ProgramStatus | "All"; labelKey: TranslationKey }[] = [
+  { id: "All", labelKey: "adminCourses.allStatuses" },
+  { id: "Active", labelKey: "adminStatus.active" },
+  { id: "Draft", labelKey: "adminStatus.draft" },
+  { id: "Review", labelKey: "adminStatus.underReview" },
+  { id: "Archived", labelKey: "adminStatus.archived" },
 ];
 
 export function ProgramToolbar({
@@ -34,6 +44,7 @@ export function ProgramToolbar({
   onViewModeChange,
   onNewProgram,
 }: ProgramToolbarProps) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-[#1A2217] border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
@@ -43,7 +54,7 @@ export function ProgramToolbar({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search programs by name, code, or Amharic..."
+            placeholder={t("adminPrograms.searchPlaceholder")}
             className="w-full pl-9 pr-4 py-2 bg-[#F6F5F0] dark:bg-[#20291D] border border-[#EBE8DC] dark:border-[#2C3826] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] placeholder:text-[#8D9684] focus:outline-none focus:ring-1 focus:ring-[#283C25]"
           />
         </div>
@@ -60,7 +71,7 @@ export function ProgramToolbar({
                   : "bg-[#F6F5F0] dark:bg-[#20291D] text-[#7A8272] dark:text-[#9DA694] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
               }`}
             >
-              {opt.label}
+              {t(opt.labelKey)}
             </button>
           ))}
         </div>
@@ -72,11 +83,11 @@ export function ProgramToolbar({
           onChange={(e) => onStatusFilterChange(e.target.value as ProgramStatus | "All")}
           className="px-3 py-2 bg-[#F6F5F0] dark:bg-[#20291D] border border-[#EBE8DC] dark:border-[#2C3826] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#283C25] cursor-pointer"
         >
-          <option value="All">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Draft">Draft</option>
-          <option value="Review">Under Review</option>
-          <option value="Archived">Archived</option>
+          {STATUS_OPTIONS.map((opt) => (
+            <option key={opt.id} value={opt.id}>
+              {t(opt.labelKey)}
+            </option>
+          ))}
         </select>
 
         <div className="flex items-center bg-[#F6F5F0] dark:bg-[#20291D] p-0.5 rounded-xl border border-[#EBE8DC] dark:border-[#2C3826]">
@@ -88,7 +99,8 @@ export function ProgramToolbar({
                 ? "bg-white dark:bg-[#2B3825] text-[#283C25] dark:text-[#ECE9DD] shadow-xs"
                 : "text-[#7A8272] hover:text-[#1E281C]"
             }`}
-            title="Grid View"
+            title={t("adminCourses.gridView")}
+            aria-label={t("adminCourses.gridView")}
           >
             <LayoutGrid className="w-4 h-4" />
           </button>
@@ -100,7 +112,8 @@ export function ProgramToolbar({
                 ? "bg-white dark:bg-[#2B3825] text-[#283C25] dark:text-[#ECE9DD] shadow-xs"
                 : "text-[#7A8272] hover:text-[#1E281C]"
             }`}
-            title="Table View"
+            title={t("adminCourses.tableView")}
+            aria-label={t("adminCourses.tableView")}
           >
             <List className="w-4 h-4" />
           </button>
@@ -112,7 +125,7 @@ export function ProgramToolbar({
           className="px-3.5 py-2 bg-[#283C25] hover:bg-[#1E2E1B] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors whitespace-nowrap"
         >
           <Plus className="w-3.5 h-3.5" />
-          New Program
+          {t("adminPrograms.newProgram")}
         </button>
       </div>
     </div>

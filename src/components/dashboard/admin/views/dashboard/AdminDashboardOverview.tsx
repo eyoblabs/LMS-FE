@@ -5,6 +5,7 @@ import { Sparkles, Plus, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
+import { useI18n, formatStudentDate } from "@/i18n";
 import { AdminMetricCards } from "./AdminMetricCards";
 import { AdminLiturgicalTodayCard } from "./AdminLiturgicalTodayCard";
 import { AdminRevenueChartCard } from "./AdminRevenueChartCard";
@@ -16,8 +17,13 @@ import { CreateAnnouncementModal } from "../../modals/CreateAnnouncementModal";
 export function AdminDashboardOverview() {
   const [isAnnouncementOpen, setIsAnnouncementOpen] = useState(false);
   const [isShimmering, setIsShimmering] = useState(true);
+  const { t, language } = useI18n();
   const user = useAuthStore((s) => s.user);
-  const displayName = user?.name?.split(" ")[0] || (user?.email ? user.email.split("@")[0] : "Admin");
+  const displayName =
+    user?.name?.split(" ")[0] ||
+    (user?.email
+      ? user.email.split("@")[0]
+      : t("adminShell.adminFallbackName"));
   const { setSection } = useAdminUIStore();
   const { fetchAnalytics, isLoading: analyticsLoading, data: analyticsData } = useAdminAnalyticsStore();
 
@@ -34,10 +40,18 @@ export function AdminDashboardOverview() {
   }
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const formattedDate = new Date()
-    .toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
-    .toUpperCase();
+  const greetingKey =
+    hour < 12
+      ? "adminDashboard.greetingMorning"
+      : hour < 17
+        ? "adminDashboard.greetingAfternoon"
+        : "adminDashboard.greetingEvening";
+  const formattedDate = formatStudentDate(new Date(), language, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).toUpperCase();
 
   return (
     <div className="space-y-6">
@@ -48,11 +62,11 @@ export function AdminDashboardOverview() {
             {formattedDate}
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] flex items-center gap-2 mt-0.5">
-            {greeting}, {displayName}
+            {t(greetingKey)}, {displayName}
             <Sparkles className="w-5 h-5 text-[#D9A441]" />
           </h2>
           <p className="text-xs text-[#7A8272] dark:text-[#A8AB9D] font-manrope">
-            Here&apos;s the full platform pulse at a glance.
+            {t("adminDashboard.pulseSummary")}
           </p>
         </div>
 
@@ -63,7 +77,7 @@ export function AdminDashboardOverview() {
             className="px-3.5 py-2 bg-white border border-[#E0DED4] text-[#292907] rounded-xl text-xs font-semibold hover:bg-black/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs font-manrope"
           >
             <FileText className="w-3.5 h-3.5 text-[#7B8272]" />
-            View audit log
+            {t("adminDashboard.viewAuditLog")}
           </button>
           <button
             type="button"
@@ -71,7 +85,7 @@ export function AdminDashboardOverview() {
             className="px-4 py-2 bg-[#253924] text-white rounded-xl text-xs font-semibold hover:bg-[#1B2B1B] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs font-manrope"
           >
             <Plus className="w-4 h-4" />
-            New announcement
+            {t("adminDashboard.newAnnouncement")}
           </button>
         </div>
       </div>

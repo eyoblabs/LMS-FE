@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { BookOpen, Users, MoreHorizontal, Eye, Edit3, Trash2, Award, Clock } from "lucide-react";
-import { AcademicCourseType } from "@/types/admin/courseType";
+import { AcademicCourseType, CourseDeliveryMode } from "@/types/admin/courseType";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface CourseTypeCardProps {
   courseType: AcademicCourseType;
@@ -11,7 +12,17 @@ interface CourseTypeCardProps {
   onDelete: (id: string) => void;
 }
 
+/** `CourseDeliveryMode` is a fixed backend enum — map it, never compare translated text. */
+const DELIVERY_MODE_LABEL_KEY: Record<CourseDeliveryMode, TranslationKey> = {
+  Live: "adminCourseTypes.modeLive",
+  "Self-Paced": "adminStatus.selfPaced",
+  Hybrid: "adminCourseTypes.modeHybrid",
+  "Traditional Gubaye": "adminCourseTypes.modeTraditionalGubaye",
+  Audit: "adminCourseTypes.modeAudit",
+};
+
 export function CourseTypeCard({ courseType, onInspect, onEdit, onDelete }: CourseTypeCardProps) {
+  const { t, language } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -44,6 +55,8 @@ export function CourseTypeCard({ courseType, onInspect, onEdit, onDelete }: Cour
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            title={t("adminCommon.moreActions")}
+            aria-label={t("adminCommon.moreActions")}
           >
             <MoreHorizontal className="w-4 h-4" />
           </button>
@@ -57,21 +70,21 @@ export function CourseTypeCard({ courseType, onInspect, onEdit, onDelete }: Cour
                 onClick={() => { setMenuOpen(false); onInspect(courseType); }}
                 className="w-full px-3 py-1.5 text-left text-[#1E281C] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
               >
-                <Eye className="w-3.5 h-3.5" /> Inspect
+                <Eye className="w-3.5 h-3.5" /> {t("adminCommon.inspect")}
               </button>
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onEdit(courseType); }}
                 className="w-full px-3 py-1.5 text-left text-[#1E281C] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
               >
-                <Edit3 className="w-3.5 h-3.5" /> Edit
+                <Edit3 className="w-3.5 h-3.5" /> {t("adminCommon.edit")}
               </button>
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onDelete(courseType.id); }}
                 className="w-full px-3 py-1.5 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 flex items-center gap-2"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Delete
+                <Trash2 className="w-3.5 h-3.5" /> {t("adminCommon.delete")}
               </button>
             </div>
           )}
@@ -86,12 +99,12 @@ export function CourseTypeCard({ courseType, onInspect, onEdit, onDelete }: Cour
       <div className="flex items-center gap-2 flex-wrap text-[10px]">
         {courseType.hasCertificate && (
           <span className="px-2 py-0.5 rounded-md bg-[#FBF7EE] text-[#D9A441] dark:bg-[#2A2619] font-semibold flex items-center gap-1">
-            <Award className="w-3 h-3" /> Accredited Cert
+            <Award className="w-3 h-3" /> {t("adminCourseTypes.badgeCertificate")}
           </span>
         )}
         {courseType.hasAttendance && (
           <span className="px-2 py-0.5 rounded-md bg-[#EFF4EA] text-[#40572D] dark:bg-[#222E1B] font-semibold flex items-center gap-1">
-            <Clock className="w-3 h-3" /> Attendance Req.
+            <Clock className="w-3 h-3" /> {t("adminCourseTypes.badgeAttendance")}
           </span>
         )}
       </div>
@@ -100,16 +113,16 @@ export function CourseTypeCard({ courseType, onInspect, onEdit, onDelete }: Cour
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1 font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
             <BookOpen className="w-3.5 h-3.5 text-[#D9A441]" />
-            {courseType.courseCount} courses
+            {t("adminCourseTypes.coursesCount", { n: formatNumber(courseType.courseCount, language) })}
           </span>
           <span className="flex items-center gap-1 text-[#7A8272] dark:text-[#9DA694]">
             <Users className="w-3.5 h-3.5" />
-            {courseType.studentCount} students
+            {t("adminCourseTypes.studentsCount", { n: formatNumber(courseType.studentCount, language) })}
           </span>
         </div>
 
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2E1B] dark:text-[#A9DEA5]">
-          {courseType.deliveryMode}
+          {t(DELIVERY_MODE_LABEL_KEY[courseType.deliveryMode])}
         </span>
       </div>
     </div>

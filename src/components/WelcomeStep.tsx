@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Sparkles, BookOpen, GraduationCap, Compass, ArrowRight } from "lucide-react";
+import Image from "next/image";
+import { BookOpen, GraduationCap, Compass, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -35,7 +36,14 @@ export function WelcomeStep({ userName, onStart }: WelcomeStepProps) {
     <div className="space-y-8 animate-in fade-in duration-300">
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EAE6DC] dark:bg-[#2A3624] text-[#292907] dark:text-[#ECE9DD] text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
+          <Image
+            src="/icons/icons8-sparkling-stars.gif"
+            alt="Welcome"
+            width={18}
+            height={18}
+            unoptimized
+            className="object-contain"
+          />
           <span>Welcome to Gubaye / እንኳን ደህና መጡ</span>
         </div>
 

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface AssignmentSubmitActionsProps {
   isSavedDraft: boolean;
@@ -16,11 +17,13 @@ export function AssignmentSubmitActions({
   onSaveDraft,
   onSubmit,
 }: AssignmentSubmitActionsProps) {
+  const { t } = useI18n();
+
   return (
     <div className="space-y-4">
       {/* Alert Banner */}
       <div className="p-3.5 sm:p-4 rounded-lg bg-[#FDF6E2] dark:bg-[#2C2715] border border-[#F6E3AD] dark:border-[#4B401D] text-xs sm:text-sm text-[#875F11] dark:text-[#E8BD65]">
-        After submitting, you will not be able to edit this submission.
+        {t("studentAssignments.immutableWarning")}
       </div>
 
       {/* Button Row */}
@@ -33,10 +36,10 @@ export function AssignmentSubmitActions({
           {isSavedDraft ? (
             <>
               <Check className="w-3.5 h-3.5 text-[#3E5235] dark:text-[#8EAE80]" />
-              Draft saved
+              {t("studentAssignments.draftSaved")}
             </>
           ) : (
-            "Save draft"
+            t("studentAssignments.saveDraft")
           )}
         </button>
 
@@ -46,7 +49,7 @@ export function AssignmentSubmitActions({
           onClick={onSubmit}
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#263622] hover:bg-[#1E2B1B] text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
         >
-          {isSubmitting ? "Submitting..." : "Submit assignment"}
+          {isSubmitting ? t("studentAssignments.submitting") : t("studentAssignments.submitAssignment")}
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

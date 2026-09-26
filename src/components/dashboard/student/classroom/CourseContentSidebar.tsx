@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Lock, Check } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { CourseCurriculumModule } from "@/types/student/courseDetail";
 
 interface CourseContentSidebarProps {
@@ -15,11 +16,13 @@ export function CourseContentSidebar({
   progressPercent,
   modules,
 }: CourseContentSidebarProps) {
+  const { t } = useI18n();
+
   return (
     <div className="p-5 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs space-y-4">
       <div>
         <span className="text-[10px] font-bold tracking-wider uppercase text-[#888F80] dark:text-[#9EA596]">
-          Course content
+          {t("studentClassroom.courseContent")}
         </span>
         <h2 className="text-sm font-bold text-[#1B2117] dark:text-[#EAEFE6] mt-0.5">
           {courseTitle}
@@ -34,7 +37,7 @@ export function CourseContentSidebar({
             />
           </div>
           <span className="text-[10px] text-[#7A8172] dark:text-[#9DA495] font-medium block">
-            {progressPercent}% complete
+            {t("studentCommon.percentComplete", { n: progressPercent })}
           </span>
         </div>
       </div>

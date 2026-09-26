@@ -9,6 +9,17 @@ import { CourseCategoryBadge } from "./CourseCategoryBadge";
 import { CourseDrawerOverviewTab } from "./CourseDrawerOverviewTab";
 import { CourseDrawerLessonsTab } from "./CourseDrawerLessonsTab";
 import { CourseDrawerGovernanceTab } from "./CourseDrawerGovernanceTab";
+import { useI18n, formatStudentDate, type TranslationKey } from "@/i18n";
+
+type CourseDrawerTab = "overview" | "lessons" | "governance";
+
+const DRAWER_TABS: CourseDrawerTab[] = ["overview", "lessons", "governance"];
+
+const TAB_LABEL_KEY: Record<CourseDrawerTab, TranslationKey> = {
+  overview: "adminCourses.tabOverview",
+  lessons: "adminCourses.tabLessons",
+  governance: "adminCourses.tabGovernance",
+};
 
 interface CourseDetailDrawerProps {
   course: AdminCourse | null;
@@ -28,8 +39,9 @@ export function CourseDetailDrawer({
   onClose,
   onOpenModal,
 }: CourseDetailDrawerProps) {
-  const [activeTab, setActiveTab] = useState<"overview" | "lessons" | "governance">("overview");
+  const [activeTab, setActiveTab] = useState<CourseDrawerTab>("overview");
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const { t, language } = useI18n();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -74,6 +86,8 @@ export function CourseDetailDrawer({
               type="button"
               onClick={onClose}
               className="p-2 rounded-xl text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+              title={t("adminCommon.close")}
+              aria-label={t("adminCommon.close")}
             >
               <X className="w-5 h-5" />
             </button>
@@ -81,42 +95,26 @@ export function CourseDetailDrawer({
 
           {/* Navigation Tabs */}
           <div className="flex items-center px-4 sm:px-5 border-b border-[#EBE8DC] dark:border-[#2C3826] bg-white dark:bg-[#1A2217] text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setActiveTab("overview")}
-              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer ${
-                activeTab === "overview"
-                  ? "border-[#8C6218] dark:border-[#F3CA7E] text-[#8C6218] dark:text-[#F3CA7E]"
-                  : "border-transparent text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
-              }`}
-            >
-              Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("lessons")}
-              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === "lessons"
-                  ? "border-[#8C6218] dark:border-[#F3CA7E] text-[#8C6218] dark:text-[#F3CA7E]"
-                  : "border-transparent text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
-              }`}
-            >
-              <span>Lessons</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#E8E6DC] dark:bg-[#2A3624] text-[#1E281C] dark:text-[#ECE9DD]">
-                {course.lessons?.length || course.lessonsCount || 0}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("governance")}
-              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer ${
-                activeTab === "governance"
-                  ? "border-[#8C6218] dark:border-[#F3CA7E] text-[#8C6218] dark:text-[#F3CA7E]"
-                  : "border-transparent text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
-              }`}
-            >
-              Governance
-            </button>
+            {DRAWER_TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                aria-current={activeTab === tab}
+                className={`py-3 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === tab
+                    ? "border-[#8C6218] dark:border-[#F3CA7E] text-[#8C6218] dark:text-[#F3CA7E]"
+                    : "border-transparent text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
+                }`}
+              >
+                <span>{t(TAB_LABEL_KEY[tab])}</span>
+                {tab === "lessons" && (
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#E8E6DC] dark:bg-[#2A3624] text-[#1E281C] dark:text-[#ECE9DD]">
+                    {course.lessons?.length || course.lessonsCount || 0}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
 
           {/* Body */}
@@ -129,14 +127,21 @@ export function CourseDetailDrawer({
           {/* Footer */}
           <div className="p-4 border-t border-[#EBE8DC] dark:border-[#2C3826] bg-[#F8F7F0]/80 dark:bg-[#141B12]/80 flex items-center justify-between text-xs">
             <span className="text-[#7B8573] dark:text-[#9DA694]">
-              Last updated: {course.updatedAt ? course.updatedAt.split("T")[0] : "—"}
+              {t("adminCourses.lastUpdated")}{" "}
+              {course.updatedAt
+                ? formatStudentDate(course.updatedAt, language, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })
+                : "—"}
             </span>
             <button
               type="button"
               onClick={onClose}
               className="px-4 py-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#1E281C] dark:text-[#ECE9DD] rounded-xl font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
             >
-              Close
+              {t("adminCommon.close")}
             </button>
           </div>
         </div>

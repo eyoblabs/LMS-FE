@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { X, BookOpen, Clock, Users, Award, ShieldCheck } from "lucide-react";
 import { AcademicProgram } from "@/types/admin/academics";
 import { ProgramDrawerCoursesTab } from "./ProgramDrawerCoursesTab";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface ProgramDetailDrawerProps {
   program: AcademicProgram | null;
@@ -14,8 +15,17 @@ interface ProgramDetailDrawerProps {
 
 const emptySubscribe = () => () => {};
 
+/** Tab ids stay stable so tab state never depends on translated text. */
+const DRAWER_TABS = ["Overview", "Curriculum"] as const;
+
+const TAB_LABEL_KEY: Record<(typeof DRAWER_TABS)[number], TranslationKey> = {
+  Overview: "adminCourses.tabOverview",
+  Curriculum: "adminNav.curriculum",
+};
+
 export function ProgramDetailDrawer({ program, isOpen, onClose }: ProgramDetailDrawerProps) {
-  const [activeTab, setActiveTab] = useState<"Overview" | "Curriculum">("Overview");
+  const { t, language } = useI18n();
+  const [activeTab, setActiveTab] = useState<(typeof DRAWER_TABS)[number]>("Overview");
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {

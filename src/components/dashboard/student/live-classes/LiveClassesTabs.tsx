@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { LIVE_CLASS_TAB_KEY, useI18n } from "@/i18n";
 import { LiveClassTab } from "@/types/student";
 
 interface LiveClassesTabsProps {
@@ -12,11 +13,16 @@ export function LiveClassesTabs({
   activeTab,
   onTabChange,
 }: LiveClassesTabsProps) {
-  const tabs: { id: LiveClassTab; label: string; hasDot?: boolean }[] = [
-    { id: "upcoming", label: "Upcoming" },
-    { id: "live", label: "Live now", hasDot: true },
-    { id: "completed", label: "Completed" },
-  ];
+  const { t } = useI18n();
+
+  const tabs: { id: LiveClassTab; hasDot?: boolean }[] = React.useMemo(
+    () => [
+      { id: "upcoming" },
+      { id: "live", hasDot: true },
+      { id: "completed" },
+    ],
+    []
+  );
 
   return (
     <div className="flex items-center gap-6 border-b border-[#E8E6DC] dark:border-[#2D3528]">
@@ -33,7 +39,7 @@ export function LiveClassesTabs({
                 : "text-[#7A8272] dark:text-[#8D9685] font-medium hover:text-[#1E231B] dark:hover:text-[#F3F5EE]"
             }`}
           >
-            <span>{tab.label}</span>
+            <span>{t(LIVE_CLASS_TAB_KEY[tab.id])}</span>
             {tab.hasDot && (
               <span className="w-1.5 h-1.5 rounded-full bg-[#D93838]" />
             )}

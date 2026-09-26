@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { MoreVertical, Eye, CheckCircle2, Ban, Archive, RotateCcw, Sparkles } from "lucide-react";
 import { AdminCourse } from "@/types/admin/courses";
+import { useI18n } from "@/i18n";
 
 interface CourseActionMenuProps {
   course: AdminCourse;
@@ -21,6 +22,7 @@ export function CourseActionMenu({
   onOpenModal,
 }: CourseActionMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useI18n();
 
   const posClass = position === "top" ? "bottom-full mb-1" : "top-full mt-1";
   const itemClass =
@@ -37,7 +39,8 @@ export function CourseActionMenu({
             ? "bg-black/5 dark:bg-white/5 text-[#1E281C] dark:text-[#ECE9DD]"
             : "text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5"
         }`}
-        title="More actions"
+        title={t("adminCourses.moreActions")}
+        aria-label={t("adminCourses.moreActions")}
       >
         <MoreVertical className="w-4 h-4" />
       </button>
@@ -58,7 +61,7 @@ export function CourseActionMenu({
                 className={itemClass}
               >
                 <Eye className={iconClass} />
-                <span>View Details</span>
+                <span>{t("adminCourses.viewDetails")}</span>
               </button>
 
               {course.reviewStatus !== "approved" && (
@@ -71,7 +74,7 @@ export function CourseActionMenu({
                   className={itemClass}
                 >
                   <Sparkles className={iconClass} />
-                  <span>Override Approval</span>
+                  <span>{t("adminCourses.overrideApproval")}</span>
                 </button>
               )}
             </div>
@@ -87,7 +90,7 @@ export function CourseActionMenu({
                   className={itemClass}
                 >
                   <CheckCircle2 className={iconClass} />
-                  <span>Publish to Live</span>
+                  <span>{t("adminCourses.publishToLive")}</span>
                 </button>
               ) : (
                 <button
@@ -99,7 +102,7 @@ export function CourseActionMenu({
                   className={itemClass}
                 >
                   <Ban className={iconClass} />
-                  <span>Emergency Unpublish</span>
+                  <span>{t("adminCourses.emergencyUnpublish")}</span>
                 </button>
               )}
 
@@ -113,7 +116,7 @@ export function CourseActionMenu({
                   className={itemClass}
                 >
                   <Archive className={iconClass} />
-                  <span>Archive Course</span>
+                  <span>{t("adminCourses.archiveCourse")}</span>
                 </button>
               ) : (
                 <button
@@ -125,7 +128,7 @@ export function CourseActionMenu({
                   className={itemClass}
                 >
                   <RotateCcw className={iconClass} />
-                  <span>Restore Course</span>
+                  <span>{t("adminCourses.restoreCourse")}</span>
                 </button>
               )}
             </div>

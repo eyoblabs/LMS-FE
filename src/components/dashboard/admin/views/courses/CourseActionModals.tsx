@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle2, Ban, Archive, RotateCcw, Sparkles } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { AdminCourse } from "@/types/admin/courses";
+import { useI18n } from "@/i18n";
 
 interface CourseActionModalsProps {
   activeModal: {
@@ -33,11 +34,15 @@ export function CourseActionModals({
   onConfirmApprove,
 }: CourseActionModalsProps) {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const { t } = useI18n();
   const { type, course } = activeModal;
   if (!mounted || !type || !course) return null;
 
   const primaryBtnClass =
     "bg-[#30402C] hover:bg-[#3D5238] text-white dark:bg-[#ECE9DD] dark:text-[#1E281C] dark:hover:bg-[#DFDACB] shadow-xs";
+
+  const courseTitle = course.title;
+  const desc = (key: Parameters<typeof t>[0]) => t(key, { title: courseTitle });
 
   const configs: Record<
     string,
@@ -50,9 +55,9 @@ export function CourseActionModals({
     }
   > = {
     publish: {
-      title: "Publish Course to Live Catalog",
-      description: `Are you sure you want to take "${course.title}" live? Students will immediately be able to browse and enroll.`,
-      confirmText: "Publish to Live",
+      title: t("adminCourses.modalPublishTitle"),
+      description: desc("adminCourses.modalPublishDesc"),
+      confirmText: t("adminCourses.publishToLive"),
       icon: CheckCircle2,
       action: async () => {
         const res = await onConfirmPublish(course.id);
@@ -61,9 +66,9 @@ export function CourseActionModals({
       },
     },
     unpublish: {
-      title: "Emergency Unpublish Course",
-      description: `Taking "${course.title}" offline will immediately hide it from public search and prevent new enrollments.`,
-      confirmText: "Take Course Offline",
+      title: t("adminCourses.modalUnpublishTitle"),
+      description: desc("adminCourses.modalUnpublishDesc"),
+      confirmText: t("adminCourses.confirmTakeOffline"),
       icon: Ban,
       action: async () => {
         const res = await onConfirmUnpublish(course.id);
@@ -72,9 +77,9 @@ export function CourseActionModals({
       },
     },
     archive: {
-      title: "Archive Course",
-      description: `Archive "${course.title}". It will be deactivated from active curriculum listings and moved to the archive index.`,
-      confirmText: "Archive Course",
+      title: t("adminCourses.modalArchiveTitle"),
+      description: desc("adminCourses.modalArchiveDesc"),
+      confirmText: t("adminCourses.archiveCourse"),
       icon: Archive,
       action: async () => {
         const res = await onConfirmArchive(course.id);
@@ -83,9 +88,9 @@ export function CourseActionModals({
       },
     },
     restore: {
-      title: "Restore Course from Archive",
-      description: `Restore "${course.title}" back to active course oversight.`,
-      confirmText: "Restore Course",
+      title: t("adminCourses.modalRestoreTitle"),
+      description: desc("adminCourses.modalRestoreDesc"),
+      confirmText: t("adminCourses.restoreCourse"),
       icon: RotateCcw,
       action: async () => {
         const res = await onConfirmRestore(course.id);
@@ -94,9 +99,9 @@ export function CourseActionModals({
       },
     },
     approve: {
-      title: "Override Theological Approval",
-      description: `Grant direct theological and quality clearance for "${course.title}".`,
-      confirmText: "Grant Full Approval",
+      title: t("adminCourses.modalApproveTitle"),
+      description: desc("adminCourses.modalApproveDesc"),
+      confirmText: t("adminCourses.confirmGrantFullApproval"),
       icon: Sparkles,
       action: async () => {
         const res = await onConfirmApprove(course.id);
@@ -134,7 +139,7 @@ export function CourseActionModals({
             onClick={onClose}
             className="px-4 py-2 bg-[#F8F7F0] dark:bg-[#131911] border border-[#E0DED4] dark:border-[#2D3A27] text-[#1E281C] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
           >
-            Cancel
+            {t("adminCommon.cancel")}
           </button>
           <button
             type="button"

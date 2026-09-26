@@ -3,6 +3,7 @@
 import React from "react";
 import { Search, Calendar as CalendarIcon, List, Plus } from "lucide-react";
 import { CalendarEventType } from "@/types/admin/calendar";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 interface AcademicCalendarToolbarProps {
   searchQuery: string;
@@ -22,6 +23,16 @@ const EVENT_TABS: ("All" | CalendarEventType)[] = [
   "Admission",
 ];
 
+const EVENT_TAB_KEY: Record<"All" | CalendarEventType, TranslationKey> = {
+  All: "adminCommon.all",
+  Academic: "adminAcademicCalendar.typeAcademic",
+  Holiday: "adminAcademicCalendar.typeHoliday",
+  Exam: "adminAcademicCalendar.typeExam",
+  Admission: "adminAcademicCalendar.typeAdmission",
+  Semester: "adminAcademicCalendar.typeSemester",
+  Graduation: "adminAcademicCalendar.typeGraduation",
+};
+
 export function AcademicCalendarToolbar({
   searchQuery,
   onSearchChange,
@@ -31,6 +42,8 @@ export function AcademicCalendarToolbar({
   onViewModeChange,
   onAddEvent,
 }: AcademicCalendarToolbarProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
       <div className="relative flex-1 max-w-sm">
@@ -39,7 +52,7 @@ export function AcademicCalendarToolbar({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search milestones, holidays, exams..."
+          placeholder={t("adminAcademicCalendar.searchPlaceholder")}
           className="w-full pl-9 pr-3 py-1.5 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]"
         />
       </div>
@@ -57,7 +70,7 @@ export function AcademicCalendarToolbar({
                   : "text-[#7A8272] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
               }`}
             >
-              {tab}
+              {t(EVENT_TAB_KEY[tab])}
             </button>
           ))}
         </div>
@@ -66,6 +79,8 @@ export function AcademicCalendarToolbar({
           <button
             type="button"
             onClick={() => onViewModeChange("timeline")}
+            title={t("adminAcademicCalendar.timelineView")}
+            aria-label={t("adminAcademicCalendar.timelineView")}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               viewMode === "timeline"
                 ? "bg-white dark:bg-[#1A2217] text-[#1E281C] dark:text-[#ECE9DD] shadow-xs"
@@ -77,6 +92,8 @@ export function AcademicCalendarToolbar({
           <button
             type="button"
             onClick={() => onViewModeChange("table")}
+            title={t("adminCourses.tableView")}
+            aria-label={t("adminCourses.tableView")}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               viewMode === "table"
                 ? "bg-white dark:bg-[#1A2217] text-[#1E281C] dark:text-[#ECE9DD] shadow-xs"
@@ -93,7 +110,7 @@ export function AcademicCalendarToolbar({
           className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
-          Schedule Event
+          {t("adminAcademicCalendar.scheduleEvent")}
         </button>
       </div>
     </div>

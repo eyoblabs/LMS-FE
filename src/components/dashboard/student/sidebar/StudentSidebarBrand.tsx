@@ -21,7 +21,7 @@ export function StudentSidebarBrand({
 }: StudentSidebarBrandProps) {
   const user = useAuthStore((s) => s.user);
   const { t } = useI18n();
-  const userName = user?.name || "Student Portal";
+  const userName = user?.name || t("studentSidebar.portalName");
   return (
     <div
       className={`brand flex items-center border-b border-[#F2F1EA] dark:border-[#2A2F22] h-16 transition-all ${
@@ -64,7 +64,7 @@ export function StudentSidebarBrand({
           type="button"
           onClick={onCloseMobile}
           className="p-1.5 rounded-lg text-[#77796E] dark:text-[#A8AB9D] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] transition-colors ml-auto cursor-pointer"
-          aria-label="Close"
+          aria-label={t("studentCommon.close")}
         >
           <X className="w-5 h-5" />
         </button>

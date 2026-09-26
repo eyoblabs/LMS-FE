@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 import { useStudentProgramsStore } from "@/stores/student/useStudentProgramsStore";
 
 export function ProgramHeroBanner() {
+  const { t } = useI18n();
   const { program } = useStudentProgramsStore();
   const prog = program.progress;
 
@@ -17,7 +19,7 @@ export function ProgramHeroBanner() {
               {prog.overallPercent}%
             </span>
             <span className="text-xs font-medium text-white/80">
-              program complete
+              {t("studentPrograms.heroProgramComplete")}
             </span>
           </div>
 
@@ -36,7 +38,7 @@ export function ProgramHeroBanner() {
                 {prog.attendancePercent}%
               </span>
               <span className="text-[10px] text-white/70 uppercase tracking-wider block mt-1">
-                attendance
+                {t("studentPrograms.heroAttendance")}
               </span>
             </div>
 
@@ -45,7 +47,7 @@ export function ProgramHeroBanner() {
                 {prog.currentAverage}
               </span>
               <span className="text-[10px] text-white/70 uppercase tracking-wider block mt-1">
-                current average
+                {t("studentPrograms.heroCurrentAverage")}
               </span>
             </div>
 
@@ -54,7 +56,7 @@ export function ProgramHeroBanner() {
                 {prog.activeCoursesCount}
               </span>
               <span className="text-[10px] text-white/70 uppercase tracking-wider block mt-1">
-                active courses
+                {t("studentPrograms.heroActiveCourses")}
               </span>
             </div>
           </div>
@@ -63,13 +65,13 @@ export function ProgramHeroBanner() {
         {/* Right Section: Next Milestone */}
         <div className="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-8 space-y-1.5 pt-4 lg:pt-0 border-t border-white/15 lg:border-t-0">
           <span className="text-[11px] font-medium text-white/70 uppercase tracking-wider block">
-            Next milestone
+            {t("studentPrograms.heroNextMilestone")}
           </span>
           <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-            {prog.nextMilestoneTitle}
+            {t("studentPrograms.milestoneCompleteSemester1")}
           </h2>
           <p className="text-xs text-white/75 leading-relaxed">
-            {prog.nextMilestoneDesc}
+            {t("studentPrograms.milestoneSemester1Remaining")}
           </p>
         </div>
       </div>

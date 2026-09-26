@@ -2,6 +2,7 @@
 
 import React from "react";
 import { AdminTableRecord } from "@/types/admin";
+import { useI18n, ADMIN_RECORD_STATUS_KEY } from "@/i18n";
 import { AdminUserAvatar, AdminRoleType } from "../../ui/AdminUserAvatar";
 
 interface AdminTableRowProps {
@@ -9,6 +10,8 @@ interface AdminTableRowProps {
 }
 
 export function AdminTableRow({ record: r }: AdminTableRowProps) {
+  const { t } = useI18n();
+
   const getStatusBadge = () => {
     switch (r.status) {
       case "Active":
@@ -53,7 +56,7 @@ export function AdminTableRow({ record: r }: AdminTableRowProps) {
       <td className="px-5 py-3.5 font-medium text-[#292907]">{r.role}</td>
       <td className="px-5 py-3.5">
         <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadge()}`}>
-          {r.status}
+          {t(ADMIN_RECORD_STATUS_KEY[r.status])}
         </span>
       </td>
       <td className="px-5 py-3.5 text-[#636C5D]">{r.lastActivity}</td>
@@ -62,7 +65,7 @@ export function AdminTableRow({ record: r }: AdminTableRowProps) {
           type="button"
           className="px-3 py-1 bg-white border border-[#E0DED4] rounded-lg text-xs font-semibold text-[#292907] hover:bg-black/5 transition-colors cursor-pointer"
         >
-          Manage
+          {t("adminCommon.manage")}
         </button>
       </td>
     </tr>

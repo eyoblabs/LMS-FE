@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface LessonMetaInfoProps {
   moduleTitle: string;
@@ -16,6 +17,7 @@ export function LessonMetaInfo({
 }: LessonMetaInfoProps) {
   const [isCompleted, setIsCompleted] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const { t } = useI18n();
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
@@ -41,7 +43,7 @@ export function LessonMetaInfo({
               : "bg-white dark:bg-[#1E241B] text-[#1F251A] dark:text-[#ECF0E7] hover:bg-[#F4F2E9]"
           }`}
         >
-          {isSaved ? "Saved" : "Save"}
+          {isSaved ? t("studentCommon.saved") : t("studentCommon.save")}
         </button>
 
         <button
@@ -54,7 +56,9 @@ export function LessonMetaInfo({
           }`}
         >
           {isCompleted && <Check className="w-3.5 h-3.5" />}
-          <span>{isCompleted ? "Completed" : "Mark complete"}</span>
+          <span>
+            {isCompleted ? t("studentClassroom.completed") : t("studentClassroom.markComplete")}
+          </span>
         </button>
       </div>
     </div>

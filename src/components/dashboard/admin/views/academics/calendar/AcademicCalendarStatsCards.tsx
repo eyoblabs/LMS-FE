@@ -3,6 +3,7 @@
 import React from "react";
 import { Calendar, Clock, Flame, GraduationCap } from "lucide-react";
 import { AcademicCalendarStats } from "@/types/admin/calendar";
+import { useI18n, formatNumber } from "@/i18n";
 
 interface AcademicCalendarStatsCardsProps {
   stats: AcademicCalendarStats | null;
@@ -10,32 +11,38 @@ interface AcademicCalendarStatsCardsProps {
 }
 
 export function AcademicCalendarStatsCards({ stats, isLoading }: AcademicCalendarStatsCardsProps) {
+  const { t, language } = useI18n();
+
   const items = [
     {
-      label: "Active Term",
-      value: stats?.activeSemester ?? "Semester I",
-      sub: stats?.currentYear ?? "Academic Term",
+      id: "active-term",
+      label: t("adminAcademicCalendar.statActiveTerm"),
+      value: stats?.activeSemester ?? t("adminAcademicCalendar.semesterOne"),
+      sub: stats?.currentYear ?? t("adminAcademicCalendar.subAcademicTerm"),
       icon: Calendar,
       color: "text-[#D9A441] bg-[#FBF7EE] dark:bg-[#2A2619]",
     },
     {
-      label: "Upcoming Milestones",
-      value: stats?.upcomingEventsCount ?? 0,
-      sub: "Scheduled institutional events",
+      id: "upcoming-milestones",
+      label: t("adminAcademicCalendar.statUpcomingMilestones"),
+      value: formatNumber(stats?.upcomingEventsCount ?? 0, language),
+      sub: t("adminAcademicCalendar.subScheduledEvents"),
       icon: Clock,
       color: "text-[#2C5228] bg-[#EAF1E7] dark:bg-[#1E2E1B]",
     },
     {
-      label: "Liturgical Recesses",
-      value: stats?.holidaysCount ?? 0,
-      sub: "Church feasts & holidays",
+      id: "liturgical-recesses",
+      label: t("adminAcademicCalendar.statLiturgicalRecesses"),
+      value: formatNumber(stats?.holidaysCount ?? 0, language),
+      sub: t("adminAcademicCalendar.subFeastsHolidays"),
       icon: Flame,
       color: "text-[#C27A23] bg-[#FDF5E6] dark:bg-[#2A2114]",
     },
     {
-      label: "Exam Cycles",
-      value: stats?.examPeriodsCount ?? 0,
-      sub: "Midterm & finals scheduled",
+      id: "exam-cycles",
+      label: t("adminAcademicCalendar.statExamCycles"),
+      value: formatNumber(stats?.examPeriodsCount ?? 0, language),
+      sub: t("adminAcademicCalendar.subMidtermFinals"),
       icon: GraduationCap,
       color: "text-[#556B3A] bg-[#EFF4EA] dark:bg-[#222E1B]",
     },
@@ -43,9 +50,9 @@ export function AcademicCalendarStatsCards({ stats, isLoading }: AcademicCalenda
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 font-manrope">
-      {items.map(({ label, value, sub, icon: Icon, color }) => (
+      {items.map(({ id, label, value, sub, icon: Icon, color }) => (
         <div
-          key={label}
+          key={id}
           className="p-4 rounded-2xl bg-white dark:bg-[#1A2217] border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs relative overflow-hidden transition-all hover:shadow-sm"
         >
           {isLoading && (

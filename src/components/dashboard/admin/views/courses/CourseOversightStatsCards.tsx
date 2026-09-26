@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { BookOpen, CheckCircle2, Clock, FileEdit, Archive, Users, Video } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock, FileEdit, Archive, Users } from "lucide-react";
 import { CourseOversightStats } from "@/types/admin/courses";
+import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 
 interface CourseOversightStatsCardsProps {
   stats: CourseOversightStats | null;
@@ -10,46 +11,62 @@ interface CourseOversightStatsCardsProps {
 }
 
 export function CourseOversightStatsCards({ stats, isLoading }: CourseOversightStatsCardsProps) {
-  const cards = [
+  const { t, language } = useI18n();
+  const n = (value: number) => formatNumber(value, language);
+
+  const cards: Array<{
+    key: string;
+    label: TranslationKey;
+    value: number;
+    sub: string;
+    icon: typeof BookOpen;
+    color: string;
+  }> = [
     {
-      label: "TOTAL COURSES",
+      key: "total",
+      label: "adminCourses.statTotalCourses",
       value: stats?.totalCourses ?? 0,
-      sub: `${stats?.totalLessons ?? 0} total curriculum lessons`,
+      sub: t("adminCourses.statTotalLessons", { n: n(stats?.totalLessons ?? 0) }),
       icon: BookOpen,
       color: "bg-[#F3EFE6] text-[#8C6218] dark:bg-[#322A1E] dark:text-[#F3CA7E]",
     },
     {
-      label: "PUBLISHED & LIVE",
+      key: "published",
+      label: "adminCourses.statPublishedLive",
       value: stats?.publishedCourses ?? 0,
-      sub: "Active student registration",
+      sub: t("adminCourses.statActiveRegistration"),
       icon: CheckCircle2,
       color: "bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2C1C] dark:text-[#A9DEA5]",
     },
     {
-      label: "IN REVIEW GATE",
+      key: "inReview",
+      label: "adminCourses.statInReviewGate",
       value: stats?.inReviewCourses ?? 0,
-      sub: "Pending Gemgami vetting",
+      sub: t("adminCourses.statPendingVetting"),
       icon: Clock,
       color: "bg-[#FFF4E6] text-[#B85D00] dark:bg-[#332212] dark:text-[#F7A855]",
     },
     {
-      label: "DRAFT STATUS",
+      key: "draft",
+      label: "adminCourses.statDraftStatus",
       value: stats?.draftCourses ?? 0,
-      sub: "Authoring in progress",
+      sub: t("adminCourses.statAuthoringProgress"),
       icon: FileEdit,
       color: "bg-[#EDF5FD] text-[#1E568A] dark:bg-[#1A2634] dark:text-[#88BBE6]",
     },
     {
-      label: "ARCHIVED COURSES",
+      key: "archived",
+      label: "adminCourses.statArchivedCourses",
       value: stats?.archivedCourses ?? 0,
-      sub: "Hidden from public catalog",
+      sub: t("adminCourses.statHiddenCatalog"),
       icon: Archive,
       color: "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300",
     },
     {
-      label: "TOTAL ENROLLED",
+      key: "enrolled",
+      label: "adminCourses.statTotalEnrolled",
       value: stats?.totalStudents ?? 0,
-      sub: "Learners across all courses",
+      sub: t("adminCourses.statLearnersAllCourses"),
       icon: Users,
       color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
     },
@@ -61,12 +78,12 @@ export function CourseOversightStatsCards({ stats, isLoading }: CourseOversightS
         const Icon = c.icon;
         return (
           <div
-            key={c.label}
+            key={c.key}
             className="p-3.5 rounded-2xl bg-white dark:bg-[#1A2217] border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694] truncate">
-                {c.label}
+                {t(c.label)}
               </span>
               <div className={`p-1.5 rounded-lg ${c.color} shrink-0`}>
                 <Icon className="w-3.5 h-3.5" />
@@ -82,7 +99,7 @@ export function CourseOversightStatsCards({ stats, isLoading }: CourseOversightS
               ) : (
                 <>
                   <div className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                    {c.value}
+                    {n(c.value)}
                   </div>
                   <p className="text-[11px] text-[#7B8573] dark:text-[#9DA694] mt-0.5 truncate">
                     {c.sub}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { LIVE_CLASS_TAB_EMPTY_KEY, useI18n } from "@/i18n";
 import { useStudentLiveClassesStore } from "@/stores/student/useStudentLiveClassesStore";
 import { LiveClassesHeader } from "@/components/dashboard/student/live-classes/LiveClassesHeader";
 import { LiveClassesStatsGrid } from "@/components/dashboard/student/live-classes/LiveClassesStatsGrid";
@@ -9,6 +10,7 @@ import { LiveClassCardItem } from "@/components/dashboard/student/live-classes/L
 import { LiveClassesAttendanceBanner } from "@/components/dashboard/student/live-classes/LiveClassesAttendanceBanner";
 
 export default function StudentLiveClassesPage() {
+  const { t } = useI18n();
   const { classes, stats, activeTab, setActiveTab, fetchLiveClasses } =
     useStudentLiveClassesStore();
 
@@ -46,7 +48,7 @@ export default function StudentLiveClassesPage() {
           ))
         ) : (
           <div className="bg-white dark:bg-[#1A2117] border border-[#E8E6DC] dark:border-[#2D3528] rounded-xl p-8 text-center text-sm text-[#7A8272] dark:text-[#8D9685]">
-            No {activeTab} classes found at this time.
+            {t(LIVE_CLASS_TAB_EMPTY_KEY[activeTab])}
           </div>
         )}
       </div>

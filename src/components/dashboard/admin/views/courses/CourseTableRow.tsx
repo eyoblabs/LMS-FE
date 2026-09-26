@@ -7,6 +7,8 @@ import { AdminCourse } from "@/types/admin/courses";
 import { CourseStatusBadge } from "./CourseStatusBadge";
 import { CourseCategoryBadge } from "./CourseCategoryBadge";
 import { CourseActionMenu } from "./CourseActionMenu";
+import { useI18n, formatNumber, formatStudentDate } from "@/i18n";
+import { COURSE_REVIEW_STATUS_KEY } from "@/i18n/status";
 
 interface CourseTableRowProps {
   course: AdminCourse;
@@ -18,12 +20,17 @@ interface CourseTableRowProps {
 }
 
 export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTableRowProps) {
-  const initials = (course.teacherName || "Unassigned")
+  const { t, language } = useI18n();
+  const teacherName = course.teacherName || t("adminCourses.unassigned");
+
+  const initials = teacherName
     .split(" ")
     .map((n) => n[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  const reviewStatusKey = COURSE_REVIEW_STATUS_KEY[course.reviewStatus] ?? "adminCourses.draftPending";
 
   return (
     <tr
@@ -48,9 +55,19 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
               <div className="text-[11px] text-[#7B8573] dark:text-[#9DA694] truncate">{course.titleAmharic}</div>
             )}
             <div className="text-[10px] text-[#7B8573] dark:text-[#9DA694] mt-0.5 truncate flex items-center gap-1.5">
-              <span className="font-semibold text-[#8C6218] dark:text-[#F3CA7E]">{course.programName || "General Curriculum"}</span>
+              <span className="font-semibold text-[#8C6218] dark:text-[#F3CA7E]">
+                {course.programName || t("adminCourses.generalCurriculum")}
+              </span>
               <span>•</span>
-              <span>{course.createdAt ? course.createdAt.split("T")[0] : ""}</span>
+              <span>
+                {course.createdAt
+                  ? formatStudentDate(course.createdAt, language, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })
+                  : ""}
+              </span>
             </div>
           </div>
         </div>
@@ -61,7 +78,11 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
         <div className="flex flex-col items-start gap-1">
           <CourseCategoryBadge category={course.category} />
           <span className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">
-            {course.courseType === "long_term" ? "Long Term Track" : "Short Term Track"}
+            {t(
+              course.courseType === "long_term"
+                ? "adminCourses.longTermTrack"
+                : "adminCourses.shortTermTrack"
+            )}
           </span>
         </div>
       </td>
@@ -71,13 +92,13 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-[#E8E6DC] dark:bg-[#2A3624] text-[#8C6218] dark:text-[#F3CA7E] font-bold text-[10px] flex items-center justify-center shrink-0 border border-[#E0DED4] dark:border-[#2D3A27]">
             {course.teacherAvatar ? (
-              <img src={course.teacherAvatar} alt={course.teacherName || "Teacher"} className="w-full h-full rounded-full object-cover" />
+              <img src={course.teacherAvatar} alt={course.teacherName || t("adminCourses.teacherAlt")} className="w-full h-full rounded-full object-cover" />
             ) : (
               initials
             )}
           </div>
           <div className="min-w-0">
-            <div className="font-semibold text-[#1E281C] dark:text-[#ECE9DD] truncate">{course.teacherName || "Unassigned"}</div>
+            <div className="font-semibold text-[#1E281C] dark:text-[#ECE9DD] truncate">{teacherName}</div>
             {course.teacherEmail && <div className="text-[10px] text-[#7B8573] dark:text-[#9DA694] truncate">{course.teacherEmail}</div>}
           </div>
         </div>
@@ -88,7 +109,7 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
         <div className="flex flex-col items-start gap-1">
           <CourseStatusBadge status={course.status} />
           <span className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">
-            Gate: {course.reviewStatus === "approved" ? "Theologically Approved" : course.reviewStatus === "in_review" ? "In Review" : "Draft / Pending"}
+            {t("adminCourses.gateLabel")} {t(reviewStatusKey)}
           </span>
         </div>
       </td>
@@ -98,11 +119,11 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
         <div className="space-y-0.5">
           <div className="flex items-center gap-1.5 font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
             <Users className="w-3.5 h-3.5 text-[#7B8573]" />
-            <span>{course.students} Learners</span>
+            <span>{t("adminCourses.learnersCount", { n: formatNumber(course.students, language) })}</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-[#7B8573] dark:text-[#9DA694]">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{course.lessonsCount} Lessons</span>
+            <span>{t("adminCourses.lessonsCount", { n: formatNumber(course.lessonsCount, language) })}</span>
           </div>
         </div>
       </td>
@@ -111,7 +132,9 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
       <td className="py-3 px-4 whitespace-nowrap">
         <div className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
           {course.isFree ? (
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">Free</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+              {t("adminCourses.free")}
+            </span>
           ) : (
             <span>{course.price} {course.currency}</span>
           )}
@@ -125,7 +148,8 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
             type="button"
             onClick={() => onOpenDrawer(course)}
             className="p-1.5 rounded-lg text-[#7B8573] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-            title="Inspect Details"
+            title={t("adminCourses.inspectDetails")}
+            aria-label={t("adminCourses.inspectDetails")}
           >
             <Eye className="w-4 h-4" />
           </button>

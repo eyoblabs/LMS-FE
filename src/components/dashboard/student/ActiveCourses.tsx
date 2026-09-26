@@ -1,13 +1,18 @@
+"use client";
+
 import Link from "next/link";
+import { useI18n, formatStudentNumber } from "@/i18n";
 import { activeCoursesData } from "@/data/data";
 
 export function ActiveCourses() {
+  const { t, language } = useI18n();
+
   return (
     <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="font-bricolage text-lg font-bold">Active Courses</h2>
+        <h2 className="font-bricolage text-lg font-bold">{t("studentLegacy.activeCourses")}</h2>
         <Link href="/courses" className="text-xs font-semibold text-brand-gold hover:underline">
-          Continue Course
+          {t("studentLegacy.continueCourse")}
         </Link>
       </div>
       
@@ -20,11 +25,11 @@ export function ActiveCourses() {
                   {course.code}
                 </span>
                 <span className="inline-flex items-center rounded-full bg-[#30402C]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#30402C]">
-                  Enrolled
+                  {t("studentLegacy.enrolled")}
                 </span>
               </div>
               <span className="text-[10px] font-bold text-brand-gold transition-transform group-hover:scale-110">
-                {course.progress}%
+                {formatStudentNumber(course.progress, language)}%
               </span>
             </div>
             

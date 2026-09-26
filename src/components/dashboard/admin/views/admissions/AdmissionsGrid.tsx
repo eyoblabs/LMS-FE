@@ -3,6 +3,8 @@
 import React from "react";
 import { FileCheck, Mail, Phone, Eye } from "lucide-react";
 import { AdmissionApplication } from "@/types/admin/admissions";
+import { useI18n, formatNumber } from "@/i18n";
+import { APPLICATION_STATUS_KEY } from "./AdmissionsTableRow";
 
 interface AdmissionsGridProps {
   applications: AdmissionApplication[];
@@ -10,6 +12,8 @@ interface AdmissionsGridProps {
 }
 
 export function AdmissionsGrid({ applications, onSelect }: AdmissionsGridProps) {
+  const { t, language } = useI18n();
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {applications.map((app) => (
@@ -28,7 +32,7 @@ export function AdmissionsGrid({ applications, onSelect }: AdmissionsGridProps) 
                     {app.studentName}
                   </h3>
                   <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-[#D9A441]/15 text-[#D9A441]">
-                    {app.status}
+                    {t(APPLICATION_STATUS_KEY[app.status])}
                   </span>
                 </div>
               </div>
@@ -54,14 +58,14 @@ export function AdmissionsGrid({ applications, onSelect }: AdmissionsGridProps) 
           <div className="mt-4 pt-3 border-t border-[#E8E6DC]/60 dark:border-[#2A2F22]/60 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs text-[#7E8272]">
               <FileCheck className="w-3.5 h-3.5 text-[#40572D]" />
-              <span>{app.documents.length} Docs</span>
+              <span>{t("adminAdmissions.docCount", { n: formatNumber(app.documents.length, language) })}</span>
             </div>
             <button
               onClick={() => onSelect(app)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#30402C] text-white text-xs font-medium hover:bg-[#40572D] transition-colors"
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>Inspect</span>
+              <span>{t("adminCommon.inspect")}</span>
             </button>
           </div>
         </div>
