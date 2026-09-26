@@ -3,14 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { UserCheck, Star, Calendar, Clock, CheckCircle2, Search } from "lucide-react";
 import { useAdminAdmissionsStore } from "@/stores/admin/useAdminAdmissionsStore";
+import { AdmissionsSubViewSkeleton } from "./AdmissionsSubViewSkeleton";
 
 export function InterviewsView() {
-  const { interviews, fetchInterviews } = useAdminAdmissionsStore();
+  const { interviews, fetchInterviews, isLoading } = useAdminAdmissionsStore();
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchInterviews();
   }, [fetchInterviews]);
+
+  if (isLoading && interviews.length === 0) {
+    return <AdmissionsSubViewSkeleton />;
+  }
 
   const filtered = interviews.filter(
     (i) =>

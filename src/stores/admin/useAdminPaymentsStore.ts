@@ -41,19 +41,9 @@ interface PaymentsState {
 }
 
 export const useAdminPaymentsStore = create<PaymentsState>((set, get) => ({
-  payments: [],
-  payouts: [],
-  gateways: [],
-  invoices: [],
-  refunds: [],
-  stats: null,
-  isLoading: false,
-  search: "",
-  statusFilter: "ALL",
-  providerFilter: "ALL",
-  viewMode: "table",
-  selectedPayment: null,
-  isDrawerOpen: false,
+  payments: [], payouts: [], gateways: [], invoices: [], refunds: [],
+  stats: null, isLoading: false, search: "", statusFilter: "ALL", providerFilter: "ALL",
+  viewMode: "table", selectedPayment: null, isDrawerOpen: false,
 
   setSearch: (search) => set({ search }),
   setStatusFilter: (statusFilter) => set({ statusFilter }),
@@ -76,42 +66,50 @@ export const useAdminPaymentsStore = create<PaymentsState>((set, get) => ({
   },
 
   fetchPayouts: async () => {
+    set({ isLoading: true });
     try {
-      const res = await fetch("/api/admin/payments/payouts");
-      const json = await res.json();
-      if (json.success) set({ payouts: json.data });
-    } catch (err) {
-      console.error("Failed to fetch payouts:", err);
+      const res = await fetch("/api/admin/payments/payouts").then((r) => r.json());
+      if (res.success) set({ payouts: res.data });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchGateways: async () => {
+    set({ isLoading: true });
     try {
-      const res = await fetch("/api/admin/payments/gateways");
-      const json = await res.json();
-      if (json.success) set({ gateways: json.data });
-    } catch (err) {
-      console.error("Failed to fetch gateways:", err);
+      const res = await fetch("/api/admin/payments/gateways").then((r) => r.json());
+      if (res.success) set({ gateways: res.data });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchInvoices: async () => {
+    set({ isLoading: true });
     try {
-      const res = await fetch("/api/admin/payments/invoices");
-      const json = await res.json();
-      if (json.success) set({ invoices: json.data });
-    } catch (err) {
-      console.error("Failed to fetch invoices:", err);
+      const res = await fetch("/api/admin/payments/invoices").then((r) => r.json());
+      if (res.success) set({ invoices: res.data });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchRefunds: async () => {
+    set({ isLoading: true });
     try {
-      const res = await fetch("/api/admin/payments/refunds");
-      const json = await res.json();
-      if (json.success) set({ refunds: json.data });
-    } catch (err) {
-      console.error("Failed to fetch refunds:", err);
+      const res = await fetch("/api/admin/payments/refunds").then((r) => r.json());
+      if (res.success) set({ refunds: res.data });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      set({ isLoading: false });
     }
   },
 

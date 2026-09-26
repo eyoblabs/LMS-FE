@@ -3,14 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { RotateCcw, CheckCircle2, Clock, XCircle, Search } from "lucide-react";
 import { useAdminPaymentsStore } from "@/stores/admin/useAdminPaymentsStore";
+import { PaymentsSubViewSkeleton } from "./PaymentsSubViewSkeleton";
 
 export function RefundsView() {
-  const { refunds, fetchRefunds } = useAdminPaymentsStore();
+  const { refunds, fetchRefunds, isLoading } = useAdminPaymentsStore();
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchRefunds();
   }, [fetchRefunds]);
+
+  if (isLoading && refunds.length === 0) {
+    return <PaymentsSubViewSkeleton />;
+  }
 
   const filtered = refunds.filter(
     (r) =>

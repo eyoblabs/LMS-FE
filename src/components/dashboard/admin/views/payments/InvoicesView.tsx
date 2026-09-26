@@ -3,14 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { FileText, Download, CheckCircle, Search } from "lucide-react";
 import { useAdminPaymentsStore } from "@/stores/admin/useAdminPaymentsStore";
+import { PaymentsSubViewSkeleton } from "./PaymentsSubViewSkeleton";
 
 export function InvoicesView() {
-  const { invoices, fetchInvoices } = useAdminPaymentsStore();
+  const { invoices, fetchInvoices, isLoading } = useAdminPaymentsStore();
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchInvoices();
   }, [fetchInvoices]);
+
+  if (isLoading && invoices.length === 0) {
+    return <PaymentsSubViewSkeleton />;
+  }
 
   const filtered = invoices.filter(
     (i) =>

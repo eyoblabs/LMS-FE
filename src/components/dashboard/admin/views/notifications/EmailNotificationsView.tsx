@@ -2,14 +2,19 @@
 
 import React, { useEffect } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
+import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
 import { Mail, CheckCircle2, Clock, Users, Send } from "lucide-react";
 
 export function EmailNotificationsView() {
-  const { campaigns, fetchCampaigns } = useAdminNotificationsStore();
+  const { campaigns, fetchCampaigns, isLoading } = useAdminNotificationsStore();
 
   useEffect(() => {
     fetchCampaigns();
   }, [fetchCampaigns]);
+
+  if (isLoading && campaigns.length === 0) {
+    return <NotificationsSubViewSkeleton />;
+  }
 
   return (
     <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">

@@ -2,14 +2,19 @@
 
 import React, { useEffect } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
+import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
 import { MessageSquare, CheckCircle2, Phone, Radio } from "lucide-react";
 
 export function SmsNotificationsView() {
-  const { smsBroadcasts, fetchSms } = useAdminNotificationsStore();
+  const { smsBroadcasts, fetchSms, isLoading } = useAdminNotificationsStore();
 
   useEffect(() => {
     fetchSms();
   }, [fetchSms]);
+
+  if (isLoading && smsBroadcasts.length === 0) {
+    return <NotificationsSubViewSkeleton />;
+  }
 
   return (
     <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">

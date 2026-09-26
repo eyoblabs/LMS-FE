@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
+import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
 import { NotificationRecord } from "@/types/admin/notifications";
 import { Eye, Mail, MessageSquare, Bell, Search, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,9 +11,13 @@ interface NotificationsTableProps {
 }
 
 export function NotificationsTable({ onSelect }: NotificationsTableProps) {
-  const { notifications, search, channelFilter, setSearch, setChannelFilter } = useAdminNotificationsStore();
+  const { notifications, search, channelFilter, setSearch, setChannelFilter, isLoading } = useAdminNotificationsStore();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
+
+  if (isLoading && notifications.length === 0) {
+    return <NotificationsSubViewSkeleton />;
+  }
 
   const filtered = notifications.filter((n) => {
     const matchesChannel = channelFilter === "ALL" || n.channel === channelFilter;

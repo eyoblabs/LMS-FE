@@ -77,32 +77,41 @@ export const useAdminAdmissionsStore = create<AdmissionsState>((set, get) => ({
   },
 
   fetchExams: async () => {
+    set({ isLoading: true });
     try {
       const res = await fetch("/api/admin/admissions/exams");
       const json = await res.json();
       if (json.success) set({ exams: json.data });
     } catch (err) {
       console.error("Failed to fetch entrance exams:", err);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchInterviews: async () => {
+    set({ isLoading: true });
     try {
       const res = await fetch("/api/admin/admissions/interviews");
       const json = await res.json();
       if (json.success) set({ interviews: json.data });
     } catch (err) {
       console.error("Failed to fetch interviews:", err);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchEnrollments: async () => {
+    set({ isLoading: true });
     try {
       const res = await fetch("/api/admin/admissions/enrollment");
       const json = await res.json();
       if (json.success) set({ enrollments: json.data });
     } catch (err) {
       console.error("Failed to fetch enrollments:", err);
+    } finally {
+      set({ isLoading: false });
     }
   },
 

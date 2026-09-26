@@ -11,11 +11,12 @@ import { GemgamiReportsView } from "./GemgamiReportsView";
 import { FinanceReportsView } from "./FinanceReportsView";
 import { PlatformReportsView } from "./PlatformReportsView";
 import { LearningAnalyticsView } from "./LearningAnalyticsView";
+import { ReportsSubViewSkeleton } from "./ReportsSubViewSkeleton";
 import { Users, GraduationCap, Award, DollarSign, Activity, BookOpen } from "lucide-react";
 
 export function AdminReportsView() {
   const { currentSubItem, setSubItem } = useAdminUIStore();
-  const { fetchAllReports } = useAdminReportsStore();
+  const { fetchAllReports, isLoading } = useAdminReportsStore();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const activeTab = currentSubItem || "students";
 
@@ -64,12 +65,18 @@ export function AdminReportsView() {
         })}
       </div>
 
-      {activeTab === "teachers" && <TeacherReportsView />}
-      {activeTab === "gemgami" && <GemgamiReportsView />}
-      {activeTab === "finance" && <FinanceReportsView />}
-      {activeTab === "platform" && <PlatformReportsView />}
-      {activeTab === "learning-analytics" && <LearningAnalyticsView />}
-      {activeTab === "students" && <StudentReportsView />}
+      {isLoading ? (
+        <ReportsSubViewSkeleton />
+      ) : (
+        <>
+          {activeTab === "teachers" && <TeacherReportsView />}
+          {activeTab === "gemgami" && <GemgamiReportsView />}
+          {activeTab === "finance" && <FinanceReportsView />}
+          {activeTab === "platform" && <PlatformReportsView />}
+          {activeTab === "learning-analytics" && <LearningAnalyticsView />}
+          {activeTab === "students" && <StudentReportsView />}
+        </>
+      )}
     </div>
   );
 }

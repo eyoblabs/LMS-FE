@@ -3,13 +3,18 @@
 import React, { useEffect } from "react";
 import { ShieldCheck, CheckCircle2, Zap, RefreshCw } from "lucide-react";
 import { useAdminPaymentsStore } from "@/stores/admin/useAdminPaymentsStore";
+import { PaymentsSubViewSkeleton } from "./PaymentsSubViewSkeleton";
 
 export function GatewaysView() {
-  const { gateways, fetchGateways, toggleGateway } = useAdminPaymentsStore();
+  const { gateways, fetchGateways, toggleGateway, isLoading } = useAdminPaymentsStore();
 
   useEffect(() => {
     fetchGateways();
   }, [fetchGateways]);
+
+  if (isLoading && gateways.length === 0) {
+    return <PaymentsSubViewSkeleton type="cards" />;
+  }
 
   return (
     <div className="space-y-4">

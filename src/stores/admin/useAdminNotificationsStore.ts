@@ -63,32 +63,41 @@ export const useAdminNotificationsStore = create<NotificationsState>((set, get) 
   },
 
   fetchCampaigns: async () => {
+    set({ isLoading: true });
     try {
       const res = await fetch("/api/admin/notifications/email");
       const json = await res.json();
       if (json.success) set({ campaigns: json.data });
     } catch (err) {
       console.error("Failed to fetch campaigns:", err);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchSms: async () => {
+    set({ isLoading: true });
     try {
       const res = await fetch("/api/admin/notifications/sms");
       const json = await res.json();
       if (json.success) set({ smsBroadcasts: json.data });
     } catch (err) {
       console.error("Failed to fetch sms:", err);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
   fetchPush: async () => {
+    set({ isLoading: true });
     try {
       const res = await fetch("/api/admin/notifications/push");
       const json = await res.json();
       if (json.success) set({ pushBroadcasts: json.data });
     } catch (err) {
       console.error("Failed to fetch push:", err);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
