@@ -35,8 +35,15 @@ export function CompleteStep({
       <Confetti width={windowWidth} height={windowHeight} numberOfPieces={300} recycle={false} />
       <div className="space-y-8 animate-in fade-in duration-500 text-center relative z-20">
         <div className="space-y-4">
-          <div className="w-20 h-20 mx-auto rounded-full bg-[#faf8f2] flex items-center justify-center animate-bounce border-2 border-[#1ad82a]">
-            <Image src="/icons/checkmark.svg" alt="Complete" width={40} height={40} />
+          <div className="w-24 h-24 mx-auto flex items-center justify-center">
+            <Image
+              src="/icons/icons8-verified-account.gif"
+              alt="Onboarding Complete"
+              width={80}
+              height={80}
+              unoptimized
+              className="object-contain"
+            />
           </div>
           <h1 className="text-4xl font-bricolage font-bold text-[#292907]">You&apos;re All Set!</h1>
           <p className="text-lg font-manrope text-[#575757] max-w-md mx-auto">

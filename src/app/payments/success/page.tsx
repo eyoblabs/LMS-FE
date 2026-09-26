@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Loader2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type VerifyState = "verifying" | "success" | "error";
@@ -37,9 +38,7 @@ export default function PaymentSuccessPage() {
       if (res.ok && data.success) {
         setState("success");
       } else {
-        setErrorMessage(
-          data.error || "Your payment could not be confirmed yet. Please try again."
-        );
+        setErrorMessage(data.error || "Your payment could not be confirmed yet. Please try again.");
         setState("error");
       }
     } catch {
@@ -72,49 +71,45 @@ export default function PaymentSuccessPage() {
     <main className="relative w-full overflow-x-hidden bg-[#f8f7f0]">
       <Navbar />
       {state === "success" && celebrate && width > 0 && height > 0 && (
-        <Confetti
-          width={width}
-          height={height}
-          numberOfPieces={350}
-          recycle={false}
-          colors={["#30402C", "#40572D", "#D9A441", "#292907", "#82a15d"]}
-        />
+        <Confetti width={width} height={height} numberOfPieces={350} recycle={false} colors={["#30402C", "#40572D", "#D9A441", "#292907", "#82a15d"]} />
       )}
       <section className="flex w-full items-center justify-center px-4 py-24 md:px-6">
-        <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-2xl bg-white p-8 text-center">
+        <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-2xl bg-white p-8 text-center shadow-xs">
           {state === "verifying" && (
             <>
               <Loader2 className="h-12 w-12 animate-spin text-[#30402C]" />
-              <h1 className="font-bricolage text-xl font-bold text-[#292907]">
-                Confirming your payment...
-              </h1>
-              <p className="font-sans text-sm text-[#575757]">
-                Please wait while we verify your transaction.
-              </p>
+              <h1 className="font-bricolage text-xl font-bold text-[#292907]">Confirming your payment...</h1>
+              <p className="font-sans text-sm text-[#575757]">Please wait while we verify your transaction.</p>
             </>
           )}
 
           {state === "success" && (
             <>
-              <CheckCircle2 className="h-12 w-12 text-[#40572D]" />
-              <h1 className="font-bricolage text-2xl font-bold text-[#292907]">
-                Payment successful
-              </h1>
+              <div className="w-24 h-24 flex items-center justify-center">
+                <Image
+                  src="/icons/icons8-verified-account.gif"
+                  alt="Payment Verified"
+                  width={80}
+                  height={80}
+                  unoptimized
+                  className="object-contain"
+                />
+              </div>
+              <h1 className="font-bricolage text-2xl font-bold text-[#292907]">Payment successful</h1>
               <p className="font-sans text-sm text-[#575757]">
-                Your enrollment is confirmed. Your course is now available in
-                your dashboard.
+                Your enrollment is confirmed. Your course is now available in your dashboard.
               </p>
               <div className="flex w-full flex-col gap-3">
                 <Button
                   onClick={() => router.push("/dashboard")}
-                  className="h-12 w-full rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white hover:bg-[#40572D]"
+                  className="h-12 w-full rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white hover:bg-[#40572D] cursor-pointer"
                 >
                   GO TO MY DASHBOARD
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => router.push("/courses")}
-                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white"
+                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white cursor-pointer"
                 >
                   BROWSE MORE COURSES
                 </Button>
@@ -125,23 +120,19 @@ export default function PaymentSuccessPage() {
           {state === "error" && (
             <>
               <XCircle className="h-12 w-12 text-[#B45309]" />
-              <h1 className="font-bricolage text-xl font-bold text-[#292907]">
-                Could not confirm payment
-              </h1>
-              <p className="font-sans text-sm text-[#575757]">
-                {errorMessage || "If you were charged, your access will be granted shortly."}
-              </p>
+              <h1 className="font-bricolage text-xl font-bold text-[#292907]">Could not confirm payment</h1>
+              <p className="font-sans text-sm text-[#575757]">{errorMessage || "If you were charged, your access will be granted shortly."}</p>
               <div className="flex w-full flex-col gap-3">
                 <Button
                   onClick={handleRetry}
-                  className="h-12 w-full rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white hover:bg-[#40572D]"
+                  className="h-12 w-full rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white hover:bg-[#40572D] cursor-pointer"
                 >
                   TRY AGAIN
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => router.push("/dashboard")}
-                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white"
+                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white cursor-pointer"
                 >
                   GO TO MY DASHBOARD
                 </Button>
