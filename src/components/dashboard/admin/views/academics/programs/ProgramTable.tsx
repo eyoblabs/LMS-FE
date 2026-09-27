@@ -2,10 +2,11 @@
 
 import React from "react";
 import { Edit3, Trash2, ArrowUpRight } from "lucide-react";
-import { AcademicProgram, ProgramStatus } from "@/types/admin/academics";
+import { AcademicProgram } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
 import { ProgramTableSkeleton } from "./ProgramTableSkeleton";
-import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
+import { useI18n, formatNumber } from "@/i18n";
+import { PROGRAM_STATUS_KEY } from "./programKeys";
 
 interface ProgramTableProps {
   programs: AcademicProgram[];
@@ -20,13 +21,6 @@ const STATUS_STYLES: Record<string, string> = {
   Draft: "bg-[#F3EFE6] text-[#8C6218] dark:bg-[#322A1E] dark:text-[#F3CA7E]",
   Review: "bg-[#FFF8EB] text-[#D9A441] dark:bg-[#2C2417] dark:text-[#EFC784]",
   Archived: "bg-[#F0EFEA] text-[#7A8272] dark:bg-[#282E24] dark:text-[#C5CCBE]",
-};
-
-const STATUS_KEY: Record<ProgramStatus, TranslationKey> = {
-  Active: "adminStatus.active",
-  Draft: "adminStatus.draft",
-  Review: "adminStatus.inReview",
-  Archived: "adminStatus.archived",
 };
 
 export function ProgramTable({
@@ -114,7 +108,7 @@ export function ProgramTable({
                       STATUS_STYLES[p.status] || STATUS_STYLES.Active
                     )}
                   >
-                    {t(STATUS_KEY[p.status])}
+                    {t(PROGRAM_STATUS_KEY[p.status])}
                   </span>
                 </td>
                 <td className="px-5 py-3.5 text-right">

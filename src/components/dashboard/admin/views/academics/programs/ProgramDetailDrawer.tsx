@@ -65,7 +65,7 @@ export function ProgramDetailDrawer({ program, isOpen, onClose }: ProgramDetailD
         </div>
 
         <div className="px-5 border-b border-[#E8E6DC] dark:border-[#2A3424] flex gap-5 text-xs font-semibold shrink-0 pt-2">
-          {(["Overview", "Curriculum"] as const).map((tab) => (
+          {DRAWER_TABS.map((tab) => (
             <button
               key={tab}
               type="button"
@@ -76,7 +76,7 @@ export function ProgramDetailDrawer({ program, isOpen, onClose }: ProgramDetailD
                   : "text-[#77796E] dark:text-[#9DA694]"
               }`}
             >
-              {tab}
+              {t(TAB_LABEL_KEY[tab])}
               {activeTab === tab && (
                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#292907] dark:bg-[#ECE9DD] rounded-full" />
               )}
@@ -97,36 +97,42 @@ export function ProgramDetailDrawer({ program, isOpen, onClose }: ProgramDetailD
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-[#F6F5F0] dark:bg-[#1F271B] border border-[#EBE8DC] dark:border-[#2A3424]">
                   <Clock className="w-4 h-4 text-[#556B3A] mb-1" />
-                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">Duration</p>
+                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">{t("adminPrograms.colDuration")}</p>
                   <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">{program.duration}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F6F5F0] dark:bg-[#1F271B] border border-[#EBE8DC] dark:border-[#2A3424]">
                   <Award className="w-4 h-4 text-[#8C6218] mb-1" />
-                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">Total Credits</p>
-                  <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">{program.totalCredits} Cr.</p>
+                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">{t("adminPrograms.totalCredits")}</p>
+                  <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">
+                    {t("adminPrograms.creditsUnit", { n: formatNumber(program.totalCredits, language) })}
+                  </p>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F6F5F0] dark:bg-[#1F271B] border border-[#EBE8DC] dark:border-[#2A3424]">
                   <Users className="w-4 h-4 text-[#2C5228] mb-1" />
-                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">Enrolled Cohort</p>
-                  <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">{program.enrolledStudents} Students</p>
+                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">{t("adminPrograms.enrolledCohort")}</p>
+                  <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">
+                    {t("adminPrograms.studentsUnit", { n: formatNumber(program.enrolledStudents, language) })}
+                  </p>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F6F5F0] dark:bg-[#1F271B] border border-[#EBE8DC] dark:border-[#2A3424]">
                   <BookOpen className="w-4 h-4 text-[#1E568A] mb-1" />
-                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">Curriculum Courses</p>
-                  <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">{program.courseCount} Courses</p>
+                  <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">{t("adminPrograms.curriculumCourses")}</p>
+                  <p className="font-bold text-[#1E281C] dark:text-[#ECE9DD]">
+                    {t("adminPrograms.coursesUnit", { n: formatNumber(program.courseCount, language) })}
+                  </p>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#F6F5F0] dark:bg-[#1F271B] border border-[#EBE8DC] dark:border-[#2A3424] space-y-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#283C25] dark:text-[#96A886]">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Academic Governance
+                  {t("adminPrograms.governanceTitle")}
                 </div>
                 <p className="text-[#626A59] dark:text-[#A7B09F] text-[11px]">
-                  Lead Faculty: <strong>{program.leadInstructor}</strong>
+                  {t("adminPrograms.leadLabel")} <strong>{program.leadInstructor}</strong>
                 </p>
                 <p className="text-[#626A59] dark:text-[#A7B09F] text-[11px]">
-                  Department: <strong>{program.department}</strong>
+                  {t("adminPrograms.colDepartment")} <strong>{program.department}</strong>
                 </p>
               </div>
             </>

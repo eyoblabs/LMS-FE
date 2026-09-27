@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { AcademicProgram } from "@/types/admin/academics";
+import { useI18n } from "@/i18n";
 import { ProgramFormFields, ProgramFormValues } from "./ProgramFormFields";
 
 interface ProgramFormModalProps {
@@ -12,6 +13,7 @@ interface ProgramFormModalProps {
 }
 
 export function ProgramFormModal({ program, onSave, onCancel }: ProgramFormModalProps) {
+  const { t } = useI18n();
   const [values, setValues] = useState<ProgramFormValues>({
     name: program?.name || "",
     nameAmharic: program?.nameAmharic || "",
@@ -57,7 +59,7 @@ export function ProgramFormModal({ program, onSave, onCancel }: ProgramFormModal
       >
         <div className="px-6 py-4 border-b border-[#EFEEE7] dark:border-[#2A3424] flex items-center justify-between shrink-0">
           <h3 className="text-sm font-bold font-bricolage text-[#292907] dark:text-[#ECE9DD]">
-            {program ? "Edit Academic Program" : "Create Academic Program"}
+            {program ? t("adminPrograms.formEditTitle") : t("adminPrograms.formAddTitle")}
           </h3>
           <button
             type="button"
@@ -77,13 +79,13 @@ export function ProgramFormModal({ program, onSave, onCancel }: ProgramFormModal
               onClick={onCancel}
               className="px-4 py-2 rounded-xl text-xs font-semibold border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
             >
-              Cancel
+              {t("adminCommon.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 rounded-xl text-xs font-bold bg-[#283C25] hover:bg-[#1E2E1B] text-white transition-colors cursor-pointer shadow-xs"
             >
-              {program ? "Save Changes" : "Create Program"}
+              {program ? t("adminPrograms.saveChanges") : t("adminPrograms.createProgram")}
             </button>
           </div>
         </form>

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useCallback } from "react";
 import { Layers } from "lucide-react";
 import { useAdminProgramsStore } from "@/stores/admin/useAdminProgramsStore";
+import { useI18n } from "@/i18n";
 import { ProgramHeader } from "./ProgramHeader";
 import { ProgramStatsCards } from "./ProgramStatsCards";
 import { ProgramToolbar } from "./ProgramToolbar";
@@ -62,6 +63,8 @@ export function AdminProgramsManagementView() {
     exportProgramsCsv(filteredPrograms);
   }, [filteredPrograms]);
 
+  const { t } = useI18n();
+
   if (isLoading && programs.length === 0) return <ProgramSkeleton />;
 
   return (
@@ -90,9 +93,11 @@ export function AdminProgramsManagementView() {
       {filteredPrograms.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs">
           <Layers className="w-8 h-8 mx-auto text-[#7A8272] opacity-40 mb-2" />
-          <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">No programs found</h3>
+          <h3 className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD]">
+            {t("adminPrograms.emptyState")}
+          </h3>
           <p className="text-xs text-[#7B8573] dark:text-[#9DA694] mt-1">
-            Try adjusting your search terms or filters.
+            {t("adminPrograms.emptyStateHint")}
           </p>
         </div>
       ) : viewMode === "grid" ? (

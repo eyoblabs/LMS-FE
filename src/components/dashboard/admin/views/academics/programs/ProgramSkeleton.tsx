@@ -1,10 +1,13 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 
 export function ProgramSkeleton() {
+  const { t } = useI18n();
+
   return (
-    <div className="space-y-5 font-manrope" role="status" aria-label="Loading academic programs">
+    <div className="space-y-5 font-manrope" role="status" aria-label={t("adminPrograms.loadingSkeleton")}>
       {/* Top Header Skeleton */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
