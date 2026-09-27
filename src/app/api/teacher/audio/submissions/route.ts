@@ -81,14 +81,17 @@ export const GET = async (req: NextRequest) => {
     }
 
     if (res.status < 200 || res.status >= 300) {
-      return NextResponse.json([]);
+      return NextResponse.json(
+        { error: 'Failed to load audio submissions', code: 'upstreamError' },
+        { status: res.status }
+      );
     }
 
     const items = res.data?.data || res.data?.results || res.data || [];
     return NextResponse.json(Array.isArray(items) ? items.map(mapSubmission) : []);
   } catch (error: unknown) {
     console.error('Teacher Audio Submissions API error:', error);
-    return NextResponse.json([]);
+    return NextResponse.json({ error: 'Failed to load audio submissions', code: 'upstreamError' }, { status: 502 });
   }
 };
 

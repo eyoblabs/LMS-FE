@@ -3,6 +3,7 @@ import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
 import { firstFieldError } from '@/lib/proxy-errors';
+import { audioFeedbackFieldsSchema, validateAudioUpload } from '@/lib/audio-validation';
 
 interface BackendAudioFeedback {
   id: string;
@@ -49,14 +50,18 @@ export const GET = async (req: NextRequest) => {
     }
 
     if (res.status < 200 || res.status >= 300) {
-      return NextResponse.json([]);
+      const firstError = firstFieldError(res.data);
+      return NextResponse.json(
+        { error: firstError || res.data?.detail || 'Failed to load audio feedback', code: 'upstreamError' },
+        { status: res.status }
+      );
     }
 
     const items = res.data?.data || res.data?.results || res.data || [];
     return NextResponse.json(Array.isArray(items) ? items.map(mapFeedback) : []);
   } catch (error: unknown) {
     console.error('Teacher Audio Feedback API error:', error);
-    return NextResponse.json([]);
+    return NextResponse.json({ error: 'Failed to load audio feedback', code: 'upstreamError' }, { status: 502 });
   }
 };
 
@@ -69,13 +74,54 @@ export const POST = async (req: NextRequest) => {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const formData = await req.formData();
+    const raw = await req.formData();
 
-    if (!formData.get('submission')) {
-      return NextResponse.json({ error: 'Submission is required' }, { status: 400 });
+    const submission = raw.get('submission');
+    if (typeof submission !== 'string' || !submission.trim()) {
+      return NextResponse.json({ error: 'Submission is required', code: 'submissionRequired', field: 'submission' }, { status: 400 });
     }
 
-    const res = await serverAxiosInstance.post('/audio/feedback/', formData, {
+    const parsed = audioFeedbackFieldsSchema.safeParse({
+      submission,
+      grade: raw.get('grade') ?? undefined,
+      notes: raw.get('notes') ?? undefined,
+    });
+
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const field = issue?.path[0];
+      return NextResponse.json(
+        {
+          error: issue?.message ?? 'Invalid feedback payload',
+          code: field === 'grade' ? 'gradeOutOfRange' : 'invalidPayload',
+          ...(field ? { field: String(field) } : {}),
+        },
+        { status: 400 }
+      );
+    }
+
+    const audio = raw.get('feedback_audio_file');
+    if (audio && typeof audio !== 'string') {
+      const rejection = validateAudioUpload(audio);
+      if (rejection) {
+        return NextResponse.json(
+          { error: 'Unsupported audio file', code: rejection.code, field: rejection.field },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Rebuild from known fields only: the incoming FormData is client-supplied
+    // and must not be forwarded verbatim.
+    const forward = new FormData();
+    forward.append('submission', parsed.data.submission);
+    if (parsed.data.grade !== undefined) forward.append('grade', String(parsed.data.grade));
+    if (parsed.data.notes !== undefined) forward.append('notes', parsed.data.notes);
+    if (audio && typeof audio !== 'string') {
+      forward.append('feedback_audio_file', audio, audio.name);
+    }
+
+    const res = await serverAxiosInstance.post('/audio/feedback/', forward, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'multipart/form-data',

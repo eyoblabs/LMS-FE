@@ -49,14 +49,17 @@ export const GET = async (req: NextRequest) => {
     }
 
     if (res.status < 200 || res.status >= 300) {
-      return NextResponse.json([]);
+      return NextResponse.json(
+        { error: 'Failed to load audio assignments', code: 'upstreamError' },
+        { status: res.status }
+      );
     }
 
     const items = res.data?.data || res.data?.results || res.data || [];
     return NextResponse.json(Array.isArray(items) ? items.map(mapAssignment) : []);
   } catch (error: unknown) {
     console.error('Teacher Audio Assignments API error:', error);
-    return NextResponse.json([]);
+    return NextResponse.json({ error: 'Failed to load audio assignments', code: 'upstreamError' }, { status: 502 });
   }
 };
 

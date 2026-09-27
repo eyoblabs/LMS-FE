@@ -66,6 +66,7 @@ export function TeacherAudioFeedbackView({}: TeacherAudioFeedbackViewProps) {
       grade: grade ? Number(grade) : undefined,
       notes: notes || undefined,
       feedbackAudioFile: audioFile || undefined,
+      feedbackId: feedbackFor.feedback?.id,
     });
     setSaving(false);
     if (ok) {
