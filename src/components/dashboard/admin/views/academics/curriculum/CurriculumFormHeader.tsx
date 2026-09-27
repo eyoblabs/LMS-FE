@@ -2,6 +2,7 @@
 
 import React from "react";
 import { X, Sparkles } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface CurriculumFormHeaderProps {
   isEditing: boolean;
@@ -9,6 +10,8 @@ interface CurriculumFormHeaderProps {
 }
 
 export function CurriculumFormHeader({ isEditing, onCancel }: CurriculumFormHeaderProps) {
+  const { t } = useI18n();
+
   return (
     <div className="p-5 border-b border-[#EFEEE7] dark:border-[#2C3826] flex items-center justify-between shrink-0">
       <div className="flex items-center gap-2">
@@ -17,10 +20,10 @@ export function CurriculumFormHeader({ isEditing, onCancel }: CurriculumFormHead
         </div>
         <div>
           <h3 className="font-bold font-bricolage text-base text-[#1E281C] dark:text-[#ECE9DD]">
-            {isEditing ? "Edit Curriculum Module" : "New Curriculum Module"}
+            {isEditing ? t("adminCurriculum.formEditTitle") : t("adminCurriculum.formNewTitle")}
           </h3>
           <p className="text-[11px] text-[#7B8573] dark:text-[#9DA694]">
-            Define learning outcomes, semester cadence, and liturgical requirements.
+            {t("adminCurriculum.formSubtitle")}
           </p>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CurriculumModule, CurriculumStatus } from "@/types/admin/academics";
+import { useI18n } from "@/i18n";
 import { CurriculumFormHeader } from "./CurriculumFormHeader";
 import { CurriculumFormGeneralFields } from "./CurriculumFormGeneralFields";
 import { CurriculumFormAcademicFields } from "./CurriculumFormAcademicFields";
@@ -38,6 +39,8 @@ export function CurriculumFormModal({
   onSave,
   onCancel,
 }: CurriculumFormModalProps) {
+  const { t } = useI18n();
+
   const [values, setValues] = useState<CurriculumFormValues>({
     code: module?.code || "",
     title: module?.title || "",
@@ -119,13 +122,13 @@ export function CurriculumFormModal({
               onClick={onCancel}
               className="px-4 py-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2A3424] text-[#292907] dark:text-[#ECE9DD] rounded-xl font-semibold hover:bg-black/5 transition-colors cursor-pointer"
             >
-              Cancel
+              {t("adminCommon.cancel")}
             </button>
             <button
               type="submit"
               className="px-5 py-2 bg-[#283C25] hover:bg-[#1E2E1B] text-white rounded-xl font-bold transition-colors cursor-pointer shadow-xs"
             >
-              {module ? "Save Changes" : "Create Module"}
+              {module ? t("adminCurriculum.saveChanges") : t("adminCurriculum.createModule")}
             </button>
           </div>
         </form>

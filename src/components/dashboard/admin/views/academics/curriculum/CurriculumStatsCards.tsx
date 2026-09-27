@@ -3,6 +3,7 @@
 import React from "react";
 import { BookMarked, CheckCircle2, Clock, Layers } from "lucide-react";
 import { CurriculumStats } from "@/types/admin/academics";
+import { useI18n } from "@/i18n";
 
 interface CurriculumStatsCardsProps {
   stats: CurriculumStats | null;
@@ -10,32 +11,34 @@ interface CurriculumStatsCardsProps {
 }
 
 export function CurriculumStatsCards({ stats, isLoading }: CurriculumStatsCardsProps) {
+  const { t } = useI18n();
+
   const cards = [
     {
-      label: "TOTAL MODULES",
+      label: t("adminCurriculum.statTotalModules"),
       value: stats?.totalModules ?? 0,
-      sub: "Active curriculum catalog",
+      sub: t("adminCurriculum.statTotalModulesSub"),
       icon: BookMarked,
       color: "bg-[#F3EFE6] text-[#8C6218] dark:bg-[#322A1E] dark:text-[#F3CA7E]",
     },
     {
-      label: "ACTIVE SYLLABI",
+      label: t("adminCurriculum.statActiveSyllabi"),
       value: stats?.activeModules ?? 0,
-      sub: "Published & instructional",
+      sub: t("adminCurriculum.statActiveSyllabiSub"),
       icon: CheckCircle2,
       color: "bg-[#EAF1E7] text-[#2C5228] dark:bg-[#1E2C1C] dark:text-[#A9DEA5]",
     },
     {
-      label: "TOTAL CREDIT HOURS",
+      label: t("adminCurriculum.statCreditHours"),
       value: stats?.totalCreditHours ?? 0,
-      sub: "Accredited coursework load",
+      sub: t("adminCurriculum.statCreditHoursSub"),
       icon: Clock,
       color: "bg-[#EDF5FD] text-[#1E568A] dark:bg-[#1A2634] dark:text-[#88BBE6]",
     },
     {
-      label: "STRUCTURED LESSONS",
+      label: t("adminCurriculum.statStructuredLessons"),
       value: stats?.totalLessons ?? 0,
-      sub: "Across all academic tracks",
+      sub: t("adminCurriculum.statStructuredLessonsSub"),
       icon: Layers,
       color: "bg-[#FFF8EB] text-[#D9A441] dark:bg-[#2C2417] dark:text-[#EFC784]",
     },

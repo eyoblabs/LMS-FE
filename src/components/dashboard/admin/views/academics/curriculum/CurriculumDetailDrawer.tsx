@@ -4,6 +4,7 @@ import React from "react";
 import { X, Award, Clock, BookOpen } from "lucide-react";
 import { CurriculumModule } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
+import { useI18n, statusKey, CURRICULUM_LIFECYCLE_KEY } from "@/i18n";
 import { CurriculumDetailDrawerSections } from "./CurriculumDetailDrawerSections";
 
 interface CurriculumDetailDrawerProps {
@@ -20,6 +21,8 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDetailDrawerProps) {
+  const { t } = useI18n();
+
   if (!isOpen || !module) return null;
 
   return (
@@ -45,7 +48,7 @@ export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDe
                     STATUS_STYLES[module.status] || STATUS_STYLES.Active
                   )}
                 >
-                  {module.status}
+                  {t(statusKey(CURRICULUM_LIFECYCLE_KEY, module.status, CURRICULUM_LIFECYCLE_KEY.Active))}
                 </span>
               </div>
               <h2 className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
@@ -55,7 +58,11 @@ export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDe
                 {module.titleAmharic}
               </p>
               <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-1 font-medium">
-                Track: {module.programName} · Year {module.academicYear} (Semester {module.semester})
+                {t("adminCurriculum.trackYearSem", {
+                  track: module.programName,
+                  year: module.academicYear,
+                  sem: module.semester,
+                })}
               </p>
             </div>
             <button
@@ -76,7 +83,9 @@ export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDe
                 <p className="text-base font-bold text-[#1E281C] dark:text-[#ECE9DD]">
                   {module.credits}
                 </p>
-                <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">Credit Units</p>
+                <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">
+                  {t("adminCurriculum.creditUnits")}
+                </p>
               </div>
               <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1E271B] border border-[#EFEEE7] dark:border-[#2A3424] text-center">
                 <Clock className="w-4 h-4 mx-auto text-[#7A8272] mb-1" />
@@ -92,7 +101,9 @@ export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDe
                 <p className="text-base font-bold text-[#1E281C] dark:text-[#ECE9DD]">
                   {module.totalLessons}
                 </p>
-                <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">Curriculum Units</p>
+                <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">
+                  {t("adminCurriculum.curriculumUnits")}
+                </p>
               </div>
             </div>
 
@@ -101,13 +112,13 @@ export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDe
 
           {/* Footer */}
           <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2C3826] bg-[#FAF9F5] dark:bg-[#1E271B] flex justify-between items-center text-xs text-[#7A8272] dark:text-[#9DA694]">
-            <span>Last revised: {module.updatedAt}</span>
+            <span>{t("adminCurriculum.lastRevised", { date: module.updatedAt })}</span>
             <button
               type="button"
               onClick={onClose}
               className="px-4 py-2 bg-white dark:bg-[#283C25] border border-[#E0DED4] dark:border-[#2A3424] rounded-xl text-xs font-bold hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
-              Close
+              {t("adminCommon.close")}
             </button>
           </div>
         </div>

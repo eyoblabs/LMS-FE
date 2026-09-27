@@ -4,6 +4,7 @@ import React from "react";
 import { Edit3, Trash2, ArrowUpRight } from "lucide-react";
 import { CurriculumModule } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
+import { useI18n, statusKey, CURRICULUM_LIFECYCLE_KEY } from "@/i18n";
 import { CurriculumTableSkeleton } from "./CurriculumTableSkeleton";
 
 interface CurriculumTableProps {
@@ -28,6 +29,8 @@ export function CurriculumTable({
   onEdit,
   onDelete,
 }: CurriculumTableProps) {
+  const { t } = useI18n();
+
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden font-manrope">
       <div className="overflow-x-auto">
@@ -35,25 +38,25 @@ export function CurriculumTable({
           <thead className="bg-[#FAF9F5] dark:bg-[#1E271B] border-b border-[#F0EFEA] dark:border-[#2A3424]">
             <tr>
               <th className="px-5 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider">
-                MODULE / CODE
+                {t("adminCurriculum.thModule")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider">
-                PROGRAM TRACK
+                {t("adminCurriculum.thTrack")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider">
-                LEVEL
+                {t("adminCurriculum.thLevel")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-center">
-                CREDITS
+                {t("adminCurriculum.thCredits")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-center">
-                LESSONS
+                {t("adminCurriculum.thLessons")}
               </th>
               <th className="px-4 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-center">
-                STATUS
+                {t("adminCurriculum.thStatus")}
               </th>
               <th className="px-5 py-3 text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] uppercase tracking-wider text-right">
-                ACTIONS
+                {t("adminCurriculum.thActions")}
               </th>
             </tr>
           </thead>
@@ -84,10 +87,10 @@ export function CurriculumTable({
                   </td>
                   <td className="px-4 py-3.5">
                     <span className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
-                      Year {m.academicYear}
+                      {t("adminCurriculum.yearLabel", { year: m.academicYear })}
                     </span>
                     <span className="text-[10px] text-[#7B8573] ml-1">
-                      (Sem {m.semester})
+                      {t("adminCurriculum.semShort", { sem: m.semester })}
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center font-bold text-[#D9A441]">
@@ -103,7 +106,7 @@ export function CurriculumTable({
                         STATUS_STYLES[m.status] || STATUS_STYLES.Active
                       )}
                     >
-                      {m.status}
+                      {t(statusKey(CURRICULUM_LIFECYCLE_KEY, m.status, CURRICULUM_LIFECYCLE_KEY.Active))}
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right">
@@ -112,7 +115,7 @@ export function CurriculumTable({
                         type="button"
                         onClick={() => onInspect(m)}
                         className="p-1.5 rounded-lg text-[#7B8573] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                        title="Inspect Syllabus"
+                        title={t("adminCurriculum.inspectSyllabus")}
                       >
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
@@ -120,7 +123,7 @@ export function CurriculumTable({
                         type="button"
                         onClick={() => onEdit(m)}
                         className="p-1.5 rounded-lg text-[#7B8573] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                        title="Edit Module"
+                        title={t("adminCurriculum.editModuleTitle")}
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -128,7 +131,7 @@ export function CurriculumTable({
                         type="button"
                         onClick={() => onDelete(m.id)}
                         className="p-1.5 rounded-lg text-[#7B8573] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
-                        title="Delete Module"
+                        title={t("adminCurriculum.deleteModuleTitle")}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

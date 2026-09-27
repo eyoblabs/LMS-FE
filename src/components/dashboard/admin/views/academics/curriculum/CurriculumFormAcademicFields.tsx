@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 import { CurriculumFormValues } from "./CurriculumFormModal";
 
 interface CurriculumFormAcademicFieldsProps {
@@ -12,12 +13,14 @@ export function CurriculumFormAcademicFields({
   values,
   onChange,
 }: CurriculumFormAcademicFieldsProps) {
+  const { t } = useI18n();
+
   return (
     <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Academic Year
+            {t("adminCurriculum.labelAcademicYear")}
           </label>
           <input
             type="number"
@@ -30,7 +33,7 @@ export function CurriculumFormAcademicFields({
         </div>
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Semester
+            {t("adminCurriculum.labelSemester")}
           </label>
           <input
             type="number"
@@ -43,7 +46,7 @@ export function CurriculumFormAcademicFields({
         </div>
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Credits
+            {t("adminCurriculum.labelCredits")}
           </label>
           <input
             type="number"
@@ -56,7 +59,7 @@ export function CurriculumFormAcademicFields({
         </div>
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Total Lessons
+            {t("adminCurriculum.labelTotalLessons")}
           </label>
           <input
             type="number"
@@ -72,7 +75,7 @@ export function CurriculumFormAcademicFields({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Lecture Hours
+            {t("adminCurriculum.labelLectureHours")}
           </label>
           <input
             type="number"
@@ -84,7 +87,7 @@ export function CurriculumFormAcademicFields({
         </div>
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Practical / Chanting Hours
+            {t("adminCurriculum.labelPracticalHours")}
           </label>
           <input
             type="number"
@@ -96,7 +99,7 @@ export function CurriculumFormAcademicFields({
         </div>
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Pass Mark (%)
+            {t("adminCurriculum.labelPassMark")}
           </label>
           <input
             type="number"
@@ -112,25 +115,25 @@ export function CurriculumFormAcademicFields({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Competencies (comma-separated)
+            {t("adminCurriculum.labelCompetencies")}
           </label>
           <input
             type="text"
             value={values.competenciesStr}
             onChange={(e) => onChange("competenciesStr", e.target.value)}
-            placeholder="e.g. Milikit Notation, Ge'ez Notation, Araray Chants"
+            placeholder={t("adminCurriculum.phCompetencies")}
             className="w-full px-3 py-2 bg-[#FAF9F5] dark:bg-[#1C2419] border border-[#E0DED4] dark:border-[#2D3A27] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-hidden"
           />
         </div>
         <div>
           <label className="block font-bold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-            Evaluation & Assessment Method
+            {t("adminCurriculum.labelAssessmentMethod")}
           </label>
           <input
             type="text"
             value={values.assessmentMethod}
             onChange={(e) => onChange("assessmentMethod", e.target.value)}
-            placeholder="e.g. Oral Chanting Exam + Written Milikit Reading"
+            placeholder={t("adminCurriculum.phAssessmentMethod")}
             className="w-full px-3 py-2 bg-[#FAF9F5] dark:bg-[#1C2419] border border-[#E0DED4] dark:border-[#2D3A27] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-hidden"
           />
         </div>

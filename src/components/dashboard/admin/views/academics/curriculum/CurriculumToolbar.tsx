@@ -4,6 +4,7 @@ import React from "react";
 import { Search, LayoutGrid, List } from "lucide-react";
 import { CurriculumStatus } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
+import { useI18n, CURRICULUM_LIFECYCLE_FILTER_KEY } from "@/i18n";
 
 interface CurriculumToolbarProps {
   searchQuery: string;
@@ -35,6 +36,8 @@ export function CurriculumToolbar({
   onViewModeChange,
   programsList,
 }: CurriculumToolbarProps) {
+  const { t } = useI18n();
+
   return (
     <div className="p-4 rounded-2xl bg-white dark:bg-[#1A2217] border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs space-y-3 font-manrope">
       {/* Search Input */}
@@ -44,7 +47,7 @@ export function CurriculumToolbar({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search curriculum modules by title, code, or competencies..."
+          placeholder={t("adminCurriculum.searchPlaceholder")}
           className="w-full pl-10 pr-4 py-2 bg-[#FAF9F5] dark:bg-[#182015] border border-[#E0DED4] dark:border-[#2A3424] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] placeholder:text-[#9DA694] focus:outline-hidden focus:border-[#40572D] transition-colors"
         />
       </div>
@@ -63,7 +66,7 @@ export function CurriculumToolbar({
                 : "bg-[#F4F3ED] dark:bg-[#20271C] text-[#555C4D] dark:text-[#B9C2AF] hover:bg-black/5 dark:hover:bg-white/5"
             )}
           >
-            All Tracks
+            {t("adminCurriculum.allTracks")}
           </button>
           {programsList.map((prog) => (
             <button
@@ -95,7 +98,9 @@ export function CurriculumToolbar({
           >
             {YEAR_OPTIONS.map((yr) => (
               <option key={yr} value={yr}>
-                {yr === "All" ? "All Years" : `Year ${yr}`}
+                {yr === "All"
+                  ? t("adminCurriculum.allYears")
+                  : t("adminCurriculum.yearOption", { n: yr })}
               </option>
             ))}
           </select>
@@ -108,7 +113,7 @@ export function CurriculumToolbar({
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
-                {s === "All" ? "All Statuses" : s}
+                {t(CURRICULUM_LIFECYCLE_FILTER_KEY[s])}
               </option>
             ))}
           </select>
@@ -124,7 +129,7 @@ export function CurriculumToolbar({
                   ? "bg-white dark:bg-[#283C25] text-[#292907] dark:text-[#ECE9DD] shadow-xs"
                   : "text-[#7B8272] hover:text-[#292907]"
               )}
-              title="Grid View"
+              title={t("adminCurriculum.gridView")}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
             </button>
@@ -137,7 +142,7 @@ export function CurriculumToolbar({
                   ? "bg-white dark:bg-[#283C25] text-[#292907] dark:text-[#ECE9DD] shadow-xs"
                   : "text-[#7B8272] hover:text-[#292907]"
               )}
-              title="Table View"
+              title={t("adminCurriculum.tableView")}
             >
               <List className="w-3.5 h-3.5" />
             </button>

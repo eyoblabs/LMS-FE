@@ -8,6 +8,7 @@ import {
 } from "@/types/student";
 import { AdminTableRecord } from "@/types/admin";
 import { AdminCourse, CourseStatus } from "@/types/admin/courses";
+import { CurriculumStatus as AdminCurriculumStatus } from "@/types/admin/academics";
 import { TranslationKey } from "./types";
 
 type CurriculumStatus = "in_progress" | "locked" | "completed";
@@ -66,6 +67,26 @@ export const CURRICULUM_STATUS_KEY: Record<CurriculumStatus, TranslationKey> = {
   in_progress: "studentStatus.curriculumInProgress",
   locked: "studentStatus.curriculumLocked",
   completed: "studentStatus.curriculumCompleted",
+};
+
+/** The admin curriculum lifecycle enum is backend-fixed — map it, never translate at the call site. */
+export const CURRICULUM_LIFECYCLE_KEY: Record<
+  AdminCurriculumStatus,
+  TranslationKey
+> = {
+  Active: "adminStatus.active",
+  Draft: "adminStatus.draft",
+  Review: "adminStatus.inReview",
+  Archived: "adminStatus.archived",
+};
+
+/** The toolbar "All" pill is a UI-only filter value, not a backend status. */
+export const CURRICULUM_LIFECYCLE_FILTER_KEY: Record<
+  AdminCurriculumStatus | "All",
+  TranslationKey
+> = {
+  All: "adminCurriculum.allStatuses",
+  ...CURRICULUM_LIFECYCLE_KEY,
 };
 
 export const COURSE_PROGRESS_STATUS_KEY: Record<CourseProgressStatus, TranslationKey> = {

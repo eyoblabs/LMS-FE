@@ -4,6 +4,7 @@ import React from "react";
 import { Clock, BookOpen, Award, Edit3, Trash2, ArrowUpRight } from "lucide-react";
 import { CurriculumModule } from "@/types/admin/academics";
 import { cn } from "@/lib/utils";
+import { useI18n, statusKey, CURRICULUM_LIFECYCLE_KEY } from "@/i18n";
 
 interface CurriculumCardProps {
   module: CurriculumModule;
@@ -20,6 +21,8 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export function CurriculumCard({ module, onInspect, onEdit, onDelete }: CurriculumCardProps) {
+  const { t } = useI18n();
+
   return (
     <div className="p-5 rounded-2xl bg-white dark:bg-[#1A2217] border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs hover:shadow-md transition-all flex flex-col justify-between font-manrope">
       <div>
@@ -30,7 +33,7 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
               {module.code}
             </span>
             <span className="text-[10px] font-semibold text-[#7B8573] dark:text-[#9DA694]">
-              Year {module.academicYear} · Sem {module.semester}
+              {t("adminCurriculum.yearSem", { year: module.academicYear, sem: module.semester })}
             </span>
           </div>
           <span
@@ -39,7 +42,7 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
               STATUS_STYLES[module.status] || STATUS_STYLES.Active
             )}
           >
-            {module.status}
+            {t(statusKey(CURRICULUM_LIFECYCLE_KEY, module.status, CURRICULUM_LIFECYCLE_KEY.Active))}
           </span>
         </div>
 
@@ -52,7 +55,7 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
             {module.titleAmharic}
           </p>
           <p className="text-[10px] text-[#7B8573] dark:text-[#9DA694] mt-1 font-medium">
-            Program: {module.programName}
+            {t("adminCurriculum.programLabel", { name: module.programName })}
           </p>
           <p className="text-[11px] text-[#7B8573] dark:text-[#9DA694] mt-2 line-clamp-2">
             {module.description}
@@ -64,16 +67,16 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
           <div className="p-2 rounded-xl bg-[#FAF9F5] dark:bg-[#1E271B]">
             <Award className="w-3.5 h-3.5 mx-auto text-[#D9A441] mb-1" />
             <p className="text-[11px] font-bold text-[#1E281C] dark:text-[#ECE9DD]">
-              {module.credits} Credits
+              {t("adminCurriculum.creditsLabel", { n: module.credits })}
             </p>
             <p className="text-[9px] text-[#7B8573] dark:text-[#9DA694]">
-              Min Pass {module.passingScore}%
+              {t("adminCurriculum.minPass", { n: module.passingScore })}
             </p>
           </div>
           <div className="p-2 rounded-xl bg-[#FAF9F5] dark:bg-[#1E271B]">
             <Clock className="w-3.5 h-3.5 mx-auto text-[#7A8272] mb-1" />
             <p className="text-[11px] font-bold text-[#1E281C] dark:text-[#ECE9DD]">
-              {module.lectureHours + module.practicalHours}h Total
+              {t("adminCurriculum.hoursTotal", { n: module.lectureHours + module.practicalHours })}
             </p>
             <p className="text-[9px] text-[#7B8573] dark:text-[#9DA694]">
               {module.lectureHours}L / {module.practicalHours}P
@@ -82,9 +85,11 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
           <div className="p-2 rounded-xl bg-[#FAF9F5] dark:bg-[#1E271B]">
             <BookOpen className="w-3.5 h-3.5 mx-auto text-[#2C5228] dark:text-[#A9DEA5] mb-1" />
             <p className="text-[11px] font-bold text-[#1E281C] dark:text-[#ECE9DD]">
-              {module.totalLessons} Lessons
+              {t("adminCurriculum.lessonsLabel", { n: module.totalLessons })}
             </p>
-            <p className="text-[9px] text-[#7B8573] dark:text-[#9DA694]">Syllabus Units</p>
+            <p className="text-[9px] text-[#7B8573] dark:text-[#9DA694]">
+              {t("adminCurriculum.syllabusUnits")}
+            </p>
           </div>
         </div>
 
@@ -113,7 +118,7 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
           onClick={() => onInspect(module)}
           className="text-xs font-bold text-[#2C5228] dark:text-[#A9DEA5] hover:underline flex items-center gap-1 cursor-pointer"
         >
-          Inspect Syllabus
+          {t("adminCurriculum.inspectSyllabus")}
           <ArrowUpRight className="w-3 h-3" />
         </button>
 
@@ -122,7 +127,7 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
             type="button"
             onClick={() => onEdit(module)}
             className="p-1.5 rounded-lg text-[#7B8573] hover:text-[#292907] dark:hover:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Edit Module"
+            title={t("adminCurriculum.editModuleTitle")}
           >
             <Edit3 className="w-3.5 h-3.5" />
           </button>
@@ -130,7 +135,7 @@ export function CurriculumCard({ module, onInspect, onEdit, onDelete }: Curricul
             type="button"
             onClick={() => onDelete(module.id)}
             className="p-1.5 rounded-lg text-[#7B8573] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
-            title="Delete Module"
+            title={t("adminCurriculum.deleteModuleTitle")}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

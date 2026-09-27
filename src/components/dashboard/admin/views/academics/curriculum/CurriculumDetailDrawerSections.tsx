@@ -3,18 +3,21 @@
 import React from "react";
 import { CheckCircle, FileText } from "lucide-react";
 import { CurriculumModule } from "@/types/admin/academics";
+import { useI18n } from "@/i18n";
 
 interface CurriculumDetailDrawerSectionsProps {
   module: CurriculumModule;
 }
 
 export function CurriculumDetailDrawerSections({ module }: CurriculumDetailDrawerSectionsProps) {
+  const { t } = useI18n();
+
   return (
     <>
       {/* Description */}
       <div>
         <h4 className="text-xs font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694] mb-2">
-          Course Description & Scope
+          {t("adminCurriculum.secDescription")}
         </h4>
         <p className="text-xs text-[#292907] dark:text-[#ECE9DD] leading-relaxed bg-[#FAF9F5] dark:bg-[#1E271B] p-3.5 rounded-xl border border-[#EFEEE7] dark:border-[#2A3424]">
           {module.description}
@@ -25,7 +28,7 @@ export function CurriculumDetailDrawerSections({ module }: CurriculumDetailDrawe
       <div>
         <h4 className="text-xs font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694] mb-2 flex items-center gap-1.5">
           <CheckCircle className="w-3.5 h-3.5 text-[#2C5228] dark:text-[#A9DEA5]" />
-          Core Learning Competencies
+          {t("adminCurriculum.secCompetencies")}
         </h4>
         <div className="space-y-1.5">
           {module.competencies.map((comp, idx) => (
@@ -46,17 +49,21 @@ export function CurriculumDetailDrawerSections({ module }: CurriculumDetailDrawe
       <div>
         <h4 className="text-xs font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694] mb-2 flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-[#D9A441]" />
-          Assessment & Passing Criteria
+          {t("adminCurriculum.secAssessment")}
         </h4>
         <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1E271B] border border-[#EFEEE7] dark:border-[#2A3424] space-y-2 text-xs">
           <div className="flex justify-between items-center">
-            <span className="text-[#7B8573] dark:text-[#9DA694]">Evaluation Method:</span>
+            <span className="text-[#7B8573] dark:text-[#9DA694]">
+              {t("adminCurriculum.evaluationMethod")}
+            </span>
             <span className="font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
               {module.assessmentMethod}
             </span>
           </div>
           <div className="flex justify-between items-center pt-2 border-t border-[#F0EFEA] dark:border-[#2A3424]">
-            <span className="text-[#7B8573] dark:text-[#9DA694]">Minimum Passing Grade:</span>
+            <span className="text-[#7B8573] dark:text-[#9DA694]">
+              {t("adminCurriculum.minPassingGrade")}
+            </span>
             <span className="px-2 py-0.5 rounded-md bg-[#FFF8EB] dark:bg-[#2C2417] text-[#D9A441] font-bold">
               {module.passingScore}%
             </span>
@@ -67,7 +74,7 @@ export function CurriculumDetailDrawerSections({ module }: CurriculumDetailDrawe
       {/* Prerequisites */}
       <div>
         <h4 className="text-xs font-bold uppercase tracking-wider text-[#7B8573] dark:text-[#9DA694] mb-2">
-          Prerequisites & Preparation
+          {t("adminCurriculum.secPrerequisites")}
         </h4>
         <div className="flex flex-wrap gap-1.5">
           {module.prerequisites.length > 0 ? (
@@ -80,7 +87,9 @@ export function CurriculumDetailDrawerSections({ module }: CurriculumDetailDrawe
               </span>
             ))
           ) : (
-            <span className="text-xs text-[#7B8573]">No prerequisite modules required.</span>
+            <span className="text-xs text-[#7B8573]">
+              {t("adminCurriculum.noPrerequisites")}
+            </span>
           )}
         </div>
       </div>
