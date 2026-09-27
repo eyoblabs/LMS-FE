@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from "react";
 import { useAdminCalendarStore } from "@/stores/admin/useAdminCalendarStore";
+import { useI18n } from "@/i18n";
 import { AcademicCalendarSkeleton } from "./AcademicCalendarSkeleton";
 import { AcademicCalendarHeader } from "./AcademicCalendarHeader";
 import { AcademicCalendarStatsCards } from "./AcademicCalendarStatsCards";
@@ -75,6 +76,8 @@ export function AdminAcademicCalendarView() {
     document.body.removeChild(link);
   };
 
+  const { t } = useI18n();
+
   if (isLoading && events.length === 0) {
     return <AcademicCalendarSkeleton />;
   }
@@ -104,9 +107,11 @@ export function AdminAcademicCalendarView() {
 
       {filteredEvents.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826]">
-          <p className="text-sm font-semibold text-[#1E281C] dark:text-[#ECE9DD]">No calendar events found</p>
+          <p className="text-sm font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
+            {t("adminAcademicCalendar.emptyState")}
+          </p>
           <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-1">
-            Try adjusting your search query or category filter.
+            {t("adminAcademicCalendar.emptyStateHint")}
           </p>
         </div>
       ) : viewMode === "timeline" ? (

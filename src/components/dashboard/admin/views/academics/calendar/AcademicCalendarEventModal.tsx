@@ -9,6 +9,13 @@ import {
   CalendarEventScope,
   CalendarEventPriority,
 } from "@/types/admin/calendar";
+import { useI18n } from "@/i18n";
+import {
+  ADMIN_CALENDAR_EVENT_TYPE_KEY,
+  ADMIN_CALENDAR_PRIORITY_KEY,
+  ADMIN_CALENDAR_SCOPE_KEY,
+  ADMIN_CALENDAR_SEMESTER_KEY,
+} from "./calendarEventKeys";
 
 interface AcademicCalendarEventModalProps {
   event: AcademicCalendarEvent | null;
@@ -17,6 +24,7 @@ interface AcademicCalendarEventModalProps {
 }
 
 export function AcademicCalendarEventModal({ event, onSave, onCancel }: AcademicCalendarEventModalProps) {
+  const { t } = useI18n();
   const [title, setTitle] = useState(event?.title || "");
   const [titleAmharic, setTitleAmharic] = useState(event?.titleAmharic || "");
   const [eventType, setEventType] = useState<CalendarEventType>(event?.eventType || "Academic");
@@ -61,9 +69,13 @@ export function AcademicCalendarEventModal({ event, onSave, onCancel }: Academic
             </div>
             <div>
               <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                {event ? "Edit Calendar Milestone" : "Schedule Academic Event"}
+                {event
+                  ? t("adminAcademicCalendar.formEditTitle")
+                  : t("adminAcademicCalendar.formAddTitle")}
               </h3>
-              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">Dual calendar date and scope settings</p>
+              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">
+                {t("adminAcademicCalendar.formSubtitle")}
+              </p>
             </div>
           </div>
           <button type="button" onClick={onCancel} className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 cursor-pointer">
@@ -73,92 +85,92 @@ export function AcademicCalendarEventModal({ event, onSave, onCancel }: Academic
 
         <form onSubmit={handleSubmit} className="p-5 space-y-3 overflow-y-auto flex-1">
           <div>
-            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Event Title *</label>
-            <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Feast of Meskel Liturgical Recess" className={inputClass} />
+            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelEventTitle")}</label>
+            <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("adminAcademicCalendar.phEventTitle")} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Title (Amharic)</label>
-              <input type="text" value={titleAmharic} onChange={(e) => setTitleAmharic(e.target.value)} placeholder="e.g. የደመራ እና የመስቀል በዓል" className={inputClass} />
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelTitleAm")}</label>
+              <input type="text" value={titleAmharic} onChange={(e) => setTitleAmharic(e.target.value)} placeholder={t("adminAcademicCalendar.phTitleAm")} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Event Category</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelEventCategory")}</label>
               <select value={eventType} onChange={(e) => setEventType(e.target.value as CalendarEventType)} className={inputClass}>
-                <option value="Academic">Academic Term</option>
-                <option value="Holiday">Liturgical Feast / Holiday</option>
-                <option value="Exam">Examination Cycle</option>
-                <option value="Admission">Admission / Registration</option>
-                <option value="Graduation">Graduation / Ordination</option>
+                <option value="Academic">{t(ADMIN_CALENDAR_EVENT_TYPE_KEY.Academic)}</option>
+                <option value="Holiday">{t("adminAcademicCalendar.optLiturgicalFeast")}</option>
+                <option value="Exam">{t("adminAcademicCalendar.optExamCycle")}</option>
+                <option value="Admission">{t("adminAcademicCalendar.optAdmissionReg")}</option>
+                <option value="Graduation">{t("adminAcademicCalendar.optGraduationOrdination")}</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Start Date (G.C.) *</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelStartDate")}</label>
               <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">End Date (G.C.)</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelEndDate")}</label>
               <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputClass} />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Ethiopian Date (E.C.)</label>
-              <input type="text" value={ethiopianStartDate} onChange={(e) => setEthiopianStartDate(e.target.value)} placeholder="e.g. መስከረም 17, 2019" className={inputClass} />
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelEthiopianDate")}</label>
+              <input type="text" value={ethiopianStartDate} onChange={(e) => setEthiopianStartDate(e.target.value)} placeholder={t("adminAcademicCalendar.phEthiopianDate")} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Term / Semester</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelTerm")}</label>
               <select value={semester} onChange={(e) => setSemester(e.target.value as "Semester I" | "Semester II" | "Summer Kiremt" | "Annual")} className={inputClass}>
-                <option value="Semester I">Semester I</option>
-                <option value="Semester II">Semester II</option>
-                <option value="Summer Kiremt">Summer Kiremt</option>
-                <option value="Annual">Annual</option>
+                <option value="Semester I">{t(ADMIN_CALENDAR_SEMESTER_KEY["Semester I"])}</option>
+                <option value="Semester II">{t(ADMIN_CALENDAR_SEMESTER_KEY["Semester II"])}</option>
+                <option value="Summer Kiremt">{t(ADMIN_CALENDAR_SEMESTER_KEY["Summer Kiremt"])}</option>
+                <option value="Annual">{t(ADMIN_CALENDAR_SEMESTER_KEY.Annual)}</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Description</label>
-            <textarea rows={2.5} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Institutional instructions, office closures, exam guidelines..." className={inputClass} />
+            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelDescription")}</label>
+            <textarea rows={2.5} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("adminAcademicCalendar.phDescription")} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Scope</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelScope")}</label>
               <select value={scope} onChange={(e) => setScope(e.target.value as CalendarEventScope)} className={inputClass}>
-                <option value="All">All Cohorts</option>
-                <option value="Seminary">Seminary Only</option>
-                <option value="Undergraduate">Undergraduate</option>
-                <option value="Public">Public Audits</option>
+                <option value="All">{t(ADMIN_CALENDAR_SCOPE_KEY.All)}</option>
+                <option value="Seminary">{t(ADMIN_CALENDAR_SCOPE_KEY.Seminary)}</option>
+                <option value="Undergraduate">{t(ADMIN_CALENDAR_SCOPE_KEY.Undergraduate)}</option>
+                <option value="Public">{t(ADMIN_CALENDAR_SCOPE_KEY.Public)}</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Priority</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminAcademicCalendar.labelPriority")}</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value as CalendarEventPriority)} className={inputClass}>
-                <option value="High">High</option>
-                <option value="Normal">Normal</option>
-                <option value="Low">Low</option>
+                <option value="High">{t(ADMIN_CALENDAR_PRIORITY_KEY.High)}</option>
+                <option value="Normal">{t(ADMIN_CALENDAR_PRIORITY_KEY.Normal)}</option>
+                <option value="Low">{t(ADMIN_CALENDAR_PRIORITY_KEY.Low)}</option>
               </select>
             </div>
             <div className="flex items-center pt-5">
               <label className="flex items-center gap-2 text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] cursor-pointer">
                 <input type="checkbox" checked={isPublicHoliday} onChange={(e) => setIsPublicHoliday(e.target.checked)} className="rounded text-[#30402C]" />
-                Public Recess
+                {t("adminAcademicCalendar.labelPublicRecess")}
               </label>
             </div>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EBE8DC] dark:border-[#2C3826]">
             <button type="button" onClick={onCancel} className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] cursor-pointer">
-              Cancel
+              {t("adminCommon.cancel")}
             </button>
             <button type="submit" disabled={!title.trim() || !startDate} className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer">
               <Save className="w-3.5 h-3.5" />
-              {event ? "Save Milestone" : "Schedule Event"}
+              {event ? t("adminAcademicCalendar.saveMilestone") : t("adminAcademicCalendar.scheduleEvent")}
             </button>
           </div>
         </form>
