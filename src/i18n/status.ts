@@ -9,6 +9,9 @@ import {
 import { AdminTableRecord } from "@/types/admin";
 import { AdminCourse, CourseStatus } from "@/types/admin/courses";
 import { CurriculumStatus as AdminCurriculumStatus } from "@/types/admin/academics";
+import { AcademicCategory } from "@/types/admin/category";
+
+type AcademicCategoryStatus = AcademicCategory["status"];
 import { TranslationKey } from "./types";
 
 type CurriculumStatus = "in_progress" | "locked" | "completed";
@@ -67,6 +70,16 @@ export const CURRICULUM_STATUS_KEY: Record<CurriculumStatus, TranslationKey> = {
   in_progress: "studentStatus.curriculumInProgress",
   locked: "studentStatus.curriculumLocked",
   completed: "studentStatus.curriculumCompleted",
+};
+
+/** `AcademicCategory["status"]` is backend-fixed — map it, never translate at the call site. */
+export const CATEGORY_STATUS_KEY: Record<
+  AcademicCategoryStatus,
+  TranslationKey
+> = {
+  Active: "adminStatus.active",
+  Inactive: "adminStatus.inactive",
+  Archived: "adminStatus.archived",
 };
 
 /** The admin curriculum lifecycle enum is backend-fixed — map it, never translate at the call site. */

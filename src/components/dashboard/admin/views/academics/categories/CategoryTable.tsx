@@ -3,6 +3,7 @@
 import React from "react";
 import { Eye, Edit3, Trash2 } from "lucide-react";
 import { AcademicCategory } from "@/types/admin/category";
+import { useI18n, formatNumber, statusKey, CATEGORY_STATUS_KEY } from "@/i18n";
 
 interface CategoryTableProps {
   categories: AcademicCategory[];
@@ -13,6 +14,8 @@ interface CategoryTableProps {
 }
 
 export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDelete }: CategoryTableProps) {
+  const { t, language } = useI18n();
+
   if (isLoading && categories.length === 0) {
     return (
       <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] p-6 space-y-3">
@@ -29,12 +32,12 @@ export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDele
         <table className="w-full text-left text-xs">
           <thead className="bg-[#FAF9F5] dark:bg-[#161D13] border-b border-[#F0EFEA] dark:border-[#2C3826] text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] tracking-wider uppercase">
             <tr>
-              <th className="px-5 py-3">CATEGORY NAME</th>
-              <th className="px-5 py-3">CODE</th>
-              <th className="px-5 py-3">COURSES</th>
-              <th className="px-5 py-3">STUDENTS</th>
-              <th className="px-5 py-3">STATUS</th>
-              <th className="px-5 py-3 text-right">ACTIONS</th>
+              <th className="px-5 py-3">{t("adminCategories.thName")}</th>
+              <th className="px-5 py-3">{t("adminCategories.thCode")}</th>
+              <th className="px-5 py-3">{t("adminCategories.thCourses")}</th>
+              <th className="px-5 py-3">{t("adminCategories.thStudents")}</th>
+              <th className="px-5 py-3">{t("adminCategories.thStatus")}</th>
+              <th className="px-5 py-3 text-right">{t("adminCategories.thActions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F0EFEA] dark:divide-[#2C3826]">
@@ -58,10 +61,10 @@ export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDele
                   {cat.code}
                 </td>
                 <td className="px-5 py-3.5 font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
-                  {cat.courseCount} courses
+                  {t("adminCategories.coursesCount", { n: formatNumber(cat.courseCount, language) })}
                 </td>
                 <td className="px-5 py-3.5 text-[#7A8272] dark:text-[#9DA694]">
-                  {cat.studentCount} students
+                  {t("adminCategories.studentsCount", { n: formatNumber(cat.studentCount, language) })}
                 </td>
                 <td className="px-5 py-3.5">
                   <span
@@ -71,7 +74,7 @@ export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDele
                         : "bg-[#F3F2EE] text-[#7A8272]"
                     }`}
                   >
-                    {cat.status}
+                    {t(statusKey(CATEGORY_STATUS_KEY, cat.status, CATEGORY_STATUS_KEY.Active))}
                   </span>
                 </td>
                 <td className="px-5 py-3.5 text-right">
@@ -80,7 +83,7 @@ export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDele
                       type="button"
                       onClick={() => onInspect(cat)}
                       className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-                      title="Inspect"
+                      title={t("adminCommon.inspect")}
                     >
                       <Eye className="w-3.5 h-3.5" />
                     </button>
@@ -88,7 +91,7 @@ export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDele
                       type="button"
                       onClick={() => onEdit(cat)}
                       className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-                      title="Edit"
+                      title={t("adminCommon.edit")}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -96,7 +99,7 @@ export function CategoryTable({ categories, isLoading, onInspect, onEdit, onDele
                       type="button"
                       onClick={() => onDelete(cat.id)}
                       className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-                      title="Delete"
+                      title={t("adminCommon.delete")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

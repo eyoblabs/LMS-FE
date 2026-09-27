@@ -3,6 +3,7 @@
 import React from "react";
 import { FolderTree, CheckCircle2, BookOpen, Users } from "lucide-react";
 import { CategoryStats } from "@/types/admin/category";
+import { useI18n } from "@/i18n";
 
 interface CategoryStatsCardsProps {
   stats: CategoryStats | null;
@@ -10,32 +11,34 @@ interface CategoryStatsCardsProps {
 }
 
 export function CategoryStatsCards({ stats, isLoading }: CategoryStatsCardsProps) {
+  const { t } = useI18n();
+
   const items = [
     {
-      label: "Total Categories",
+      label: t("adminCategories.statTotal"),
       value: stats?.totalCategories ?? 0,
-      sub: "Platform disciplines",
+      sub: t("adminCategories.statTotalSub"),
       icon: FolderTree,
       color: "text-[#D9A441] bg-[#FBF7EE] dark:bg-[#2A2619]",
     },
     {
-      label: "Active Disciplines",
+      label: t("adminCategories.statActive"),
       value: stats?.activeCategories ?? 0,
-      sub: "Open for enrollment",
+      sub: t("adminCategories.statActiveSub"),
       icon: CheckCircle2,
       color: "text-[#2C5228] bg-[#EAF1E7] dark:bg-[#1E2E1B]",
     },
     {
-      label: "Courses Mapped",
+      label: t("adminCategories.statMapped"),
       value: stats?.totalCoursesMapped ?? 0,
-      sub: "Curricular courses",
+      sub: t("adminCategories.statMappedSub"),
       icon: BookOpen,
       color: "text-[#556B3A] bg-[#EFF4EA] dark:bg-[#222E1B]",
     },
     {
-      label: "Enrolled Students",
+      label: t("adminCategories.statEnrolled"),
       value: stats?.totalStudentsEnrolled ?? 0,
-      sub: "Across all categories",
+      sub: t("adminCategories.statEnrolledSub"),
       icon: Users,
       color: "text-[#30402C] bg-[#EAE6DC] dark:bg-[#253320]",
     },

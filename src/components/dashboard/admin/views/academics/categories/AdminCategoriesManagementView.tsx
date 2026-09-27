@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from "react";
 import { useAdminCategoriesStore } from "@/stores/admin/useAdminCategoriesStore";
+import { useI18n } from "@/i18n";
 import { CategorySkeleton } from "./CategorySkeleton";
 import { CategoryHeader } from "./CategoryHeader";
 import { CategoryStatsCards } from "./CategoryStatsCards";
@@ -12,6 +13,7 @@ import { CategoryFormModal } from "./CategoryFormModal";
 import { CategoryDetailDrawer } from "./CategoryDetailDrawer";
 
 export function AdminCategoriesManagementView() {
+  const { t } = useI18n();
   const {
     categories,
     stats,
@@ -96,9 +98,11 @@ export function AdminCategoriesManagementView() {
 
       {filteredCategories.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826]">
-          <p className="text-sm font-semibold text-[#1E281C] dark:text-[#ECE9DD]">No categories found</p>
+          <p className="text-sm font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
+            {t("adminCategories.emptyTitle")}
+          </p>
           <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-1">
-            Try adjusting your search query or status filter.
+            {t("adminCategories.emptyHint")}
           </p>
         </div>
       ) : viewMode === "grid" ? (

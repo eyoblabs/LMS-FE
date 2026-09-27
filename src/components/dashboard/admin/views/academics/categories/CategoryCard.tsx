@@ -3,6 +3,7 @@
 import React from "react";
 import { BookOpen, Users, MoreHorizontal, Eye, Edit3, Trash2 } from "lucide-react";
 import { AcademicCategory } from "@/types/admin/category";
+import { useI18n, formatNumber, statusKey, CATEGORY_STATUS_KEY } from "@/i18n";
 
 interface CategoryCardProps {
   category: AcademicCategory;
@@ -12,6 +13,7 @@ interface CategoryCardProps {
 }
 
 export function CategoryCard({ category, onInspect, onEdit, onDelete }: CategoryCardProps) {
+  const { t, language } = useI18n();
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   return (
@@ -58,21 +60,21 @@ export function CategoryCard({ category, onInspect, onEdit, onDelete }: Category
                 onClick={() => { setMenuOpen(false); onInspect(category); }}
                 className="w-full px-3 py-1.5 text-left text-[#1E281C] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
               >
-                <Eye className="w-3.5 h-3.5" /> Inspect
+                <Eye className="w-3.5 h-3.5" /> {t("adminCommon.inspect")}
               </button>
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onEdit(category); }}
                 className="w-full px-3 py-1.5 text-left text-[#1E281C] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
               >
-                <Edit3 className="w-3.5 h-3.5" /> Edit
+                <Edit3 className="w-3.5 h-3.5" /> {t("adminCommon.edit")}
               </button>
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onDelete(category.id); }}
                 className="w-full px-3 py-1.5 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 flex items-center gap-2"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Delete
+                <Trash2 className="w-3.5 h-3.5" /> {t("adminCommon.delete")}
               </button>
             </div>
           )}
@@ -87,11 +89,11 @@ export function CategoryCard({ category, onInspect, onEdit, onDelete }: Category
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1 font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
             <BookOpen className="w-3.5 h-3.5 text-[#D9A441]" />
-            {category.courseCount} courses
+            {t("adminCategories.coursesCount", { n: formatNumber(category.courseCount, language) })}
           </span>
           <span className="flex items-center gap-1 text-[#7A8272] dark:text-[#9DA694]">
             <Users className="w-3.5 h-3.5" />
-            {category.studentCount} students
+            {t("adminCategories.studentsCount", { n: formatNumber(category.studentCount, language) })}
           </span>
         </div>
 
@@ -102,7 +104,7 @@ export function CategoryCard({ category, onInspect, onEdit, onDelete }: Category
               : "bg-[#F3F2EE] text-[#7A8272]"
           }`}
         >
-          {category.status}
+          {t(statusKey(CATEGORY_STATUS_KEY, category.status, CATEGORY_STATUS_KEY.Active))}
         </span>
       </div>
     </div>

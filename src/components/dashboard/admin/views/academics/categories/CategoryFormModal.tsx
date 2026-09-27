@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { X, FolderPlus, Save } from "lucide-react";
 import { AcademicCategory, CreateCategoryPayload } from "@/types/admin/category";
+import { useI18n } from "@/i18n";
 
 interface CategoryFormModalProps {
   category: AcademicCategory | null;
@@ -11,6 +12,7 @@ interface CategoryFormModalProps {
 }
 
 export function CategoryFormModal({ category, onSave, onCancel }: CategoryFormModalProps) {
+  const { t } = useI18n();
   const [name, setName] = useState(category?.name || "");
   const [nameAmharic, setNameAmharic] = useState(category?.nameAmharic || "");
   const [code, setCode] = useState(category?.code || "");
@@ -42,9 +44,11 @@ export function CategoryFormModal({ category, onSave, onCancel }: CategoryFormMo
             </div>
             <div>
               <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                {category ? "Edit Category" : "Add Academic Category"}
+                {category ? t("adminCategories.formEditTitle") : t("adminCategories.formAddTitle")}
               </h3>
-              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">Platform discipline configuration</p>
+              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">
+                {t("adminCategories.formSubtitle")}
+              </p>
             </div>
           </div>
           <button type="button" onClick={onCancel} className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 cursor-pointer">
@@ -55,50 +59,50 @@ export function CategoryFormModal({ category, onSave, onCancel }: CategoryFormMo
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
           <div>
             <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-              Category Name (English) *
+              {t("adminCategories.labelNameEn")}
             </label>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sacred Music & Hymnology" className={inputClass} />
+            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t("adminCategories.phNameEn")} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-                Name (Amharic)
+                {t("adminCategories.labelNameAm")}
               </label>
-              <input type="text" value={nameAmharic} onChange={(e) => setNameAmharic(e.target.value)} placeholder="e.g. ዜማ እና ያሬዳዊ ጥናት" className={inputClass} />
+              <input type="text" value={nameAmharic} onChange={(e) => setNameAmharic(e.target.value)} placeholder={t("adminCategories.phNameAm")} className={inputClass} />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-                Category Code
+                {t("adminCategories.labelCode")}
               </label>
-              <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. CAT-ZEMA-05" className={inputClass} />
+              <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("adminCategories.phCode")} className={inputClass} />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-              Description
+              {t("adminCategories.labelDescription")}
             </label>
-            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Overview of canonical disciplines included..." className={inputClass} />
+            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("adminCategories.phDescription")} className={inputClass} />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-              Enrollment Status
+              {t("adminCategories.labelEnrollmentStatus")}
             </label>
             <select value={status} onChange={(e) => setStatus(e.target.value as "Active" | "Inactive")} className={inputClass}>
-              <option value="Active">Active (Open for course creation & enrollment)</option>
-              <option value="Inactive">Inactive (Hidden from public catalog)</option>
+              <option value="Active">{t("adminCategories.statusActiveOption")}</option>
+              <option value="Inactive">{t("adminCategories.statusInactiveOption")}</option>
             </select>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EBE8DC] dark:border-[#2C3826]">
             <button type="button" onClick={onCancel} className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] cursor-pointer">
-              Cancel
+              {t("adminCommon.cancel")}
             </button>
             <button type="submit" disabled={!name.trim()} className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer">
               <Save className="w-3.5 h-3.5" />
-              {category ? "Save Changes" : "Create Category"}
+              {category ? t("adminCategories.saveChanges") : t("adminCategories.createCategory")}
             </button>
           </div>
         </form>
