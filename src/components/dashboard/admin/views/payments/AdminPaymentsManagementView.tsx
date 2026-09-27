@@ -15,9 +15,11 @@ import { GatewaysView } from "./GatewaysView";
 import { InvoicesView } from "./InvoicesView";
 import { RefundsView } from "./RefundsView";
 import { CreditCard, ArrowUpRight, Zap, FileText, RotateCcw } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 export function AdminPaymentsManagementView() {
   const { currentSubItem, setSubItem } = useAdminUIStore();
+  const { t } = useI18n();
   const {
     payments,
     stats,
@@ -44,12 +46,12 @@ export function AdminPaymentsManagementView() {
     fetchPayments();
   }, [fetchPayments]);
 
-  const tabs = [
-    { id: "transactions", label: "Transactions", icon: CreditCard },
-    { id: "payouts", label: "Payouts & Disbursements", icon: ArrowUpRight },
-    { id: "gateways", label: "Payment Gateways", icon: Zap },
-    { id: "invoices", label: "Invoices", icon: FileText },
-    { id: "refunds", label: "Refunds", icon: RotateCcw },
+  const tabs: { id: string; labelKey: TranslationKey; icon: typeof CreditCard }[] = [
+    { id: "transactions", labelKey: "adminPayments.tabTransactions", icon: CreditCard },
+    { id: "payouts", labelKey: "adminPayments.tabPayouts", icon: ArrowUpRight },
+    { id: "gateways", labelKey: "adminPayments.tabGateways", icon: Zap },
+    { id: "invoices", labelKey: "adminPayments.tabInvoices", icon: FileText },
+    { id: "refunds", labelKey: "adminPayments.tabRefunds", icon: RotateCcw },
   ];
 
   return (
@@ -72,7 +74,7 @@ export function AdminPaymentsManagementView() {
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#D9A441]" : "text-[#7E8272]"}`} />
-              <span>{tab.label}</span>
+              <span>{t(tab.labelKey)}</span>
             </button>
           );
         })}

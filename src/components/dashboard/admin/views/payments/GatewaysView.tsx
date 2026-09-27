@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { ShieldCheck, CheckCircle2, Zap, RefreshCw } from "lucide-react";
+import { CheckCircle2, Zap, RefreshCw } from "lucide-react";
 import { useAdminPaymentsStore } from "@/stores/admin/useAdminPaymentsStore";
 import { PaymentsSubViewSkeleton } from "./PaymentsSubViewSkeleton";
+import { useI18n } from "@/i18n";
+import { GATEWAY_MODE_KEY, GATEWAY_WEBHOOK_KEY, PAYMENT_PROVIDER_KEY } from "./paymentKeys";
 
 export function GatewaysView() {
   const { gateways, fetchGateways, toggleGateway, isLoading } = useAdminPaymentsStore();
+  const { t } = useI18n();
 
   useEffect(() => {
     fetchGateways();
@@ -33,7 +36,8 @@ export function GatewaysView() {
                   <div>
                     <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD]">{gw.name}</h3>
                     <div className="flex items-center gap-1.5 text-[11px] text-[#7E8272]">
-                      <span className="capitalize">{gw.provider}</span> • <span className="font-mono">{gw.mode.toUpperCase()}</span>
+                      <span>{t(PAYMENT_PROVIDER_KEY[gw.provider])}</span> •{" "}
+                      <span className="font-mono">{t(GATEWAY_MODE_KEY[gw.mode]).toUpperCase()}</span>
                     </div>
                   </div>
                 </div>
@@ -51,7 +55,7 @@ export function GatewaysView() {
 
               <div className="py-4 space-y-2 text-xs">
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Supported Currencies</span>
+                  <span>{t("adminPayments.supportedCurrencies")}</span>
                   <div className="flex gap-1">
                     {gw.supportedCurrencies.map((c) => (
                       <span key={c} className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#D9A441]/15 text-[#D9A441]">{c}</span>
@@ -59,11 +63,11 @@ export function GatewaysView() {
                   </div>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Webhook Health</span>
-                  <span className="flex items-center gap-1 text-emerald-600 font-semibold"><CheckCircle2 className="w-3 h-3" /> {gw.webhookStatus}</span>
+                  <span>{t("adminPayments.webhookHealth")}</span>
+                  <span className="flex items-center gap-1 text-emerald-600 font-semibold"><CheckCircle2 className="w-3 h-3" /> {t(GATEWAY_WEBHOOK_KEY[gw.webhookStatus])}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Last API Heartbeat</span>
+                  <span>{t("adminPayments.lastHeartbeat")}</span>
                   <span>{new Date(gw.lastSync).toLocaleTimeString()}</span>
                 </div>
               </div>
@@ -71,13 +75,13 @@ export function GatewaysView() {
 
             <div className="pt-3 border-t border-[#E8E6DC]/60 dark:border-[#2A2F22]/60 flex items-center justify-between text-xs">
               <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${gw.isEnabled ? "bg-emerald-500/10 text-emerald-600" : "bg-gray-500/10 text-gray-500"}`}>
-                {gw.isEnabled ? "Accepting Live Traffic" : "Disabled / Maintenance"}
+                {gw.isEnabled ? t("adminPayments.acceptingLiveTraffic") : t("adminPayments.disabledMaintenance")}
               </span>
               <button
                 onClick={() => fetchGateways()}
                 className="flex items-center gap-1 text-[#7E8272] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
               >
-                <RefreshCw className="w-3 h-3" /> Test Webhook
+                <RefreshCw className="w-3 h-3" /> {t("adminPayments.testWebhook")}
               </button>
             </div>
           </div>

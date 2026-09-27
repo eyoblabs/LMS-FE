@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { X, CheckCircle2, Clock, AlertTriangle, RotateCcw, Copy, ExternalLink } from "lucide-react";
 import { PaymentRecord, PaymentStatus } from "@/types/admin/payments";
+import { useI18n } from "@/i18n";
+import { PAYMENT_PROVIDER_KEY } from "./paymentKeys";
 
 interface PaymentDetailDrawerProps {
   payment: PaymentRecord | null;
@@ -12,6 +14,7 @@ interface PaymentDetailDrawerProps {
 }
 
 export function PaymentDetailDrawer({ payment, isOpen, onClose, onStatusChange }: PaymentDetailDrawerProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -48,7 +51,7 @@ export function PaymentDetailDrawer({ payment, isOpen, onClose, onStatusChange }
           <div className="p-6 overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-[#E8E6DC] dark:border-[#2A2F22]">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">Transaction Audit</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">{t("adminPayments.transactionAudit")}</span>
                 <h2 className="text-lg font-bold text-[#292907] dark:text-[#ECE9DD] font-manrope">{payment.amount.toFixed(2)} {payment.currency}</h2>
               </div>
               <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-[#7E8272]">
@@ -59,31 +62,31 @@ export function PaymentDetailDrawer({ payment, isOpen, onClose, onStatusChange }
             <div className="mt-5 space-y-4 text-xs">
               <div className="p-3.5 rounded-xl bg-[#F8F7F0] dark:bg-[#151B13] border border-[#E8E6DC] dark:border-[#2A2F22] space-y-2">
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Payer</span> <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{payment.student}</span>
+                  <span>{t("adminPayments.payer")}</span> <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{payment.student}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Email</span> <span className="font-medium text-[#292907] dark:text-[#ECE9DD]">{payment.studentEmail}</span>
+                  <span>{t("adminCommon.email")}</span> <span className="font-medium text-[#292907] dark:text-[#ECE9DD]">{payment.studentEmail}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Course / Item</span> <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{payment.course}</span>
+                  <span>{t("adminPayments.courseItem")}</span> <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{payment.course}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Gateway Provider</span> <span className="font-bold uppercase text-[#D9A441]">{payment.provider}</span>
+                  <span>{t("adminPayments.gatewayProvider")}</span> <span className="font-bold uppercase text-[#D9A441]">{t(PAYMENT_PROVIDER_KEY[payment.provider])}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>Timestamp</span> <span>{new Date(payment.createdAt).toLocaleString()}</span>
+                  <span>{t("adminPayments.timestamp")}</span> <span>{new Date(payment.createdAt).toLocaleString()}</span>
                 </div>
               </div>
 
               <div>
-                <h4 className="font-bold text-[#292907] dark:text-[#ECE9DD] uppercase text-[10px] tracking-wider mb-1.5">Provider Reference & Telemetry</h4>
+                <h4 className="font-bold text-[#292907] dark:text-[#ECE9DD] uppercase text-[10px] tracking-wider mb-1.5">{t("adminPayments.telemetryTitle")}</h4>
                 <div className="flex items-center justify-between p-2.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0] dark:bg-[#121610]">
                   <span className="font-mono text-xs text-[#292907] dark:text-[#ECE9DD] truncate max-w-64">{payment.providerReference}</span>
                   <button onClick={handleCopyRef} className="p-1 rounded text-[#7E8272] hover:text-[#292907]">
                     <Copy className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                {copied && <span className="text-[10px] text-emerald-600 mt-1 block">Reference copied to clipboard!</span>}
+                {copied && <span className="text-[10px] text-emerald-600 mt-1 block">{t("adminPayments.refCopied")}</span>}
               </div>
             </div>
           </div>
@@ -91,12 +94,12 @@ export function PaymentDetailDrawer({ payment, isOpen, onClose, onStatusChange }
           <div className="p-4 border-t border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0]/50 dark:bg-[#141B12]/50 flex items-center justify-end gap-2">
             {payment.status !== "REFUNDED" && (
               <button onClick={() => handleUpdate("REFUNDED")} disabled={isUpdating} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-purple-300 dark:border-purple-900/50 text-purple-600 text-xs font-semibold hover:bg-purple-50">
-                <RotateCcw className="w-3.5 h-3.5" /> Refund
+                <RotateCcw className="w-3.5 h-3.5" /> {t("adminStatus.refunded")}
               </button>
             )}
             {payment.status !== "COMPLETED" && (
               <button onClick={() => handleUpdate("COMPLETED")} disabled={isUpdating} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#40572D] text-white text-xs font-bold shadow-sm">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#D9A441]" /> Mark Cleared
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#D9A441]" /> {t("adminPayments.markCleared")}
               </button>
             )}
           </div>

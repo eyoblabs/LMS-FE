@@ -1,15 +1,18 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 
 interface PaymentsSubViewSkeletonProps {
   type?: "table" | "cards";
 }
 
 export function PaymentsSubViewSkeleton({ type = "table" }: PaymentsSubViewSkeletonProps) {
+  const { t } = useI18n();
+
   if (type === "cards") {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="status" aria-label="Loading gateways">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="status" aria-label={t("adminPayments.loadingGateways")}>
         {Array.from({ length: 6 }).map((_, idx) => (
           <div
             key={idx}
@@ -37,7 +40,7 @@ export function PaymentsSubViewSkeleton({ type = "table" }: PaymentsSubViewSkele
   }
 
   return (
-    <div className="space-y-4" role="status" aria-label="Loading payment ledger">
+    <div className="space-y-4" role="status" aria-label={t("adminPayments.loadingLedger")}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] shadow-sm">
         <div className="w-72 h-8 rounded-lg shimmer" />
         <div className="w-36 h-4 rounded shimmer" />

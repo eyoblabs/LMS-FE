@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { PaymentsTableRow } from "./PaymentsTableRow";
 import { PaymentRecord } from "@/types/admin/payments";
 import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
+import { useI18n, formatNumber } from "@/i18n";
 
 interface PaymentsTableProps {
   payments: PaymentRecord[];
@@ -11,6 +12,7 @@ interface PaymentsTableProps {
 }
 
 export function PaymentsTable({ payments, onSelect }: PaymentsTableProps) {
+  const { t, language } = useI18n();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const totalPages = Math.ceil(payments.length / pageSize) || 1;
@@ -20,8 +22,8 @@ export function PaymentsTable({ payments, onSelect }: PaymentsTableProps) {
     return (
       <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] p-12 text-center shadow-sm">
         <Inbox className="w-10 h-10 mx-auto text-[#7E8272]/50 mb-3" />
-        <h3 className="text-sm font-semibold text-[#292907] dark:text-[#ECE9DD]">No Transactions Found</h3>
-        <p className="text-xs text-[#7E8272] dark:text-[#A6A89B] mt-1">Try adjusting your filters or date range.</p>
+        <h3 className="text-sm font-semibold text-[#292907] dark:text-[#ECE9DD]">{t("adminPayments.emptyState")}</h3>
+        <p className="text-xs text-[#7E8272] dark:text-[#A6A89B] mt-1">{t("adminPayments.emptyStateHint")}</p>
       </div>
     );
   }
@@ -32,12 +34,12 @@ export function PaymentsTable({ payments, onSelect }: PaymentsTableProps) {
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0]/80 dark:bg-[#171D12]/80 text-[11px] font-bold text-[#7E8272] dark:text-[#A6A89B] uppercase tracking-wider">
-              <th className="py-3 px-4">Payer / Student</th>
-              <th className="py-3 px-4">Course & Ref</th>
-              <th className="py-3 px-4">Gateway</th>
-              <th className="py-3 px-4">Amount</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4 text-right">Inspect</th>
+              <th className="py-3 px-4">{t("adminPayments.colPayer")}</th>
+              <th className="py-3 px-4">{t("adminPayments.colCourseRef")}</th>
+              <th className="py-3 px-4">{t("adminPayments.colGateway")}</th>
+              <th className="py-3 px-4">{t("adminPayments.colAmount")}</th>
+              <th className="py-3 px-4">{t("adminCommon.status")}</th>
+              <th className="py-3 px-4 text-right">{t("adminPayments.colInspect")}</th>
             </tr>
           </thead>
           <tbody>
@@ -50,7 +52,11 @@ export function PaymentsTable({ payments, onSelect }: PaymentsTableProps) {
 
       <div className="flex items-center justify-between px-4 py-3 border-t border-[#E8E6DC] dark:border-[#2A2F22] text-xs text-[#7E8272] dark:text-[#A6A89B]">
         <span>
-          Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, payments.length)} of {payments.length} transactions
+          {t("adminPayments.showingTransactions", {
+            from: formatNumber((currentPage - 1) * pageSize + 1, language),
+            to: formatNumber(Math.min(currentPage * pageSize, payments.length), language),
+            total: formatNumber(payments.length, language),
+          })}
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -61,7 +67,10 @@ export function PaymentsTable({ payments, onSelect }: PaymentsTableProps) {
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span className="px-2 font-medium text-[#292907] dark:text-[#ECE9DD]">
-            Page {currentPage} of {totalPages}
+            {t("adminPayments.pageOf", {
+              page: formatNumber(currentPage, language),
+              total: formatNumber(totalPages, language),
+            })}
           </span>
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}

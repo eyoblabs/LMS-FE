@@ -3,6 +3,8 @@
 import React from "react";
 import { Eye, CheckCircle2, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import { PaymentRecord, PaymentStatus } from "@/types/admin/payments";
+import { useI18n } from "@/i18n";
+import { PAYMENT_PROVIDER_KEY, PAYMENT_STATUS_KEY } from "./paymentKeys";
 
 interface PaymentsTableRowProps {
   payment: PaymentRecord;
@@ -10,30 +12,35 @@ interface PaymentsTableRowProps {
 }
 
 export function PaymentsTableRow({ payment, onSelect }: PaymentsTableRowProps) {
+  const { t } = useI18n();
+
   const getStatusBadge = (status: PaymentStatus) => {
     switch (status) {
       case "COMPLETED":
-        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="w-3 h-3" /> Completed</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="w-3 h-3" /> {t(PAYMENT_STATUS_KEY.COMPLETED)}</span>;
       case "PENDING":
-        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400"><Clock className="w-3 h-3" /> Pending</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400"><Clock className="w-3 h-3" /> {t(PAYMENT_STATUS_KEY.PENDING)}</span>;
       case "FAILED":
-        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400"><AlertTriangle className="w-3 h-3" /> Failed</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400"><AlertTriangle className="w-3 h-3" /> {t(PAYMENT_STATUS_KEY.FAILED)}</span>;
       case "REFUNDED":
-        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400"><RotateCcw className="w-3 h-3" /> Refunded</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400"><RotateCcw className="w-3 h-3" /> {t(PAYMENT_STATUS_KEY.REFUNDED)}</span>;
     }
   };
 
-  const getProviderTag = (provider: string) => {
-    switch (provider) {
-      case "chapa":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600/10 text-emerald-700 dark:text-emerald-300">Chapa</span>;
-      case "telebirr":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-600/10 text-blue-700 dark:text-blue-300">Telebirr</span>;
-      case "cbe_birr":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-600/10 text-purple-700 dark:text-purple-300">CBE Birr</span>;
-      default:
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-600/10 text-zinc-700 dark:text-zinc-300">Stripe</span>;
-    }
+  const getProviderTag = (provider: PaymentRecord["provider"]) => {
+    const className =
+      provider === "chapa"
+        ? "bg-emerald-600/10 text-emerald-700 dark:text-emerald-300"
+        : provider === "telebirr"
+          ? "bg-blue-600/10 text-blue-700 dark:text-blue-300"
+          : provider === "cbe_birr"
+            ? "bg-purple-600/10 text-purple-700 dark:text-purple-300"
+            : "bg-zinc-600/10 text-zinc-700 dark:text-zinc-300";
+    return (
+      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${className}`}>
+        {t(PAYMENT_PROVIDER_KEY[provider])}
+      </span>
+    );
   };
 
   return (
@@ -68,7 +75,7 @@ export function PaymentsTableRow({ payment, onSelect }: PaymentsTableRowProps) {
         <button
           onClick={() => onSelect(payment)}
           className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-[#F0EEE6] dark:hover:bg-[#20271C] text-[#292907] dark:text-[#ECE9DD] transition-colors"
-          title="Audit Transaction"
+          title={t("adminPayments.auditTransaction")}
         >
           <Eye className="w-3.5 h-3.5" />
         </button>

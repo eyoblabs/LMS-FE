@@ -3,6 +3,8 @@
 import React from "react";
 import { Eye, CreditCard, Calendar, User } from "lucide-react";
 import { PaymentRecord } from "@/types/admin/payments";
+import { useI18n } from "@/i18n";
+import { PAYMENT_PROVIDER_KEY, PAYMENT_STATUS_KEY } from "./paymentKeys";
 
 interface PaymentsGridProps {
   payments: PaymentRecord[];
@@ -10,6 +12,8 @@ interface PaymentsGridProps {
 }
 
 export function PaymentsGrid({ payments, onSelect }: PaymentsGridProps) {
+  const { t } = useI18n();
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {payments.map((p) => (
@@ -20,11 +24,13 @@ export function PaymentsGrid({ payments, onSelect }: PaymentsGridProps) {
           <div>
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[#D9A441]">{p.provider}</span>
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[#D9A441]">
+                  {t(PAYMENT_PROVIDER_KEY[p.provider])}
+                </span>
                 <h3 className="text-sm font-semibold text-[#292907] dark:text-[#ECE9DD] truncate max-w-50">{p.student}</h3>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${p.status === "COMPLETED" ? "bg-emerald-500/10 text-emerald-600" : p.status === "FAILED" ? "bg-rose-500/10 text-rose-600" : "bg-amber-500/10 text-amber-600"}`}>
-                {p.status}
+                {t(PAYMENT_STATUS_KEY[p.status])}
               </span>
             </div>
 
@@ -53,7 +59,7 @@ export function PaymentsGrid({ payments, onSelect }: PaymentsGridProps) {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#30402C] text-white text-xs font-medium hover:bg-[#40572D] transition-colors"
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>Audit</span>
+              {t("adminPayments.audit")}
             </button>
           </div>
         </div>
