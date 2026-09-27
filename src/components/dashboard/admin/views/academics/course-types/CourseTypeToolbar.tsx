@@ -3,7 +3,8 @@
 import React from "react";
 import { Search, LayoutGrid, List, Plus } from "lucide-react";
 import { CourseDeliveryMode } from "@/types/admin/courseType";
-import { useI18n, type TranslationKey } from "@/i18n";
+import { useI18n } from "@/i18n";
+import { DELIVERY_FILTER_KEY, DELIVERY_FILTERS } from "./courseTypeKeys";
 
 interface CourseTypeToolbarProps {
   searchQuery: string;
@@ -14,20 +15,6 @@ interface CourseTypeToolbarProps {
   onViewModeChange: (v: "grid" | "table") => void;
   onAddCourseType: () => void;
 }
-
-type DeliveryFilter = "All" | CourseDeliveryMode;
-
-/** Filter pills keep the stable enum ids; only their labels are translated. */
-const DELIVERY_FILTER_KEY: Record<DeliveryFilter, TranslationKey> = {
-  All: "adminCommon.all",
-  Live: "adminCourseTypes.modeLive",
-  "Self-Paced": "adminStatus.selfPaced",
-  Hybrid: "adminCourseTypes.modeHybrid",
-  "Traditional Gubaye": "adminCourseTypes.modeTraditionalGubaye",
-  Audit: "adminCourseTypes.modeAudit",
-};
-
-const MODES: DeliveryFilter[] = ["All", "Live", "Self-Paced", "Hybrid", "Traditional Gubaye", "Audit"];
 
 export function CourseTypeToolbar({
   searchQuery,
@@ -55,7 +42,7 @@ export function CourseTypeToolbar({
 
       <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-between sm:justify-end">
         <div className="flex items-center gap-1 bg-[#F6F5F0] dark:bg-[#222E1E] p-1 rounded-xl overflow-x-auto max-w-full">
-          {MODES.map((tab) => (
+            {DELIVERY_FILTERS.map((tab) => (
             <button
               key={tab}
               type="button"

@@ -2,8 +2,9 @@
 
 import React from "react";
 import { X, BookOpen, Users, Calendar, Hash, Edit3, Award, Clock } from "lucide-react";
-import { AcademicCourseType, CourseDeliveryMode } from "@/types/admin/courseType";
-import { useI18n, formatNumber, formatStudentDate, type TranslationKey } from "@/i18n";
+import { AcademicCourseType } from "@/types/admin/courseType";
+import { useI18n, formatNumber, formatStudentDate } from "@/i18n";
+import { DELIVERY_MODE_LABEL_KEY } from "./courseTypeKeys";
 
 interface CourseTypeDetailDrawerProps {
   courseType: AcademicCourseType | null;
@@ -11,15 +12,6 @@ interface CourseTypeDetailDrawerProps {
   onClose: () => void;
   onEdit: (t: AcademicCourseType) => void;
 }
-
-/** `CourseDeliveryMode` is a fixed backend enum — map it, never compare translated text. */
-const DELIVERY_MODE_LABEL_KEY: Record<CourseDeliveryMode, TranslationKey> = {
-  Live: "adminCourseTypes.modeLive",
-  "Self-Paced": "adminStatus.selfPaced",
-  Hybrid: "adminCourseTypes.modeHybrid",
-  "Traditional Gubaye": "adminCourseTypes.modeTraditionalGubaye",
-  Audit: "adminCourseTypes.modeAudit",
-};
 
 export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: CourseTypeDetailDrawerProps) {
   const { t, language } = useI18n();

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from "react";
 import { useAdminCourseTypesStore } from "@/stores/admin/useAdminCourseTypesStore";
+import { useI18n } from "@/i18n";
 import { CourseTypeSkeleton } from "./CourseTypeSkeleton";
 import { CourseTypeHeader } from "./CourseTypeHeader";
 import { CourseTypeStatsCards } from "./CourseTypeStatsCards";
@@ -72,10 +73,11 @@ export function AdminCourseTypesManagementView() {
     document.body.removeChild(link);
   };
 
+  const { t } = useI18n();
+
   if (isLoading && courseTypes.length === 0) {
     return <CourseTypeSkeleton />;
   }
-
   return (
     <div className="space-y-6 font-manrope animate-in fade-in duration-200">
       <CourseTypeHeader
@@ -99,9 +101,11 @@ export function AdminCourseTypesManagementView() {
 
       {filteredTypes.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826]">
-          <p className="text-sm font-semibold text-[#1E281C] dark:text-[#ECE9DD]">No course types found</p>
+          <p className="text-sm font-semibold text-[#1E281C] dark:text-[#ECE9DD]">
+            {t("adminCourseTypes.emptyState")}
+          </p>
           <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-1">
-            Try adjusting your search query or delivery filter.
+            {t("adminCourseTypes.emptyStateHint")}
           </p>
         </div>
       ) : viewMode === "grid" ? (

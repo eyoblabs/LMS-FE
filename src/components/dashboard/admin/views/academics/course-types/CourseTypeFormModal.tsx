@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { X, Layers, Save } from "lucide-react";
 import { AcademicCourseType, CreateCourseTypePayload, CourseDeliveryMode } from "@/types/admin/courseType";
+import { useI18n } from "@/i18n";
+import { DELIVERY_MODE_LABEL_KEY, DELIVERY_FILTERS } from "./courseTypeKeys";
 
 interface CourseTypeFormModalProps {
   courseType: AcademicCourseType | null;
@@ -11,6 +13,7 @@ interface CourseTypeFormModalProps {
 }
 
 export function CourseTypeFormModal({ courseType, onSave, onCancel }: CourseTypeFormModalProps) {
+  const { t } = useI18n();
   const [name, setName] = useState(courseType?.name || "");
   const [nameAmharic, setNameAmharic] = useState(courseType?.nameAmharic || "");
   const [code, setCode] = useState(courseType?.code || "");
@@ -47,9 +50,9 @@ export function CourseTypeFormModal({ courseType, onSave, onCancel }: CourseType
             </div>
             <div>
               <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                {courseType ? "Edit Course Type" : "Add Course Modality"}
+                {courseType ? t("adminCourseTypes.formEditTitle") : t("adminCourseTypes.formAddTitle")}
               </h3>
-              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">Delivery and accreditation parameters</p>
+              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">{t("adminCourseTypes.formSubtitle")}</p>
             </div>
           </div>
           <button type="button" onClick={onCancel} className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 cursor-pointer">
@@ -60,56 +63,56 @@ export function CourseTypeFormModal({ courseType, onSave, onCancel }: CourseType
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
           <div>
             <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-              Modality Name (English) *
+              {t("adminCourseTypes.labelNameEn")}
             </label>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Traditional Gubaye Bet" className={inputClass} />
+            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t("adminCourseTypes.phNameEn")} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Name (Amharic)</label>
-              <input type="text" value={nameAmharic} onChange={(e) => setNameAmharic(e.target.value)} placeholder="e.g. ባሕላዊ ጉባኤ ቤት" className={inputClass} />
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminCourseTypes.labelNameAm")}</label>
+              <input type="text" value={nameAmharic} onChange={(e) => setNameAmharic(e.target.value)} placeholder={t("adminCourseTypes.phNameAm")} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Delivery Format</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminCourseTypes.labelDelivery")}</label>
               <select value={deliveryMode} onChange={(e) => setDeliveryMode(e.target.value as CourseDeliveryMode)} className={inputClass}>
-                <option value="Live">Live Cohort</option>
-                <option value="Self-Paced">Self-Paced</option>
-                <option value="Hybrid">Hybrid / Blended</option>
-                <option value="Traditional Gubaye">Traditional Gubaye</option>
-                <option value="Audit">Public Audit</option>
+                {DELIVERY_FILTERS.filter((mode): mode is CourseDeliveryMode => mode !== "All").map((mode) => (
+                  <option key={mode} value={mode}>
+                    {t(DELIVERY_MODE_LABEL_KEY[mode])}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Code</label>
-            <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. CT-GUBY-04" className={inputClass} />
+            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminCourseTypes.labelCode")}</label>
+            <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("adminCourseTypes.phCode")} className={inputClass} />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Description</label>
-            <textarea rows={2.5} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Pedagogical and delivery specifics..." className={inputClass} />
+            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminCourseTypes.labelDescription")}</label>
+            <textarea rows={2.5} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("adminCourseTypes.phDescription")} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-1">
             <label className="flex items-center gap-2 text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] cursor-pointer">
               <input type="checkbox" checked={hasCertificate} onChange={(e) => setHasCertificate(e.target.checked)} className="rounded text-[#30402C]" />
-              Issues Certificate
+              {t("adminCourseTypes.labelIssuesCertificate")}
             </label>
             <label className="flex items-center gap-2 text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] cursor-pointer">
               <input type="checkbox" checked={hasAttendance} onChange={(e) => setHasAttendance(e.target.checked)} className="rounded text-[#30402C]" />
-              Tracks Attendance
+              {t("adminCourseTypes.labelTracksAttendance")}
             </label>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EBE8DC] dark:border-[#2C3826]">
             <button type="button" onClick={onCancel} className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] cursor-pointer">
-              Cancel
+              {t("adminCommon.cancel")}
             </button>
             <button type="submit" disabled={!name.trim()} className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer">
               <Save className="w-3.5 h-3.5" />
-              {courseType ? "Save Changes" : "Create Modality"}
+              {courseType ? t("adminCourseTypes.saveChanges") : t("adminCourseTypes.createModality")}
             </button>
           </div>
         </form>

@@ -2,8 +2,9 @@
 
 import React from "react";
 import { Eye, Edit3, Trash2, Award, Clock } from "lucide-react";
-import { AcademicCourseType, CourseDeliveryMode } from "@/types/admin/courseType";
-import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
+import { AcademicCourseType } from "@/types/admin/courseType";
+import { useI18n, formatNumber } from "@/i18n";
+import { DELIVERY_MODE_LABEL_KEY } from "./courseTypeKeys";
 
 interface CourseTypeTableProps {
   courseTypes: AcademicCourseType[];
@@ -12,15 +13,6 @@ interface CourseTypeTableProps {
   onEdit: (t: AcademicCourseType) => void;
   onDelete: (id: string) => void;
 }
-
-/** `CourseDeliveryMode` is a fixed backend enum — map it, never compare translated text. */
-const DELIVERY_MODE_LABEL_KEY: Record<CourseDeliveryMode, TranslationKey> = {
-  Live: "adminCourseTypes.modeLive",
-  "Self-Paced": "adminStatus.selfPaced",
-  Hybrid: "adminCourseTypes.modeHybrid",
-  "Traditional Gubaye": "adminCourseTypes.modeTraditionalGubaye",
-  Audit: "adminCourseTypes.modeAudit",
-};
 
 export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onDelete }: CourseTypeTableProps) {
   const { t, language } = useI18n();
