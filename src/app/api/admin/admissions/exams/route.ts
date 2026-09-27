@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { initialExams } from "../admissionsAuxData";
 import { EntranceExam } from "@/types/admin/admissions";
 
-let examsDb: EntranceExam[] = [...initialExams];
+const examsDb: EntranceExam[] = [...initialExams];
 
 export async function GET(req: NextRequest) {
   try {

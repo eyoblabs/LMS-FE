@@ -25,7 +25,7 @@ export const ThreeDMarquee = ({
     >
       <div className="flex size-full items-center justify-center">
         <p className="text-center text-muted-foreground">
-          3D Marquee component - requires 'motion/react' library installation
+          3D Marquee component - requires &apos;motion/react&apos; library installation
         </p>
       </div>
     </div>

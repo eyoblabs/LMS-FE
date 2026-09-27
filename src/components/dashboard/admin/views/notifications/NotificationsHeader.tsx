@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Bell, RefreshCw, Send, Plus } from "lucide-react";
+import { Bell, RefreshCw, Send } from "lucide-react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 
 interface NotificationsHeaderProps {
@@ -71,7 +71,7 @@ export function NotificationsHeader({ onRefresh, isRefreshing = false }: Notific
             <h3 className="text-base font-bold text-[#292907] dark:text-[#ECE9DD]">Dispatch New Announcement</h3>
             <div>
               <label className="text-[11px] font-bold text-[#7E8272] uppercase block mb-1">Target Channel</label>
-              <select value={channel} onChange={(e) => setChannel(e.target.value as any)} className="w-full p-2 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs">
+              <select value={channel} onChange={(e) => setChannel(e.target.value as "EMAIL" | "SMS" | "PUSH")} className="w-full p-2 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs">
                 <option value="EMAIL">Email Announcement</option>
                 <option value="SMS">Ethio Telecom / Telebirr SMS</option>
                 <option value="PUSH">Real-time Push Notification</option>

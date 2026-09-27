@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { initialGateways } from "../paymentsAuxData";
 import { GatewayConfig } from "@/types/admin/payments";
 
-let gatewaysDb: GatewayConfig[] = [...initialGateways];
+const gatewaysDb: GatewayConfig[] = [...initialGateways];
 
 export async function GET() {
   return NextResponse.json({ success: true, data: gatewaysDb });

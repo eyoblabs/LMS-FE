@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { initialEnrollments } from "../admissionsAuxData";
 import { EnrollmentRecord } from "@/types/admin/admissions";
 
-let enrollmentsDb: EnrollmentRecord[] = [...initialEnrollments];
+const enrollmentsDb: EnrollmentRecord[] = [...initialEnrollments];
 
 export async function GET(req: NextRequest) {
   try {

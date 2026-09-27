@@ -27,7 +27,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     return NextResponse.json({ success: true, ...res.data });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Signup API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

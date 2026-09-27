@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 
-export function AuthBackground() {
-    const [mounted, setMounted] = useState(false);
+const subscribe = () => () => {};
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+export function AuthBackground() {
+    const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
     if (!mounted) return null;
 

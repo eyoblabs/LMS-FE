@@ -87,8 +87,9 @@ function VerifyEmailForm() {
             const currentUser = useAuthStore.getState().user;
             const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
             router.push(onboardingComplete ? "/dashboard" : "/onboarding");
-        } catch (error: any) {
-            const msg = error?.response?.data?.error || error?.message || "Verification failed";
+        } catch (error: unknown) {
+            const err = error as { response?: { data?: { error?: string } }; message?: string };
+            const msg = err?.response?.data?.error || err?.message || "Verification failed";
             toast.error(msg);
         } finally {
             setIsVerifying(false);
@@ -105,8 +106,9 @@ function VerifyEmailForm() {
             await resendOtp(email, "");
             toast.success("A new code has been sent to your email.");
             startCountdown(60);
-        } catch (error: any) {
-            const msg = error?.response?.data?.error || error?.message || "Failed to resend code";
+        } catch (error: unknown) {
+            const err = error as { response?: { data?: { error?: string } }; message?: string };
+            const msg = err?.response?.data?.error || err?.message || "Failed to resend code";
             toast.error(msg);
         } finally {
             setIsResending(false);

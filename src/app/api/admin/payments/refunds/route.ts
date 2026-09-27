@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { initialRefunds } from "../paymentsAuxData";
 import { RefundRecord } from "@/types/admin/payments";
 
-let refundsDb: RefundRecord[] = [...initialRefunds];
+const refundsDb: RefundRecord[] = [...initialRefunds];
 
 export async function GET() {
   return NextResponse.json({ success: true, data: refundsDb });

@@ -1,6 +1,6 @@
 import { AdmissionApplication, AdmissionsStats } from "@/types/admin/admissions";
 
-export let admissionsDb: AdmissionApplication[] = [
+export const admissionsDb: AdmissionApplication[] = [
   {
     id: "3a7f8b33-4ee0-461f-bfee-c80c6e787499",
     studentId: "a843d3f3-2c8b-4799-8792-b5916189f085",

@@ -1,6 +1,6 @@
 import { NotificationRecord, NotificationStats } from "@/types/admin/notifications";
 
-export let notificationsDb: NotificationRecord[] = [
+export const notificationsDb: NotificationRecord[] = [
   { id: "0ec2cf39-da95-4f7e-a41e-f1d4b379161e", userEmail: "forcursorcod1e@gmail.com", title: "Admission Approved!", body: "Congratulations, your application to the LMS has been approved! You can now enroll in courses.", channel: "IN_APP", isRead: false, createdAt: "2026-09-25T23:17:19Z" },
   { id: "765eb378-4578-44a5-b292-b890777aa28c", userEmail: "eyobgeremew103@gmail.com", title: "Admission Approved!", body: "Congratulations, your application to the LMS has been approved! You can now enroll in courses.", channel: "IN_APP", isRead: false, createdAt: "2026-09-25T23:17:15Z" },
   { id: "fbc9cc1d-62c4-4e22-97d3-fb230a6c973f", userEmail: "eyobgeremew61@gmail.com", title: "Admission Update", body: "Your admission application has been reviewed and unfortunately rejected at this time.", channel: "IN_APP", isRead: false, createdAt: "2026-09-25T23:17:10Z" },

@@ -1,6 +1,6 @@
 import { PaymentRecord, PaymentStats } from "@/types/admin/payments";
 
-export let paymentsDb: PaymentRecord[] = [
+export const paymentsDb: PaymentRecord[] = [
   { id: "ffbe5709-c812-496e-af07-3577d3ac7ba3", student: "Eyoba Gere (Student)", studentEmail: "eyobagere936@gmail.com", course: "Introduction to Python", purpose: "course", provider: "chapa", providerReference: "course_ab7b44534f0e4354a0f2afdea4452b0c", amount: 99.99, currency: "ETB", status: "COMPLETED", createdAt: "2026-09-25T09:06:52Z" },
   { id: "65e169c9-492d-41d4-9a16-94604bc9b785", student: "Addisu kore (Teacher)", studentEmail: "teacher@example.com", course: "Introduction to Python", purpose: "course", provider: "chapa", providerReference: "course_9b1aad954a304e1ca3db5cb3a8196ea5", amount: 99.99, currency: "ETB", status: "FAILED", createdAt: "2026-09-20T09:24:00Z" },
   { id: "afdfdcc6-464e-43db-a594-c72b3e7196da", student: "Shimelesdy sh (Student)", studentEmail: "mekdesshimeles33@gmail.com", course: "Introduction to Python", purpose: "course", provider: "chapa", providerReference: "course_66abc3da7b6b4a04af52b0e8e8eb334e", amount: 99.99, currency: "ETB", status: "COMPLETED", createdAt: "2026-09-18T08:32:12Z" },

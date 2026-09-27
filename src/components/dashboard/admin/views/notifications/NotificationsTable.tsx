@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
-import { NotificationRecord } from "@/types/admin/notifications";
+import { NotificationRecord, NotificationChannel } from "@/types/admin/notifications";
 import { Eye, Mail, MessageSquare, Bell, Search, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface NotificationsTableProps {
@@ -59,7 +59,7 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
         </div>
         <select
           value={channelFilter}
-          onChange={(e) => setChannelFilter(e.target.value as any)}
+          onChange={(e) => setChannelFilter(e.target.value as NotificationChannel | "ALL")}
           className="px-2.5 py-1.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs"
         >
           <option value="ALL">All Channels</option>
