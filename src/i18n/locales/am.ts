@@ -734,6 +734,9 @@ export const am: Translations = {
     deleteReplyTitle: "ይህ መልእክት ይወገድ?",
     deleteReplyMessage: "ከውይይቱ በቋሚነት ይወገዳል።",
     deleteReplyConfirm: "አስወግድ",
+    deleteThreadTitle: "ይህን ውይይት በቀጥታ እንደምትረጋገጥ?",
+    deleteThreadMessage: "ውይይቱና ሁሉም መልስዎቹ ለማለትት ይጠፋጸራሉ። ይህን መመለስ አይቻልም።",
+    deleteThreadConfirm: "ውይይት አስወግድ",
   },
   notifications: {
     title: "ማሳወቂያዎች",

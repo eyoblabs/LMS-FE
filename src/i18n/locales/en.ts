@@ -732,6 +732,10 @@ export const en = {
     deleteReplyTitle: "Remove this message?",
     deleteReplyMessage: "It will be permanently removed from the discussion.",
     deleteReplyConfirm: "Remove",
+    deleteThreadTitle: "Delete this discussion?",
+    deleteThreadMessage:
+      "The thread and all of its replies will be permanently removed. This cannot be undone.",
+    deleteThreadConfirm: "Delete discussion",
   },
   notifications: {
     title: "Notifications",

@@ -8,6 +8,7 @@ import { ForumThreadSummary } from "@/types/teacher";
 import { ThreadCardItem } from "./forums/ThreadCardItem";
 import { ThreadDetailModal } from "./forums/ThreadDetailModal";
 import { NewThreadModal } from "./forums/NewThreadModal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n } from "@/i18n";
 import { TeacherListSkeleton } from "./TeacherDashboardSkeleton";
 
@@ -17,6 +18,7 @@ export function TeacherForumsView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+  const [threadToDelete, setThreadToDelete] = useState<ForumThreadSummary | null>(null);
 
   const { courses, fetchCourses } = useTeacherCoursesStore();
   const {
@@ -67,8 +69,11 @@ export function TeacherForumsView() {
     );
   }, [threads, searchQuery]);
 
-  const handleDeleteThread = async (thread: ForumThreadSummary) => {
-    await deleteThread(courseId, thread.id);
+  const handleDeleteThread = async () => {
+    if (!threadToDelete) return;
+    const target = threadToDelete;
+    setThreadToDelete(null);
+    await deleteThread(courseId, target.id);
   };
 
   const handleDeleteReply = async (postId: string) => {
@@ -149,7 +154,7 @@ export function TeacherForumsView() {
               thread={thread}
               onOpen={(t) => setOpenThreadId(t.id)}
               onTogglePin={(t) => togglePin(courseId, t)}
-              onDelete={handleDeleteThread}
+              onDelete={setThreadToDelete}
             />
           ))}
         </div>
@@ -186,6 +191,16 @@ export function TeacherForumsView() {
           onDeleteReply={handleDeleteReply}
         />
       )}
+
+      <ConfirmDialog
+        open={!!threadToDelete}
+        title={t("forums.deleteThreadTitle")}
+        highlightText={threadToDelete?.title}
+        message={t("forums.deleteThreadMessage")}
+        confirmLabel={t("forums.deleteThreadConfirm")}
+        onConfirm={handleDeleteThread}
+        onCancel={() => setThreadToDelete(null)}
+      />
     </div>
   );
 }

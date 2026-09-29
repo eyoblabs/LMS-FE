@@ -354,20 +354,22 @@
   -webkit-backdrop-filter: blur(8px);
 }
 
-/* Light mode – translucent glass tones */
+/* Light mode – translucent glass tones.
+   Same hues as before, higher alpha: the block needs to read as a placeholder
+   against the light shell (#f8f7f0) even while the sweep is off-screen. */
 .shimmer {
-  background-color: rgba(226, 231, 216, 0.45);
-  border: 1px solid rgba(226, 231, 216, 0.35);
+  background-color: rgba(226, 231, 216, 0.9);
+  border: 1px solid rgba(226, 231, 216, 0.9);
 }
 
 .shimmer-medium {
-  background-color: rgba(210, 219, 197, 0.5);
-  border: 1px solid rgba(210, 219, 197, 0.35);
+  background-color: rgba(210, 219, 197, 0.92);
+  border: 1px solid rgba(210, 219, 197, 0.9);
 }
 
 .shimmer-strong {
-  background-color: rgba(191, 207, 176, 0.55);
-  border: 1px solid rgba(191, 207, 176, 0.4);
+  background-color: rgba(191, 207, 176, 0.95);
+  border: 1px solid rgba(191, 207, 176, 0.95);
 }
 
 /* Dark mode – translucent glass tones */
@@ -386,7 +388,9 @@
   border: 1px solid rgba(56, 75, 50, 0.4);
 }
 
-/* Glass reflection sweep – subtle, not harsh white */
+/* Glass reflection sweep – subtle, not harsh white.
+   Light mode keeps the white band but raises its alpha, since white over a
+   pale block is otherwise imperceptible. */
 .shimmer::after,
 .shimmer-medium::after,
 .shimmer-strong::after {
@@ -397,9 +401,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 25%,
-    rgba(255, 255, 255, 0.18) 50%,
-    rgba(255, 255, 255, 0.08) 75%,
+    rgba(255, 255, 255, 0.2) 25%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.2) 75%,
     transparent 100%
   );
   animation: shimmer-sweep 2s ease-in-out infinite;
