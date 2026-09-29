@@ -67,10 +67,11 @@ export function CourseTable({
             {isLoading ? (
               <CourseTableSkeleton rows={courses.length > 0 ? courses.length : 6} />
             ) : (
-              courses.map((course) => (
+              courses.map((course, index) => (
                 <CourseTableRow
                   key={course.id}
                   course={course}
+                  position={index >= courses.length - 2 ? "top" : "bottom"}
                   onOpenDrawer={onOpenDrawer}
                   onOpenModal={onOpenModal}
                 />

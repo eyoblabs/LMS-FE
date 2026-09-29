@@ -12,6 +12,7 @@ import { COURSE_REVIEW_STATUS_KEY } from "@/i18n/status";
 
 interface CourseTableRowProps {
   course: AdminCourse;
+  position?: "top" | "bottom";
   onOpenDrawer: (course: AdminCourse) => void;
   onOpenModal: (
     type: "publish" | "unpublish" | "archive" | "restore" | "approve" | "assignGemgami",
@@ -19,17 +20,11 @@ interface CourseTableRowProps {
   ) => void;
 }
 
-export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTableRowProps) {
+export function CourseTableRow({ course, position = "bottom", onOpenDrawer, onOpenModal }: CourseTableRowProps) {
   const { t, language } = useI18n();
   const teacherName = course.teacherName || t("adminCourses.unassigned");
 
-  const initials = teacherName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
+  const initials = teacherName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
   const reviewStatusKey = COURSE_REVIEW_STATUS_KEY[course.reviewStatus] ?? "adminCourses.draftPending";
 
   return (
@@ -51,23 +46,13 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
             <div className="font-bold text-sm text-[#1E281C] dark:text-[#ECE9DD] truncate group-hover:text-[#8C6218] dark:group-hover:text-[#F3CA7E] transition-colors">
               {course.title}
             </div>
-            {course.titleAmharic && (
-              <div className="text-[11px] text-[#7B8573] dark:text-[#9DA694] truncate">{course.titleAmharic}</div>
-            )}
+            {course.titleAmharic && <div className="text-[11px] text-[#7B8573] dark:text-[#9DA694] truncate">{course.titleAmharic}</div>}
             <div className="text-[10px] text-[#7B8573] dark:text-[#9DA694] mt-0.5 truncate flex items-center gap-1.5">
               <span className="font-semibold text-[#8C6218] dark:text-[#F3CA7E]">
                 {course.programName || t("adminCourses.generalCurriculum")}
               </span>
               <span>•</span>
-              <span>
-                {course.createdAt
-                  ? formatStudentDate(course.createdAt, language, {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : ""}
-              </span>
+              <span>{course.createdAt ? formatStudentDate(course.createdAt, language, { year: "numeric", month: "short", day: "numeric" }) : ""}</span>
             </div>
           </div>
         </div>
@@ -78,11 +63,7 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
         <div className="flex flex-col items-start gap-1">
           <CourseCategoryBadge category={course.category} />
           <span className="text-[10px] text-[#7B8573] dark:text-[#9DA694]">
-            {t(
-              course.courseType === "long_term"
-                ? "adminCourses.longTermTrack"
-                : "adminCourses.shortTermTrack"
-            )}
+            {t(course.courseType === "long_term" ? "adminCourses.longTermTrack" : "adminCourses.shortTermTrack")}
           </span>
         </div>
       </td>
@@ -90,9 +71,9 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
       {/* Instructor */}
       <td className="py-3 px-4">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-[#E8E6DC] dark:bg-[#2A3624] text-[#8C6218] dark:text-[#F3CA7E] font-bold text-[10px] flex items-center justify-center shrink-0 border border-[#E0DED4] dark:border-[#2D3A27]">
+          <div className="relative w-7 h-7 rounded-full bg-[#E8E6DC] dark:bg-[#2A3624] text-[#8C6218] dark:text-[#F3CA7E] font-bold text-[10px] flex items-center justify-center shrink-0 border border-[#E0DED4] dark:border-[#2D3A27] overflow-hidden">
             {course.teacherAvatar ? (
-              <img src={course.teacherAvatar} alt={course.teacherName || t("adminCourses.teacherAlt")} className="w-full h-full rounded-full object-cover" />
+              <Image src={course.teacherAvatar} alt={course.teacherName || t("adminCourses.teacherAlt")} fill sizes="28px" className="object-cover" />
             ) : (
               initials
             )}
@@ -156,7 +137,7 @@ export function CourseTableRow({ course, onOpenDrawer, onOpenModal }: CourseTabl
 
           <CourseActionMenu
             course={course}
-            position="bottom"
+            position={position}
             onOpenDrawer={onOpenDrawer}
             onOpenModal={onOpenModal}
           />
