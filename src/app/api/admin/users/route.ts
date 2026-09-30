@@ -29,12 +29,20 @@ export const GET = async (req: NextRequest) => {
     const q = searchParams.get('q') || '';
     const isActive = searchParams.get('is_active');
     const isApprovedTeacher = searchParams.get('is_approved_teacher');
+    const isAiApproved = searchParams.get('is_ai_approved');
+    const aiPending = searchParams.get('ai_pending');
 
     const params: Record<string, string> = { role, page, page_size: pageSize };
     if (q) params.q = q;
     if (isActive !== null && isActive !== undefined && isActive !== '') params.is_active = isActive;
     if (isApprovedTeacher !== null && isApprovedTeacher !== undefined && isApprovedTeacher !== '') {
       params.is_approved_teacher = isApprovedTeacher;
+    }
+    if (isAiApproved !== null && isAiApproved !== undefined && isAiApproved !== '') {
+      params.is_ai_approved = isAiApproved;
+    }
+    if (aiPending !== null && aiPending !== undefined && aiPending !== '') {
+      params.ai_pending = aiPending;
     }
 
     const res = await serverAxiosInstance.get('/auth/users/', {

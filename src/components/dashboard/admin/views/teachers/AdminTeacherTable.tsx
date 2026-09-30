@@ -15,6 +15,8 @@ interface AdminTeacherTableProps {
   pageSize: number;
   onPageChange: (page: number) => void;
   onManage: (teacher: AdminTeacherUser) => void;
+  onApprove: (id: string, isApproved: boolean) => Promise<boolean>;
+  onApproveAi: (id: string, isAiApproved: boolean) => Promise<boolean>;
 }
 
 export function AdminTeacherTable({
@@ -25,6 +27,8 @@ export function AdminTeacherTable({
   pageSize,
   onPageChange,
   onManage,
+  onApprove,
+  onApproveAi,
 }: AdminTeacherTableProps) {
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden font-manrope">
@@ -61,6 +65,8 @@ export function AdminTeacherTable({
                   key={teacher.id}
                   teacher={teacher}
                   onManage={onManage}
+                  onApprove={onApprove}
+                  onApproveAi={onApproveAi}
                 />
               ))
             )}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X, Power, ShieldCheck, ShieldAlert } from "lucide-react";
+import { X, Power, ShieldCheck, ShieldAlert, Sparkles } from "lucide-react";
 import { AdminTeacherUser } from "@/types/admin/teacher";
 import { AdminTeacherDrawerTabs, TeacherDrawerTab } from "./AdminTeacherDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
@@ -13,6 +13,7 @@ interface AdminTeacherDetailDrawerProps {
   onClose: () => void;
   onToggleStatus: (id: string, nextStatus: boolean) => Promise<boolean>;
   onApprove: (id: string, isApproved: boolean) => Promise<boolean>;
+  onApproveAi: (id: string, isAiApproved: boolean) => Promise<boolean>;
 }
 
 const emptySubscribe = () => () => {};
@@ -23,10 +24,12 @@ export function AdminTeacherDetailDrawer({
   onClose,
   onToggleStatus,
   onApprove,
+  onApproveAi,
 }: AdminTeacherDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState<TeacherDrawerTab>("Overview");
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isUpdatingApproval, setIsUpdatingApproval] = useState(false);
+  const [isUpdatingAi, setIsUpdatingAi] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
@@ -55,6 +58,12 @@ export function AdminTeacherDetailDrawer({
     setIsUpdatingApproval(false);
   };
 
+  const handleToggleAi = async () => {
+    setIsUpdatingAi(true);
+    await onApproveAi(teacher.id, !teacher.isAiApproved);
+    setIsUpdatingAi(false);
+  };
+
   return createPortal(
     <div className="overlay-scope fixed inset-0 z-[99999] flex justify-end transition-all duration-300" onClick={onClose}>
       <div className="absolute inset-0 bg-black/20 backdrop-blur-md" style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }} />
@@ -72,13 +81,7 @@ export function AdminTeacherDetailDrawer({
 
         {/* Identity */}
         <div className="px-5 pt-4 pb-3 flex items-center gap-3 shrink-0">
-          <AdminUserAvatar
-            src={teacher.profilePicture}
-            role="teacher"
-            name={fullName}
-            initials={initials}
-            size="lg"
-          />
+          <AdminUserAvatar src={teacher.profilePicture} role="teacher" name={fullName} initials={initials} size="lg" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               {teacher.ordinationTitle && (
@@ -111,7 +114,11 @@ export function AdminTeacherDetailDrawer({
 
         {/* Footer Actions */}
         <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B] flex flex-col gap-2">
-          <button type="button" onClick={handleToggleApproval} disabled={isUpdatingApproval} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isApprovedTeacher ? "bg-[#30402C] hover:bg-[#3E5239] text-white" : "bg-[#D9A441] hover:bg-[#C29033] text-[#292907]"}`}>
+          <button type="button" onClick={handleToggleAi} disabled={isUpdatingAi} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isAiApproved ? "bg-[#F3EEDB] hover:bg-[#E7E0C5] text-[#6B4E12] border border-[#D9A441]/40" : "bg-[#D9A441] hover:bg-[#C29033] text-[#292907]"}`}>
+            <Sparkles className="w-4 h-4" />
+            {isUpdatingAi ? "Updating AI Access..." : teacher.isAiApproved ? "Revoke AI Copilot Access" : teacher.aiAccessRequestedAt ? "Approve Pending AI Access Request" : "Grant AI Copilot Access"}
+          </button>
+          <button type="button" onClick={handleToggleApproval} disabled={isUpdatingApproval} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isApprovedTeacher ? "bg-[#30402C] hover:bg-[#3E5239] text-white" : "bg-[#40572D] hover:bg-[#30402C] text-white"}`}>
             {teacher.isApprovedTeacher ? <ShieldAlert className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
             {isUpdatingApproval ? "Updating Approval..." : teacher.isApprovedTeacher ? "Revoke Teaching Accreditation" : "Approve Teaching Accreditation"}
           </button>

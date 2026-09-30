@@ -9,6 +9,8 @@ export interface AdminTeacherUser {
   isActive: boolean;
   isApprovedTeacher: boolean;
   teacherApprovalRequestedAt?: string | null;
+  isAiApproved?: boolean;
+  aiAccessRequestedAt?: string | null;
   phone: string | null;
   languagePreference: string;
   profilePicture: string | null;

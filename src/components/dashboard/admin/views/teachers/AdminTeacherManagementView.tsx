@@ -96,11 +96,12 @@ export function AdminTeacherManagementView() {
         </form>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#F6F5F0] dark:bg-[#20291D] p-1 rounded-xl">
+        <div className="flex items-center gap-1 bg-[#F6F5F0] dark:bg-[#20291D] p-1 rounded-xl flex-wrap">
           {([
             { id: "all", label: "All Teachers" },
             { id: "active", label: "Active" },
             { id: "pending", label: "Pending Approval" },
+            { id: "ai_pending", label: "AI Requests" },
             { id: "inactive", label: "Suspended" },
           ] as const).map((tab) => (
             <button
@@ -128,6 +129,8 @@ export function AdminTeacherManagementView() {
         pageSize={store.pageSize}
         onPageChange={store.setPage}
         onManage={store.openTeacherDrawer}
+        onApprove={store.approveTeacher}
+        onApproveAi={store.approveTeacherAi}
       />
 
       {/* Modals & Drawers */}
@@ -137,6 +140,7 @@ export function AdminTeacherManagementView() {
         onClose={store.closeTeacherDrawer}
         onToggleStatus={store.toggleTeacherStatus}
         onApprove={store.approveTeacher}
+        onApproveAi={store.approveTeacherAi}
       />
       <InviteTeacherModal />
     </div>
