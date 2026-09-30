@@ -21,7 +21,7 @@ export function CourseTypeTable({ courseTypes, isLoading, onInspect, onEdit, onD
     return (
       <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] p-6 space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-10 bg-[#F4F1E6] dark:bg-[#253320] rounded-xl animate-pulse" />
+          <div key={i} className="h-10 rounded-xl shimmer-medium" />
         ))}
       </div>
     );

@@ -38,10 +38,10 @@ function MetricCard({
 
 function SkeletonCard() {
   return (
-    <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs animate-pulse">
-      <div className="h-3 w-24 bg-[#EFEEE7] rounded mb-4" />
-      <div className="h-8 w-28 bg-[#EFEEE7] rounded mb-2" />
-      <div className="h-3 w-32 bg-[#F3F2EB] rounded" />
+    <div className="bg-white dark:bg-[#1E2419] rounded-2xl p-5 border border-[#EBE8DC] dark:border-[#2A3424] shadow-xs">
+      <div className="h-3 w-24 rounded shimmer mb-4" />
+      <div className="h-8 w-28 rounded shimmer-strong mb-2" />
+      <div className="h-3 w-32 rounded shimmer" />
     </div>
   );
 }

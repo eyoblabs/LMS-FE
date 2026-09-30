@@ -67,7 +67,7 @@ export function AdminLiturgicalTodayCard() {
         <GoldRule />
 
         {isLoading && feasts.length === 0 && !isFastingDay && (
-          <span className="h-5 w-24 rounded-full bg-[#EBE2C8] dark:bg-[#3D3520] animate-pulse" />
+          <span className="h-5 w-24 rounded-full shimmer-medium" />
         )}
 
         {feasts.map((feast) => (
