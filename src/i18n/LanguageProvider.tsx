@@ -66,16 +66,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const fetchSettings = useTeacherSettingsStore((s) => s.fetchSettings);
   const changeLanguageRemote = useTeacherSettingsStore((s) => s.changeLanguage);
 
-  // Load teacher preferences once if authenticated as teacher
+  // Load teacher preferences once if authenticated as an approved teacher
   useEffect(() => {
-    if (user?.role === "teacher") {
+    if (user?.role === "teacher" && user?.isApprovedTeacher) {
       void fetchSettings();
     }
-  }, [fetchSettings, user?.role]);
+  }, [fetchSettings, user?.role, user?.isApprovedTeacher]);
 
   // Derived effective language: teacher settings > user profile preference > local storage
   const language: Language =
-    user?.role === "teacher" && settingsLanguage
+    user?.role === "teacher" && user?.isApprovedTeacher && settingsLanguage
       ? languageFromSettings(settingsLanguage)
       : authUserLanguage ?? localLang;
 
@@ -103,7 +103,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const currentUser = useAuthStore.getState().user;
       if (currentUser) {
         void useAuthStore.getState().updateProfile({ language_preference: lang });
-        if (currentUser.role === "teacher") {
+        if (currentUser.role === "teacher" && currentUser.isApprovedTeacher) {
           void changeLanguageRemote(languageToSettings(lang));
         }
       }

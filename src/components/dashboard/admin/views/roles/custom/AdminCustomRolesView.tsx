@@ -2,23 +2,35 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Plus, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { useAdminPermissionsStore } from "@/stores/admin/useAdminPermissionsStore";
+import { useAdminCustomRolesStore } from "@/stores/admin/useAdminCustomRolesStore";
 import { CustomRole, CustomRoleFormData, buildSystemRoles } from "./customRolesTypes";
 import { CustomRoleCard } from "./CustomRoleCard";
 import { CustomRolesSkeleton } from "./CustomRolesSkeleton";
 import { RoleFormModal } from "./RoleFormModal";
 
 export function AdminCustomRolesView() {
-  const { permissions, roleCounts, isLoading, fetchPermissions } =
+  const { permissions, roleCounts, isLoading: isPermsLoading, fetchPermissions } =
     useAdminPermissionsStore();
 
-  const [customRoles, setCustomRoles] = useState<CustomRole[]>([]);
+  const {
+    customRoles,
+    isLoading: isRolesLoading,
+    fetchCustomRoles,
+    createCustomRole,
+    updateCustomRole,
+    deleteCustomRole,
+    duplicateCustomRole,
+  } = useAdminCustomRolesStore();
+
   const [editingRole, setEditingRole] = useState<CustomRole | undefined>(undefined);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   useEffect(() => {
     fetchPermissions();
-  }, [fetchPermissions]);
+    fetchCustomRoles();
+  }, [fetchPermissions, fetchCustomRoles]);
 
   const systemRoles = useMemo(
     () => buildSystemRoles(permissions, roleCounts),
@@ -30,53 +42,32 @@ export function AdminCustomRolesView() {
     [systemRoles, customRoles]
   );
 
-  const handleCreateRole = useCallback((data: CustomRoleFormData) => {
-    const newRole: CustomRole = {
-      ...data,
-      id: `custom-${Date.now()}`,
-      userCount: 0,
-      createdAt: new Date().toISOString().split("T")[0],
-      updatedAt: new Date().toISOString().split("T")[0],
-      createdBy: "Current Admin",
-      isSystem: false,
-    };
-    setCustomRoles((prev) => [...prev, newRole]);
-    setIsFormOpen(false);
-  }, []);
+  const handleCreateRole = useCallback(async (data: CustomRoleFormData) => {
+    const ok = await createCustomRole(data);
+    if (ok) { toast.success(`Custom role "${data.name}" created.`); setIsFormOpen(false); }
+    else { toast.error("Failed to create custom role."); }
+  }, [createCustomRole]);
 
-  const handleEditRole = useCallback(
-    (data: CustomRoleFormData) => {
-      if (!editingRole) return;
-      setCustomRoles((prev) =>
-        prev.map((r) =>
-          r.id === editingRole.id
-            ? { ...r, ...data, updatedAt: new Date().toISOString().split("T")[0] }
-            : r
-        )
-      );
-      setEditingRole(undefined);
-      setIsFormOpen(false);
-    },
-    [editingRole]
-  );
+  const handleEditRole = useCallback(async (data: CustomRoleFormData) => {
+    if (!editingRole) return;
+    const ok = await updateCustomRole(editingRole.id, data);
+    if (ok) { toast.success(`Custom role "${data.name}" updated.`); setEditingRole(undefined); setIsFormOpen(false); }
+    else { toast.error("Failed to update custom role."); }
+  }, [editingRole, updateCustomRole]);
 
-  const handleDeleteRole = useCallback((id: string) => {
-    setCustomRoles((prev) => prev.filter((r) => r.id !== id));
-  }, []);
+  const handleDeleteRole = useCallback(async (id: string) => {
+    const ok = await deleteCustomRole(id);
+    if (ok) toast.success("Custom role removed.");
+    else toast.error("Failed to remove custom role.");
+  }, [deleteCustomRole]);
 
-  const handleDuplicate = useCallback((role: CustomRole) => {
-    const dup: CustomRole = {
-      ...role,
-      id: `custom-${Date.now()}`,
-      name: `${role.name} (Copy)`,
-      userCount: 0,
-      isSystem: false,
-      createdAt: new Date().toISOString().split("T")[0],
-      updatedAt: new Date().toISOString().split("T")[0],
-      createdBy: "Current Admin",
-    };
-    setCustomRoles((prev) => [...prev, dup]);
-  }, []);
+  const handleDuplicate = useCallback(async (role: CustomRole) => {
+    const ok = await duplicateCustomRole(role);
+    if (ok) toast.success(`Cloned custom role "${role.name}".`);
+    else toast.error("Failed to clone custom role.");
+  }, [duplicateCustomRole]);
+
+  const isLoading = isPermsLoading || isRolesLoading;
 
   if (isLoading && permissions.length === 0) {
     return <CustomRolesSkeleton />;

@@ -10,9 +10,10 @@ interface RbacMatrixTableProps {
   permissions: PermissionDefinition[];
   roleCounts: Record<SystemRole, number>;
   isLoading?: boolean;
+  onToggleRole?: (permissionId: string, role: SystemRole) => void;
 }
 
-export function RbacMatrixTable({ permissions, roleCounts, isLoading }: RbacMatrixTableProps) {
+export function RbacMatrixTable({ permissions, roleCounts, isLoading, onToggleRole }: RbacMatrixTableProps) {
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden">
       <div className="overflow-x-auto">
@@ -90,17 +91,24 @@ export function RbacMatrixTable({ permissions, roleCounts, isLoading }: RbacMatr
                   </td>
                   {ROLES.map((role) => {
                     const hasAccess = perm.roles.includes(role.id);
+                    const isAdmin = role.id === "admin";
                     return (
                       <td key={role.id} className="px-4 py-3 text-center">
-                        {hasAccess ? (
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#283C25]/10 dark:bg-[#3A5234]/30 text-[#2C5228] dark:text-[#A9DEA5]">
-                            <Check className="w-4 h-4" strokeWidth={3} />
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#E8E6DC]/50 dark:bg-[#2A3424]/30 text-[#C5C3B5] dark:text-[#555C4D]">
-                            <Minus className="w-3.5 h-3.5" />
-                          </span>
-                        )}
+                        <button
+                          type="button"
+                          disabled={isAdmin}
+                          onClick={() => onToggleRole?.(perm.id, role.id)}
+                          className={cn(
+                            "inline-flex items-center justify-center w-7 h-7 rounded-lg transition-all",
+                            isAdmin ? "cursor-default opacity-85" : "cursor-pointer hover:scale-110",
+                            hasAccess
+                              ? "bg-[#283C25]/10 dark:bg-[#3A5234]/30 text-[#2C5228] dark:text-[#A9DEA5]"
+                              : "bg-[#E8E6DC]/50 dark:bg-[#2A3424]/30 text-[#C5C3B5] dark:text-[#555C4D] hover:bg-[#D9A441]/20 hover:text-[#D9A441]"
+                          )}
+                          title={isAdmin ? "Administrator always holds this permission" : `Click to ${hasAccess ? "revoke" : "grant"} for ${role.label}`}
+                        >
+                          {hasAccess ? <Check className="w-4 h-4" strokeWidth={3} /> : <Minus className="w-3.5 h-3.5" />}
+                        </button>
                       </td>
                     );
                   })}

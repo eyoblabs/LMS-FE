@@ -60,7 +60,7 @@ export const ADMIN_HELP_ARTICLES: AdminHelpArticle[] = [
     title: "Tuition Payments & Payout Processing",
     category: "Finance",
     icon: Wallet,
-    intro: "Auditing transactions and reconciling Telebirr, Chapa, and Stripe payouts.",
+    intro: "Auditing transactions and reconciling Telebirr, Chapa, and CBE Birr payouts.",
     steps: [
       "Go to 'Governance & Finance' > 'Payments & Ledger'.",
       "Filter by payment gateway provider or status (Completed, Pending, Failed).",

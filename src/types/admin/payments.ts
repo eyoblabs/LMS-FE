@@ -2,7 +2,7 @@ export type PaymentStatus = "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED";
 export type PayoutStatus = "PROCESSED" | "PENDING" | "FAILED";
 export type InvoiceStatus = "PAID" | "UNPAID" | "VOID";
 export type RefundStatus = "APPROVED" | "PENDING" | "REJECTED";
-export type PaymentGatewayProvider = "chapa" | "telebirr" | "cbe_birr" | "stripe";
+export type PaymentGatewayProvider = "chapa" | "telebirr" | "cbe_birr";
 
 export interface PaymentRecord {
   id: string;

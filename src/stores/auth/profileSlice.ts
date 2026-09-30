@@ -6,7 +6,9 @@ import { normalizeUser } from './userNormalizer'
 
 export const createProfileSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
   fetchCurrentUser: async () => {
-    set({ isLoading: true })
+    if (!get().initialized) {
+      set({ isLoading: true })
+    }
     try {
       const res = await axiosInstance.get('/api/auth/profile', {
         validateStatus: (status) => status === 200 || status === 401,

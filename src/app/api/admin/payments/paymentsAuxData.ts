@@ -10,7 +10,6 @@ export const initialGateways: GatewayConfig[] = [
   { id: "gw-chapa", name: "Chapa Payment Gateway", provider: "chapa", supportedCurrencies: ["ETB", "USD"], isEnabled: true, mode: "live", webhookStatus: "healthy", lastSync: "2026-09-25T23:50:00Z" },
   { id: "gw-telebirr", name: "Telebirr SuperApp Pay", provider: "telebirr", supportedCurrencies: ["ETB"], isEnabled: true, mode: "live", webhookStatus: "healthy", lastSync: "2026-09-25T23:45:00Z" },
   { id: "gw-cbe", name: "CBE Birr & Mobile Banking", provider: "cbe_birr", supportedCurrencies: ["ETB"], isEnabled: true, mode: "live", webhookStatus: "healthy", lastSync: "2026-09-25T23:30:00Z" },
-  { id: "gw-stripe", name: "Stripe International Cards", provider: "stripe", supportedCurrencies: ["USD", "EUR", "GBP"], isEnabled: true, mode: "live", webhookStatus: "healthy", lastSync: "2026-09-25T23:15:00Z" },
 ];
 
 export const initialInvoices: InvoiceRecord[] = [

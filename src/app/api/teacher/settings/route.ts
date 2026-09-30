@@ -1,9 +1,9 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 import { cookies } from 'next/headers';
 
-export const GET = async (req: NextRequest) => {
+export const GET = async () => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
@@ -22,6 +22,14 @@ export const GET = async (req: NextRequest) => {
     if (res.status === 401) {
       const response = NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       return response;
+    }
+
+    const isApproved = res.data?.isApprovedTeacher ?? res.data?.is_approved_teacher ?? false;
+    if (res.data?.role === 'teacher' && !isApproved) {
+      return NextResponse.json(
+        { error: 'Teacher accreditation required to access teacher settings.' },
+        { status: 403 }
+      );
     }
 
     const defaultSettings = {

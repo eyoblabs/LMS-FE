@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, CheckCircle2, Clock, AlertTriangle, RotateCcw, Copy, ExternalLink } from "lucide-react";
+import Image from "next/image";
+import { X, CheckCircle2, RotateCcw, Copy } from "lucide-react";
 import { PaymentRecord, PaymentStatus } from "@/types/admin/payments";
 import { useI18n } from "@/i18n";
-import { PAYMENT_PROVIDER_KEY } from "./paymentKeys";
+import { GATEWAY_ICON_PATHS, PAYMENT_PROVIDER_KEY } from "./paymentKeys";
 
 interface PaymentDetailDrawerProps {
   payment: PaymentRecord | null;
@@ -71,7 +72,17 @@ export function PaymentDetailDrawer({ payment, isOpen, onClose, onStatusChange }
                   <span>{t("adminPayments.courseItem")}</span> <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{payment.course}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
-                  <span>{t("adminPayments.gatewayProvider")}</span> <span className="font-bold uppercase text-[#D9A441]">{t(PAYMENT_PROVIDER_KEY[payment.provider])}</span>
+                  <span>{t("adminPayments.gatewayProvider")}</span>
+                  <span className="inline-flex items-center gap-1.5 font-bold uppercase text-[#D9A441]">
+                    <Image
+                      src={GATEWAY_ICON_PATHS[payment.provider] || "/icons/icon-wrapper.svg"}
+                      alt={payment.provider}
+                      width={16}
+                      height={16}
+                      className="w-4 h-4 object-contain"
+                    />
+                    {t(PAYMENT_PROVIDER_KEY[payment.provider])}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
                   <span>{t("adminPayments.timestamp")}</span> <span>{new Date(payment.createdAt).toLocaleString()}</span>

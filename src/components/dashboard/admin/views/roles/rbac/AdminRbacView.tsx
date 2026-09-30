@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useAdminPermissionsStore } from "@/stores/admin/useAdminPermissionsStore";
-import { PermissionModule } from "@/types/admin/permissions";
+import { PermissionModule, SystemRole } from "@/types/admin/permissions";
 import { Download, RefreshCw, Info } from "lucide-react";
+import { toast } from "sonner";
 import { ROLES } from "../rbacConstants";
 import { RbacSkeleton } from "./RbacSkeleton";
 import { RbacRoleCards } from "./RbacRoleCards";
@@ -41,19 +42,19 @@ export function AdminRbacView() {
     return filteredPermissions.slice(start, start + pageSize);
   }, [filteredPermissions, currentPage, pageSize]);
 
-  const handleSearchChange = (q: string) => {
-    setSearchQuery(q);
-    setCurrentPage(1);
-  };
+  const handleSearchChange = (q: string) => { setSearchQuery(q); setCurrentPage(1); };
+  const handleModuleChange = (mod: PermissionModule | "All") => { setSelectedModule(mod); setCurrentPage(1); };
+  const handlePageSizeChange = (size: number) => { setPageSize(size); setCurrentPage(1); };
 
-  const handleModuleChange = (mod: PermissionModule | "All") => {
-    setSelectedModule(mod);
-    setCurrentPage(1);
-  };
+  const toggleRolePermission = useAdminPermissionsStore((s) => s.toggleRolePermission);
 
-  const handlePageSizeChange = (size: number) => {
-    setPageSize(size);
-    setCurrentPage(1);
+  const handleToggleRole = async (permissionId: string, role: SystemRole) => {
+    const success = await toggleRolePermission(permissionId, role);
+    if (success) {
+      toast.success("Platform role capability updated.");
+    } else {
+      toast.error("Failed to update role permission.");
+    }
   };
 
   const handleExportMatrix = useCallback(() => {
@@ -112,6 +113,7 @@ export function AdminRbacView() {
         permissions={paginatedPermissions}
         roleCounts={roleCounts}
         isLoading={isLoading}
+        onToggleRole={handleToggleRole}
       />
 
       <RbacPagination

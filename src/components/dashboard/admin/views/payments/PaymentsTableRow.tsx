@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { Eye, CheckCircle2, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import { PaymentRecord, PaymentStatus } from "@/types/admin/payments";
 import { useI18n } from "@/i18n";
-import { PAYMENT_PROVIDER_KEY, PAYMENT_STATUS_KEY } from "./paymentKeys";
+import { GATEWAY_ICON_PATHS, PAYMENT_PROVIDER_KEY, PAYMENT_STATUS_KEY } from "./paymentKeys";
 
 interface PaymentsTableRowProps {
   payment: PaymentRecord;
@@ -33,11 +34,18 @@ export function PaymentsTableRow({ payment, onSelect }: PaymentsTableRowProps) {
         ? "bg-emerald-600/10 text-emerald-700 dark:text-emerald-300"
         : provider === "telebirr"
           ? "bg-blue-600/10 text-blue-700 dark:text-blue-300"
-          : provider === "cbe_birr"
-            ? "bg-purple-600/10 text-purple-700 dark:text-purple-300"
-            : "bg-zinc-600/10 text-zinc-700 dark:text-zinc-300";
+          : "bg-purple-600/10 text-purple-700 dark:text-purple-300";
     return (
-      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${className}`}>
+      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${className}`}>
+        <span className="w-4 h-4 rounded bg-white dark:bg-white/90 p-0.5 flex items-center justify-center shrink-0 shadow-2xs">
+          <Image
+            src={GATEWAY_ICON_PATHS[provider] || "/icons/icon-wrapper.svg"}
+            alt={provider}
+            width={14}
+            height={14}
+            className="w-full h-full object-contain"
+          />
+        </span>
         {t(PAYMENT_PROVIDER_KEY[provider])}
       </span>
     );
@@ -74,7 +82,7 @@ export function PaymentsTableRow({ payment, onSelect }: PaymentsTableRowProps) {
       <td className="py-3 px-4 text-right">
         <button
           onClick={() => onSelect(payment)}
-          className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-[#F0EEE6] dark:hover:bg-[#20271C] text-[#292907] dark:text-[#ECE9DD] transition-colors"
+          className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#94d729] hover:bg-[#F0EEE6] dark:hover:bg-[#20271C] text-[#292907] dark:text-[#ECE9DD] transition-colors"
           title={t("adminPayments.auditTransaction")}
         >
           <Eye className="w-3.5 h-3.5" />

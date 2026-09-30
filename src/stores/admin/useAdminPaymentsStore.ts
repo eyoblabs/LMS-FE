@@ -23,20 +23,19 @@ interface PaymentsState {
   viewMode: "table" | "grid";
   selectedPayment: PaymentRecord | null;
   isDrawerOpen: boolean;
-
-  setSearch: (search: string) => void;
-  setStatusFilter: (status: PaymentStatus | "ALL") => void;
-  setProviderFilter: (provider: string) => void;
-  setViewMode: (mode: "table" | "grid") => void;
-  setSelectedPayment: (payment: PaymentRecord | null) => void;
-  setDrawerOpen: (open: boolean) => void;
-
+  setSearch: (s: string) => void;
+  setStatusFilter: (s: PaymentStatus | "ALL") => void;
+  setProviderFilter: (p: string) => void;
+  setViewMode: (m: "table" | "grid") => void;
+  setSelectedPayment: (p: PaymentRecord | null) => void;
+  setDrawerOpen: (o: boolean) => void;
   fetchPayments: () => Promise<void>;
   fetchPayouts: () => Promise<void>;
   fetchGateways: () => Promise<void>;
   fetchInvoices: () => Promise<void>;
   fetchRefunds: () => Promise<void>;
   toggleGateway: (id: string, isEnabled: boolean) => Promise<void>;
+  testWebhook: (id: string) => Promise<{ success: boolean; latencyMs?: number; message?: string }>;
   updatePaymentStatus: (id: string, status: PaymentStatus) => Promise<void>;
 }
 
@@ -55,9 +54,8 @@ export const useAdminPaymentsStore = create<PaymentsState>((set, get) => ({
   fetchPayments: async () => {
     set({ isLoading: true });
     try {
-      const res = await fetch("/api/admin/payments");
-      const json = await res.json();
-      if (json.success) set({ payments: json.data.items, stats: json.data.stats });
+      const res = await fetch("/api/admin/payments").then((r) => r.json());
+      if (res.success) set({ payments: res.data.items, stats: res.data.stats });
     } catch (err) {
       console.error("Failed to fetch payments:", err);
     } finally {
@@ -66,54 +64,26 @@ export const useAdminPaymentsStore = create<PaymentsState>((set, get) => ({
   },
 
   fetchPayouts: async () => {
-    set({ isLoading: true });
-    try {
-      const res = await fetch("/api/admin/payments/payouts").then((r) => r.json());
-      if (res.success) set({ payouts: res.data });
-    } catch (e) {
-      console.error(e);
-    } finally {
-      set({ isLoading: false });
-    }
+    const res = await fetch("/api/admin/payments/payouts").then((r) => r.json()).catch(() => null);
+    if (res?.success) set({ payouts: res.data });
   },
-
   fetchGateways: async () => {
-    set({ isLoading: true });
-    try {
-      const res = await fetch("/api/admin/payments/gateways").then((r) => r.json());
-      if (res.success) set({ gateways: res.data });
-    } catch (e) {
-      console.error(e);
-    } finally {
-      set({ isLoading: false });
-    }
+    const res = await fetch("/api/admin/payments/gateways").then((r) => r.json()).catch(() => null);
+    if (res?.success) set({ gateways: res.data });
   },
-
   fetchInvoices: async () => {
-    set({ isLoading: true });
-    try {
-      const res = await fetch("/api/admin/payments/invoices").then((r) => r.json());
-      if (res.success) set({ invoices: res.data });
-    } catch (e) {
-      console.error(e);
-    } finally {
-      set({ isLoading: false });
-    }
+    const res = await fetch("/api/admin/payments/invoices").then((r) => r.json()).catch(() => null);
+    if (res?.success) set({ invoices: res.data });
   },
-
   fetchRefunds: async () => {
-    set({ isLoading: true });
-    try {
-      const res = await fetch("/api/admin/payments/refunds").then((r) => r.json());
-      if (res.success) set({ refunds: res.data });
-    } catch (e) {
-      console.error(e);
-    } finally {
-      set({ isLoading: false });
-    }
+    const res = await fetch("/api/admin/payments/refunds").then((r) => r.json()).catch(() => null);
+    if (res?.success) set({ refunds: res.data });
   },
 
   toggleGateway: async (id, isEnabled) => {
+    set((state) => ({
+      gateways: state.gateways.map((g) => (g.id === id ? { ...g, isEnabled } : g)),
+    }));
     try {
       const res = await fetch("/api/admin/payments/gateways", {
         method: "PATCH",
@@ -121,9 +91,42 @@ export const useAdminPaymentsStore = create<PaymentsState>((set, get) => ({
         body: JSON.stringify({ id, isEnabled }),
       });
       const json = await res.json();
-      if (json.success) get().fetchGateways();
-    } catch (err) {
-      console.error("Failed to toggle gateway:", err);
+      if (json.success && json.data) {
+        set((state) => ({
+          gateways: state.gateways.map((g) => (g.id === id ? { ...g, ...json.data } : g)),
+        }));
+      }
+    } catch {
+      get().fetchGateways();
+    }
+  },
+
+  testWebhook: async (id) => {
+    try {
+      const res = await fetch("/api/admin/payments/gateways", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const json = await res.json();
+      if (json.success && json.data) {
+        set((state) => ({
+          gateways: state.gateways.map((g) =>
+            g.id === id
+              ? {
+                  ...g,
+                  ...json.data.gateway,
+                  webhookStatus: "healthy",
+                  lastSync: json.data.gateway?.lastSync || new Date().toISOString(),
+                }
+              : g
+          ),
+        }));
+        return { success: true, latencyMs: json.data.latencyMs, message: json.data.message };
+      }
+      return { success: false, message: json.message || "Webhook test failed" };
+    } catch {
+      return { success: false, message: "Network connection error" };
     }
   },
 

@@ -27,6 +27,7 @@ interface AdminPermissionsState {
   isDrawerOpen: boolean;
 
   fetchPermissions: () => Promise<void>;
+  toggleRolePermission: (permissionId: string, role: SystemRole) => Promise<boolean>;
   setSearchQuery: (query: string) => void;
   setModuleFilter: (module: PermissionModule | 'All') => void;
   setRoleFilter: (role: SystemRole | 'all') => void;
@@ -35,7 +36,7 @@ interface AdminPermissionsState {
 }
 
 export const useAdminPermissionsStore = create<AdminPermissionsState>()(
-  devtools((set) => ({
+  devtools((set, get) => ({
     permissions: [],
     stats: null,
     roleCounts: { admin: 0, committee: 0, teacher: 0, student: 0 },
@@ -60,6 +61,34 @@ export const useAdminPermissionsStore = create<AdminPermissionsState>()(
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Failed to fetch platform permissions';
         set({ error: msg, isLoading: false });
+      }
+    },
+
+    toggleRolePermission: async (permissionId: string, role: SystemRole) => {
+      if (role === 'admin') return false;
+      const prev = get().permissions;
+      const target = prev.find((p) => p.id === permissionId);
+      if (!target) return false;
+
+      const hasRole = target.roles.includes(role);
+      const nextRoles = hasRole ? target.roles.filter((r) => r !== role) : [...target.roles, role];
+      const roleCounts = get().roleCounts;
+      const nextUserCount = nextRoles.reduce((sum, r) => sum + (roleCounts[r] || 0), 0);
+
+      // Optimistic update
+      set({
+        permissions: prev.map((p) =>
+          p.id === permissionId ? { ...p, roles: nextRoles, userCount: nextUserCount, lastAudited: 'Just now' } : p
+        ),
+      });
+
+      try {
+        await axiosInstance.patch('/api/admin/permissions', { id: permissionId, role });
+        return true;
+      } catch {
+        // Rollback
+        set({ permissions: prev });
+        return false;
       }
     },
 

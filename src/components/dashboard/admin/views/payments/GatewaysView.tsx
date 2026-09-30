@@ -1,14 +1,17 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { CheckCircle2, Zap, RefreshCw } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import { CheckCircle2, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { useAdminPaymentsStore } from "@/stores/admin/useAdminPaymentsStore";
 import { PaymentsSubViewSkeleton } from "./PaymentsSubViewSkeleton";
 import { useI18n } from "@/i18n";
-import { GATEWAY_MODE_KEY, GATEWAY_WEBHOOK_KEY, PAYMENT_PROVIDER_KEY } from "./paymentKeys";
+import { GATEWAY_ICON_PATHS, GATEWAY_MODE_KEY, GATEWAY_WEBHOOK_KEY, PAYMENT_PROVIDER_KEY } from "./paymentKeys";
 
 export function GatewaysView() {
-  const { gateways, fetchGateways, toggleGateway, isLoading } = useAdminPaymentsStore();
+  const { gateways, fetchGateways, toggleGateway, testWebhook, isLoading } = useAdminPaymentsStore();
+  const [testingId, setTestingId] = useState<string | null>(null);
   const { t } = useI18n();
 
   useEffect(() => {
@@ -29,9 +32,15 @@ export function GatewaysView() {
           >
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#E8E6DC]/60 dark:border-[#2A2F22]/60">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-[#40572D]/10 text-[#40572D] dark:text-[#A3B88C]">
-                    <Zap className="w-5 h-5" />
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-11 rounded-xl bg-white dark:bg-white/95 border border-[#E8E6DC] dark:border-[#2A2F22] p-1.5 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+                    <Image
+                      src={GATEWAY_ICON_PATHS[gw.provider] || "/icons/icon-wrapper.svg"}
+                      alt={gw.name}
+                      width={44}
+                      height={32}
+                      className="w-full h-full object-contain"
+                    />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD]">{gw.name}</h3>
@@ -46,7 +55,15 @@ export function GatewaysView() {
                   <input
                     type="checkbox"
                     checked={gw.isEnabled}
-                    onChange={(e) => toggleGateway(gw.id, e.target.checked)}
+                    onChange={async (e) => {
+                      const next = e.target.checked;
+                      await toggleGateway(gw.id, next);
+                      if (next) {
+                        toast.success(`${gw.name} activated for live checkout.`);
+                      } else {
+                        toast.warning(`${gw.name} disabled for maintenance.`);
+                      }
+                    }}
                     className="sr-only peer"
                   />
                   <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#30402C]"></div>
@@ -78,10 +95,21 @@ export function GatewaysView() {
                 {gw.isEnabled ? t("adminPayments.acceptingLiveTraffic") : t("adminPayments.disabledMaintenance")}
               </span>
               <button
-                onClick={() => fetchGateways()}
-                className="flex items-center gap-1 text-[#7E8272] hover:text-[#292907] dark:hover:text-[#ECE9DD]"
+                disabled={testingId === gw.id}
+                onClick={async () => {
+                  setTestingId(gw.id);
+                  const res = await testWebhook(gw.id);
+                  setTestingId(null);
+                  if (res.success) {
+                    toast.success(res.message || `Webhook verified (${res.latencyMs}ms)`);
+                  } else {
+                    toast.error(res.message || "Webhook verification failed");
+                  }
+                }}
+                className="flex items-center gap-1.5 text-[#7E8272] hover:text-[#292907] dark:hover:text-[#ECE9DD] disabled:opacity-50 transition-colors"
               >
-                <RefreshCw className="w-3 h-3" /> {t("adminPayments.testWebhook")}
+                <RefreshCw className={`w-3 h-3 ${testingId === gw.id ? "animate-spin text-[#D9A441]" : ""}`} />
+                {testingId === gw.id ? "Pinging..." : t("adminPayments.testWebhook")}
               </button>
             </div>
           </div>

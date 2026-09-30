@@ -45,7 +45,6 @@ export const PAYMENT_PROVIDER_KEY: Record<PaymentGatewayProvider, TranslationKey
   chapa: "adminPayments.providerChapa",
   telebirr: "adminPayments.providerTelebirr",
   cbe_birr: "adminPayments.providerCbeBirr",
-  stripe: "adminPayments.providerStripe",
 };
 
 export const PAYMENT_PROVIDER_FILTER_KEY: Record<PaymentGatewayProvider | "ALL", TranslationKey> = {
@@ -53,7 +52,13 @@ export const PAYMENT_PROVIDER_FILTER_KEY: Record<PaymentGatewayProvider | "ALL",
   ...PAYMENT_PROVIDER_KEY,
 };
 
-export const PAYMENT_PROVIDERS: PaymentGatewayProvider[] = ["chapa", "telebirr", "cbe_birr", "stripe"];
+export const PAYMENT_PROVIDERS: PaymentGatewayProvider[] = ["chapa", "telebirr", "cbe_birr"];
+
+export const GATEWAY_ICON_PATHS: Record<PaymentGatewayProvider, string> = {
+  chapa: "/icons/Chapa%20Logo.svg",
+  telebirr: "/icons/TeleBirr%20Logo.svg",
+  cbe_birr: "/icons/CBE%20Birr%20Logo.svg",
+};
 
 export const GATEWAY_MODE_KEY: Record<GatewayConfig["mode"], TranslationKey> = {
   live: "adminStatus.live",
