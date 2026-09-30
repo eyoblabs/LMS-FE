@@ -92,14 +92,14 @@ export function AdminTeacherTableRow({ teacher, onManage, onApprove, onApproveAi
               {teacher.isApprovedTeacher ? "Approved" : "Pending"}
             </span>
             {teacher.isAiApproved ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3EEDB] dark:bg-[#352C18] text-[#8F6816] dark:text-[#E7C065]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3EEDB] dark:bg-[#352C18] text-[#8F6816] dark:text-[#E7C065]" title="RAG Documents, Quizzes, Trilingual Lesson Blueprints, Birana OCR, Voice TTS & Live Co-Pilot">
                 <Sparkles className="w-2.5 h-2.5" />
-                AI Active
+                AI Suite Active
               </span>
             ) : hasAiRequest ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF4D6] dark:bg-[#423212] text-[#A9710E] dark:text-[#F6CB6C] border border-[#D9A441]/50">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF4D6] dark:bg-[#423212] text-[#A9710E] dark:text-[#F6CB6C] border border-[#D9A441]/50" title="Teacher requested access to all 6 AI Suite modules">
                 <Sparkles className="w-2.5 h-2.5" />
-                AI Requested
+                AI Suite Requested
               </span>
             ) : null}
           </div>
@@ -121,10 +121,10 @@ export function AdminTeacherTableRow({ teacher, onManage, onApprove, onApproveAi
               onClick={handleQuickAiApprove}
               disabled={busyAi}
               className="px-2.5 py-1.5 bg-[#D9A441] hover:bg-[#C29033] text-[#292907] rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shadow-2xs disabled:opacity-60"
-              title="Approve teacher AI Copilot request"
+              title="Approve Full AI Suite (RAG Documents, Quizzes, Lesson Blueprints, Birana OCR, Voice TTS & Co-Pilot)"
             >
               <Sparkles className="w-3 h-3" />
-              {busyAi ? "Approving..." : "Approve AI"}
+              {busyAi ? "Approving..." : "Approve AI Suite"}
             </button>
           )}
           {!teacher.isApprovedTeacher && (

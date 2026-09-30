@@ -116,7 +116,7 @@ export function AdminTeacherDetailDrawer({
         <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B] flex flex-col gap-2">
           <button type="button" onClick={handleToggleAi} disabled={isUpdatingAi} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isAiApproved ? "bg-[#F3EEDB] hover:bg-[#E7E0C5] text-[#6B4E12] border border-[#D9A441]/40" : "bg-[#D9A441] hover:bg-[#C29033] text-[#292907]"}`}>
             <Sparkles className="w-4 h-4" />
-            {isUpdatingAi ? "Updating AI Access..." : teacher.isAiApproved ? "Revoke AI Copilot Access" : teacher.aiAccessRequestedAt ? "Approve Pending AI Access Request" : "Grant AI Copilot Access"}
+            {isUpdatingAi ? "Updating AI Suite Access..." : teacher.isAiApproved ? "Revoke Full AI Suite Access" : teacher.aiAccessRequestedAt ? "Approve Full AI Suite Request" : "Grant Full AI Suite Access"}
           </button>
           <button type="button" onClick={handleToggleApproval} disabled={isUpdatingApproval} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isApprovedTeacher ? "bg-[#30402C] hover:bg-[#3E5239] text-white" : "bg-[#40572D] hover:bg-[#30402C] text-white"}`}>
             {teacher.isApprovedTeacher ? <ShieldAlert className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}

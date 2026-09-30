@@ -106,8 +106,8 @@ export const LiveKitProductionRoom = ({
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Live AI Co-Pilot Toggle */}
-            {isAiApproved && (
+            {/* Live AI Co-Pilot Toggle or Request Button */}
+            {isAiApproved ? (
               <button
                 type="button"
                 onClick={() => setShowCoPilot(!showCoPilot)}
@@ -120,6 +120,11 @@ export const LiveKitProductionRoom = ({
                 <Sparkles className="w-3.5 h-3.5" />
                 AI Co-Pilot HUD
               </button>
+            ) : (
+              <span className="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#1F2B1C] text-[#D9A441] border border-[#2E3D29] flex items-center gap-1.5" title="Request AI Suite approval in Settings or AI Chat to unlock Live Co-Pilot">
+                <Sparkles className="w-3 h-3" />
+                AI Co-Pilot (Requires Admin Approval)
+              </span>
             )}
 
             <span className="text-xs text-[#8E9B82] font-medium hidden sm:inline">

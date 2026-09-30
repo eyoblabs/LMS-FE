@@ -138,7 +138,11 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
     approveTeacherAi: async (id, isAiApproved) => {
       try {
         await axiosInstance.patch(`/api/admin/users/${id}`, { is_ai_approved: isAiApproved });
-        toast.success(isAiApproved ? 'AI Copilot access granted' : 'AI Copilot access revoked');
+        toast.success(
+          isAiApproved
+            ? 'Full AI Suite unlocked (RAG Documents, Quizzes, Lesson Blueprints, Birana OCR, Voice TTS & Co-Pilot)'
+            : 'Full AI Suite access revoked'
+        );
         set((state) => ({
           teachers: state.teachers.map((t) =>
             t.id === id ? { ...t, isAiApproved, aiAccessRequestedAt: isAiApproved ? t.aiAccessRequestedAt : null } : t

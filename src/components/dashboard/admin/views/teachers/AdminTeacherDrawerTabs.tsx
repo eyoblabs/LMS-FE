@@ -90,6 +90,15 @@ export function AdminTeacherDrawerTabs({ activeTab, teacher }: AdminTeacherDrawe
     );
   }
 
+  const aiFeatures = [
+    "RAG Source Documents & Knowledge Base",
+    "AI Quiz & Assessment Generator",
+    "Trilingual Lesson Drafting (ግዕዝ / አማርኛ / EN)",
+    "1-Click Course Pack Blueprints",
+    "Birana (ብራና) Manuscript OCR Scanner",
+    "AddisAI Voice TTS & Live Class Co-Pilot HUD",
+  ];
+
   return (
     <div className="space-y-3 text-xs font-manrope">
       <div className="p-3.5 rounded-xl bg-[#FAFBF5] dark:bg-[#20291D] border border-[#E8E6DC] dark:border-[#2D3A27] flex items-center justify-between">
@@ -107,27 +116,40 @@ export function AdminTeacherDrawerTabs({ activeTab, teacher }: AdminTeacherDrawe
         </span>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-[#FAFBF5] dark:bg-[#20291D] border border-[#E8E6DC] dark:border-[#2D3A27] flex items-center justify-between">
-        <div>
-          <b className="block text-[#1E281C] dark:text-[#ECE9DD]">AI Copilot & Blueprints</b>
-          <span className="text-[11px] text-[#7A8272] dark:text-[#9DA694]">
-            {teacher.isAiApproved
-              ? "Advanced AI features unlocked"
+      <div className="p-3.5 rounded-xl bg-[#FAFBF5] dark:bg-[#20291D] border border-[#E8E6DC] dark:border-[#2D3A27] space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div>
+            <b className="block text-[#1E281C] dark:text-[#ECE9DD]">AI Theological Suite (6 Modules)</b>
+            <span className="text-[11px] text-[#7A8272] dark:text-[#9DA694]">
+              {teacher.isAiApproved
+                ? "All advanced AI capabilities unlocked"
+                : teacher.aiAccessRequestedAt
+                  ? `Requested on ${new Date(teacher.aiAccessRequestedAt).toLocaleDateString()}`
+                  : "Not yet requested by teacher"}
+            </span>
+          </div>
+          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
+            teacher.isAiApproved
+              ? "bg-[#E6F3E6] text-[#285E2B]"
               : teacher.aiAccessRequestedAt
-                ? `Requested on ${new Date(teacher.aiAccessRequestedAt).toLocaleDateString()}`
-                : "Not yet requested by teacher"}
+                ? "bg-[#FFF4D6] text-[#A9710E]"
+                : "bg-[#F0EFE6] text-[#7A8272]"
+          }`}>
+            <Sparkles className="w-3 h-3" />
+            {teacher.isAiApproved ? "All Unlocked" : teacher.aiAccessRequestedAt ? "Requested" : "Locked"}
           </span>
         </div>
-        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
-          teacher.isAiApproved
-            ? "bg-[#E6F3E6] text-[#285E2B]"
-            : teacher.aiAccessRequestedAt
-              ? "bg-[#FFF4D6] text-[#A9710E]"
-              : "bg-[#F0EFE6] text-[#7A8272]"
-        }`}>
-          <Sparkles className="w-3 h-3" />
-          {teacher.isAiApproved ? "Granted" : teacher.aiAccessRequestedAt ? "Requested" : "Locked"}
-        </span>
+
+        <div className="grid grid-cols-1 gap-1.5 pt-2 border-t border-[#E8E6DC]/70 dark:border-[#2D3A27]">
+          {aiFeatures.map((feat) => (
+            <div key={feat} className="flex items-center justify-between text-[11px] py-0.5">
+              <span className="text-[#424A3B] dark:text-[#CAD3C0]">{feat}</span>
+              <span className={`font-bold text-[10px] ${teacher.isAiApproved ? "text-[#285E2B] dark:text-[#94E098]" : "text-[#8A6D1F] dark:text-[#D9A441]"}`}>
+                {teacher.isAiApproved ? "Enabled" : "Requires Approval"}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="p-3.5 rounded-xl bg-[#FAFBF5] dark:bg-[#20291D] border border-[#E8E6DC] dark:border-[#2D3A27] flex items-center justify-between">
