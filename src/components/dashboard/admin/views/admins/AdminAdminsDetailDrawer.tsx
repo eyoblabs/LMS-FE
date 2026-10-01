@@ -8,6 +8,15 @@ import { AdminAdminsDrawerTabs, AdminDrawerTab } from "./AdminAdminsDrawerTabs";
 import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { useI18n } from "@/i18n";
+import type { TranslationKey } from "@/i18n";
+
+/** Tab identifiers stay stable; only their labels are translated. */
+const DRAWER_TAB_LABEL_KEY: Record<AdminDrawerTab, TranslationKey> = {
+  Overview: "adminAdmins.drawer.tabs.overview",
+  Details: "adminAdmins.drawer.tabs.details",
+  Security: "adminAdmins.drawer.tabs.security",
+};
 
 interface AdminAdminsDetailDrawerProps {
   adminUser: AdminPortalUser | null;
@@ -27,6 +36,7 @@ export function AdminAdminsDetailDrawer({
   const [activeTab, setActiveTab] = useState<AdminDrawerTab>("Overview");
   const [isUpdating, setIsUpdating] = useState(false);
   const currentUser = useAuthStore((s) => s.user);
+  const { t } = useI18n();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
@@ -51,7 +61,7 @@ export function AdminAdminsDetailDrawer({
 
   const handleToggle = async () => {
     if (isSelf && adminUser.isActive) {
-      toast.error("Administrators cannot suspend their own account.");
+      toast.error(t("adminAdmins.drawer.selfSuspendError"));
       return;
     }
     setIsUpdating(true);
@@ -60,8 +70,8 @@ export function AdminAdminsDetailDrawer({
     if (ok) {
       toast.success(
         adminUser.isActive
-          ? "Administrator access suspended successfully."
-          : "Administrator access activated successfully."
+          ? t("adminAdmins.drawer.suspendedSuccess")
+          : t("adminAdmins.drawer.activatedSuccess")
       );
     }
   };
@@ -76,7 +86,7 @@ export function AdminAdminsDetailDrawer({
           <h3 className="text-sm font-bold font-bricolage text-[#292907] dark:text-[#ECE9DD] truncate max-w-[280px]">
             {fullName}
           </h3>
-          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title="Close">
+          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title={t("adminAdmins.drawer.close")}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -102,7 +112,7 @@ export function AdminAdminsDetailDrawer({
         <div className="px-5 border-b border-[#E8E6DC] dark:border-[#2A3424] flex gap-5 text-xs font-semibold shrink-0">
           {(["Overview", "Details", "Security"] as const).map((tab) => (
             <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`pb-2.5 pt-1 transition-colors cursor-pointer relative ${activeTab === tab ? "text-[#292907] dark:text-[#ECE9DD] font-bold" : "text-[#77796E] dark:text-[#9DA694] hover:text-[#292907] dark:hover:text-[#ECE9DD]"}`}>
-              {tab}
+              {t(DRAWER_TAB_LABEL_KEY[tab])}
               {activeTab === tab && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#292907] dark:bg-[#ECE9DD] rounded-full" />}
             </button>
           ))}
@@ -118,7 +128,7 @@ export function AdminAdminsDetailDrawer({
           {isSelf && adminUser.isActive && (
             <div className="p-2.5 rounded-xl bg-[#FFF8EB] dark:bg-[#2C2417] border border-[#F0D5A8] dark:border-[#4E3D22] text-[#9A6214] dark:text-[#EFC784] text-[11px] flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0" />
-              <span>You cannot suspend your own administrative account to prevent platform lockout.</span>
+              <span>{t("adminAdmins.drawer.selfSuspendBlocked")}</span>
             </div>
           )}
           <button
@@ -133,12 +143,12 @@ export function AdminAdminsDetailDrawer({
           >
             <Power className="w-4 h-4" />
             {isUpdating
-              ? "Updating..."
+              ? t("adminAdmins.drawer.updating")
               : isSelf && adminUser.isActive
-              ? "Self-Suspension Prohibited"
+              ? t("adminAdmins.drawer.selfSuspendProhibited")
               : adminUser.isActive
-              ? "Suspend Administrator Access"
-              : "Activate Administrator Access"}
+              ? t("adminAdmins.drawer.suspendAccess")
+              : t("adminAdmins.drawer.activateAccess")}
           </button>
         </div>
       </div>

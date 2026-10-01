@@ -3,11 +3,13 @@
 import React, { useState } from "react";
 import { X, UserPlus, Mail, Phone, ShieldCheck, Building2 } from "lucide-react";
 import { useAdminAdminsStore } from "@/stores/admin/useAdminAdminsStore";
+import { useI18n } from "@/i18n";
 
 export function InviteAdminModal() {
   const isInviteOpen = useAdminAdminsStore((s) => s.isInviteOpen);
   const closeInvite = useAdminAdminsStore((s) => s.closeInvite);
   const inviteAdmin = useAdminAdminsStore((s) => s.inviteAdmin);
+  const { t } = useI18n();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -47,10 +49,10 @@ export function InviteAdminModal() {
             </div>
             <div>
               <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-                Invite Administrator
+                {t("adminAdmins.invite.title")}
               </h3>
               <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">
-                Grant platform operations clearance
+                {t("adminAdmins.invite.subtitle")}
               </p>
             </div>
           </div>
@@ -66,7 +68,7 @@ export function InviteAdminModal() {
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-              Full Name *
+              {t("adminAdmins.invite.fullName")}
             </label>
             <div className="relative">
               <input
@@ -74,7 +76,7 @@ export function InviteAdminModal() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Deacon Michael Tadesse"
+                placeholder={t("adminAdmins.invite.namePlaceholder")}
                 className="w-full px-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]"
               />
             </div>
@@ -82,7 +84,7 @@ export function InviteAdminModal() {
 
           <div>
             <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-              Work Email Address *
+              {t("adminAdmins.invite.workEmail")}
             </label>
             <div className="relative">
               <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8272]" />
@@ -91,7 +93,7 @@ export function InviteAdminModal() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="michael@gubaye.org"
+                placeholder={t("adminAdmins.invite.emailPlaceholder")}
                 className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]"
               />
             </div>
@@ -100,7 +102,7 @@ export function InviteAdminModal() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-                Phone Number
+                {t("adminAdmins.invite.phone")}
               </label>
               <div className="relative">
                 <Phone className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8272]" />
@@ -108,7 +110,7 @@ export function InviteAdminModal() {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+251 9..."
+                  placeholder={t("adminAdmins.invite.phonePlaceholder")}
                   className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]"
                 />
               </div>
@@ -116,7 +118,7 @@ export function InviteAdminModal() {
 
             <div>
               <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">
-                Department
+                {t("adminAdmins.invite.department")}
               </label>
               <div className="relative">
                 <Building2 className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8272]" />
@@ -124,7 +126,7 @@ export function InviteAdminModal() {
                   type="text"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="Academic Operations"
+                  placeholder={t("adminAdmins.invite.departmentPlaceholder")}
                   className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]"
                 />
               </div>
@@ -137,7 +139,7 @@ export function InviteAdminModal() {
               onClick={closeInvite}
               className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] transition-colors cursor-pointer"
             >
-              Cancel
+              {t("adminAdmins.invite.cancel")}
             </button>
             <button
               type="submit"
@@ -145,7 +147,7 @@ export function InviteAdminModal() {
               className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              {isSubmitting ? "Sending Invite..." : "Send Admin Invite"}
+              {isSubmitting ? t("adminAdmins.invite.sending") : t("adminAdmins.invite.send")}
             </button>
           </div>
         </form>
