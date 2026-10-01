@@ -6,6 +6,15 @@ import { X, Power, ShieldCheck, ShieldAlert, Sparkles } from "lucide-react";
 import { AdminTeacherUser } from "@/types/admin/teacher";
 import { AdminTeacherDrawerTabs, TeacherDrawerTab } from "./AdminTeacherDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { useI18n } from "@/i18n";
+import type { TranslationKey } from "@/i18n";
+
+/** Tab identifiers stay stable for state; only their labels are localized. */
+const DRAWER_TAB_LABEL_KEY: Record<TeacherDrawerTab, TranslationKey> = {
+  Overview: "adminTeachers.drawer.tabs.overview",
+  Details: "adminTeachers.drawer.tabs.details",
+  Account: "adminTeachers.drawer.tabs.account",
+};
 
 interface AdminTeacherDetailDrawerProps {
   teacher: AdminTeacherUser | null;
@@ -30,6 +39,7 @@ export function AdminTeacherDetailDrawer({
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isUpdatingApproval, setIsUpdatingApproval] = useState(false);
   const [isUpdatingAi, setIsUpdatingAi] = useState(false);
+  const { t } = useI18n();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
@@ -74,7 +84,7 @@ export function AdminTeacherDetailDrawer({
           <h3 className="text-sm font-bold font-bricolage text-[#292907] dark:text-[#ECE9DD] truncate max-w-[280px]">
             {fullName}
           </h3>
-          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title="Close">
+          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#292907] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title={t("adminTeachers.drawer.close")}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -101,7 +111,7 @@ export function AdminTeacherDetailDrawer({
         <div className="px-5 border-b border-[#E8E6DC] dark:border-[#2A3424] flex gap-5 text-xs font-semibold shrink-0">
           {(["Overview", "Details", "Account"] as const).map((tab) => (
             <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`pb-2.5 pt-1 transition-colors cursor-pointer relative ${activeTab === tab ? "text-[#292907] dark:text-[#ECE9DD] font-bold" : "text-[#77796E] dark:text-[#9DA694] hover:text-[#292907] dark:hover:text-[#ECE9DD]"}`}>
-              {tab}
+              {t(DRAWER_TAB_LABEL_KEY[tab])}
               {activeTab === tab && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#292907] dark:bg-[#ECE9DD] rounded-full" />}
             </button>
           ))}
@@ -116,15 +126,29 @@ export function AdminTeacherDetailDrawer({
         <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B] flex flex-col gap-2">
           <button type="button" onClick={handleToggleAi} disabled={isUpdatingAi} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isAiApproved ? "bg-[#F3EEDB] hover:bg-[#E7E0C5] text-[#6B4E12] border border-[#D9A441]/40" : "bg-[#D9A441] hover:bg-[#C29033] text-[#292907]"}`}>
             <Sparkles className="w-4 h-4" />
-            {isUpdatingAi ? "Updating AI Suite Access..." : teacher.isAiApproved ? "Revoke Full AI Suite Access" : teacher.aiAccessRequestedAt ? "Approve Full AI Suite Request" : "Grant Full AI Suite Access"}
+            {isUpdatingAi
+              ? t("adminTeachers.drawer.ai.updating")
+              : teacher.isAiApproved
+                ? t("adminTeachers.drawer.ai.revoke")
+                : teacher.aiAccessRequestedAt
+                  ? t("adminTeachers.drawer.ai.approveRequest")
+                  : t("adminTeachers.drawer.ai.grant")}
           </button>
           <button type="button" onClick={handleToggleApproval} disabled={isUpdatingApproval} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isApprovedTeacher ? "bg-[#30402C] hover:bg-[#3E5239] text-white" : "bg-[#40572D] hover:bg-[#30402C] text-white"}`}>
             {teacher.isApprovedTeacher ? <ShieldAlert className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
-            {isUpdatingApproval ? "Updating Approval..." : teacher.isApprovedTeacher ? "Revoke Teaching Accreditation" : "Approve Teaching Accreditation"}
+            {isUpdatingApproval
+              ? t("adminTeachers.drawer.approval.updating")
+              : teacher.isApprovedTeacher
+                ? t("adminTeachers.drawer.approval.revoke")
+                : t("adminTeachers.drawer.approval.approve")}
           </button>
           <button type="button" onClick={handleToggleStatus} disabled={isUpdatingStatus} className={`w-full py-2 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isActive ? "bg-[#C53030] hover:bg-[#A82828] text-white" : "bg-[#285E2B] hover:bg-[#1F4B22] text-white"}`}>
             <Power className="w-3.5 h-3.5" />
-            {isUpdatingStatus ? "Updating..." : teacher.isActive ? "Suspend Teacher Account" : "Activate Teacher Account"}
+            {isUpdatingStatus
+              ? t("adminTeachers.drawer.status.updating")
+              : teacher.isActive
+                ? t("adminTeachers.drawer.status.suspend")
+                : t("adminTeachers.drawer.status.activate")}
           </button>
         </div>
       </div>

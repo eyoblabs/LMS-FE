@@ -6,6 +6,7 @@ import { AdminTeacherTableRow } from "./AdminTeacherTableRow";
 import { AdminTeacherPagination } from "./AdminTeacherPagination";
 import { AdminTeacherTableSkeleton } from "./AdminTeacherTableSkeleton";
 import { GraduationCap } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface AdminTeacherTableProps {
   teachers: AdminTeacherUser[];
@@ -30,18 +31,20 @@ export function AdminTeacherTable({
   onApprove,
   onApproveAi,
 }: AdminTeacherTableProps) {
+  const { t } = useI18n();
+
   return (
     <div className="bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs overflow-hidden font-manrope">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-[#FAF9F5] dark:bg-[#1E271B] border-b border-[#F0EFEA] dark:border-[#2A3424] text-[10px] font-bold text-[#7B8573] dark:text-[#9DA694] tracking-wider uppercase">
             <tr>
-              <th className="px-5 py-3">TEACHER NAME</th>
-              <th className="px-5 py-3">CONTACT</th>
-              <th className="px-5 py-3">SPECIALIZATION</th>
-              <th className="px-5 py-3">STATUS</th>
-              <th className="px-5 py-3">JOINED DATE</th>
-              <th className="px-5 py-3 text-right">ACTIONS</th>
+              <th className="px-5 py-3">{t("adminTeachers.table.teacherName")}</th>
+              <th className="px-5 py-3">{t("adminTeachers.table.contact")}</th>
+              <th className="px-5 py-3">{t("adminTeachers.table.specialization")}</th>
+              <th className="px-5 py-3">{t("adminTeachers.table.status")}</th>
+              <th className="px-5 py-3">{t("adminTeachers.table.joinedDate")}</th>
+              <th className="px-5 py-3 text-right">{t("adminTeachers.table.actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F0EFEA] dark:divide-[#2A3424]">
@@ -53,9 +56,9 @@ export function AdminTeacherTable({
                   <div className="flex flex-col items-center justify-center gap-2">
                     <GraduationCap className="w-8 h-8 text-gray-400" />
                     <p className="font-semibold text-sm text-[#292907] dark:text-[#ECE9DD]">
-                      No teachers found
+                      {t("adminTeachers.table.empty")}
                     </p>
-                    <p className="text-xs">Try adjusting your search or filters.</p>
+                    <p className="text-xs">{t("adminTeachers.table.emptyHint")}</p>
                   </div>
                 </td>
               </tr>
