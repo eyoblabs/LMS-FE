@@ -4,6 +4,7 @@ import React from "react";
 import { AdminGemgamiUser } from "@/types/admin/gemgami";
 import { CheckCircle2, Shield } from "lucide-react";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { useI18n, INTL_LOCALE } from "@/i18n";
 
 interface AdminGemgamiTableRowProps {
   reviewer: AdminGemgamiUser;
@@ -11,15 +12,18 @@ interface AdminGemgamiTableRowProps {
 }
 
 export function AdminGemgamiTableRow({ reviewer, onManage }: AdminGemgamiTableRowProps) {
+  const { t, language } = useI18n();
   const fullName = reviewer.name?.trim() || `${reviewer.firstName} ${reviewer.lastName}`.trim() || reviewer.email.split("@")[0];
   const initials = fullName.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "GM";
-  const joinedDate = new Date(reviewer.createdAt).toLocaleDateString("en-US", {
+  const joinedDate = new Date(reviewer.createdAt).toLocaleDateString(INTL_LOCALE[language], {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 
-  const specializations = reviewer.interests?.length ? reviewer.interests : ["Theological Review"];
+  const specializations = reviewer.interests?.length
+    ? reviewer.interests
+    : [t("adminGemgami.row.defaultTrack")];
 
   return (
     <tr className="hover:bg-[#FAF9F5] dark:hover:bg-[#1E2519] transition-colors border-b border-[#F0EFEA] dark:border-[#2A3424]">
@@ -53,7 +57,7 @@ export function AdminGemgamiTableRow({ reviewer, onManage }: AdminGemgamiTableRo
         <div className="flex items-center gap-1.5">
           <span className="font-mono text-xs">{reviewer.phone || "—"}</span>
           {reviewer.isPhoneVerified && (
-            <span title="Phone verified">
+            <span title={t("adminGemgami.row.phoneVerified")}>
               <CheckCircle2 className="w-3.5 h-3.5 text-[#304831] dark:text-[#5F8C49] shrink-0" />
             </span>
           )}
@@ -79,7 +83,7 @@ export function AdminGemgamiTableRow({ reviewer, onManage }: AdminGemgamiTableRo
             ? "bg-[#E6F3E6] dark:bg-[#20391F] text-[#285E2B] dark:text-[#94E098]"
             : "bg-[#FDECEC] dark:bg-[#3D1E1E] text-[#A62828] dark:text-[#F39C9C]"
         }`}>
-          {reviewer.isActive ? "Active" : "Suspended"}
+          {reviewer.isActive ? t("adminStatus.active") : t("adminStatus.suspended")}
         </span>
       </td>
 
@@ -95,7 +99,7 @@ export function AdminGemgamiTableRow({ reviewer, onManage }: AdminGemgamiTableRo
           onClick={() => onManage(reviewer)}
           className="px-3.5 py-1.5 bg-white dark:bg-[#20271B] border border-[#E0DED4] dark:border-[#35402D] rounded-lg text-xs font-semibold text-[#292907] dark:text-[#ECE9DD] hover:bg-black/5 dark:hover:bg-white/10 hover:border-[#D9A441] transition-colors cursor-pointer shadow-2xs"
         >
-          Manage
+          {t("adminGemgami.row.manage")}
         </button>
       </td>
     </tr>

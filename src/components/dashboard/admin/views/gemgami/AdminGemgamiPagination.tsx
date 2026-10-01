@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n, formatNumber } from "@/i18n";
 
 interface AdminGemgamiPaginationProps {
   currentPage: number;
@@ -18,6 +19,7 @@ export function AdminGemgamiPagination({
   onPageChange,
   isLoading = false,
 }: AdminGemgamiPaginationProps) {
+  const { t, language } = useI18n();
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const startItem = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalCount);
@@ -30,11 +32,11 @@ export function AdminGemgamiPagination({
         {isLoading && totalCount === 0 ? (
           <span className="inline-block w-36 h-3.5 rounded shimmer align-middle" />
         ) : (
-          <>
-            Showing <b className="text-[#20291C] dark:text-[#ECE9DD]">{startItem}</b> to{" "}
-            <b className="text-[#20291C] dark:text-[#ECE9DD]">{endItem}</b> of{" "}
-            <b className="text-[#20291C] dark:text-[#ECE9DD]">{totalCount}</b> committee members
-          </>
+          t("adminGemgami.pagination.showing", {
+            start: formatNumber(startItem, language),
+            end: formatNumber(endItem, language),
+            total: formatNumber(totalCount, language),
+          })
         )}
       </span>
 
@@ -44,7 +46,7 @@ export function AdminGemgamiPagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1 || isLoading}
           className="p-1.5 rounded-lg border border-[#E0DED4] dark:border-[#2F3A29] hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          title="Previous page"
+          title={t("adminCommon.previousPage")}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -70,7 +72,7 @@ export function AdminGemgamiPagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages || isLoading}
           className="p-1.5 rounded-lg border border-[#E0DED4] dark:border-[#2F3A29] hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          title="Next page"
+          title={t("adminCommon.nextPage")}
         >
           <ChevronRight className="w-4 h-4" />
         </button>

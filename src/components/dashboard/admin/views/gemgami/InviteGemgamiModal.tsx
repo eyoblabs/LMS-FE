@@ -3,11 +3,13 @@
 import React, { useState } from "react";
 import { X, UserPlus, Mail, Phone, BookOpen, Award } from "lucide-react";
 import { useAdminGemgamiStore } from "@/stores/admin/useAdminGemgamiStore";
+import { useI18n } from "@/i18n";
 
 export function InviteGemgamiModal() {
   const isInviteOpen = useAdminGemgamiStore((s) => s.isInviteOpen);
   const closeInvite = useAdminGemgamiStore((s) => s.closeInvite);
   const inviteReviewer = useAdminGemgamiStore((s) => s.inviteReviewer);
+  const { t } = useI18n();
 
   const [name, setName] = useState("");
   const [ordinationTitle, setOrdinationTitle] = useState("Kesis");
@@ -42,8 +44,8 @@ export function InviteGemgamiModal() {
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">Invite Gemgami Reviewer</h3>
-              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">Theological committee evaluation clearance</p>
+              <h3 className="text-base font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">{t("adminGemgami.invite.title")}</h3>
+              <p className="text-xs text-[#7A8272] dark:text-[#9DA694]">{t("adminGemgami.invite.subtitle")}</p>
             </div>
           </div>
           <button type="button" onClick={closeInvite} className="p-1.5 rounded-lg text-[#7A8272] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
@@ -54,7 +56,7 @@ export function InviteGemgamiModal() {
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Title</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminGemgami.invite.titleField")}</label>
               <select value={ordinationTitle} onChange={(e) => setOrdinationTitle(e.target.value)} className="w-full px-2.5 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]">
                 <option value="Kesis">Kesis</option>
                 <option value="Megabe Haddis">Megabe Haddis</option>
@@ -66,41 +68,41 @@ export function InviteGemgamiModal() {
               </select>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Full Name *</label>
-              <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Yohannes Wolde" className="w-full px-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminGemgami.invite.fullName")}</label>
+              <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t("adminGemgami.invite.namePlaceholder")} className="w-full px-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Reviewer Email Address *</label>
+            <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminGemgami.invite.email")}</label>
             <div className="relative">
               <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8272]" />
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="kesis.yohannes@gubaye.org" className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("adminGemgami.invite.emailPlaceholder")} className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Phone Number</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminGemgami.invite.phone")}</label>
               <div className="relative">
                 <Phone className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8272]" />
-                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+251 9..." className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("adminGemgami.invite.phonePlaceholder")} className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">Committee Track</label>
+              <label className="block text-xs font-semibold text-[#1E281C] dark:text-[#ECE9DD] mb-1">{t("adminGemgami.invite.committeeTrack")}</label>
               <div className="relative">
                 <BookOpen className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8272]" />
-                <input type="text" value={specialization} onChange={(e) => setSpecialization(e.target.value)} placeholder="e.g. Ge'ez & Liturgy" className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
+                <input type="text" value={specialization} onChange={(e) => setSpecialization(e.target.value)} placeholder={t("adminGemgami.invite.trackPlaceholder")} className="w-full pl-9 pr-3 py-2 bg-[#F6F5F0] dark:bg-[#222E1E] border border-[#E0DED4] dark:border-[#2F3D28] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] focus:outline-none focus:ring-1 focus:ring-[#30402C]" />
               </div>
             </div>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EBE8DC] dark:border-[#2C3826]">
-            <button type="button" onClick={closeInvite} className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] transition-colors cursor-pointer">Cancel</button>
+            <button type="button" onClick={closeInvite} className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] transition-colors cursor-pointer">{t("adminGemgami.invite.cancel")}</button>
             <button type="submit" disabled={isSubmitting || !name || !email} className="px-4 py-2 bg-[#936417] hover:bg-[#A8741C] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
               <UserPlus className="w-3.5 h-3.5" />
-              {isSubmitting ? "Inviting Reviewer..." : "Send Committee Invite"}
+              {isSubmitting ? t("adminGemgami.invite.inviting") : t("adminGemgami.invite.send")}
             </button>
           </div>
         </form>

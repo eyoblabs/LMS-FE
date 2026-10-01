@@ -6,11 +6,13 @@ import { useAdminGemgamiStore } from "@/stores/admin/useAdminGemgamiStore";
 import { AdminGemgamiTable } from "./AdminGemgamiTable";
 import { AdminGemgamiDetailDrawer } from "./AdminGemgamiDetailDrawer";
 import { InviteGemgamiModal } from "./InviteGemgamiModal";
+import { useI18n, formatNumber } from "@/i18n";
 
 export function AdminGemgamiManagementView() {
   const store = useAdminGemgamiStore();
   const fetchReviewers = useAdminGemgamiStore((s) => s.fetchReviewers);
   const [localSearch, setLocalSearch] = useState(store.searchQuery);
+  const { t, language } = useI18n();
 
   useEffect(() => {
     fetchReviewers(1);
@@ -39,18 +41,18 @@ export function AdminGemgamiManagementView() {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD]">
-              Gemgami Committee Management
+              {t("adminGemgami.title")}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#E8E6DC] dark:bg-[#2A3624] text-[#292907] dark:text-[#ECE9DD]">
               {store.isLoading && store.totalCount === 0 ? (
                 <span className="inline-block w-12 h-3 rounded shimmer align-middle" />
               ) : (
-                `${store.totalCount} Total`
+                t("adminGemgami.totalCount", { n: formatNumber(store.totalCount, language) })
               )}
             </span>
           </div>
           <p className="text-xs text-[#7A8272] dark:text-[#9DA694] mt-0.5">
-            Theological review board members, evaluation assignments, and course certification authorities.
+            {t("adminGemgami.subtitle")}
           </p>
         </div>
 
@@ -59,7 +61,7 @@ export function AdminGemgamiManagementView() {
             type="button"
             onClick={() => store.fetchReviewers(store.currentPage)}
             className="p-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shadow-xs"
-            title="Refresh reviewer records"
+            title={t("adminGemgami.refreshTitle")}
           >
             <RefreshCw className={`w-4 h-4 ${store.isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -69,7 +71,7 @@ export function AdminGemgamiManagementView() {
             className="px-3.5 py-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
-            Export CSV
+            {t("adminGemgami.exportCsv")}
           </button>
           <button
             type="button"
@@ -77,7 +79,7 @@ export function AdminGemgamiManagementView() {
             className="px-3.5 py-2 bg-[#936417] hover:bg-[#A8741C] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            Invite Reviewer
+            {t("adminGemgami.inviteReviewer")}
           </button>
         </div>
       </div>
@@ -90,16 +92,16 @@ export function AdminGemgamiManagementView() {
             type="text"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Search reviewers by name, title, or email..."
+            placeholder={t("adminGemgami.searchPlaceholder")}
             className="w-full pl-9 pr-4 py-2 bg-[#F6F5F0] dark:bg-[#20291D] border border-[#EBE8DC] dark:border-[#2C3826] rounded-xl text-xs text-[#292907] dark:text-[#ECE9DD] placeholder:text-[#8D9684] focus:outline-none focus:ring-1 focus:ring-[#283C25]"
           />
         </form>
 
         <div className="flex items-center gap-1 bg-[#F6F5F0] dark:bg-[#20291D] p-1 rounded-xl">
           {([
-            { id: "all", label: "All Reviewers" },
-            { id: "active", label: "Active" },
-            { id: "inactive", label: "Suspended" },
+            { id: "all", label: t("adminGemgami.filters.all") },
+            { id: "active", label: t("adminStatus.active") },
+            { id: "inactive", label: t("adminStatus.suspended") },
           ] as const).map((tab) => (
             <button
               key={tab.id}
