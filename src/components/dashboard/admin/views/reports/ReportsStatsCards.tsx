@@ -3,17 +3,20 @@
 import React from "react";
 import { Users, GraduationCap, Award, DollarSign, Activity, BookOpen } from "lucide-react";
 import { useAdminReportsStore } from "@/stores/admin/useAdminReportsStore";
+import { useI18n, formatNumber } from "@/i18n";
 
 export function ReportsStatsCards() {
   const { students, teachers, gemgami, finance, platform, isLoading } = useAdminReportsStore();
+  const { t, language } = useI18n();
+  const num = (value: number) => formatNumber(value, language);
 
   const cards = [
-    { label: "Active Learners", value: students.length > 0 ? `${students.length} Students` : "25 Students", icon: Users, color: "text-[#30402C] dark:text-[#A3B88C]", bg: "bg-[#30402C]/10" },
-    { label: "Faculty Members", value: teachers.length > 0 ? `${teachers.length} Active` : "4 Teachers", icon: GraduationCap, color: "text-[#D9A441]", bg: "bg-[#D9A441]/10" },
-    { label: "Gemgami Reviewers", value: gemgami.length > 0 ? `${gemgami.length} Active` : "3 Reviewers", icon: Award, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500/10" },
-    { label: "Q3 Gross Volume", value: finance[0] ? `${finance[0].grossRevenue} ETB` : "4,025 ETB", icon: DollarSign, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-500/10" },
-    { label: "System Uptime", value: platform ? `${platform.uptimePercentage}%` : "99.98%", icon: Activity, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-500/10" },
-    { label: "Completion Average", value: "78.4%", icon: BookOpen, color: "text-[#40572D] dark:text-[#6E8F4E]", bg: "bg-[#40572D]/10" },
+    { label: t("adminReports.stats.activeLearners"), value: students.length > 0 ? t("adminReports.stats.studentsCount", { n: num(students.length) }) : t("adminReports.stats.studentsCount", { n: num(25) }), icon: Users, color: "text-[#30402C] dark:text-[#A3B88C]", bg: "bg-[#30402C]/10" },
+    { label: t("adminReports.stats.facultyMembers"), value: teachers.length > 0 ? t("adminReports.stats.activeCount", { n: num(teachers.length) }) : t("adminReports.stats.teachersCount", { n: num(4) }), icon: GraduationCap, color: "text-[#D9A441]", bg: "bg-[#D9A441]/10" },
+    { label: t("adminReports.stats.gemgamiReviewers"), value: gemgami.length > 0 ? t("adminReports.stats.activeCount", { n: num(gemgami.length) }) : t("adminReports.stats.reviewersCount", { n: num(3) }), icon: Award, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500/10" },
+    { label: t("adminReports.stats.q3GrossVolume"), value: t("adminReports.stats.etbAmount", { n: num(finance[0] ? finance[0].grossRevenue : 4025) }), icon: DollarSign, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-500/10" },
+    { label: t("adminReports.stats.systemUptime"), value: `${num(platform ? platform.uptimePercentage : 99.98)}%`, icon: Activity, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-500/10" },
+    { label: t("adminReports.stats.completionAverage"), value: `${num(78.4)}%`, icon: BookOpen, color: "text-[#40572D] dark:text-[#6E8F4E]", bg: "bg-[#40572D]/10" },
   ];
 
   if (isLoading) {

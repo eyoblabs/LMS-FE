@@ -3,15 +3,18 @@
 import React from "react";
 import { useAdminReportsStore } from "@/stores/admin/useAdminReportsStore";
 import { Activity, Server, Database, HardDrive, Wifi } from "lucide-react";
+import { useI18n, formatNumber } from "@/i18n";
 
 export function PlatformReportsView() {
   const { platform } = useAdminReportsStore();
+  const { t, language } = useI18n();
+  const num = (value: number) => formatNumber(value, language);
 
   const metrics = [
-    { label: "Core API Availability", value: `${platform?.uptimePercentage ?? 99.98}%`, icon: Activity, desc: "Rolling 30-day uptime SLA" },
-    { label: "Active Concurrent Sessions", value: `${platform?.activeConcurrentUsers ?? 14} Users`, icon: Wifi, desc: "Live authenticated WebSocket connections" },
-    { label: "Avg API Response Latency", value: `${platform?.apiLatencyMs ?? 42} ms`, icon: Server, desc: "P95 response time across endpoints" },
-    { label: "Media & Manuscript Storage", value: `${platform?.storageUsedGb ?? 12.4} GB`, icon: HardDrive, desc: "Audio chants, PDFs, and video assets" },
+    { label: t("adminReports.platform.coreApiAvailability"), value: `${num(platform?.uptimePercentage ?? 99.98)}%`, icon: Activity, desc: t("adminReports.platform.rollingUptimeSla") },
+    { label: t("adminReports.platform.activeConcurrentSessions"), value: t("adminReports.platform.usersCount", { n: num(platform?.activeConcurrentUsers ?? 14) }), icon: Wifi, desc: t("adminReports.platform.liveWebsocketConnections") },
+    { label: t("adminReports.platform.avgApiLatency"), value: t("adminReports.platform.milliseconds", { n: num(platform?.apiLatencyMs ?? 42) }), icon: Server, desc: t("adminReports.platform.p95ResponseTime") },
+    { label: t("adminReports.platform.mediaManuscriptStorage"), value: t("adminReports.platform.gigabytes", { n: num(platform?.storageUsedGb ?? 12.4) }), icon: HardDrive, desc: t("adminReports.platform.audioChantsPdfsVideo") },
   ];
 
   return (
@@ -33,16 +36,16 @@ export function PlatformReportsView() {
       </div>
 
       <div className="p-5 rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] bg-white dark:bg-[#1E2419] shadow-sm">
-        <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD] mb-1">Infrastructure Health Log</h3>
-        <p className="text-xs text-[#7E8272] mb-4">PostgreSQL, Redis Cache Cluster, LiveKit RTC Engine, and Storage Buckets.</p>
+        <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD] mb-1">{t("adminReports.platform.infraHealthLog")}</h3>
+        <p className="text-xs text-[#7E8272] mb-4">{t("adminReports.platform.infraSubtitle")}</p>
         <div className="space-y-2 text-xs">
           <div className="flex justify-between items-center p-2 rounded-lg bg-[#F8F7F0] dark:bg-[#121610]">
-            <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">PostgreSQL 16 Primary DB</span>
-            <span className="text-emerald-600 font-bold">8 / 100 Connections • Healthy</span>
+            <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{t("adminReports.platform.postgresLabel")}</span>
+            <span className="text-emerald-600 font-bold">{t("adminReports.platform.postgresHealthy", { n: num(8) })}</span>
           </div>
           <div className="flex justify-between items-center p-2 rounded-lg bg-[#F8F7F0] dark:bg-[#121610]">
-            <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">LiveKit RTC Engine (Virtual Gubae)</span>
-            <span className="text-emerald-600 font-bold">Rooms Active: 2 • Zero Packet Loss</span>
+            <span className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{t("adminReports.platform.livekitLabel")}</span>
+            <span className="text-emerald-600 font-bold">{t("adminReports.platform.livekitStatus", { n: num(2) })}</span>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import React from "react";
 import { BarChart3, Download, RefreshCw, Calendar } from "lucide-react";
 import { useAdminReportsStore } from "@/stores/admin/useAdminReportsStore";
+import { useI18n } from "@/i18n";
 
 interface ReportsHeaderProps {
   onRefresh: () => void;
@@ -11,6 +12,7 @@ interface ReportsHeaderProps {
 
 export function ReportsHeader({ onRefresh, isRefreshing = false }: ReportsHeaderProps) {
   const { dateRange, setDateRange } = useAdminReportsStore();
+  const { t } = useI18n();
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#E8E6DC] dark:border-[#2A2F22]">
@@ -21,10 +23,10 @@ export function ReportsHeader({ onRefresh, isRefreshing = false }: ReportsHeader
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#292907] dark:text-[#ECE9DD] font-manrope">
-              Platform Intelligence & Reports
+              {t("adminReports.title")}
             </h1>
             <p className="text-xs text-[#7E8272] dark:text-[#A6A89B] mt-0.5">
-              Comprehensive telemetry across student cohorts, instructor performance, and theological governance.
+              {t("adminReports.subtitle")}
             </p>
           </div>
         </div>
@@ -38,10 +40,10 @@ export function ReportsHeader({ onRefresh, isRefreshing = false }: ReportsHeader
             onChange={(e) => setDateRange(e.target.value as "7d" | "30d" | "90d" | "all")}
             className="bg-transparent focus:outline-none cursor-pointer"
           >
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
-            <option value="90d">Last Quarter</option>
-            <option value="all">All Time</option>
+            <option value="7d">{t("adminReports.dateRange.last7")}</option>
+            <option value="30d">{t("adminReports.dateRange.last30")}</option>
+            <option value="90d">{t("adminReports.dateRange.lastQuarter")}</option>
+            <option value="all">{t("adminReports.dateRange.allTime")}</option>
           </select>
         </div>
 
@@ -51,7 +53,7 @@ export function ReportsHeader({ onRefresh, isRefreshing = false }: ReportsHeader
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] text-xs font-medium text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F0EEE6] dark:hover:bg-[#20271C] transition-colors"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-[#D9A441]" : ""}`} />
-          <span>Refresh</span>
+          <span>{t("adminReports.refresh")}</span>
         </button>
       </div>
     </div>

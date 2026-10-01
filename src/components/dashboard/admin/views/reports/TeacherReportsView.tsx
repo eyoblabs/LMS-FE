@@ -3,19 +3,22 @@
 import React from "react";
 import { useAdminReportsStore } from "@/stores/admin/useAdminReportsStore";
 import { Star, GraduationCap, CheckCircle2, Clock } from "lucide-react";
+import { useI18n, formatNumber } from "@/i18n";
 
 export function TeacherReportsView() {
   const { teachers } = useAdminReportsStore();
+  const { t, language } = useI18n();
+  const num = (value: number) => formatNumber(value, language);
 
   return (
     <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">
       <div className="p-4 border-b border-[#E8E6DC] dark:border-[#2A2F22] flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD]">Instructor Productivity & Course Ratings</h3>
-          <p className="text-xs text-[#7E8272]">Audit course authoring output, student enrollments per teacher, and quality ratings.</p>
+          <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD]">{t("adminReports.teachers.title")}</h3>
+          <p className="text-xs text-[#7E8272]">{t("adminReports.teachers.subtitle")}</p>
         </div>
         <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#D9A441]/15 text-[#D9A441]">
-          {teachers.length} Active Instructors
+          {t("adminReports.teachers.activeInstructors", { n: num(teachers.length) })}
         </span>
       </div>
 
@@ -23,41 +26,41 @@ export function TeacherReportsView() {
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0]/80 dark:bg-[#171D12]/80 text-[11px] font-bold text-[#7E8272] dark:text-[#A6A89B] uppercase">
-              <th className="py-3 px-4">Instructor</th>
-              <th className="py-3 px-4">Authored Courses</th>
-              <th className="py-3 px-4">Active Students</th>
-              <th className="py-3 px-4">Student Rating</th>
-              <th className="py-3 px-4">Approval Clearance</th>
-              <th className="py-3 px-4">Pending Peer Reviews</th>
+              <th className="py-3 px-4">{t("adminReports.teachers.instructor")}</th>
+              <th className="py-3 px-4">{t("adminReports.teachers.authoredCourses")}</th>
+              <th className="py-3 px-4">{t("adminReports.teachers.activeStudents")}</th>
+              <th className="py-3 px-4">{t("adminReports.teachers.studentRating")}</th>
+              <th className="py-3 px-4">{t("adminReports.teachers.approvalClearance")}</th>
+              <th className="py-3 px-4">{t("adminReports.teachers.pendingPeerReviews")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60">
-            {teachers.map((t) => (
-              <tr key={t.teacherId} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
+            {teachers.map((teacher) => (
+              <tr key={teacher.teacherId} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
                 <td className="py-3 px-4">
-                  <div className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{t.name}</div>
-                  <div className="text-[11px] text-[#7E8272]">{t.email}</div>
+                  <div className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{teacher.name}</div>
+                  <div className="text-[11px] text-[#7E8272]">{teacher.email}</div>
                 </td>
                 <td className="py-3 px-4 font-medium text-[#292907] dark:text-[#ECE9DD]">
-                  <div className="flex items-center gap-1.5"><GraduationCap className="w-3.5 h-3.5 text-[#556B3A]" /> {t.coursesAuthored} Published</div>
+                  <div className="flex items-center gap-1.5"><GraduationCap className="w-3.5 h-3.5 text-[#556B3A]" /> {t("adminReports.teachers.publishedCount", { n: num(teacher.coursesAuthored) })}</div>
                 </td>
-                <td className="py-3 px-4 font-semibold text-[#292907] dark:text-[#ECE9DD]">{t.totalStudents} Learners</td>
+                <td className="py-3 px-4 font-semibold text-[#292907] dark:text-[#ECE9DD]">{t("adminReports.teachers.learnersCount", { n: num(teacher.totalStudents) })}</td>
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-1 text-[#D9A441] font-bold">
                     <Star className="w-3.5 h-3.5 fill-[#D9A441]" />
-                    <span>{t.averageRating} / 5.0</span>
+                    <span>{t("adminReports.teachers.ratingValue", { rating: num(teacher.averageRating) })}</span>
                   </div>
                 </td>
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
-                    <CheckCircle2 className="w-3 h-3" /> {t.approvedRate}% Pass
+                    <CheckCircle2 className="w-3 h-3" /> {t("adminReports.teachers.percentPass", { n: num(teacher.approvedRate) })}
                   </span>
                 </td>
                 <td className="py-3 px-4 text-[#7E8272]">
-                  {t.pendingReviews > 0 ? (
-                    <span className="text-amber-600 font-semibold">{t.pendingReviews} in queue</span>
+                  {teacher.pendingReviews > 0 ? (
+                    <span className="text-amber-600 font-semibold">{t("adminReports.teachers.inQueue", { n: num(teacher.pendingReviews) })}</span>
                   ) : (
-                    <span className="text-emerald-600">All cleared</span>
+                    <span className="text-emerald-600">{t("adminReports.teachers.allCleared")}</span>
                   )}
                 </td>
               </tr>

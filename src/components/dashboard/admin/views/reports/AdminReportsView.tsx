@@ -13,12 +13,14 @@ import { PlatformReportsView } from "./PlatformReportsView";
 import { LearningAnalyticsView } from "./LearningAnalyticsView";
 import { ReportsSubViewSkeleton } from "./ReportsSubViewSkeleton";
 import { Users, GraduationCap, Award, DollarSign, Activity, BookOpen } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export function AdminReportsView() {
   const { currentSubItem, setSubItem } = useAdminUIStore();
   const { fetchAllReports, isLoading } = useAdminReportsStore();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const activeTab = currentSubItem || "students";
+  const { t } = useI18n();
 
   const loadData = async () => {
     setIsRefreshing(true);
@@ -31,12 +33,12 @@ export function AdminReportsView() {
   }, [fetchAllReports]);
 
   const tabs = [
-    { id: "students", label: "Student Progress", icon: Users },
-    { id: "teachers", label: "Instructor Ratings", icon: GraduationCap },
-    { id: "gemgami", label: "Gemgami Audits", icon: Award },
-    { id: "finance", label: "Financial Ledger", icon: DollarSign },
-    { id: "platform", label: "Platform Health", icon: Activity },
-    { id: "learning-analytics", label: "Learning Analytics", icon: BookOpen },
+    { id: "students", label: t("adminReports.tabs.students"), icon: Users },
+    { id: "teachers", label: t("adminReports.tabs.teachers"), icon: GraduationCap },
+    { id: "gemgami", label: t("adminReports.tabs.gemgami"), icon: Award },
+    { id: "finance", label: t("adminReports.tabs.finance"), icon: DollarSign },
+    { id: "platform", label: t("adminReports.tabs.platform"), icon: Activity },
+    { id: "learning-analytics", label: t("adminReports.tabs.learningAnalytics"), icon: BookOpen },
   ];
 
   return (
