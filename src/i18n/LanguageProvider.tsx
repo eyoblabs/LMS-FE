@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { useAuthStore } from "@/stores/authStore";
 import {
@@ -14,6 +14,42 @@ import { en } from "./locales/en";
 import { am } from "./locales/am";
 
 const DICTIONARIES = { en, am } as const;
+
+let listeners: Array<() => void> = [];
+
+function emitChange() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function subscribe(callback: () => void) {
+  listeners.push(callback);
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === LANG_STORAGE_KEY) {
+      callback();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    listeners = listeners.filter((l) => l !== callback);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getSnapshot(): Language {
+  try {
+    const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === "am" || stored === "en") return stored;
+  } catch {
+    /* ignore */
+  }
+  return "en";
+}
+
+function getServerSnapshot(): Language {
+  return "en";
+}
 
 interface I18nContextValue {
   language: Language;
@@ -43,18 +79,8 @@ function lookup(lang: Language, key: TranslationKey): string {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  // Local storage state covers unauthenticated visitors or before user profile loads
-  const [localLang, setLocalLang] = useState<Language>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
-        if (stored === "am" || stored === "en") return stored;
-      } catch {
-        /* storage unavailable */
-      }
-    }
-    return "en";
-  });
+  // Synchronize localStorage with SSR snapshot to prevent hydration mismatches
+  const localLang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const user = useAuthStore((s) => s.user);
   const authUserLanguage =
@@ -79,24 +105,19 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       ? languageFromSettings(settingsLanguage)
       : authUserLanguage ?? localLang;
 
-  // Reflect language on <html lang> and synchronize localStorage
+  // Reflect language on <html lang>
   useEffect(() => {
     document.documentElement.lang = language === "am" ? "am" : "en";
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, language);
-    } catch {
-      /* ignore */
-    }
   }, [language]);
 
   const setLanguage = useCallback(
     (lang: Language) => {
-      setLocalLang(lang);
       try {
         window.localStorage.setItem(LANG_STORAGE_KEY, lang);
       } catch {
         /* ignore */
       }
+      emitChange();
       document.documentElement.lang = lang === "am" ? "am" : "en";
 
       // Persist quietly in background across user profile and teacher settings

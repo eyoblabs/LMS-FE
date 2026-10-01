@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Clock, Hourglass, LogOut, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { Clock, LogOut, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { useI18n } from "@/i18n";
@@ -71,8 +72,16 @@ export function TeacherApprovalPendingScreen() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F2] p-6">
       <div className="max-w-md w-full bg-white rounded-3xl border border-[#E8E6DC] shadow-lg p-8 flex flex-col items-center text-center">
-        <div className="w-16 h-16 rounded-2xl bg-[#F6F1E2] border border-[#E8DFC4] text-[#8A6D1F] flex items-center justify-center mb-5">
-          <Hourglass className="w-8 h-8" />
+        <div className="w-18 h-18 rounded-2xl bg-[#F6F1E2] flex items-center justify-center mb-5">
+          <Image
+            src="/assets/icons8-sand-timer.gif"
+            alt="Waiting list sand timer"
+            width={48}
+            height={48}
+            unoptimized
+            className="w-12 h-12 object-contain mix-blend-multiply"
+            priority
+          />
         </div>
 
         <h1 className="font-bricolage text-2xl font-bold text-[#292907] mb-1.5">

@@ -33,7 +33,7 @@ export function LangToggle() {
           className="h-11 w-11 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-foreground"
         >
           <Globe className="h-5 w-5" />
-          <span className="sr-only">{t("lang.toggleLabel")}</span>
+          <span className="sr-only" suppressHydrationWarning>{t("lang.toggleLabel")}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

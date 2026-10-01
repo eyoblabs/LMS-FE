@@ -4,28 +4,42 @@ import React, { useState } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
 import { NotificationRecord, NotificationChannel } from "@/types/admin/notifications";
-import { Eye, Mail, MessageSquare, Bell, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Eye, Mail, MessageSquare, Bell, Search, ChevronLeft, ChevronRight, CheckCheck } from "lucide-react";
 
 interface NotificationsTableProps {
   onSelect: (n: NotificationRecord) => void;
 }
 
 export function NotificationsTable({ onSelect }: NotificationsTableProps) {
-  const { notifications, search, channelFilter, setSearch, setChannelFilter, isLoading } = useAdminNotificationsStore();
+  const {
+    notifications,
+    search,
+    channelFilter,
+    unreadCount,
+    setSearch,
+    setChannelFilter,
+    markAsRead,
+    markAllAsRead,
+    isLoading,
+  } = useAdminNotificationsStore();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  if (isLoading && notifications.length === 0) {
-    return <NotificationsSubViewSkeleton />;
-  }
+  const handleInspect = (n: NotificationRecord) => {
+    if (!n.isRead) void markAsRead(n.id);
+    onSelect(n);
+  };
+
+  if (isLoading && notifications.length === 0) return <NotificationsSubViewSkeleton />;
 
   const filtered = notifications.filter((n) => {
     const matchesChannel = channelFilter === "ALL" || n.channel === channelFilter;
+    const q = search.toLowerCase();
     const matchesSearch =
       !search ||
-      n.userEmail.toLowerCase().includes(search.toLowerCase()) ||
-      n.title.toLowerCase().includes(search.toLowerCase()) ||
-      n.body.toLowerCase().includes(search.toLowerCase());
+      n.userEmail.toLowerCase().includes(q) ||
+      n.title.toLowerCase().includes(q) ||
+      n.body.toLowerCase().includes(q);
     return matchesChannel && matchesSearch;
   });
 
@@ -33,16 +47,10 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
   const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const getChannelBadge = (ch: string) => {
-    switch (ch) {
-      case "EMAIL":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600"><Mail className="w-3 h-3" /> EMAIL</span>;
-      case "SMS":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#D9A441]/15 text-[#D9A441]"><MessageSquare className="w-3 h-3" /> SMS</span>;
-      case "PUSH":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#30402C]/10 text-[#30402C] dark:text-[#A3B88C]"><Bell className="w-3 h-3" /> PUSH</span>;
-      default:
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-600">IN-APP</span>;
-    }
+    if (ch === "EMAIL") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600"><Mail className="w-3 h-3" /> EMAIL</span>;
+    if (ch === "SMS") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#D9A441]/15 text-[#D9A441]"><MessageSquare className="w-3 h-3" /> SMS</span>;
+    if (ch === "PUSH") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#30402C]/10 text-[#30402C] dark:text-[#A3B88C]"><Bell className="w-3 h-3" /> PUSH</span>;
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-600">IN-APP</span>;
   };
 
   return (
@@ -57,17 +65,29 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
             className="w-full pl-9 pr-3.5 py-1.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs text-[#292907] dark:text-[#ECE9DD]"
           />
         </div>
-        <select
-          value={channelFilter}
-          onChange={(e) => setChannelFilter(e.target.value as NotificationChannel | "ALL")}
-          className="px-2.5 py-1.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs"
-        >
-          <option value="ALL">All Channels</option>
-          <option value="EMAIL">Email Only</option>
-          <option value="SMS">SMS Only</option>
-          <option value="PUSH">Push Only</option>
-          <option value="IN_APP">In-App Only</option>
-        </select>
+        <div className="flex items-center gap-2">
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={() => void markAllAsRead()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E8DFC4] dark:border-[#333A2E] bg-[#F6F1E2]/60 dark:bg-[#20271A] hover:bg-[#F6F1E2] text-xs font-semibold text-[#8A6D1F] dark:text-[#D9A441] transition-colors cursor-pointer"
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              <span>Mark all read</span>
+            </button>
+          )}
+          <select
+            value={channelFilter}
+            onChange={(e) => setChannelFilter(e.target.value as NotificationChannel | "ALL")}
+            className="px-2.5 py-1.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs"
+          >
+            <option value="ALL">All Channels</option>
+            <option value="EMAIL">Email Only</option>
+            <option value="SMS">SMS Only</option>
+            <option value="PUSH">Push Only</option>
+            <option value="IN_APP">In-App Only</option>
+          </select>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">
@@ -82,22 +102,33 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60">
-            {paginated.map((n) => (
-              <tr key={n.id} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
-                <td className="py-3 px-4 font-semibold text-[#292907] dark:text-[#ECE9DD]">{n.userEmail}</td>
-                <td className="py-3 px-4">{getChannelBadge(n.channel)}</td>
-                <td className="py-3 px-4">
-                  <div className="font-semibold text-[#292907] dark:text-[#ECE9DD]">{n.title}</div>
-                  <div className="text-[11px] text-[#7E8272] truncate max-w-sm">{n.body}</div>
-                </td>
-                <td className="py-3 px-4 text-[#7E8272]">{new Date(n.createdAt).toLocaleDateString()}</td>
-                <td className="py-3 px-4 text-right">
-                  <button onClick={() => onSelect(n)} className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-[#F0EEE6]">
-                    <Eye className="w-3.5 h-3.5" />
-                  </button>
-                </td>
+            {paginated.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-[#7E8272]">No notifications found.</td>
               </tr>
-            ))}
+            ) : (
+              paginated.map((n) => (
+                <tr key={n.id} className={`hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50 ${!n.isRead ? "bg-[#FAF7EE]/50 dark:bg-[#20271A]/40" : ""}`}>
+                  <td className="py-3 px-4 font-semibold text-[#292907] dark:text-[#ECE9DD]">{n.userEmail}</td>
+                  <td className="py-3 px-4">{getChannelBadge(n.channel)}</td>
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-1.5">
+                      {!n.isRead && <span className="w-2 h-2 rounded-full bg-[#D9A441] shrink-0" title="Unread" />}
+                      <span className={`font-semibold ${!n.isRead ? "text-[#292907] dark:text-[#ECE9DD]" : "text-[#55574F] dark:text-[#C5C8BC]"}`}>
+                        {n.title}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#7E8272] truncate max-w-sm pl-3.5">{n.body}</div>
+                  </td>
+                  <td className="py-3 px-4 text-[#7E8272]">{new Date(n.createdAt).toLocaleDateString()}</td>
+                  <td className="py-3 px-4 text-right">
+                    <button onClick={() => handleInspect(n)} className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-[#F0EEE6] cursor-pointer">
+                      <Eye className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
 

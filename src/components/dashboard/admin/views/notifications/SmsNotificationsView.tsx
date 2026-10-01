@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
-import { MessageSquare, CheckCircle2, Phone, Radio } from "lucide-react";
+import { MessageSquare, CheckCircle2 } from "lucide-react";
 
 export function SmsNotificationsView() {
   const { smsBroadcasts, fetchSms, isLoading } = useAdminNotificationsStore();
@@ -40,26 +40,34 @@ export function SmsNotificationsView() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60">
-            {smsBroadcasts.map((s) => (
-              <tr key={s.id} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
-                <td className="py-3 px-4 font-medium text-[#292907] dark:text-[#ECE9DD] max-w-sm">
-                  <div className="flex items-start gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#556B3A] shrink-0 mt-0.5" />
-                    <span>{s.message}</span>
-                  </div>
-                </td>
-                <td className="py-3 px-4">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#30402C]/10 text-[#30402C] dark:text-[#A3B88C]">{s.provider}</span>
-                </td>
-                <td className="py-3 px-4 font-bold text-[#292907] dark:text-[#ECE9DD]">{s.recipientCount} Phone Numbers</td>
-                <td className="py-3 px-4 text-[#7E8272]">{new Date(s.sentAt).toLocaleString()}</td>
-                <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
-                    <CheckCircle2 className="w-3 h-3" /> {s.status}
-                  </span>
+            {smsBroadcasts.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-[#7E8272]">
+                  No SMS broadcasts dispatched yet. Use &ldquo;Dispatch Broadcast&rdquo; to send SMS.
                 </td>
               </tr>
-            ))}
+            ) : (
+              smsBroadcasts.map((s) => (
+                <tr key={s.id} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
+                  <td className="py-3 px-4 font-medium text-[#292907] dark:text-[#ECE9DD] max-w-sm">
+                    <div className="flex items-start gap-1.5">
+                      <MessageSquare className="w-3.5 h-3.5 text-[#556B3A] shrink-0 mt-0.5" />
+                      <span>{s.message}</span>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#30402C]/10 text-[#30402C] dark:text-[#A3B88C]">{s.provider}</span>
+                  </td>
+                  <td className="py-3 px-4 font-bold text-[#292907] dark:text-[#ECE9DD]">{s.recipientCount} Phone Numbers</td>
+                  <td className="py-3 px-4 text-[#7E8272]">{new Date(s.sentAt).toLocaleString()}</td>
+                  <td className="py-3 px-4">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
+                      <CheckCircle2 className="w-3 h-3" /> {s.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

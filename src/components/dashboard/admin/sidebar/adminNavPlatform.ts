@@ -1,10 +1,8 @@
 import {
   LayoutDashboard,
   Users,
-  ShieldAlert,
   GraduationCap,
   Compass,
-  FileCheck2,
   CreditCard,
 } from "lucide-react";
 import { AdminSection, AdminNavSubItem } from "@/types/admin";
@@ -34,16 +32,6 @@ export const PLATFORM_GROUPS: NavGroupConfig[] = [
     ],
   },
   {
-    id: "roles",
-    labelKey: "adminNav.roleManagement",
-    icon: ShieldAlert,
-    subItems: [
-      { id: "permissions", labelKey: "adminNav.permissions" },
-      { id: "rbac", labelKey: "adminNav.rbac" },
-      { id: "custom-roles", labelKey: "adminNav.customRoles" },
-    ],
-  },
-  {
     id: "academics",
     labelKey: "adminNav.academicManagement",
     icon: GraduationCap,
@@ -66,17 +54,6 @@ export const PLATFORM_GROUPS: NavGroupConfig[] = [
       { id: "archive", labelKey: "adminNav.archive" },
       { id: "restore", labelKey: "adminNav.restore" },
       { id: "emergency-unpublish", labelKey: "adminNav.emergencyUnpublish" },
-    ],
-  },
-  {
-    id: "admissions",
-    labelKey: "adminNav.admissions",
-    icon: FileCheck2,
-    subItems: [
-      { id: "applications", labelKey: "adminNav.applications" },
-      { id: "entrance-exams", labelKey: "adminNav.entranceExams" },
-      { id: "interviews", labelKey: "adminNav.interviews" },
-      { id: "enrollment", labelKey: "adminNav.enrollment" },
     ],
   },
   {

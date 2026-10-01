@@ -3,17 +3,14 @@ import type { TranslationKey } from "@/i18n";
 export const SECTION_TITLE_KEYS: Record<string, TranslationKey> = {
   dashboard: "adminBreadcrumbs.sectionDashboard",
   users: "adminBreadcrumbs.sectionUsers",
-  roles: "adminBreadcrumbs.sectionRoles",
   academics: "adminBreadcrumbs.sectionAcademics",
   courses: "adminBreadcrumbs.sectionCourses",
-  admissions: "adminBreadcrumbs.sectionAdmissions",
   payments: "adminBreadcrumbs.sectionPayments",
   library: "adminBreadcrumbs.sectionLibrary",
   reports: "adminBreadcrumbs.sectionReports",
   notifications: "adminBreadcrumbs.sectionNotifications",
   settings: "adminBreadcrumbs.sectionSettings",
   "audit-logs": "adminBreadcrumbs.sectionAuditLogs",
-  workflow: "adminBreadcrumbs.sectionWorkflow",
 };
 
 export const SUBITEM_TITLE_KEYS: Record<string, TranslationKey> = {
@@ -21,9 +18,6 @@ export const SUBITEM_TITLE_KEYS: Record<string, TranslationKey> = {
   teachers: "adminNav.teachers",
   gemgami: "adminNav.gemgami",
   admins: "adminNav.admins",
-  permissions: "adminNav.permissions",
-  rbac: "adminNav.rbac",
-  "custom-roles": "adminNav.customRoles",
   programs: "adminNav.programs",
   curriculum: "adminNav.curriculum",
   categories: "adminNav.categories",
@@ -35,10 +29,6 @@ export const SUBITEM_TITLE_KEYS: Record<string, TranslationKey> = {
   archive: "adminNav.archive",
   restore: "adminNav.restore",
   "emergency-unpublish": "adminNav.emergencyUnpublish",
-  applications: "adminNav.applications",
-  "entrance-exams": "adminNav.entranceExams",
-  interviews: "adminNav.interviews",
-  enrollment: "adminNav.enrollment",
   transactions: "adminNav.transactions",
   payouts: "adminNav.payouts",
   gateways: "adminNav.paymentGateways",
@@ -63,11 +53,6 @@ export const SUBITEM_TITLE_KEYS: Record<string, TranslationKey> = {
   "security-logs": "adminNav.securityLogs",
   "login-history": "adminNav.loginHistory",
   "publishing-logs": "adminNav.publishingLogs",
-  "teacher-submission": "adminNav.teacherSubmission",
-  "gemgami-assignment": "adminNav.automaticGemgamiAssignment",
-  approval: "adminNav.approval",
-  publication: "adminNav.publication",
-  "student-notification": "adminNav.studentNotification",
 };
 
 export function getAdminBreadcrumb(section: string, subItem?: string) {

@@ -8,6 +8,7 @@ import { AdminSidebar } from "./sidebar/AdminSidebar";
 import { AdminTopbar } from "./topbar/AdminTopbar";
 import { AdminSectionRouter } from "./AdminSectionRouter";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
+import { AdminNotificationsSocketBridge } from "./notifications/AdminNotificationsSocketBridge";
 import { cn } from "@/lib/utils";
 
 export function AdminPortalShell() {
@@ -46,6 +47,7 @@ export function AdminPortalShell() {
     <div className="portal-shell bg-[#F8F7F0] dark:bg-[#121610] min-h-screen text-[#1E231B] dark:text-[#ECE9DD] transition-colors">
       <AdminSidebar isMobile={isMobile} onHoverChange={setIsHovered} />
       <AdminProductTour />
+      <AdminNotificationsSocketBridge />
 
       <main
         className={cn(

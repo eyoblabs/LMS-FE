@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { ENV } from "@/lib/env";
 import serverAxiosInstance from "@/lib/server-axios";
-import { initialGateways } from "../paymentsAuxData";
 import { GatewayConfig } from "@/types/admin/payments";
 
 export async function GET() {
@@ -28,14 +27,10 @@ export async function GET() {
         lastSync: g.lastSync || new Date().toISOString(),
       }));
 
-    if (activeList.length > 0) {
-      return NextResponse.json({ success: true, data: activeList });
-    }
-
-    return NextResponse.json({ success: true, data: initialGateways });
+    return NextResponse.json({ success: true, data: activeList });
   } catch (error) {
     console.error("Gateways GET error:", error);
-    return NextResponse.json({ success: true, data: initialGateways });
+    return NextResponse.json({ success: true, data: [] });
   }
 }
 

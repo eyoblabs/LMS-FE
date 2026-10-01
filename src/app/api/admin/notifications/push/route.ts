@@ -1,6 +1,36 @@
 import { NextResponse } from "next/server";
-import { initialPushBroadcasts } from "../notificationsAuxData";
+import { cookies } from "next/headers";
+import { ENV } from "@/lib/env";
+import serverAxiosInstance from "@/lib/server-axios";
+import { PushBroadcast } from "@/types/admin/notifications";
 
 export async function GET() {
-  return NextResponse.json({ success: true, data: initialPushBroadcasts });
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ENV.jwtCookieName)?.value;
+
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const res = await serverAxiosInstance.get("/notifications/campaigns/", {
+      headers: { Authorization: `Bearer ${token}` },
+      params: { channel: "PUSH" },
+      validateStatus: () => true,
+    });
+
+    if (res.status === 401) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (res.status < 200 || res.status >= 300) {
+      return NextResponse.json({ success: true, data: [] });
+    }
+
+    const data: PushBroadcast[] = res.data?.data || [];
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    console.error("Admin Push Broadcasts GET API error:", error);
+    return NextResponse.json({ success: true, data: [] });
+  }
 }

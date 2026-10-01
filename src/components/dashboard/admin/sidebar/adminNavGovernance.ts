@@ -4,7 +4,6 @@ import {
   Bell,
   Settings,
   History,
-  GitBranch,
 } from "lucide-react";
 import { NavGroupConfig } from "./adminNavPlatform";
 
@@ -65,21 +64,6 @@ export const GOVERNANCE_GROUPS: NavGroupConfig[] = [
       { id: "security-logs", labelKey: "adminNav.securityLogs" },
       { id: "login-history", labelKey: "adminNav.loginHistory" },
       { id: "publishing-logs", labelKey: "adminNav.publishingLogs" },
-    ],
-  },
-  {
-    id: "workflow",
-    labelKey: "adminNav.workflowAutomation",
-    icon: GitBranch,
-    subItems: [
-      { id: "teacher-submission", labelKey: "adminNav.teacherSubmission" },
-      {
-        id: "gemgami-assignment",
-        labelKey: "adminNav.automaticGemgamiAssignment",
-      },
-      { id: "approval", labelKey: "adminNav.approval" },
-      { id: "publication", labelKey: "adminNav.publication" },
-      { id: "student-notification", labelKey: "adminNav.studentNotification" },
     ],
   },
 ];

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, Bell, Mail, MessageSquare, Calendar, UserCheck } from "lucide-react";
+import { X } from "lucide-react";
 import { NotificationRecord } from "@/types/admin/notifications";
 
 interface NotificationDetailDrawerProps {
@@ -43,6 +43,12 @@ export function NotificationDetailDrawer({ notification, isOpen, onClose }: Noti
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
                   <span>Channel</span> <span className="font-bold text-[#D9A441]">{notification.channel}</span>
+                </div>
+                <div className="flex justify-between items-center text-[#7E8272]">
+                  <span>Status</span>{" "}
+                  <span className={notification.isRead ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-[#D9A441] font-bold"}>
+                    {notification.isRead ? "Read" : "Unread"}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-[#7E8272]">
                   <span>Timestamp</span> <span>{new Date(notification.createdAt).toLocaleString()}</span>

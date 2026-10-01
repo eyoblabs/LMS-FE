@@ -8,22 +8,17 @@ import { AdminStudentManagementView } from "./views/users/AdminStudentManagement
 import { AdminTeacherManagementView } from "./views/teachers/AdminTeacherManagementView";
 import { AdminGemgamiManagementView } from "./views/gemgami/AdminGemgamiManagementView";
 import { AdminAdminsManagementView } from "./views/admins/AdminAdminsManagementView";
-import { AdminPermissionsManagementView } from "./views/roles/permissions/AdminPermissionsManagementView";
-import { AdminRbacView } from "./views/roles/rbac/AdminRbacView";
-import { AdminCustomRolesView } from "./views/roles/custom/AdminCustomRolesView";
 import { AdminProgramsManagementView } from "./views/academics/programs/AdminProgramsManagementView";
 import { AdminCurriculumManagementView } from "./views/academics/curriculum/AdminCurriculumManagementView";
 import { AdminCategoriesManagementView } from "./views/academics/categories/AdminCategoriesManagementView";
 import { AdminCourseTypesManagementView } from "./views/academics/course-types/AdminCourseTypesManagementView";
 import { AdminAcademicCalendarView } from "./views/academics/calendar/AdminAcademicCalendarView";
 import { AdminCoursesManagementView } from "./views/courses/AdminCoursesManagementView";
-import { AdminAdmissionsManagementView } from "./views/admissions/AdminAdmissionsManagementView";
 import { AdminPaymentsManagementView } from "./views/payments/AdminPaymentsManagementView";
 import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminNotificationsManagementView } from "./views/notifications/AdminNotificationsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminAuditLogsView } from "./views/audit-logs/AdminAuditLogsView";
-import { AdminWorkflowView } from "./views/workflow/AdminWorkflowView";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 
 interface AdminSectionRouterProps {
@@ -39,11 +34,6 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
     if (currentSubItem === "admins") return <AdminAdminsManagementView />;
     return <AdminStudentManagementView />;
   }
-  if (currentSection === "roles") {
-    if (currentSubItem === "rbac") return <AdminRbacView />;
-    if (currentSubItem === "custom-roles") return <AdminCustomRolesView />;
-    return <AdminPermissionsManagementView />;
-  }
   if (currentSection === "academics") {
     if (currentSubItem === "curriculum") return <AdminCurriculumManagementView />;
     if (currentSubItem === "categories") return <AdminCategoriesManagementView />;
@@ -53,9 +43,6 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
   }
   if (currentSection === "courses") {
     return <AdminCoursesManagementView subItem={currentSubItem || "monitor"} />;
-  }
-  if (currentSection === "admissions") {
-    return <AdminAdmissionsManagementView />;
   }
   if (currentSection === "payments") {
     return <AdminPaymentsManagementView />;
@@ -71,9 +58,6 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
   }
   if (currentSection === "audit-logs") {
     return <AdminAuditLogsView subItem={currentSubItem} />;
-  }
-  if (currentSection === "workflow") {
-    return <AdminWorkflowView subItem={currentSubItem} />;
   }
 
   const title = currentSubItem || currentSection;

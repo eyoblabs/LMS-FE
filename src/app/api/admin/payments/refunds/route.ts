@@ -1,29 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { initialRefunds } from "../paymentsAuxData";
-import { RefundRecord } from "@/types/admin/payments";
 
-const refundsDb: RefundRecord[] = [...initialRefunds];
-
+/**
+ * Refunds sub-view placeholder.
+ * The backend does not yet have a dedicated refunds model;
+ * return an empty list so the UI renders gracefully.
+ */
 export async function GET() {
-  return NextResponse.json({ success: true, data: refundsDb });
+  return NextResponse.json({ success: true, data: [] });
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const newRefund: RefundRecord = {
-      id: `ref-${Date.now()}`,
-      paymentId: body.paymentId,
-      customerName: body.customerName,
-      amount: Number(body.amount),
-      currency: body.currency || "ETB",
-      reason: body.reason,
-      status: "APPROVED",
-      requestedAt: new Date().toISOString(),
-    };
-    refundsDb.unshift(newRefund);
-    return NextResponse.json({ success: true, data: newRefund }, { status: 201 });
+    // TODO: Forward to backend refund endpoint when available
+    return NextResponse.json(
+      { success: false, message: "Refunds are not yet supported by the backend." },
+      { status: 501 }
+    );
   } catch (error) {
-    return NextResponse.json({ success: false, message: "Refund processing failed", error: String(error) }, { status: 400 });
+    return NextResponse.json(
+      { success: false, message: "Refund processing failed", error: String(error) },
+      { status: 400 }
+    );
   }
 }

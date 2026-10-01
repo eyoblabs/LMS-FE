@@ -9,6 +9,7 @@ import { AdminGlobalSearch } from "./AdminGlobalSearch";
 import { AdminProfileDropdown } from "./AdminProfileDropdown";
 import { AdminHelpCenter } from "../help/AdminHelpCenter";
 import { getAdminBreadcrumb } from "./adminBreadcrumbData";
+import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 
 interface AdminTopbarProps {
   onToggleMobileSidebar?: () => void;
@@ -17,6 +18,7 @@ interface AdminTopbarProps {
 export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
   const { t } = useI18n();
   const { currentSection, currentSubItem, toggleSidebar, setSection } = useAdminUIStore();
+  const { unreadCount } = useAdminNotificationsStore();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
@@ -82,11 +84,15 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
             type="button"
             data-tour="notifications-bell"
             className="relative w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
-            onClick={() => setSection("notifications", "email")}
+            onClick={() => setSection("notifications", "all")}
             aria-label={t("adminNav.notifications")}
           >
             <Bell className="w-3.5 h-3.5" />
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#D9A441] ring-1 ring-white dark:ring-[#242B1F]" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 leading-4 text-center text-[10px] font-bold rounded-full bg-[#C84B31] text-white ring-1 ring-white dark:ring-[#242B1F] shadow-xs">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </button>
 
           {/* USER PROFILE AVATAR DROPDOWN */}

@@ -47,19 +47,24 @@ export function AdminSidebarNavButton({
       >
         <span
           className={cn(
-            "shrink-0",
+            "shrink-0 relative",
             isActive ? "text-white" : "text-[#5A6B52] dark:text-[#93A085]"
           )}
         >
           {iconEl}
+          {effectiveCollapsed && badge !== undefined && Number(badge) > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-3.5 h-3.5 px-0.5 leading-3.5 text-center text-[9px] font-bold rounded-full bg-[#C84B31] text-white shadow-md">
+              {Number(badge) > 99 ? "99+" : badge}
+            </span>
+          )}
         </span>
 
         {!effectiveCollapsed && (
           <>
             <span className="truncate flex-1 text-left font-manrope">{label}</span>
-            {badge !== undefined && (
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#D9A441] text-[#292907] ml-auto shrink-0 shadow-2xs">
-                {badge}
+            {badge !== undefined && Number(badge) > 0 && (
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#C84B31] text-white ml-auto shrink-0 shadow-2xs">
+                {Number(badge) > 99 ? "99+" : badge}
               </span>
             )}
           </>
@@ -70,6 +75,11 @@ export function AdminSidebarNavButton({
       {effectiveCollapsed && (
         <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 hidden group-hover:flex items-center gap-2 px-3 py-1.5 bg-[#282907] dark:bg-[#1C2016] text-white text-xs font-semibold rounded-lg shadow-2xl border border-[#D9A441]/30 whitespace-nowrap">
           <span>{label}</span>
+          {badge !== undefined && Number(badge) > 0 && (
+            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#C84B31] text-white">
+              {Number(badge) > 99 ? "99+" : badge}
+            </span>
+          )}
           <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#282907] dark:border-r-[#1C2016]" />
         </div>
       )}

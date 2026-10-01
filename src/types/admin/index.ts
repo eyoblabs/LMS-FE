@@ -3,17 +3,14 @@ import type { TranslationKey } from "@/i18n";
 export type AdminSection =
   | "dashboard"
   | "users"
-  | "roles"
   | "academics"
   | "courses"
-  | "admissions"
   | "payments"
   | "library"
   | "reports"
   | "notifications"
   | "settings"
-  | "audit-logs"
-  | "workflow";
+  | "audit-logs";
 
 export type AdminView = AdminSection;
 

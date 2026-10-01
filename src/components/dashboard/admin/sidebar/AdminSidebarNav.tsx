@@ -10,6 +10,7 @@ import {
   GOVERNANCE_GROUPS,
   NavGroupConfig,
 } from "./adminNavConfig";
+import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 
 interface AdminSidebarNavProps {
   effectiveCollapsed: boolean;
@@ -17,6 +18,11 @@ interface AdminSidebarNavProps {
 
 export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
   const { t } = useI18n();
+  const { unreadCount, fetchUnreadCount } = useAdminNotificationsStore();
+
+  React.useEffect(() => {
+    fetchUnreadCount();
+  }, [fetchUnreadCount]);
 
   const renderSection = (
     titleKey: TranslationKey,
@@ -34,6 +40,7 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
       {groups.map((group) => {
         const Icon = group.icon;
         const hasSubItems = (group.subItems?.length ?? 0) > 0;
+        const badge = group.id === "notifications" ? unreadCount : undefined;
         return hasSubItems ? (
           <AdminSidebarAccordion
             key={group.id}
@@ -42,6 +49,7 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
             icon={Icon}
             subItems={group.subItems}
             isCollapsed={effectiveCollapsed}
+            badge={badge}
           />
         ) : (
           <AdminSidebarNavButton
@@ -50,6 +58,7 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
             label={t(group.labelKey)}
             iconEl={<Icon className="w-4 h-4" />}
             effectiveCollapsed={effectiveCollapsed}
+            badge={badge}
           />
         );
       })}

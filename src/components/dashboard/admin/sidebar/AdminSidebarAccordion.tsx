@@ -13,6 +13,7 @@ interface AdminSidebarAccordionProps {
   icon: React.ComponentType<{ className?: string }>;
   subItems?: AdminNavSubItem[];
   isCollapsed?: boolean;
+  badge?: number | string;
 }
 
 export function AdminSidebarAccordion({
@@ -21,6 +22,7 @@ export function AdminSidebarAccordion({
   icon: Icon,
   subItems = [],
   isCollapsed = false,
+  badge,
 }: AdminSidebarAccordionProps) {
   const { t } = useI18n();
   const {
@@ -64,13 +66,23 @@ export function AdminSidebarAccordion({
             : "text-[#414E3A] dark:text-[#C9CCBB] font-medium hover:bg-[#FAF9F3] dark:hover:bg-[#242B1F] hover:text-[#1E281C] dark:hover:text-[#ECE9DD]"
         )}
       >
-        <span className={cn("shrink-0", isSectionActive ? (isCollapsed ? "text-white" : "text-[#283C25] dark:text-[#96A886]") : "text-[#5A6B52] dark:text-[#93A085]")}>
+        <span className={cn("shrink-0 relative", isSectionActive ? (isCollapsed ? "text-white" : "text-[#283C25] dark:text-[#96A886]") : "text-[#5A6B52] dark:text-[#93A085]")}>
           <Icon className="w-4 h-4" />
+          {isCollapsed && badge !== undefined && Number(badge) > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-3.5 h-3.5 px-0.5 leading-3.5 text-center text-[9px] font-bold rounded-full bg-[#C84B31] text-white shadow-md">
+              {Number(badge) > 99 ? "99+" : badge}
+            </span>
+          )}
         </span>
 
         {!isCollapsed && (
           <>
             <span className="truncate flex-1 text-left font-manrope text-xs font-semibold">{label}</span>
+            {badge !== undefined && Number(badge) > 0 && (
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#C84B31] text-white shrink-0 shadow-2xs mr-1">
+                {Number(badge) > 99 ? "99+" : badge}
+              </span>
+            )}
             <span className="p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
               <ChevronDown
                 className={cn(
@@ -88,6 +100,11 @@ export function AdminSidebarAccordion({
       {isCollapsed && (
         <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 hidden group-hover:flex items-center gap-2 px-3 py-1.5 bg-[#282907] dark:bg-[#1C2016] text-white text-xs font-semibold rounded-lg shadow-2xl border border-[#D9A441]/30 whitespace-nowrap">
           <span>{label}</span>
+          {badge !== undefined && Number(badge) > 0 && (
+            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#C84B31] text-white">
+              {Number(badge) > 99 ? "99+" : badge}
+            </span>
+          )}
           <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#282907] dark:border-r-[#1C2016]" />
         </div>
       )}

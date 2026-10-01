@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
-import { Bell, CheckCircle2, Zap, Radio } from "lucide-react";
+import { Bell, CheckCircle2, Radio } from "lucide-react";
 
 export function PushNotificationsView() {
   const { pushBroadcasts, fetchPush, isLoading } = useAdminNotificationsStore();
@@ -40,26 +40,34 @@ export function PushNotificationsView() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60">
-            {pushBroadcasts.map((p) => (
-              <tr key={p.id} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
-                <td className="py-3 px-4">
-                  <div className="font-semibold text-[#292907] dark:text-[#ECE9DD] flex items-center gap-1.5">
-                    <Bell className="w-3.5 h-3.5 text-[#D9A441]" /> {p.title}
-                  </div>
-                  <div className="text-[11px] text-[#7E8272] pl-5">{p.body}</div>
-                </td>
-                <td className="py-3 px-4">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#30402C]/10 text-[#30402C] dark:text-[#A3B88C]">{p.targetAudience}</span>
-                </td>
-                <td className="py-3 px-4 font-bold text-emerald-600">{p.clickRate}%</td>
-                <td className="py-3 px-4 text-[#7E8272]">{new Date(p.sentAt).toLocaleString()}</td>
-                <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
-                    <CheckCircle2 className="w-3 h-3" /> Pushed
-                  </span>
+            {pushBroadcasts.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-[#7E8272]">
+                  No push broadcasts dispatched yet. Use &ldquo;Dispatch Broadcast&rdquo; to send a push alert.
                 </td>
               </tr>
-            ))}
+            ) : (
+              pushBroadcasts.map((p) => (
+                <tr key={p.id} className="hover:bg-[#F8F7F0]/50 dark:hover:bg-[#141B12]/50">
+                  <td className="py-3 px-4">
+                    <div className="font-semibold text-[#292907] dark:text-[#ECE9DD] flex items-center gap-1.5">
+                      <Bell className="w-3.5 h-3.5 text-[#D9A441]" /> {p.title}
+                    </div>
+                    <div className="text-[11px] text-[#7E8272] pl-5">{p.body}</div>
+                  </td>
+                  <td className="py-3 px-4">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#30402C]/10 text-[#30402C] dark:text-[#A3B88C]">{p.targetAudience}</span>
+                  </td>
+                  <td className="py-3 px-4 font-bold text-emerald-600">{p.clickRate}%</td>
+                  <td className="py-3 px-4 text-[#7E8272]">{new Date(p.sentAt).toLocaleString()}</td>
+                  <td className="py-3 px-4">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
+                      <CheckCircle2 className="w-3 h-3" /> Pushed
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
