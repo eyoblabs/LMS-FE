@@ -1960,6 +1960,7 @@ export const en = {
     closeMenu: "Close menu",
   },
   adminDashboard: {
+    loadingLabel: "Loading admin dashboard",
     greetingMorning: "Good morning",
     greetingAfternoon: "Good afternoon",
     greetingEvening: "Good evening",
@@ -2701,6 +2702,7 @@ export const en = {
     committeeActive: "Ecclesiastical committee active",
   },
   adminReports: {
+    loadingLabel: "Loading reports data",
     title: "Platform Intelligence & Reports",
     subtitle:
       "Comprehensive telemetry across student cohorts, instructor performance, and theological governance.",

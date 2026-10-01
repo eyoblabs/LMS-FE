@@ -1,10 +1,13 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/i18n";
 
 export function ReportsSubViewSkeleton() {
+  const { t } = useI18n();
+
   return (
-    <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm" role="status" aria-label="Loading reports data">
+    <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm" role="status" aria-label={t("adminReports.loadingLabel")}>
       <div className="p-4 border-b border-[#E8E6DC] dark:border-[#2A2F22] flex items-center justify-between">
         <div className="space-y-1.5">
           <div className="w-44 h-4 rounded shimmer-strong" />

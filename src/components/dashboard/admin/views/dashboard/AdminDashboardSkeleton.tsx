@@ -2,6 +2,7 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 type ShimmerTone = "soft" | "medium" | "strong";
 
@@ -36,8 +37,10 @@ const cardCls =
   "bg-white/70 dark:bg-[#182015]/60 backdrop-blur-sm border border-[#E8E6DC]/70 dark:border-[#2A3624]/50 rounded-2xl p-5 shadow-xs";
 
 export function AdminDashboardSkeleton() {
+  const { t } = useI18n();
+
   return (
-    <div className="space-y-6" role="status" aria-label="Loading admin dashboard">
+    <div className="space-y-6" role="status" aria-label={t("adminDashboard.loadingLabel")}>
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">

@@ -1940,6 +1940,7 @@ export const am: Translations = {
     closeMenu: "የማውጫ ዝጋ",
   },
   adminDashboard: {
+    loadingLabel: "የአስተዳዳሪ ዳሽቦርድ በመጫን ላይ",
     greetingMorning: "እንደምን አደሩ",
     greetingAfternoon: "እንደምን ዋሉ",
     greetingEvening: "እንደምን አመሹ",
@@ -2672,6 +2673,7 @@ export const am: Translations = {
     committeeActive: "የቤትር ኮሚቴ ነቅቷል",
   },
   adminReports: {
+    loadingLabel: "የሪፖርት መረጃ በመጫን ላይ",
     title: "የፕላትፎም እውቀትና መዝገቦች",
     subtitle:
       "በተማሪዎች ቡድኖች፣ በአስምጅዎች አፈጻጸምና በሐዚስ ጉዳዊ አስተዳደር ላይ የተሰላ ሰፊ መረጃ።",
