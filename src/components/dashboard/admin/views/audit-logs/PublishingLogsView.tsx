@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Search, BookCheck, Clock } from "lucide-react";
 import { PublishingLogRecord } from "@/types/admin/auditLogs";
+import { useI18n, formatNumber, INTL_LOCALE, AUDIT_PUBLISHING_ACTION_KEY } from "@/i18n";
 
 interface Props {
   logs: PublishingLogRecord[];
@@ -10,6 +11,7 @@ interface Props {
 
 export function PublishingLogsView({ logs }: Props) {
   const [search, setSearch] = useState("");
+  const { t, language } = useI18n();
 
   const filtered = logs.filter(
     (l) =>
@@ -28,24 +30,28 @@ export function PublishingLogsView({ logs }: Props) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search publishing logs by course, instructor or reviewer..."
+            placeholder={t("adminAuditLogs.publishing.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs text-[#292907] dark:text-[#ECE9DD]"
           />
         </div>
-        <div className="text-xs text-[#7E8272] font-semibold">{filtered.length} Publishing Actions</div>
+        <div className="text-xs text-[#7E8272] font-semibold">
+          {t("adminAuditLogs.publishing.actionsCount", {
+            n: formatNumber(filtered.length, language),
+          })}
+        </div>
       </div>
 
       <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0]/80 dark:bg-[#171D12]/80 text-[11px] font-bold text-[#7E8272] dark:text-[#A6A89B] uppercase">
-              <th className="py-3 px-4">Course</th>
-              <th className="py-3 px-4">Instructor</th>
-              <th className="py-3 px-4">Reviewer</th>
-              <th className="py-3 px-4">Action</th>
-              <th className="py-3 px-4">Version</th>
-              <th className="py-3 px-4">Notes</th>
-              <th className="py-3 px-4">Date</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.course")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.instructor")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.reviewer")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.action")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.version")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.notes")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.publishing.date")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60 text-xs">
@@ -67,13 +73,13 @@ export function PublishingLogsView({ logs }: Props) {
                         : "bg-blue-500/10 text-blue-600"
                     }`}
                   >
-                    <BookCheck className="w-3 h-3" /> {l.action}
+                    <BookCheck className="w-3 h-3" /> {t(AUDIT_PUBLISHING_ACTION_KEY[l.action])}
                   </span>
                 </td>
                 <td className="py-3 px-4 font-mono text-[11px] text-[#7E8272]">{l.version}</td>
                 <td className="py-3 px-4 text-[#7E8272] max-w-xs truncate">{l.notes || "—"}</td>
                 <td className="py-3 px-4 text-[#7E8272]">
-                  <div className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {new Date(l.timestamp).toLocaleDateString()}</div>
+                  <div className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {new Date(l.timestamp).toLocaleDateString(INTL_LOCALE[language])}</div>
                 </td>
               </tr>
             ))}

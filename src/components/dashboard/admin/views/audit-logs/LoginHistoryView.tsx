@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Search, Monitor, Smartphone, Globe, Clock, CheckCircle2 } from "lucide-react";
 import { LoginHistoryRecord } from "@/types/admin/auditLogs";
+import { useI18n, formatNumber, INTL_LOCALE, AUDIT_LOGIN_STATUS_KEY } from "@/i18n";
 
 interface Props {
   history: LoginHistoryRecord[];
@@ -10,6 +11,7 @@ interface Props {
 
 export function LoginHistoryView({ history }: Props) {
   const [search, setSearch] = useState("");
+  const { t, language } = useI18n();
 
   const filtered = history.filter(
     (h) =>
@@ -28,24 +30,28 @@ export function LoginHistoryView({ history }: Props) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search login sessions by user, IP or location..."
+            placeholder={t("adminAuditLogs.login.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#F8F7F0] dark:bg-[#121610] border border-[#E8E6DC] dark:border-[#2A2F22] text-xs text-[#292907] dark:text-[#ECE9DD]"
           />
         </div>
-        <div className="text-xs text-[#7E8272] font-semibold">{filtered.length} Sessions</div>
+        <div className="text-xs text-[#7E8272] font-semibold">
+          {t("adminAuditLogs.login.sessionsCount", {
+            n: formatNumber(filtered.length, language),
+          })}
+        </div>
       </div>
 
       <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0]/80 dark:bg-[#171D12]/80 text-[11px] font-bold text-[#7E8272] dark:text-[#A6A89B] uppercase">
-              <th className="py-3 px-4">User</th>
-              <th className="py-3 px-4">Role</th>
-              <th className="py-3 px-4">Device & Browser</th>
-              <th className="py-3 px-4">Location</th>
-              <th className="py-3 px-4">IP Address</th>
-              <th className="py-3 px-4">Login Time</th>
-              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.user")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.role")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.deviceBrowser")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.location")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.ipAddress")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.loginTime")}</th>
+              <th className="py-3 px-4">{t("adminAuditLogs.login.status")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60 text-xs">
@@ -72,11 +78,11 @@ export function LoginHistoryView({ history }: Props) {
                 </td>
                 <td className="py-3 px-4 font-mono text-[11px] text-[#7E8272]">{h.ipAddress}</td>
                 <td className="py-3 px-4 text-[#7E8272]">
-                  <div className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {new Date(h.loginAt).toLocaleTimeString()}</div>
+                  <div className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {new Date(h.loginAt).toLocaleTimeString(INTL_LOCALE[language])}</div>
                 </td>
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#40572D]/10 text-[#40572D]">
-                    <CheckCircle2 className="w-3 h-3" /> {h.status}
+                    <CheckCircle2 className="w-3 h-3" /> {t(AUDIT_LOGIN_STATUS_KEY[h.status])}
                   </span>
                 </td>
               </tr>

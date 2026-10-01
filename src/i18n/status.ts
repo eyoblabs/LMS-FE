@@ -10,6 +10,12 @@ import { AdminTableRecord } from "@/types/admin";
 import { AdminCourse, CourseStatus } from "@/types/admin/courses";
 import { CurriculumStatus as AdminCurriculumStatus } from "@/types/admin/academics";
 import { AcademicCategory } from "@/types/admin/category";
+import {
+  AuditLogItem,
+  LoginHistoryRecord,
+  PublishingLogRecord,
+  SecurityEventRecord,
+} from "@/types/admin/auditLogs";
 
 type AcademicCategoryStatus = AcademicCategory["status"];
 import { TranslationKey } from "./types";
@@ -151,6 +157,58 @@ export const ADMIN_RECORD_STATUS_KEY: Record<
   Suspended: "adminStatus.suspended",
   Review: "adminStatus.inReview",
 };
+
+/** Audit-log unions are fixed backend enums — map them, never translate at the call site. */
+export const AUDIT_ACTOR_ROLE_KEY = {
+  Admin: "adminAuditLogs.roles.admin",
+  Teacher: "adminAuditLogs.roles.teacher",
+  Gemgami: "adminAuditLogs.roles.gemgami",
+  Student: "adminAuditLogs.roles.student",
+  System: "adminAuditLogs.roles.system",
+} as const satisfies Record<AuditLogItem["actorRole"], TranslationKey>;
+
+/** The "All Roles" option is a UI-only filter value, not a backend actor role. */
+export const AUDIT_ACTOR_ROLE_FILTER_KEY = {
+  ALL: "adminAuditLogs.roles.all",
+  ...AUDIT_ACTOR_ROLE_KEY,
+} as const satisfies Record<AuditLogItem["actorRole"] | "ALL", TranslationKey>;
+
+export const AUDIT_ACTIVITY_STATUS_KEY = {
+  Success: "adminAuditLogs.statuses.success",
+  Failed: "adminAuditLogs.statuses.failed",
+  Blocked: "adminAuditLogs.statuses.blocked",
+  Flagged: "adminAuditLogs.statuses.flagged",
+} as const satisfies Record<AuditLogItem["status"], TranslationKey>;
+
+export const AUDIT_LOGIN_STATUS_KEY = {
+  Success: "adminAuditLogs.loginStatus.success",
+  "Failed MFA": "adminAuditLogs.loginStatus.failedMfa",
+  "Invalid Password": "adminAuditLogs.loginStatus.invalidPassword",
+  Locked: "adminAuditLogs.loginStatus.locked",
+} as const satisfies Record<LoginHistoryRecord["status"], TranslationKey>;
+
+export const AUDIT_SECURITY_EVENT_TYPE_KEY = {
+  "Brute Force Attempt": "adminAuditLogs.securityEvents.bruteForce",
+  "Permission Escalation": "adminAuditLogs.securityEvents.permissionEscalation",
+  "Token Revocation": "adminAuditLogs.securityEvents.tokenRevocation",
+  "Suspicious Export": "adminAuditLogs.securityEvents.suspiciousExport",
+  "MFA Bypass Alert": "adminAuditLogs.securityEvents.mfaBypass",
+} as const satisfies Record<SecurityEventRecord["eventType"], TranslationKey>;
+
+export const AUDIT_RESOLUTION_STATUS_KEY = {
+  Open: "adminAuditLogs.resolution.open",
+  Investigating: "adminAuditLogs.resolution.investigating",
+  Resolved: "adminAuditLogs.resolution.resolved",
+  "False Positive": "adminAuditLogs.resolution.falsePositive",
+} as const satisfies Record<SecurityEventRecord["resolutionStatus"], TranslationKey>;
+
+export const AUDIT_PUBLISHING_ACTION_KEY = {
+  Submitted: "adminAuditLogs.publishingActions.submitted",
+  Reviewed: "adminAuditLogs.publishingActions.reviewed",
+  Approved: "adminAuditLogs.publishingActions.approved",
+  Published: "adminAuditLogs.publishingActions.published",
+  Rejected: "adminAuditLogs.publishingActions.rejected",
+} as const satisfies Record<PublishingLogRecord["action"], TranslationKey>;
 
 /**
  * Resolves a translation key for a status union, falling back to the raw
