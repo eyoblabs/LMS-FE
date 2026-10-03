@@ -38,7 +38,6 @@ export const Navbar = () => {
     const router = useRouter();
     const pathname = usePathname();
     const [sheetOpen, setSheetOpen] = useState(false);
-    const [activeSection, setActiveSection] = useState("");
     const [lang, setLang] = useState("EN");
     const { theme, setTheme, resolvedTheme } = useTheme();
     const { isAuthenticated, fetchCurrentUser, user, logout } = useAuthStore();
@@ -55,39 +54,7 @@ export const Navbar = () => {
         fetchCurrentUser();
     }, [fetchCurrentUser]);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            const sections = navItems
-                .map(item => item.href.startsWith("/#") ? item.href.substring(2) : null)
-                .filter(Boolean);
-
-            let current = "";
-            for (const section of sections) {
-                const el = document.getElementById(section!);
-                if (el) {
-                    const rect = el.getBoundingClientRect();
-                    if (rect.top <= 200 && rect.bottom >= 200) {
-                        current = `/#${section}`;
-                    }
-                }
-            }
-
-            if (pathname !== "/") {
-                current = pathname;
-            } else if (!current && window.scrollY < 100) {
-                current = "/#about"; // Default to about at the very top
-            }
-
-            if (current) setActiveSection(current);
-        };
-
-        window.addEventListener("scroll", handleScroll);
-        handleScroll();
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, [pathname]);
-
     const handleNavClick = (href: string) => {
-        setActiveSection(href);
         if (href.startsWith("/#")) {
             const el = document.getElementById(href.substring(2));
             if (el) el.scrollIntoView({ behavior: "smooth" });
@@ -119,7 +86,7 @@ export const Navbar = () => {
                                 />
                             </Link>
                             {navItems.map((item) => {
-                                const isActive = activeSection === item.href || (item.href === "/#about" && activeSection === "" && pathname === "/");
+                                const isActive = pathname === item.href || (pathname.startsWith(item.href) && item.href !== "/");
                                 return (
                                     <Button
                                         key={item.label}
@@ -319,7 +286,7 @@ export const Navbar = () => {
                             <SheetContent side="right" className="w-70">
                                 <nav className="mt-8 flex flex-col gap-4">
                                     {navItems.map((item) => {
-                                        const isActive = activeSection === item.href || (item.href === "/#about" && activeSection === "" && pathname === "/");
+                                        const isActive = pathname === item.href || (pathname.startsWith(item.href) && item.href !== "/");
                                         return (
                                             <SheetClose
                                                 key={item.label}

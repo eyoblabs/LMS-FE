@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { teachers } from "@/data/data";
 
-export const Teachers = () => {
+export const Teachers = ({ className }: { className?: string } = {}) => {
     const [activeIndex, setActiveIndex] = useState(0);
 
     const handleDotClick = (index: number) => {
@@ -17,7 +17,7 @@ export const Teachers = () => {
     };
 
     return (
-        <section className="w-full bg-[#FCFAF5] pt-[163px] pb-20 dark:bg-[#14180f]">
+        <section className={`w-full bg-[#FCFAF5] pb-20 dark:bg-[#14180f] ${className || "pt-[163px]"}`}>
             <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center gap-14 px-4 sm:px-6 lg:px-8">
                 <header className="flex w-full flex-col items-center gap-3">
                     <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">

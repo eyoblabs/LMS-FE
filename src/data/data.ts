@@ -1,7 +1,7 @@
 import { Award, BookOpenCheck, GraduationCap, UserPlus } from "lucide-react";
 
 export const navItems = [
-  { label: "ABOUT US", href: "/#about" },
+  { label: "ABOUT US", href: "/about" },
   { label: "PROGRAMS", href: "/programs" },
   { label: "COURSES", href: "/courses" },
   { label: "CONTACT US", href: "/contact" },
