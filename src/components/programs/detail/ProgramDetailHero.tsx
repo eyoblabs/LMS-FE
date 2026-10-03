@@ -9,9 +9,14 @@ import { ProgramDetail } from "@/types/program";
 interface ProgramDetailHeroProps {
   program: ProgramDetail;
   onEnroll: () => void;
+  isEnrolled?: boolean;
 }
 
-export function ProgramDetailHero({ program, onEnroll }: ProgramDetailHeroProps) {
+export function ProgramDetailHero({
+  program,
+  onEnroll,
+  isEnrolled = false,
+}: ProgramDetailHeroProps) {
   return (
     <section className="relative overflow-hidden bg-[#242e1f] px-4 pb-14 pt-28 text-white md:pb-20 md:pt-36 dark:bg-[#151b12]">
       <div className="pointer-events-none absolute inset-0 opacity-[0.05]">
@@ -73,7 +78,7 @@ export function ProgramDetailHero({ program, onEnroll }: ProgramDetailHeroProps)
             </p>
 
             <div className="mb-6 font-bricolage text-2xl font-bold text-white">
-              $ {program.price || 700} {program.currency || "Birr"}
+              {program.price ? `${program.price} ${program.currency || "Birr"}` : "Free Track"}
             </div>
 
             <Button
@@ -81,7 +86,7 @@ export function ProgramDetailHero({ program, onEnroll }: ProgramDetailHeroProps)
               onClick={onEnroll}
               className="h-12 w-full max-w-md cursor-pointer rounded-xl bg-[#d9a441] font-manrope text-sm font-bold tracking-wider text-[#1a2016] uppercase transition-all duration-300 hover:bg-[#e5b85e] hover:shadow-lg sm:w-auto sm:px-10"
             >
-              GET ACCESS TO THIS COURSE
+              {isEnrolled ? "CONTINUE LEARNING" : "GET ACCESS TO THIS COURSE"}
             </Button>
           </div>
         </div>

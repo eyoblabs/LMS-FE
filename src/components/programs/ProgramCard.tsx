@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Star, Clock } from "lucide-react";
+import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgramItem } from "@/types/program";
@@ -18,45 +18,47 @@ export function ProgramCard({ program, index }: ProgramCardProps) {
   return (
     <Card
       data-testid={`card-program-${index}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBE8DC] bg-white pt-2 shadow-xs transition-shadow duration-300 hover:shadow-md dark:border-[#283222] dark:bg-[#1a2016]"
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#ebe8de] bg-white p-3 shadow-xs transition-all duration-300 hover:border-[#d9a441]/40 hover:shadow-md dark:border-[#2a3624] dark:bg-[#1e2318] dark:hover:border-[#d9a441]/40"
     >
-      <CardContent className="flex flex-col items-center gap-4 px-2 pb-5">
-        <div className="relative h-[240px] w-full overflow-hidden rounded-xl sm:h-[260px]">
+      <CardContent className="flex flex-col gap-4 p-0">
+        <div className="relative h-[220px] w-full overflow-hidden rounded-xl bg-[#f0eee6] sm:h-[240px] dark:bg-[#252c1e]">
           <Image
             src={program.image}
             alt={program.title}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         </div>
 
-        <div className="flex w-full flex-col gap-4 px-3">
-          <div className="flex w-full items-center justify-between text-xs font-semibold text-[#5D5F4D] dark:text-[#a8ad97]">
-            <span className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#888A75]" />
+        <div className="flex w-full flex-col gap-3 px-1 pb-1">
+          <div className="flex w-full items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 font-manrope font-medium text-[#575747] dark:text-[#c4c7b8]">
+              <Image src="/icons/clock.svg" alt="Clock" width={14} height={14} className="opacity-80" />
               {program.duration}
             </span>
-            <span className="flex items-center gap-1 text-[#d9a441]">
-              <Star className="h-3.5 w-3.5 fill-current" />
-              {program.rating}
+            <span className="flex items-center gap-1 font-manrope font-bold text-[#856519] bg-[#FDF6E2] px-2.5 py-0.5 rounded-full dark:bg-[#38301a] dark:text-[#d9b96a]">
+              <Star className="h-3 w-3 fill-current text-[#d9a441]" />
+              {program.rating || "5.0"}
             </span>
           </div>
 
-          <h3 className="min-h-[48px] font-bricolage text-lg font-bold leading-snug text-[#292907] dark:text-[#f7f5ee]">
-            {program.title}
-          </h3>
+          <div className="border-b border-dashed border-[#e7e6e6] pb-2.5 dark:border-[#2a3624]">
+            <h3 className="line-clamp-2 min-h-[46px] font-bricolage text-[18px] font-bold leading-snug text-[#292907] transition-colors group-hover:text-[#b8852d] dark:text-[#ece9dd]">
+              {program.title}
+            </h3>
+          </div>
 
           <Button
-            type="button"
+            variant="outline"
             data-testid={`btn-view-program-${program.id}`}
             onClick={() => router.push(`/programs/${program.id}`)}
-            className="group/btn relative flex h-11 w-full cursor-pointer items-center justify-between overflow-hidden rounded-[50px] border border-[#dcd8cb] bg-white pl-5 pr-1 font-manrope text-xs font-bold uppercase tracking-wider text-[#292907] transition-all duration-300 hover:border-[#282906] hover:text-white dark:border-[#384330] dark:bg-[#14180f] dark:text-[#f7f5ee] dark:hover:border-[#d9a441]"
+            className="group/btn relative flex h-10 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[40px] border border-[#babab4] bg-transparent pl-4 pr-11 font-manrope text-xs font-bold tracking-[-0.15px] text-[#292907] transition-all duration-300 hover:border-[#7f7a6f] hover:bg-transparent dark:border-[#404c35] dark:text-[#ece9dd] dark:hover:border-[#d9a441]"
           >
-            <span className="pointer-events-none absolute inset-y-[3px] right-[4px] w-[34px] rounded-full bg-[#d9a441] transition-[width] duration-700 ease-in-out group-hover/btn:w-[calc(100%-8px)]" />
-            <span className="relative z-10 transition-colors duration-300">VIEW COURSE</span>
-            <div className="relative z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#FAF8F2] dark:bg-[#1a2016]">
-              <Image src="/icons/icon-14.svg" alt="Arrow" width={34} height={34} className="block" />
+            <span className="pointer-events-none absolute inset-y-[2px] right-[2px] w-[34px] rounded-full bg-[#d9a441] transition-[width] duration-500 ease-in-out group-hover/btn:w-[calc(100%-4px)]" />
+            <span className="relative z-10 transition-colors duration-300">VIEW PROGRAM</span>
+            <div className="absolute right-0.5 top-0.5 z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full">
+              <Image src="/icons/icon.svg" alt="Arrow" width={34} height={34} />
             </div>
           </Button>
         </div>

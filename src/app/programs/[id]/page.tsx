@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
@@ -19,6 +19,8 @@ export default function ProgramDetailPage() {
 
   const { isAuthenticated } = useAuthStore();
   const { currentProgram, isDetailLoading, fetchProgramDetail } = useProgramStore();
+  const [isEnrolled, setIsEnrolled] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -26,12 +28,20 @@ export default function ProgramDetailPage() {
     }
   }, [id, fetchProgramDetail]);
 
-  const handleEnroll = () => {
+  const handleEnroll = async () => {
     if (!isAuthenticated) {
       router.push(`/login?redirect=/programs/${id}`);
       return;
     }
-    toast.success("Enrollment requested!", {
+    if (isEnrolled) {
+      router.push("/dashboard");
+      return;
+    }
+    setIsEnrolling(true);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    setIsEnrolled(true);
+    setIsEnrolling(false);
+    toast.success("Enrolled in program successfully!", {
       description: "Opening admissions and cohort details...",
     });
     router.push("/dashboard");
@@ -47,15 +57,24 @@ export default function ProgramDetailPage() {
         </div>
       ) : (
         <>
-          <ProgramDetailHero program={currentProgram} onEnroll={handleEnroll} />
+          <ProgramDetailHero
+            program={currentProgram}
+            onEnroll={handleEnroll}
+            isEnrolled={isEnrolled}
+          />
 
           <section className="mx-auto w-full max-w-[1290px] px-4 py-14 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <ProgramCurriculum program={currentProgram} />
               </div>
-              <div className="lg:col-span-4">
-                <ProgramInfoSidebar info={currentProgram.info} onEnroll={handleEnroll} />
+              <div className="flex justify-center lg:col-span-4 lg:justify-end">
+                <ProgramInfoSidebar
+                  program={currentProgram}
+                  onEnroll={handleEnroll}
+                  isEnrolled={isEnrolled}
+                  isEnrolling={isEnrolling}
+                />
               </div>
             </div>
           </section>

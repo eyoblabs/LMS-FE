@@ -18,18 +18,18 @@ export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
   return (
     <div className="flex flex-col gap-10">
       {/* Overview */}
-      <section>
-        <h2 className="mb-4 font-bricolage text-xl font-bold text-[#292907] sm:text-2xl dark:text-[#f7f5ee]">
+      <section className="flex flex-col gap-4">
+        <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
           Course Overview
         </h2>
-        <p className="font-manrope text-sm leading-relaxed text-[#5D5F4D] sm:text-base dark:text-[#a8ad97]">
+        <p className="font-sans text-base leading-relaxed text-[#575757] md:text-lg dark:text-[#c9ccbb]">
           {program.overview}
         </p>
       </section>
 
       {/* Modules Accordion */}
-      <section>
-        <h2 className="mb-5 font-bricolage text-xl font-bold text-[#292907] sm:text-2xl dark:text-[#f7f5ee]">
+      <section className="flex flex-col gap-6">
+        <h2 className="font-bricolage text-2xl font-semibold text-[#292907] dark:text-[#ece9dd]">
           Course Module
         </h2>
         <div className="flex flex-col gap-3">
@@ -38,12 +38,12 @@ export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
             return (
               <div
                 key={mod.id}
-                className="overflow-hidden rounded-xl border border-[#EBE8DC] bg-white transition-all dark:border-[#283222] dark:bg-[#1a2016]"
+                className="overflow-hidden rounded-xl border border-[#babab4] bg-[#faf8f2] transition-all dark:border-[#2a3624] dark:bg-[#1e2318]"
               >
                 <button
                   type="button"
                   onClick={() => toggleModule(mod.id)}
-                  className="flex w-full cursor-pointer items-center justify-between p-4 text-left font-manrope text-sm font-bold text-[#292907] hover:bg-[#faf8f2] dark:text-[#f7f5ee] dark:hover:bg-[#20271b]"
+                  className="flex w-full cursor-pointer items-center justify-between p-4 text-left font-manrope text-sm font-bold text-[#292907] hover:bg-[#f0ede4] dark:text-[#ece9dd] dark:hover:bg-[#252c1e]"
                 >
                   <span>{mod.title}</span>
                   <ChevronDown
@@ -54,8 +54,8 @@ export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
                 </button>
 
                 {isOpen && mod.topics && mod.topics.length > 0 && (
-                  <div className="border-t border-[#EBE8DC] bg-[#FAF8F2]/60 px-6 py-4 dark:border-[#283222] dark:bg-[#14180f]/50">
-                    <ul className="space-y-2 font-manrope text-xs text-[#5D5F4D] dark:text-[#a8ad97]">
+                  <div className="border-t border-[#babab4] bg-white/70 px-6 py-4 dark:border-[#2a3624] dark:bg-[#14180f]/50">
+                    <ul className="space-y-2 font-manrope text-xs text-[#575757] dark:text-[#c9ccbb]">
                       {mod.topics.map((topic, i) => (
                         <li key={i} className="flex items-start gap-2">
                           <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d9a441]" />
@@ -73,12 +73,12 @@ export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
 
       {/* Student Review */}
       {program.review && (
-        <section>
-          <h2 className="mb-4 font-bricolage text-xl font-bold text-[#292907] sm:text-2xl dark:text-[#f7f5ee]">
+        <section className="flex flex-col gap-4">
+          <h2 className="font-bricolage text-2xl font-semibold text-[#292907] dark:text-[#ece9dd]">
             Student Review of This Course
           </h2>
-          <div className="rounded-2xl border border-[#EBE8DC] bg-white p-6 shadow-xs dark:border-[#283222] dark:bg-[#1a2016]">
-            <p className="mb-5 font-manrope text-sm leading-relaxed italic text-[#5D5F4D] dark:text-[#c6cbba]">
+          <div className="rounded-2xl border border-[#babab4] bg-[#faf8f2] p-6 shadow-none dark:border-[#2a3624] dark:bg-[#1e2318]">
+            <p className="mb-5 font-manrope text-sm leading-relaxed italic text-[#575757] dark:text-[#c9ccbb]">
               &ldquo;{program.review.quote}&rdquo;
             </p>
             <div className="flex items-center justify-between">
@@ -87,7 +87,7 @@ export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
                   <User className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="font-bricolage text-sm font-bold text-[#292907] dark:text-[#f7f5ee]">
+                  <h4 className="font-bricolage text-sm font-bold text-[#292907] dark:text-[#ece9dd]">
                     {program.review.author}
                   </h4>
                   <p className="font-manrope text-xs text-[#888A75]">
