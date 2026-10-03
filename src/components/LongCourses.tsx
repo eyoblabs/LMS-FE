@@ -1,10 +1,16 @@
+"use client";
+
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { programmes } from "@/data/data";
 
+const PROGRAM_SLUGS = ["arithmetic-studies", "liturgical-music", "qene", "scriptural-studies"];
+
 export const LongCourses = () => {
+    const router = useRouter();
     return (
         <section
             id="programs"
@@ -64,6 +70,7 @@ export const LongCourses = () => {
                                                 <Button
                                                     variant="outline"
                                                     data-testid={`button-view-programme-${index}`}
+                                                    onClick={() => router.push(`/programs/${PROGRAM_SLUGS[index] || index}`)}
                                                     className="group relative flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#babab4] bg-transparent pl-4 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-[#292907] transition-all duration-300 hover:bg-transparent dark:border-[#6b7062] dark:text-[#ece9dd]"
                                                 >
                                                     <span
@@ -92,6 +99,7 @@ export const LongCourses = () => {
                 <Button
                     variant="outline"
                     data-testid="button-view-programmes"
+                    onClick={() => router.push("/programs")}
                     className="group relative flex h-[48px] w-full max-w-[376px] self-end cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-white/20 bg-transparent pl-4 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-white transition-all duration-300  hover:bg-transparent hover:text-white"
                 >
                     <span
