@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { Award, BookOpen, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -85,12 +86,12 @@ function HeroCta({ label, onClick, "data-testid": testId }: HeroCtaProps) {
       type="button"
       data-testid={testId}
       onClick={onClick}
-      className="group relative flex h-[54px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-[13px] font-bold tracking-[0.06em] text-white transition-colors duration-500 hover:text-[#282906] dark:border-[#e5b85e] dark:bg-[#D9A441] dark:text-[#1a1a06] dark:hover:text-white"
+      className="group relative flex h-[54px] cursor-pointer items-center justify-between gap-4 overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-1.5 font-sans text-[13px] font-bold tracking-[0.06em] text-white transition-colors duration-500 hover:text-[#282906]"
     >
-      <span className="pointer-events-none absolute inset-y-[5px] right-[6px] w-[41px] rounded-full bg-[#fcfaf5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)] dark:bg-[#1a1a06]" />
+      <span className="pointer-events-none absolute inset-y-[5px] right-[6px] w-[41px] rounded-full bg-[#fcfaf5] transition-[width] duration-700 ease-in-out group-hover:w-[calc(100%-12px)]" />
       <span className="relative z-10">{label}</span>
       <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full">
-        <img src="/icons/icon-14.svg" alt="" width={40} height={40} className="block" />
+        <Image src="/icons/icon-14.svg" alt="" width={40} height={40} className="block" />
       </span>
     </Button>
   );

@@ -39,11 +39,11 @@ export const BeginJourney = () => {
                             const el = document.querySelector("#courses");
                             if (el) el.scrollIntoView({ behavior: "smooth" });
                         }}
-                        className="group relative flex h-[48px] cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-white transition-all duration-300 hover:text-[#282906] dark:border-[#d9a441] dark:bg-[#d9a441] dark:text-[#1a1a06] dark:hover:text-white"
+                        className="group relative flex h-[48px] cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-[#282906] bg-[#282906] pl-6 pr-14 font-manrope text-sm font-bold tracking-[-0.18px] text-white transition-all duration-300 hover:text-[#282906]"
                     >
                         {/* The circle that expands */}
                         <span
-                            className="pointer-events-none absolute inset-y-[3px] right-[3px] w-[42px] rounded-full bg-[#FCFAF5] transition-all duration-700 ease-in-out group-hover:w-[calc(100%-6px)] dark:bg-[#1a1a06]"
+                            className="pointer-events-none absolute inset-y-[3px] right-[3px] w-[42px] rounded-full bg-[#FCFAF5] transition-all duration-700 ease-in-out group-hover:w-[calc(100%-6px)]"
                         />
                         <span className="relative z-10">EXPLORE SHORT COURSES</span>
                         <div className="absolute right-[4px] top-[3px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
