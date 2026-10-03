@@ -129,4 +129,27 @@ export const createOtpPasswordSlice = (set: AuthSliceSet, get: AuthSliceGet) => 
       })
     }, 1000)
   },
+
+  changePassword: async ({ oldPassword, newPassword }: { oldPassword: string; newPassword: string }) => {
+    set({ isLoading: true, error: null, success: null })
+    try {
+      const res = await axiosInstance.post('/api/auth/change-password', {
+        oldPassword,
+        newPassword,
+      })
+      if (res.status >= 200 && res.status < 300) {
+        set({ success: 'Password changed successfully!' })
+        return { success: true }
+      }
+      const errMsg = (res.data as { error?: string })?.error || 'Failed to update password'
+      set({ error: errMsg })
+      return { success: false, error: errMsg }
+    } catch (err: unknown) {
+      const errMsg = extractErrorMessage(err, 'Incorrect current password or server error')
+      set({ error: errMsg })
+      return { success: false, error: errMsg }
+    } finally {
+      set({ isLoading: false })
+    }
+  },
 })

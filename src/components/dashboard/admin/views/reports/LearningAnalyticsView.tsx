@@ -1,42 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useI18n, formatNumber } from "@/i18n";
-
-interface CourseAnalytic {
-  courseId: string;
-  title: string;
-  enrolled: number;
-  avgProgress: number;
-  dropOffRate: number;
-  graduatedStudents: number;
-  completionRate?: number;
-  avgQuizScore?: number;
-}
+import { useAdminReportsStore, CourseAnalytic } from "@/stores/admin/useAdminReportsStore";
 
 export function LearningAnalyticsView() {
   const { t, language } = useI18n();
   const num = (value: number) => formatNumber(value, language);
-  const [courses, setCourses] = useState<CourseAnalytic[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { learningAnalytics: courses, isLoadingAnalytics: loading, fetchLearningAnalytics } = useAdminReportsStore();
 
   useEffect(() => {
-    const fetchLearningAnalytics = async () => {
-      try {
-        const res = await fetch("/api/admin/reports?type=learning-analytics");
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          setCourses(json.data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch learning analytics:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchLearningAnalytics();
-  }, []);
+  }, [fetchLearningAnalytics]);
 
   const courseStats: (CourseAnalytic & { completions?: number })[] = courses.length > 0 ? courses : [
     { title: "Introduction to Python", enrolled: 8, avgProgress: 72, dropOffRate: 8, graduatedStudents: 3, completions: 3, courseId: "" },

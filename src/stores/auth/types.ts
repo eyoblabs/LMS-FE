@@ -72,4 +72,5 @@ export interface AuthState {
   requestAiAccess: () => Promise<{ isAiApproved?: boolean; aiAccessRequestedAt?: string | null }>
   requestTeacherApproval: () => Promise<{ isApprovedTeacher?: boolean; teacherApprovalRequestedAt?: string | null }>
   uploadAvatar: (file: File) => Promise<string>
+  changePassword: (data: { oldPassword: string; newPassword: string }) => Promise<{ success: boolean; error?: string }>
 }

@@ -1,36 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { ServerCrash, Activity } from "lucide-react";
-import axiosInstance from "@/lib/axios";
-import type { AdminHealthResponse } from "@/types/admin/analytics";
+import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
 import { useI18n } from "@/i18n";
 
 const formatMs = (ms: number | null) => (ms == null ? "—" : `${ms}ms`);
 
 export function AdminSystemHealthCard() {
   const { t } = useI18n();
-  const [health, setHealth] = useState<AdminHealthResponse | null>(null);
+  const { health, fetchHealth } = useAdminAnalyticsStore();
 
   useEffect(() => {
-    let cancelled = false;
-    const check = async () => {
-      try {
-        const res = await axiosInstance.get<AdminHealthResponse>("/api/admin/health");
-        if (!cancelled) setHealth(res.data);
-      } catch {
-        if (!cancelled) {
-          setHealth({ status: "degraded", services: { database: "error", cache: "error" }, latencyMs: null });
-        }
-      }
-    };
-    check();
-    const timer = setInterval(check, 30000);
+    fetchHealth();
+    const timer = setInterval(() => {
+      fetchHealth();
+    }, 30000);
     return () => {
-      cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [fetchHealth]);
 
   const healthy = health?.status === "ok";
   const dbOk = health?.services.database === "ok";

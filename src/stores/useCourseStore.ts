@@ -24,6 +24,7 @@ interface CourseState {
   fetchEnrolledCourses: () => Promise<void>;
   enrollInCourse: (courseId: string) => Promise<ApiResult>;
   initiatePayment: (params: PaymentParams) => Promise<ApiResult>;
+  verifyPayment: (params: { paymentId?: string | null; txRef?: string | null }) => Promise<ApiResult>;
 }
 
 function extractApiError(err: unknown, fallback: string): string {
@@ -170,6 +171,21 @@ export const useCourseStore = create<CourseState>()(
       } catch (err: unknown) {
         set({ isEnrolling: false });
         return { success: false, error: extractApiError(err, 'Payment initiation failed.') };
+      }
+    },
+
+    verifyPayment: async ({ paymentId, txRef }) => {
+      try {
+        const res = await axiosInstance.post('/api/payments/verify', {
+          payment_id: paymentId,
+          tx_ref: txRef,
+        });
+        if (res.data?.success) {
+          return { success: true };
+        }
+        return { success: false, error: res.data?.error || 'Your payment could not be confirmed yet. Please try again.' };
+      } catch (err: unknown) {
+        return { success: false, error: extractApiError(err, 'Could not reach the payment service. Please try again.') };
       }
     },
   }))

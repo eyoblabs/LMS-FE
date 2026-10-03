@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
@@ -10,16 +10,19 @@ import { Button } from "@/components/ui/button";
 import { Loader2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { useCourseStore } from "@/stores/useCourseStore";
+
 type VerifyState = "verifying" | "success" | "error";
 
 export default function PaymentSuccessPage() {
   const router = useRouter();
+  const verifyPayment = useCourseStore((s) => s.verifyPayment);
   const { width, height } = useWindowSize();
   const [state, setState] = useState<VerifyState>("verifying");
   const [errorMessage, setErrorMessage] = useState("");
   const [celebrate, setCelebrate] = useState(true);
 
-  const runVerification = async () => {
+  const runVerification = useCallback(async () => {
     try {
       const params = new URLSearchParams(window.location.search);
       const paymentId = params.get("payment_id");
@@ -29,23 +32,18 @@ export default function PaymentSuccessPage() {
         setState("error");
         return;
       }
-      const res = await fetch("/api/payments/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payment_id: paymentId, tx_ref: txRef }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const res = await verifyPayment({ paymentId, txRef });
+      if (res.success) {
         setState("success");
       } else {
-        setErrorMessage(data.error || "Your payment could not be confirmed yet. Please try again.");
+        setErrorMessage(res.error || "Your payment could not be confirmed yet. Please try again.");
         setState("error");
       }
     } catch {
       setErrorMessage("Could not reach the payment service. Please try again.");
       setState("error");
     }
-  };
+  }, [verifyPayment]);
 
   const handleRetry = () => {
     setState("verifying");
@@ -55,7 +53,7 @@ export default function PaymentSuccessPage() {
 
   useEffect(() => {
     void Promise.resolve().then(runVerification);
-  }, []);
+  }, [runVerification]);
 
   useEffect(() => {
     if (state !== "success") return;

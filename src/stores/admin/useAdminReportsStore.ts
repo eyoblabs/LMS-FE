@@ -15,13 +15,27 @@ interface PaginationInfo {
   pages: number;
 }
 
+export interface CourseAnalytic {
+  courseId: string;
+  title: string;
+  enrolled: number;
+  avgProgress: number;
+  dropOffRate: number;
+  graduatedStudents: number;
+  completionRate?: number;
+  avgQuizScore?: number;
+  completions?: number;
+}
+
 interface ReportsState {
   students: StudentReportItem[];
   teachers: TeacherReportItem[];
   gemgami: GemgamiReportItem[];
   finance: FinanceReportItem[];
   platform: PlatformHealthMetric | null;
+  learningAnalytics: CourseAnalytic[];
   isLoading: boolean;
+  isLoadingAnalytics: boolean;
   activeType: ReportType;
   dateRange: "7d" | "30d" | "90d" | "all";
   
@@ -42,6 +56,7 @@ interface ReportsState {
   setGemgamiPage: (page: number) => void;
   fetchReport: (type: ReportType, page?: number) => Promise<void>;
   fetchAllReports: () => Promise<void>;
+  fetchLearningAnalytics: () => Promise<void>;
 }
 
 export const useAdminReportsStore = create<ReportsState>((set, get) => ({
@@ -50,7 +65,9 @@ export const useAdminReportsStore = create<ReportsState>((set, get) => ({
   gemgami: [],
   finance: [],
   platform: null,
+  learningAnalytics: [],
   isLoading: false,
+  isLoadingAnalytics: false,
   activeType: "students",
   dateRange: "30d",
   
@@ -141,6 +158,21 @@ export const useAdminReportsStore = create<ReportsState>((set, get) => ({
       console.error("Failed to fetch all reports:", err);
     } finally {
       set({ isLoading: false });
+    }
+  },
+
+  fetchLearningAnalytics: async () => {
+    set({ isLoadingAnalytics: true });
+    try {
+      const res = await fetch("/api/admin/reports?type=learning-analytics");
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        set({ learningAnalytics: json.data });
+      }
+    } catch (err) {
+      console.error("Failed to fetch learning analytics:", err);
+    } finally {
+      set({ isLoadingAnalytics: false });
     }
   },
 }))

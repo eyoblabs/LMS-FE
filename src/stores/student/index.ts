@@ -11,3 +11,5 @@ export { useStudentLiveClassesStore } from './useStudentLiveClassesStore';
 export { useStudentNotificationsStore } from './useStudentNotificationsStore';
 export { useStudentCertificatesStore } from './useStudentCertificatesStore';
 export type { CertificateItem } from './useStudentCertificatesStore';
+export { useStudentDiscussionsStore } from './useStudentDiscussionsStore';
+export type { CourseOption, ForumThread, ForumPost } from './useStudentDiscussionsStore';

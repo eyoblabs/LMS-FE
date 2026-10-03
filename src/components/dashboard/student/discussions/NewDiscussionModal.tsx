@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { X, Send } from "lucide-react";
-import axiosInstance from "@/lib/axios";
+import { useStudentDiscussionsStore } from "@/stores/student";
 
 interface NewDiscussionModalProps {
   courseId: string;
@@ -12,9 +12,9 @@ interface NewDiscussionModalProps {
 }
 
 export function NewDiscussionModal({ courseId, isOpen, onClose, onCreated }: NewDiscussionModalProps) {
+  const { createThread, isSubmitting } = useStudentDiscussionsStore();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   if (!isOpen) return null;
@@ -22,21 +22,15 @@ export function NewDiscussionModal({ courseId, isOpen, onClose, onCreated }: New
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !body.trim() || !courseId) return;
-    setIsSubmitting(true);
     setError("");
-    try {
-      await axiosInstance.post(`/api/student/courses/${courseId}/forums/threads`, {
-        title: title.trim(),
-        body: body.trim(),
-      });
+    const ok = await createThread(courseId, title.trim(), body.trim());
+    if (ok) {
       setTitle("");
       setBody("");
       onCreated();
       onClose();
-    } catch {
+    } else {
       setError("Failed to create discussion thread. Please try again.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 

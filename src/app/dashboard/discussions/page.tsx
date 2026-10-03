@@ -1,77 +1,43 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { MessageSquare, Plus, Search, Pin, MessageCircle } from "lucide-react";
-import axiosInstance from "@/lib/axios";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import BrandSplash from "@/components/ui/brand-splash";
 import { NewDiscussionModal } from "@/components/dashboard/student/discussions/NewDiscussionModal";
 import { ThreadDetailModal } from "@/components/dashboard/student/discussions/ThreadDetailModal";
 import { useI18n } from "@/i18n";
-
-interface CourseOption { id: string; title: string; }
-interface ForumThread {
-  id: string;
-  title: string;
-  authorName?: string;
-  replyCount?: number;
-  postCount?: number;
-  isPinned?: boolean;
-  createdAt?: string;
-}
+import { useStudentDiscussionsStore } from "@/stores/student";
+import type { ForumThread } from "@/stores/student";
 
 export default function StudentDiscussionsPage() {
   const { ready, allowed } = useRoleGuard(["student", "committee", "admission"]);
   const { language } = useI18n();
-  const [courses, setCourses] = useState<CourseOption[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
-  const [threads, setThreads] = useState<ForumThread[]>([]);
+  const {
+    courses,
+    selectedCourseId,
+    threads,
+    isLoadingCourses,
+    isLoadingThreads,
+    fetchCourses,
+    setSelectedCourseId,
+    fetchThreads,
+  } = useStudentDiscussionsStore();
   const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeThread, setActiveThread] = useState<ForumThread | null>(null);
 
+  const isLoading = isLoadingCourses || isLoadingThreads;
+
   useEffect(() => {
     if (!ready || !allowed) return;
-    axiosInstance.get<{ results?: CourseOption[] } | CourseOption[]>("/api/student/courses")
-      .then((res) => {
-        const list = Array.isArray(res.data) ? res.data : res.data?.results || [];
-        setCourses(list);
-        if (list.length > 0) setSelectedCourseId(list[0].id);
-        else setIsLoading(false);
-      })
-      .catch(() => setIsLoading(false));
-  }, [ready, allowed]);
+    fetchCourses();
+  }, [ready, allowed, fetchCourses]);
 
-  const reloadThreads = useCallback((courseId: string) => {
+  const reloadThreads = (courseId: string) => {
     if (!courseId) return;
-    axiosInstance.get<{ results?: ForumThread[] } | ForumThread[]>(
-      `/api/student/courses/${courseId}/forums/threads`
-    ).then((res) => {
-      setThreads(Array.isArray(res.data) ? res.data : res.data?.results || []);
-    }).catch(() => {
-      setThreads([]);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!selectedCourseId) return;
-    let cancelled = false;
-    axiosInstance.get<{ results?: ForumThread[] } | ForumThread[]>(
-      `/api/student/courses/${selectedCourseId}/forums/threads`
-    ).then((res) => {
-      if (!cancelled) {
-        setThreads(Array.isArray(res.data) ? res.data : res.data?.results || []);
-        setIsLoading(false);
-      }
-    }).catch(() => {
-      if (!cancelled) {
-        setThreads([]);
-        setIsLoading(false);
-      }
-    });
-    return () => { cancelled = true; };
-  }, [selectedCourseId]);
+    fetchThreads(courseId);
+  };
 
   const filtered = useMemo(() => {
     if (!search.trim()) return threads;

@@ -13,8 +13,8 @@ import type {
   BackendForumPost,
 } from "@/types/student/courseDetail";
 import { useCourseTabDataStore } from "@/stores/student/useStudentCourseViewStore";
+import { useStudentDiscussionsStore } from "@/stores/student";
 import { formatStudentDate, formatStudentNumber, useI18n } from "@/i18n";
-import axiosInstance from "@/lib/axios";
 
 interface DiscussionPanelProps {
   courseId: string;
@@ -24,6 +24,7 @@ export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
   const { t, language } = useI18n();
   const { threads, threadCount, isLoadingThreads, fetchThreads } =
     useCourseTabDataStore();
+  const { createThread } = useStudentDiscussionsStore();
   const [showNewThread, setShowNewThread] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newBody, setNewBody] = useState("");
@@ -38,21 +39,17 @@ export function DiscussionPanel({ courseId }: DiscussionPanelProps) {
     if (!newTitle.trim() || !newBody.trim()) return;
     setIsPosting(true);
     setError("");
-    try {
-      await axiosInstance.post(
-        `/api/student/courses/${courseId}/forums/threads`,
-        { title: newTitle.trim(), body: newBody.trim() },
-      );
+    const ok = await createThread(courseId, newTitle.trim(), newBody.trim());
+    if (ok) {
       setNewTitle("");
       setNewBody("");
       setShowNewThread(false);
       fetchThreads(courseId);
-    } catch {
+    } else {
       setError(t("studentDiscussion.errorCreateThread"));
-    } finally {
-      setIsPosting(false);
     }
-  }, [courseId, newTitle, newBody, fetchThreads, t]);
+    setIsPosting(false);
+  }, [courseId, newTitle, newBody, createThread, fetchThreads, t]);
 
   if (isLoadingThreads) {
     return (
@@ -207,50 +204,28 @@ function ThreadPosts({
   threadId: string;
   courseId: string;
 }) {
-  const [posts, setPosts] = useState<BackendForumPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { posts: allPosts, isLoadingPosts: loading, fetchPosts, createPost } =
+    useStudentDiscussionsStore();
+  const posts = (allPosts[threadId] || []) as unknown as BackendForumPost[];
   const [reply, setReply] = useState("");
   const [isPosting, setIsPosting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const { t, language } = useI18n();
 
   useEffect(() => {
-    let cancelled = false;
-    axiosInstance
-      .get(
-        `/api/student/courses/${courseId}/forums/threads/${threadId}/posts?page_size=50`,
-      )
-      .then((res) => {
-        if (cancelled) return;
-        const data = res.data?.results ?? (Array.isArray(res.data) ? res.data : []);
-        setPosts(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [courseId, threadId]);
+    fetchPosts(courseId, threadId);
+  }, [courseId, threadId, fetchPosts]);
 
   const handleReply = useCallback(async () => {
     if (!reply.trim()) return;
     setIsPosting(true);
-    try {
-      const res = await axiosInstance.post(
-        `/api/student/courses/${courseId}/forums/threads/${threadId}/posts`,
-        { body: reply.trim() },
-      );
-      setPosts((prev) => [...prev, res.data]);
+    const ok = await createPost(courseId, threadId, reply.trim());
+    if (ok) {
       setReply("");
       setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
-    } catch {
-      // silent
-    } finally {
-      setIsPosting(false);
     }
-  }, [courseId, threadId, reply]);
+    setIsPosting(false);
+  }, [courseId, threadId, reply, createPost]);
 
   return (
     <div className="border-t border-[#E8E6DC] dark:border-[#2D3528] bg-[#FAFAF5] dark:bg-[#171E14] px-5 py-4 space-y-3">

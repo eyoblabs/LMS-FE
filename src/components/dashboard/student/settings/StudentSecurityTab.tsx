@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { KeyRound, Globe, Check, AlertCircle } from "lucide-react";
-import axiosInstance from "@/lib/axios";
+import { useAuthStore } from "@/stores/auth";
 import { useI18n } from "@/i18n";
 
 export function StudentSecurityTab() {
   const { language, setLanguage } = useI18n();
+  const changePassword = useAuthStore((s) => s.changePassword);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -26,17 +27,17 @@ export function StudentSecurityTab() {
     setIsChangingPass(true);
     setPassMsg(null);
     try {
-      const res = await axiosInstance.post("/api/auth/change-password", {
+      const res = await changePassword({
         oldPassword,
         newPassword,
       });
-      if (res.status >= 200 && res.status < 300) {
+      if (res.success) {
         setPassMsg({ text: "Password changed successfully!", error: false });
         setOldPassword("");
         setNewPassword("");
         setConfirmPassword("");
       } else {
-        setPassMsg({ text: res.data?.error || "Failed to update password", error: true });
+        setPassMsg({ text: res.error || "Failed to update password", error: true });
       }
     } catch {
       setPassMsg({ text: "Incorrect current password or server error", error: true });

@@ -2,68 +2,28 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { Bell, CheckCheck, BookOpen, Award, Info } from "lucide-react";
-import axiosInstance from "@/lib/axios";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import BrandSplash from "@/components/ui/brand-splash";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
-import { useStudentNotificationsStore } from "@/stores/student/useStudentNotificationsStore";
-
-interface StudentNotification {
-  id: string;
-  type: string;
-  title: string;
-  body: string;
-  isRead?: boolean;
-  createdAt?: string;
-}
+import { useStudentNotificationsStore } from "@/stores/student";
 
 export default function StudentNotificationsPage() {
   const { ready, allowed } = useRoleGuard(["student", "committee", "admission"]);
   const { language } = useI18n();
-  const fetchUnreadCount = useStudentNotificationsStore((s) => s.fetchUnreadCount);
-  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const {
+    notifications,
+    isLoading,
+    fetchNotifications,
+    markAsRead,
+    markAllRead,
+  } = useStudentNotificationsStore();
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
   useEffect(() => {
     if (!ready || !allowed) return;
-    let cancelled = false;
-    axiosInstance.get<StudentNotification[]>("/api/student/notifications")
-      .then((res) => {
-        if (!cancelled) {
-          setNotifications(Array.isArray(res.data) ? res.data : []);
-          setIsLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setNotifications([]);
-          setIsLoading(false);
-        }
-      });
-    return () => { cancelled = true; };
-  }, [ready, allowed]);
-
-  const markAsRead = async (id: string) => {
-    try {
-      await axiosInstance.post(`/api/student/notifications/${id}/read`);
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
-      fetchUnreadCount();
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const markAllRead = async () => {
-    try {
-      await axiosInstance.post("/api/student/notifications/read-all");
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      fetchUnreadCount();
-    } catch (e) {
-      console.error(e);
-    }
-  };
+    fetchNotifications();
+  }, [ready, allowed, fetchNotifications]);
 
   const filtered = useMemo(() => {
     if (filter === "unread") return notifications.filter((n) => !n.isRead);

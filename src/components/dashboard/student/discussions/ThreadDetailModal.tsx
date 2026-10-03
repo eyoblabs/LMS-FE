@@ -1,16 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Send, MessageSquare, User } from "lucide-react";
-import axiosInstance from "@/lib/axios";
-
-interface ForumPost {
-  id: string;
-  body: string;
-  authorName?: string;
-  createdAt?: string;
-  isStaffReply?: boolean;
-}
+import { useStudentDiscussionsStore } from "@/stores/student";
 
 interface ThreadDetailModalProps {
   courseId: string;
@@ -27,67 +19,24 @@ export function ThreadDetailModal({
   isOpen,
   onClose,
 }: ThreadDetailModalProps) {
-  const [posts, setPosts] = useState<ForumPost[]>([]);
+  const { posts: allPosts, isLoadingPosts: isLoading, isSubmitting, fetchPosts, createPost } =
+    useStudentDiscussionsStore();
   const [replyBody, setReplyBody] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const fetchPosts = useCallback(async () => {
-    try {
-      const res = await axiosInstance.get<{ results?: ForumPost[] } | ForumPost[]>(
-        `/api/student/courses/${courseId}/forums/threads/${threadId}/posts`
-      );
-      const items = Array.isArray(res.data) ? res.data : res.data?.results || [];
-      setPosts(items);
-    } catch {
-      setPosts([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [courseId, threadId]);
+  const posts = allPosts[threadId] || [];
 
   useEffect(() => {
     if (!isOpen || !courseId || !threadId) return;
-    let cancelled = false;
-    axiosInstance
-      .get<{ results?: ForumPost[] } | ForumPost[]>(
-        `/api/student/courses/${courseId}/forums/threads/${threadId}/posts`
-      )
-      .then((res) => {
-        if (!cancelled) {
-          const items = Array.isArray(res.data) ? res.data : res.data?.results || [];
-          setPosts(items);
-          setIsLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setPosts([]);
-          setIsLoading(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, courseId, threadId]);
+    fetchPosts(courseId, threadId);
+  }, [isOpen, courseId, threadId, fetchPosts]);
 
   if (!isOpen) return null;
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!replyBody.trim()) return;
-    setIsSubmitting(true);
-    try {
-      await axiosInstance.post(
-        `/api/student/courses/${courseId}/forums/threads/${threadId}/posts`,
-        { body: replyBody.trim() }
-      );
+    const ok = await createPost(courseId, threadId, replyBody.trim());
+    if (ok) {
       setReplyBody("");
-      fetchPosts();
-    } catch (e) {
-      console.error("Failed to post reply:", e);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
