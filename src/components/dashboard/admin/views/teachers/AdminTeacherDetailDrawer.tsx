@@ -133,19 +133,19 @@ export function AdminTeacherDetailDrawer({
               </div>
               <div className="min-w-0">
                 <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
-                  {t("adminTeachers.tabs.account.aiAccess")}
+                  {t("adminTeachers.account.aiSuiteTitle")}
                 </span>
                 <span className="block text-[11px] text-[#7A8272] dark:text-[#9DA694] truncate">
                   {teacher.isAiApproved
-                    ? t("adminTeachers.tabs.account.aiApproved")
-                    : t("adminTeachers.tabs.account.aiRevoked")}
+                    ? t("adminTeachers.account.aiEnabled")
+                    : t("adminTeachers.account.aiRequiresApproval")}
                 </span>
               </div>
             </div>
             <Switch
-              checked={teacher.isAiApproved}
+              checked={!!teacher.isAiApproved}
               onCheckedChange={handleToggleAi}
-              aria-label={t("adminTeachers.tabs.account.aiAccess")}
+              aria-label={t("adminTeachers.account.aiSuiteTitle")}
             />
           </div>
 
@@ -157,19 +157,19 @@ export function AdminTeacherDetailDrawer({
               </div>
               <div className="min-w-0">
                 <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
-                  {t("adminTeachers.tabs.account.approvalStatus")}
+                  {t("adminTeachers.account.accreditationStatus")}
                 </span>
                 <span className="block text-[11px] text-[#7A8272] dark:text-[#9DA694] truncate">
                   {teacher.isApprovedTeacher
-                    ? t("adminTeachers.tabs.account.approved")
-                    : t("adminTeachers.tabs.account.notApproved")}
+                    ? t("adminTeachers.account.approved")
+                    : t("adminTeachers.account.pendingApproval")}
                 </span>
               </div>
             </div>
             <Switch
               checked={teacher.isApprovedTeacher}
               onCheckedChange={handleToggleApproval}
-              aria-label={t("adminTeachers.tabs.account.approvalStatus")}
+              aria-label={t("adminTeachers.account.accreditationStatus")}
             />
           </div>
 
@@ -181,19 +181,19 @@ export function AdminTeacherDetailDrawer({
               </div>
               <div className="min-w-0">
                 <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
-                  {t("adminTeachers.tabs.account.accountStatus")}
+                  {t("adminTeachers.account.accountStatus")}
                 </span>
                 <span className={`block text-[11px] font-semibold truncate ${teacher.isActive ? "text-[#2C5228] dark:text-[#A9DEA5]" : "text-[#C53030] dark:text-[#F87171]"}`}>
                   {teacher.isActive
-                    ? t("adminTeachers.tabs.account.active")
-                    : t("adminTeachers.tabs.account.suspended")}
+                    ? t("adminTeachers.account.active")
+                    : t("adminTeachers.account.suspended")}
                 </span>
               </div>
             </div>
             <Switch
               checked={teacher.isActive}
               onCheckedChange={handleToggleStatus}
-              aria-label={t("adminTeachers.tabs.account.accountStatus")}
+              aria-label={t("adminTeachers.account.accountStatus")}
             />
           </div>
         </div>

@@ -143,19 +143,19 @@ export function AdminStudentDetailDrawer({
               </div>
               <div className="min-w-0">
                 <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
-                  {t("adminTeachers.tabs.account.accountStatus")}
+                  {t("adminTeachers.account.accountStatus")}
                 </span>
                 <span className={`block text-[11px] font-semibold truncate ${student.isActive ? "text-[#2C5228] dark:text-[#A9DEA5]" : "text-[#C53030] dark:text-[#F87171]"}`}>
                   {student.isActive
-                    ? t("adminTeachers.tabs.account.active")
-                    : t("adminTeachers.tabs.account.suspended")}
+                    ? t("adminTeachers.account.active")
+                    : t("adminTeachers.account.suspended")}
                 </span>
               </div>
             </div>
             <Switch
               checked={student.isActive}
               onCheckedChange={handleToggle}
-              aria-label={t("adminTeachers.tabs.account.accountStatus")}
+              aria-label={t("adminTeachers.account.accountStatus")}
             />
           </div>
         </div>

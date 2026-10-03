@@ -8,3 +8,6 @@ export { useStudentCourseViewStore } from './useStudentCourseViewStore';
 export { useStudentCalendarStore } from './useStudentCalendarStore';
 export { useStudentAssessmentsStore } from './useStudentAssessmentsStore';
 export { useStudentLiveClassesStore } from './useStudentLiveClassesStore';
+export { useStudentNotificationsStore } from './useStudentNotificationsStore';
+export { useStudentCertificatesStore } from './useStudentCertificatesStore';
+export type { CertificateItem } from './useStudentCertificatesStore';

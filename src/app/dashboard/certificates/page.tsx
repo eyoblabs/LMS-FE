@@ -2,39 +2,21 @@
 
 import React, { useEffect, useState } from "react";
 import { Award, Download, ExternalLink, ShieldCheck, Check } from "lucide-react";
-import axiosInstance from "@/lib/axios";
+import { useStudentCertificatesStore } from "@/stores/student";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import BrandSplash from "@/components/ui/brand-splash";
 import { useI18n } from "@/i18n";
 
-interface CertificateItem {
-  id: string;
-  certificateNumber: string;
-  courseTitle?: string;
-  course?: { id: string; title: string };
-  issuedAt: string;
-  status: string;
-  pdfUrl?: string | null;
-  verifyUrl?: string;
-}
-
 export default function StudentCertificatesPage() {
   const { ready, allowed } = useRoleGuard(["student", "committee", "admission"]);
   const { language } = useI18n();
-  const [certificates, setCertificates] = useState<CertificateItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { certificates, isLoading, fetchCertificates } = useStudentCertificatesStore();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!ready || !allowed) return;
-    axiosInstance
-      .get<CertificateItem[]>("/api/student/certificates")
-      .then((res) => {
-        setCertificates(Array.isArray(res.data) ? res.data : []);
-      })
-      .catch(() => setCertificates([]))
-      .finally(() => setIsLoading(false));
-  }, [ready, allowed]);
+    fetchCertificates();
+  }, [ready, allowed, fetchCertificates]);
 
   if (!ready || !allowed) return <BrandSplash className="min-h-[80vh]" />;
 
