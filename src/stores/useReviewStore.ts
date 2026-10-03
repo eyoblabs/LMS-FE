@@ -26,7 +26,7 @@ export const useReviewStore = create<ReviewState>()(
   devtools((set, get) => ({
     reviews: [],
     userReview: null,
-    averageRating: 5.0,
+    averageRating: 0,
     totalReviews: 0,
     distribution: DEFAULT_DISTRIBUTION,
     page: 1,
@@ -41,13 +41,15 @@ export const useReviewStore = create<ReviewState>()(
         const basePath = isProgram ? `/api/programs/${id}/reviews` : `/api/courses/${id}/reviews`;
         const res = await axiosInstance.get<ReviewListResponse>(basePath, { params: { page, page_size: 15 } });
         const list = Array.isArray(res.data?.data) ? res.data.data : [];
-        const meta = res.data?.meta || { total: list.length, averageRating: 5.0, ratingDistribution: DEFAULT_DISTRIBUTION };
+        const meta = res.data?.meta || { total: list.length, averageRating: 0, ratingDistribution: DEFAULT_DISTRIBUTION };
         const pagination = res.data?.pagination || { page: 1, limit: 15, totalPages: 1 };
+        const total = meta.total ?? list.length;
+        const avg = total > 0 ? (meta.averageRating ?? 0) : 0;
 
         set({
           reviews: list,
-          totalReviews: meta.total ?? list.length,
-          averageRating: meta.averageRating ?? 5.0,
+          totalReviews: total,
+          averageRating: avg,
           distribution: meta.ratingDistribution || DEFAULT_DISTRIBUTION,
           page: pagination.page,
           totalPages: pagination.totalPages,

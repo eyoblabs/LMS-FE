@@ -21,22 +21,24 @@ export function RatingBreakdown({
       {/* Left: Score & Star Rating */}
       <div className="flex flex-col items-center justify-center text-center sm:col-span-5 sm:border-r sm:border-dashed sm:border-[#babab4] sm:pr-6 dark:sm:border-[#2a3624]">
         <div className="font-bricolage text-5xl font-extrabold text-[#292907] dark:text-[#ece9dd]">
-          {averageRating ? averageRating.toFixed(1) : "5.0"}
+          {totalReviews > 0 && averageRating ? averageRating.toFixed(1) : "0.0"}
         </div>
         <div className="my-2 flex items-center gap-1 text-[#d9a441]">
           {[1, 2, 3, 4, 5].map((i) => (
             <Star
               key={i}
               className={`h-5 w-5 ${
-                i <= Math.round(averageRating || 5)
-                  ? "fill-[#d9a441]"
+                totalReviews > 0 && averageRating && i <= Math.round(averageRating)
+                  ? "fill-[#d9a441] text-[#d9a441]"
                   : "fill-transparent text-[#babab4] dark:text-[#404c35]"
               }`}
             />
           ))}
         </div>
         <p className="font-manrope text-xs font-semibold text-[#7A8272] dark:text-[#a0a597]">
-          Based on {totalReviews.toLocaleString()} {totalReviews === 1 ? "review" : "reviews"}
+          {totalReviews > 0
+            ? `Based on ${totalReviews.toLocaleString()} ${totalReviews === 1 ? "review" : "reviews"}`
+            : "No reviews yet"}
         </p>
       </div>
 

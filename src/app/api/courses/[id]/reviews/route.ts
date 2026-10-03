@@ -31,14 +31,14 @@ export async function GET(req: NextRequest, context: RouteContext) {
 
     return NextResponse.json({
       data: [],
-      meta: { total: 0, averageRating: 5.0, ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
+      meta: { total: 0, averageRating: 0, ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
       pagination: { page: Number(page), limit: Number(pageSize), totalPages: 1 },
     });
   } catch (error: unknown) {
     console.error("Course reviews GET proxy error:", error);
     return NextResponse.json({
       data: [],
-      meta: { total: 0, averageRating: 5.0, ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
+      meta: { total: 0, averageRating: 0, ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
       pagination: { page: 1, limit: 10, totalPages: 1 },
     });
   }
