@@ -6,6 +6,7 @@ import { X, Power } from "lucide-react";
 import { AdminGemgamiUser } from "@/types/admin/gemgami";
 import { AdminGemgamiDrawerTabs, GemgamiDrawerTab } from "./AdminGemgamiDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { Switch } from "@/components/ui/switch";
 import { useI18n, type TranslationKey } from "@/i18n";
 
 interface AdminGemgamiDetailDrawerProps {
@@ -109,16 +110,30 @@ export function AdminGemgamiDetailDrawer({
           <AdminGemgamiDrawerTabs activeTab={activeTab} reviewer={reviewer} />
         </div>
 
-        {/* Footer */}
+        {/* Footer — Account Status Toggle */}
         <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B]">
-          <button type="button" onClick={handleToggle} disabled={isUpdating} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${reviewer.isActive ? "bg-[#C53030] hover:bg-[#A82828] text-white" : "bg-[#285E2B] hover:bg-[#1F4B22] text-white"}`}>
-            <Power className="w-4 h-4" />
-            {isUpdating
-              ? t("adminCommon.updating")
-              : reviewer.isActive
-                ? t("adminGemgami.suspendReviewer")
-                : t("adminGemgami.activateReviewer")}
-          </button>
+          <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#EBE8DC] dark:border-[#2C3826] bg-white dark:bg-[#182115] shadow-2xs">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className={`p-1.5 rounded-lg shrink-0 ${reviewer.isActive ? "bg-[#EAF1E7] dark:bg-[#202E1B] text-[#2C5228] dark:text-[#A9DEA5]" : "bg-[#FDE8E8] dark:bg-[#3B1E1E] text-[#C53030] dark:text-[#F87171]"}`}>
+                <Power className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
+                  {t("adminTeachers.tabs.account.accountStatus")}
+                </span>
+                <span className={`block text-[11px] font-semibold truncate ${reviewer.isActive ? "text-[#2C5228] dark:text-[#A9DEA5]" : "text-[#C53030] dark:text-[#F87171]"}`}>
+                  {reviewer.isActive
+                    ? t("adminTeachers.tabs.account.active")
+                    : t("adminTeachers.tabs.account.suspended")}
+                </span>
+              </div>
+            </div>
+            <Switch
+              checked={reviewer.isActive}
+              onCheckedChange={handleToggle}
+              aria-label={t("adminTeachers.tabs.account.accountStatus")}
+            />
+          </div>
         </div>
       </div>
     </div>,

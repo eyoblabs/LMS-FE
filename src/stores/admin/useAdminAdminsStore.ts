@@ -50,7 +50,7 @@ export const useAdminAdminsStore = create<AdminAdminsState>()(
 
     inviteAdmin: async (payload) => {
       try {
-        await axiosInstance.post('/api/admin/users', { ...payload, role: 'admin' });
+        await axiosInstance.post('/api/admin/users', { ...payload, role: 'admin', temp_password_provided: true });
         toast.success(`Administrator invitation sent to ${payload.email}`);
         get().closeInvite();
         await get().fetchAdmins(1);

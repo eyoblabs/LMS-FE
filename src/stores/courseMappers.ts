@@ -27,6 +27,8 @@ export function mapToDisplayCourse(c: PublicCourseItem, index: number, page: num
   const durationDisplay = c.courseType === "short_term" ? "Short-Term Track" : "Full Semester";
   const lessonsCount = typeof c.lessonsCount === "number" ? c.lessonsCount : 0;
 
+  const isFree = c.isFree !== undefined ? Boolean(c.isFree) : (!c.price || c.price === "Free" || Number(c.price) === 0);
+
   return {
     id: c.id,
     image: c.thumbnail && c.thumbnail.trim().length > 0 ? c.thumbnail : fallbackImg,
@@ -34,6 +36,7 @@ export function mapToDisplayCourse(c: PublicCourseItem, index: number, page: num
     lessons: lessonsCount === 1 ? "1 Lesson" : `${lessonsCount} Lessons`,
     title: c.title || "Orthodox Theological Study",
     price: priceDisplay,
+    isFree,
     category: c.category || "theology",
     teacherName: c.teacherName || "Authorized Instructor",
   };

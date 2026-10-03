@@ -7,7 +7,7 @@ export const Footer = () => {
     return (
         <footer className="relative w-full overflow-hidden bg-[#292907] dark:bg-[#1a1a06] pt-16 md:pt-24">
             {/* Background grid pattern */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-0 flex h-full items-start justify-center overflow-hidden opacity-10">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-0 flex h-full items-start justify-center overflow-hidden opacity-10 dark:hidden">
                 <Image
                     src="/assets/bg--mask-group-1.png"
                     alt=""

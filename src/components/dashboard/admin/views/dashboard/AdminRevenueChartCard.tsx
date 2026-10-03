@@ -45,7 +45,7 @@ export function AdminRevenueChartCard() {
 
   return (
     <div className="bg-white rounded-2xl p-6 border border-[#EBE8DC] shadow-xs flex flex-col justify-between">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-20">
         <div>
           <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase font-manrope">
             {t("adminDashboard.revenueOverview")}

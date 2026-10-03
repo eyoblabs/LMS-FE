@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { Globe, Save, Check } from "lucide-react";
+import { Globe, Save, Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { LanguagesSettings } from "@/types/admin/settings";
+import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
 
-export function LanguagesSettingsForm() {
-  const [defaultLang, setDefaultLang] = useState("Amharic");
+interface Props {
+  initial?: LanguagesSettings;
+}
+
+export function LanguagesSettingsForm({ initial }: Props) {
+  const [defaultLang, setDefaultLang] = useState(initial?.defaultPlatformLanguage || "Amharic");
   const [saved, setSaved] = useState(false);
+  const { updateSettings, isSaving } = useAdminSettingsStore();
 
   const [locales] = useState([
     { code: "am", name: "አማርኛ (Amharic)", status: "Active", primary: true },
@@ -15,10 +23,18 @@ export function LanguagesSettingsForm() {
     { code: "om", name: "Afaan Oromoo", status: "Beta", primary: false },
   ]);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    const ok = await updateSettings({
+      languages: { defaultPlatformLanguage: defaultLang },
+    });
+    if (ok) {
+      setSaved(true);
+      toast.success("Language settings saved successfully.");
+      setTimeout(() => setSaved(false), 2500);
+    } else {
+      toast.error("Failed to save language settings.");
+    }
   };
 
   return (
@@ -52,11 +68,10 @@ export function LanguagesSettingsForm() {
               <div className="text-[11px] text-[#7E8272] font-mono">Code: {loc.code}</div>
             </div>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                loc.status === "Active"
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${loc.status === "Active"
                   ? "bg-[#40572D]/10 text-[#40572D]"
-                  : "bg-[#D9A441]/15 text-[#927021]"
-              }`}
+                  : "bg-brand-gold/15 text-[#927021]"
+                }`}
             >
               {loc.status}
             </span>
@@ -66,10 +81,17 @@ export function LanguagesSettingsForm() {
 
       <button
         type="submit"
-        className="px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#3D5238] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
+        disabled={isSaving}
+        className="px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
       >
-        {saved ? <Check className="w-3.5 h-3.5 text-green-300" /> : <Save className="w-3.5 h-3.5" />}
-        <span>{saved ? "Saved" : "Save Changes"}</span>
+        {isSaving ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : saved ? (
+          <Check className="w-3.5 h-3.5 text-green-300" />
+        ) : (
+          <Save className="w-3.5 h-3.5" />
+        )}
+        <span>{isSaving ? "Saving..." : saved ? "Saved" : "Save Changes"}</span>
       </button>
     </form>
   );

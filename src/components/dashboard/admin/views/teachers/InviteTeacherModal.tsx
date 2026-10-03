@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, UserPlus, Mail, Phone, GraduationCap, BookOpen } from "lucide-react";
+import { X, UserPlus, Mail, Phone, GraduationCap, BookOpen, Loader2 } from "lucide-react";
 import { useAdminTeachersStore } from "@/stores/admin/useAdminTeachersStore";
 import { useI18n } from "@/i18n";
 
@@ -111,7 +111,7 @@ export function InviteTeacherModal() {
               {t("adminTeachers.invite.cancel")}
             </button>
             <button type="submit" disabled={isSubmitting || !name || !email} className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
-              <UserPlus className="w-3.5 h-3.5" />
+              {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
               {isSubmitting ? t("adminTeachers.invite.inviting") : t("adminTeachers.invite.send")}
             </button>
           </div>

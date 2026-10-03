@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { StudentNavButton } from "./StudentNavButton";
 import { useAuthStore } from "@/stores/authStore";
+import { useStudentNotificationsStore } from "@/stores/student/useStudentNotificationsStore";
 import { useI18n } from "@/i18n";
 import { TranslationKey } from "@/i18n/types";
 
@@ -51,12 +52,7 @@ const GROUPS: NavGroup[] = [
       { labelKey: "studentNav.myPrograms", href: "/dashboard/programs", icon: Layers },
       { labelKey: "studentNav.myCourses", href: "/dashboard/courses", icon: BookOpen },
       { labelKey: "studentNav.calendar", href: "/dashboard/calendar", icon: Calendar },
-      {
-        labelKey: "studentNav.assignments",
-        href: "/dashboard/assignments",
-        icon: FileText,
-        badge: 2,
-      },
+      { labelKey: "studentNav.assignments", href: "/dashboard/assignments", icon: FileText },
       { labelKey: "studentNav.assessments", href: "/dashboard/assessments", icon: CheckSquare },
       { labelKey: "studentNav.liveClasses", href: "/dashboard/live-classes", icon: Video },
       { labelKey: "studentNav.progress", href: "/dashboard/progress", icon: BarChart2 },
@@ -73,12 +69,7 @@ const GROUPS: NavGroup[] = [
   {
     titleKey: "studentNav.groupAccount",
     items: [
-      {
-        labelKey: "studentNav.notifications",
-        href: "/dashboard/notifications",
-        icon: Bell,
-        badge: 4,
-      },
+      { labelKey: "studentNav.notifications", href: "/dashboard/notifications", icon: Bell },
       { labelKey: "studentNav.profileSettings", href: "/dashboard/settings", icon: Settings },
     ],
   },
@@ -97,7 +88,13 @@ export function StudentSidebarNav({
 }: StudentSidebarNavProps) {
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
+  const { unreadCount, fetchUnreadCount } = useStudentNotificationsStore();
   const { t } = useI18n();
+
+  React.useEffect(() => {
+    fetchUnreadCount();
+  }, [fetchUnreadCount]);
+
   const isCommittee = ["committee", "gemgami", "admin"].includes(user?.role?.toLowerCase() ?? "");
 
   const activeGroups = React.useMemo<NavGroup[]>(() => {
@@ -124,13 +121,17 @@ export function StudentSidebarNav({
                 ? pathname === "/dashboard" || pathname === "/dashboard/student"
                 : pathname?.startsWith(item.href);
 
+            const badge = item.href === "/dashboard/notifications"
+              ? (unreadCount > 0 ? unreadCount : undefined)
+              : item.badge;
+
             return (
               <StudentNavButton
                 key={item.href}
                 href={item.href}
                 iconEl={<Icon className="w-4 h-4" />}
                 lbl={t(item.labelKey)}
-                badge={item.badge}
+                badge={badge}
                 isActive={isActive}
                 effectiveCollapsed={effectiveCollapsed}
                 onClick={onItemClick}

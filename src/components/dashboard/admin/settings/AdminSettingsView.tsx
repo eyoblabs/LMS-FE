@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
+import { AdminSettingsTab } from "@/types/admin";
 import { SettingsTabsNav } from "./SettingsTabsNav";
 import { SettingsSubViewSkeleton } from "./SettingsSubViewSkeleton";
 import { SecuritySettingsForm } from "./SecuritySettingsForm";
@@ -14,12 +15,31 @@ import { CertificatesSettingsForm } from "./CertificatesSettingsForm";
 import { LanguagesSettingsForm } from "./LanguagesSettingsForm";
 
 export function AdminSettingsView() {
-  const { currentSettingsTab } = useAdminUIStore();
+  const { currentSettingsTab, currentSubItem, setSettingsTab } = useAdminUIStore();
   const { settings, isLoading, fetchSettings } = useAdminSettingsStore();
 
   useEffect(() => {
     fetchSettings();
   }, [fetchSettings]);
+
+  useEffect(() => {
+    const validTabs: AdminSettingsTab[] = [
+      "organization",
+      "languages",
+      "branding",
+      "security",
+      "storage",
+      "integrations",
+      "certificates",
+    ];
+    if (currentSubItem && validTabs.includes(currentSubItem as AdminSettingsTab)) {
+      if (currentSettingsTab !== currentSubItem) {
+        setSettingsTab(currentSubItem as AdminSettingsTab);
+      }
+    }
+  }, [currentSubItem, currentSettingsTab, setSettingsTab]);
+
+  const activeTab = currentSettingsTab || "organization";
 
   const titleMap: Record<string, string> = {
     organization: "Organization",
@@ -31,7 +51,7 @@ export function AdminSettingsView() {
     certificates: "Certificate Templates",
   };
 
-  const title = titleMap[currentSettingsTab] || "Security";
+  const title = titleMap[activeTab] || "Organization";
 
   return (
     <div className="space-y-6">
@@ -53,13 +73,48 @@ export function AdminSettingsView() {
           <SettingsSubViewSkeleton />
         ) : (
           <>
-            {currentSettingsTab === "organization" && <OrganizationSettingsForm initial={settings.organization} />}
-            {currentSettingsTab === "storage" && <StorageSettingsForm initial={settings.storage} />}
-            {currentSettingsTab === "branding" && <BrandingSettingsForm initial={settings.branding} />}
-            {currentSettingsTab === "integrations" && <IntegrationsSettingsForm initial={settings.integrations} />}
-            {currentSettingsTab === "certificates" && <CertificatesSettingsForm initial={settings.certificates} />}
-            {currentSettingsTab === "languages" && <LanguagesSettingsForm />}
-            {currentSettingsTab === "security" && <SecuritySettingsForm />}
+            {activeTab === "organization" && (
+              <OrganizationSettingsForm
+                key={`org-${JSON.stringify(settings.organization)}`}
+                initial={settings.organization}
+              />
+            )}
+            {activeTab === "storage" && (
+              <StorageSettingsForm
+                key={`storage-${JSON.stringify(settings.storage)}`}
+                initial={settings.storage}
+              />
+            )}
+            {activeTab === "branding" && (
+              <BrandingSettingsForm
+                key={`branding-${JSON.stringify(settings.branding)}`}
+                initial={settings.branding}
+              />
+            )}
+            {activeTab === "integrations" && (
+              <IntegrationsSettingsForm
+                key={`integrations-${JSON.stringify(settings.integrations)}`}
+                initial={settings.integrations}
+              />
+            )}
+            {activeTab === "certificates" && (
+              <CertificatesSettingsForm
+                key={`certificates-${JSON.stringify(settings.certificates)}`}
+                initial={settings.certificates}
+              />
+            )}
+            {activeTab === "languages" && (
+              <LanguagesSettingsForm
+                key={`languages-${JSON.stringify(settings.languages)}`}
+                initial={settings.languages}
+              />
+            )}
+            {activeTab === "security" && (
+              <SecuritySettingsForm
+                key={`security-${JSON.stringify(settings.security)}`}
+                initial={settings.security}
+              />
+            )}
           </>
         )}
       </div>

@@ -49,8 +49,8 @@ export const useAdminGemgamiStore = create<AdminGemgamiState>()(
 
     inviteReviewer: async (payload) => {
       try {
-        await axiosInstance.post('/api/admin/users', { ...payload, role: 'gemgami' });
-        toast.success(`Committee invitation sent to ${payload.email}`);
+        await axiosInstance.post('/api/admin/users', { ...payload, role: 'committee', temp_password_provided: true });
+        toast.success(`Committee reviewer invitation sent to ${payload.email}`);
         get().closeInvite();
         await get().fetchReviewers(1);
         return true;

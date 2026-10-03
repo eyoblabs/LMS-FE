@@ -2,24 +2,39 @@
 
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SecuritySettings } from "@/types/admin/settings";
+import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
 
-export function SecuritySettingsForm() {
-  const [displayName, setDisplayName] = useState("Gubae Orthodox LMS");
-  const [defaultLanguage, setDefaultLanguage] = useState("English (Ethiopia)");
-  const [adminEmail, setAdminEmail] = useState("admin@gubae.edu.et");
-  const [timezone, setTimezone] = useState("Africa/Addis_Ababa");
-  const [enableProtection, setEnableProtection] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+interface Props {
+  initial?: SecuritySettings;
+}
 
-  const handleSubmit = (e: React.FormEvent) => {
+export function SecuritySettingsForm({ initial }: Props) {
+  const [displayName, setDisplayName] = useState(initial?.displayName || "Gubae Orthodox LMS");
+  const [defaultLanguage, setDefaultLanguage] = useState(initial?.defaultLanguage || "English (Ethiopia)");
+  const [adminEmail, setAdminEmail] = useState(initial?.adminEmail || "admin@gubae.edu.et");
+  const [timezone, setTimezone] = useState(initial?.timezone || "Africa/Addis_Ababa");
+  const [enableProtection, setEnableProtection] = useState(initial?.enablePlatformProtection ?? true);
+  const { updateSettings, isSaving } = useAdminSettingsStore();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
+    const ok = await updateSettings({
+      security: {
+        displayName,
+        defaultLanguage,
+        adminEmail,
+        timezone,
+        enablePlatformProtection: enableProtection,
+      },
+    });
+    if (ok) {
       toast.success("Security settings saved successfully.");
-    }, 600);
+    } else {
+      toast.error("Failed to save security settings.");
+    }
   };
 
   return (
@@ -116,8 +131,9 @@ export function SecuritySettingsForm() {
           <button
             type="submit"
             disabled={isSaving}
-            className="px-5 py-2 rounded-lg bg-[#203824] hover:bg-[#182A1B] text-white text-xs font-semibold font-manrope transition-all shadow-sm active:scale-95 disabled:opacity-50"
+            className="px-5 py-2 rounded-lg bg-[#203824] hover:bg-[#182A1B] text-white text-xs font-semibold font-manrope transition-all shadow-sm active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
           >
+            {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {isSaving ? "Saving..." : "Save changes"}
           </button>
         </div>

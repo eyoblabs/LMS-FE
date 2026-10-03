@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Target, Zap, ChevronLeft, ChevronRight } from "lucide-react";
+import { Zap, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { goalOptions } from "@/data/data";
@@ -37,25 +37,25 @@ export function GoalsStep({
             className="object-contain"
           />
         </div>
-        <h1 className="text-3xl font-bricolage font-bold text-[#292907]">What&apos;s Your Goal?</h1>
-        <p className="font-manrope text-[#575757]">Select your primary learning objective</p>
+        <h1 className="text-3xl font-bricolage font-bold text-[#292907] dark:text-[#ece9dd]">What&apos;s Your Goal?</h1>
+        <p className="font-manrope text-[#575757] dark:text-[#a0a597]">Select your primary learning objective</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {goalOptions.map(({ id, label, desc }) => (
           <Card
             key={id}
-            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:-translate-y-1 bg-white ${
+            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:-translate-y-1 ${
               learningGoals.includes(id)
-                ? "border-[#d9a441] bg-[#faf8f2]"
-                : "border-[#e9e9e9] hover:border-[#d9a441]/50"
+                ? "border-[#d9a441] bg-[#faf8f2] dark:bg-[#252e20]"
+                : "border-[#e9e9e9] dark:border-[#2a3624] hover:border-[#d9a441]/50 bg-white dark:bg-[#1e2318]"
             }`}
             onClick={() => onToggleGoal(id)}
           >
             <div className="flex items-center gap-3">
               <div className="flex-1">
-                <p className="font-manrope font-medium text-[#292907]">{label}</p>
-                <p className="text-sm text-[#575757] font-manrope">{desc}</p>
+                <p className="font-manrope font-medium text-[#292907] dark:text-[#ece9dd]">{label}</p>
+                <p className="text-sm text-[#575757] dark:text-[#a0a597] font-manrope">{desc}</p>
               </div>
               {learningGoals.includes(id) && (
                 <Image src="/icons/checkmark.svg" alt="Selected" width={20} height={20} />
@@ -66,8 +66,8 @@ export function GoalsStep({
       </div>
 
       {/* Daily Target */}
-      <Card className="p-6 border-[#e9e9e9] bg-white shadow-sm space-y-4 mt-6">
-        <div className="flex items-center gap-2 text-[#292907]">
+      <Card className="p-6 border-[#e9e9e9] dark:border-[#2a3624] bg-white dark:bg-[#1e2318] shadow-sm space-y-4 mt-6">
+        <div className="flex items-center gap-2 text-[#292907] dark:text-[#ece9dd]">
           <Zap className="w-5 h-5 text-[#d9a441]" />
           <h3 className="font-semibold font-manrope">Daily Learning Target</h3>
         </div>
@@ -80,7 +80,7 @@ export function GoalsStep({
               step="5"
               value={dailyTarget}
               onChange={(e) => onChangeDailyTarget(parseInt(e.target.value) || 0)}
-              className="flex-1 h-2 bg-[#e9e9e9] rounded-lg appearance-none cursor-pointer accent-[#d9a441]"
+              className="flex-1 h-2 bg-[#e9e9e9] dark:bg-[#2a3624] rounded-lg appearance-none cursor-pointer accent-[#d9a441]"
             />
             <div className="flex items-center gap-2">
               <input
@@ -89,12 +89,12 @@ export function GoalsStep({
                 max="300"
                 value={dailyTarget}
                 onChange={(e) => onChangeDailyTarget(parseInt(e.target.value) || 0)}
-                className="w-16 h-10 px-2 text-lg font-bold font-bricolage text-[#d9a441] text-right bg-transparent border-b-2 border-[#babab4] focus:border-[#d9a441] focus:outline-none"
+                className="w-16 h-10 px-2 text-lg font-bold font-bricolage text-[#d9a441] text-right bg-transparent border-b-2 border-[#babab4] dark:border-[#333a2e] focus:border-[#d9a441] focus:outline-none"
               />
               <span className="text-lg font-bold font-bricolage text-[#d9a441]">min</span>
             </div>
           </div>
-          <p className="text-sm font-manrope text-[#575757]">How much time can you dedicate daily?</p>
+          <p className="text-sm font-manrope text-[#575757] dark:text-[#a0a597]">How much time can you dedicate daily?</p>
         </div>
       </Card>
 
@@ -102,7 +102,7 @@ export function GoalsStep({
         <Button
           variant="outline"
           onClick={onBack}
-          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] border-[#babab4] hover:bg-[#e9e9e9]"
+          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] dark:text-[#ece9dd] border-[#babab4] dark:border-[#333a2e] hover:bg-[#e9e9e9] dark:hover:bg-[#252e20] bg-transparent"
         >
           <ChevronLeft className="w-4 h-4 mr-2" />
           Back

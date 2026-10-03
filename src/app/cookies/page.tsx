@@ -21,24 +21,24 @@ export default function CookiesPolicyPage() {
   const lastUpdated = "September 7, 2026";
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#FAF8F2] text-[#292907]">
+    <main className="min-h-screen flex flex-col bg-[#FAF8F2] text-[#292907] dark:bg-[#14180f] dark:text-[#ece9dd]">
       <Navbar />
 
       {/* Header Banner */}
-      <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#E8E6DC] bg-white/60 backdrop-blur-xs">
+      <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#E8E6DC] bg-white/60 backdrop-blur-xs dark:border-[#2a3624] dark:bg-[#1e2318]/60">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF2E5] text-[#30402C] text-xs font-bold uppercase tracking-wider">
-            <Cookie className="w-3.5 h-3.5 text-[#30402C]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF2E5] text-[#30402C] text-xs font-bold uppercase tracking-wider dark:bg-[#273523] dark:text-[#a8c99e]">
+            <Cookie className="w-3.5 h-3.5 text-[#30402C] dark:text-[#a8c99e]" />
             Transparency & Consent
           </div>
-          <h1 className="font-bricolage text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#292907]">
+          <h1 className="font-bricolage text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#292907] dark:text-[#ece9dd]">
             Cookies Policy
           </h1>
-          <p className="font-manrope text-base sm:text-lg text-[#55574F] max-w-2xl mx-auto">
+          <p className="font-manrope text-base sm:text-lg text-[#55574F] max-w-2xl mx-auto dark:text-[#c9ccbb]">
             We respect your digital privacy. We do not use commercial advertising cookies, cross-site trackers,
             or third-party analytics pixels.
           </p>
-          <p className="text-xs font-medium text-[#77796E]">Last Updated: {lastUpdated}</p>
+          <p className="text-xs font-medium text-[#77796E] dark:text-[#a0a597]">Last Updated: {lastUpdated}</p>
         </div>
       </section>
 
@@ -46,34 +46,34 @@ export default function CookiesPolicyPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1 space-y-12">
         {/* Quick Highlights */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EFF2E5] text-[#30402C] flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3 dark:bg-[#1e2318] dark:border-[#2a3624]">
+            <div className="w-10 h-10 rounded-xl bg-[#EFF2E5] text-[#30402C] flex items-center justify-center dark:bg-[#273523] dark:text-[#a8c99e]">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h2 className="font-bricolage text-lg font-bold">Essential Only</h2>
-            <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            <h2 className="font-bricolage text-lg font-bold text-[#292907] dark:text-[#ece9dd]">Essential Only</h2>
+            <p className="font-manrope text-sm text-[#55574F] leading-relaxed dark:text-[#c9ccbb]">
               Our cookies are strictly functional — keeping your session securely logged in and
               protecting against CSRF vulnerabilities.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FDF6E2] text-[#856519] flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3 dark:bg-[#1e2318] dark:border-[#2a3624]">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF6E2] text-[#856519] flex items-center justify-center dark:bg-[#38301a] dark:text-[#d9b96a]">
               <CheckCircle2 className="w-5 h-5" />
             </div>
-            <h2 className="font-bricolage text-lg font-bold">Privacy-Enhanced Video</h2>
-            <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            <h2 className="font-bricolage text-lg font-bold text-[#292907] dark:text-[#ece9dd]">Privacy-Enhanced Video</h2>
+            <p className="font-manrope text-sm text-[#55574F] leading-relaxed dark:text-[#c9ccbb]">
               Instructional video embeds use YouTube&apos;s Privacy-Enhanced Mode (<code>youtube-nocookie.com</code>),
               preventing tracking cookies unless clicked.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF2F8] text-[#1B4D7E] flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3 dark:bg-[#1e2318] dark:border-[#2a3624]">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF2F8] text-[#1B4D7E] flex items-center justify-center dark:bg-[#1e2e3d] dark:text-[#7bb3e8]">
               <Settings className="w-5 h-5" />
             </div>
-            <h2 className="font-bricolage text-lg font-bold">User Control</h2>
-            <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            <h2 className="font-bricolage text-lg font-bold text-[#292907] dark:text-[#ece9dd]">User Control</h2>
+            <p className="font-manrope text-sm text-[#55574F] leading-relaxed dark:text-[#c9ccbb]">
               You can review, reject non-essential functional items, or clear your cookies via your
               browser settings at any time.
             </p>
@@ -81,9 +81,9 @@ export default function CookiesPolicyPage() {
         </div>
 
         {/* Detailed Breakdown */}
-        <article className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E8E6DC] shadow-xs space-y-10 font-manrope text-[15px] leading-relaxed text-[#40423A]">
+        <article className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E8E6DC] shadow-xs space-y-10 font-manrope text-[15px] leading-relaxed text-[#40423A] dark:bg-[#1e2318] dark:border-[#2a3624] dark:text-[#c9ccbb]">
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               1. What Are Cookies?
             </h2>
             <p>
@@ -94,49 +94,49 @@ export default function CookiesPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               2. Cookies and Storage Mechanisms We Use
             </h2>
             <p>The following table lists every cookie and local storage item used by Gubaye Bet:</p>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border border-[#E8E6DC] rounded-xl overflow-hidden text-sm">
-                <thead className="bg-[#FAF8F2] font-bricolage text-[#292907]">
+              <table className="w-full text-left border border-[#E8E6DC] dark:border-[#2a3624] rounded-xl overflow-hidden text-sm">
+                <thead className="bg-[#FAF8F2] dark:bg-[#151c12] font-bricolage text-[#292907] dark:text-[#ece9dd]">
                   <tr>
-                    <th className="p-3 border-b border-[#E8E6DC]">Name</th>
-                    <th className="p-3 border-b border-[#E8E6DC]">Category</th>
-                    <th className="p-3 border-b border-[#E8E6DC]">Duration</th>
-                    <th className="p-3 border-b border-[#E8E6DC]">Purpose</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Name</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Category</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Duration</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Purpose</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8E6DC]">
+                <tbody className="divide-y divide-[#E8E6DC] dark:divide-[#2a3624]">
                   <tr>
                     <td className="p-3 font-mono text-xs font-semibold">access_token</td>
-                    <td className="p-3 text-[#30402C] font-semibold">Strictly Necessary</td>
+                    <td className="p-3 text-[#30402C] dark:text-[#a8c99e] font-semibold">Strictly Necessary</td>
                     <td className="p-3">7 days</td>
                     <td className="p-3">Secure HttpOnly cookie storing your authenticated student/teacher JWT token.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono text-xs font-semibold">refresh_token</td>
-                    <td className="p-3 text-[#30402C] font-semibold">Strictly Necessary</td>
+                    <td className="p-3 text-[#30402C] dark:text-[#a8c99e] font-semibold">Strictly Necessary</td>
                     <td className="p-3">30 days</td>
                     <td className="p-3">Secure HttpOnly cookie for seamless session renewal without re-login.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono text-xs font-semibold">theme</td>
-                    <td className="p-3 text-[#856519] font-semibold">Functional (Preferences)</td>
+                    <td className="p-3 text-[#856519] dark:text-[#d9b96a] font-semibold">Functional (Preferences)</td>
                     <td className="p-3">Persistent</td>
                     <td className="p-3">Remembers your light / dark mode preference in local storage.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono text-xs font-semibold">language</td>
-                    <td className="p-3 text-[#856519] font-semibold">Functional (Preferences)</td>
+                    <td className="p-3 text-[#856519] dark:text-[#d9b96a] font-semibold">Functional (Preferences)</td>
                     <td className="p-3">Persistent</td>
                     <td className="p-3">Remembers your preferred language (English / Amharic).</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono text-xs font-semibold">gubaye_cookie_consent_v1</td>
-                    <td className="p-3 text-[#30402C] font-semibold">Strictly Necessary</td>
+                    <td className="p-3 text-[#30402C] dark:text-[#a8c99e] font-semibold">Strictly Necessary</td>
                     <td className="p-3">1 year</td>
                     <td className="p-3">Records your cookie consent preference so the banner does not re-appear.</td>
                   </tr>
@@ -146,7 +146,7 @@ export default function CookiesPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               3. Do You Need Cookie Consent? (Legal Basis)
             </h2>
             <p>
@@ -170,7 +170,7 @@ export default function CookiesPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               4. Third-Party Embeds & Privacy-Enhanced Video
             </h2>
             <p>
@@ -182,7 +182,7 @@ export default function CookiesPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               5. How to Manage and Block Cookies
             </h2>
             <p>
@@ -195,34 +195,34 @@ export default function CookiesPolicyPage() {
               <li><strong>Apple Safari:</strong> Preferences → Privacy → Manage Website Data</li>
               <li><strong>Microsoft Edge:</strong> Settings → Cookies and site permissions</li>
             </ul>
-            <p className="text-xs text-[#77796E] mt-2">
+            <p className="text-xs text-[#77796E] dark:text-[#a0a597] mt-2">
               *Note: Blocking strictly necessary session cookies will prevent you from signing in to your student or teacher portal.
             </p>
           </section>
 
-          <section className="space-y-4 border-t border-[#E8E6DC] pt-8">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+          <section className="space-y-4 border-t border-[#E8E6DC] dark:border-[#2a3624] pt-8">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               6. Questions & Inquiries
             </h2>
             <p>
               For questions regarding our cookies or data handling, please contact:
             </p>
-            <div className="bg-[#FAF8F2] p-5 rounded-2xl space-y-1 border border-[#E8E6DC] text-sm">
-              <p className="font-bold text-[#292907]">Gubaye Bet Support Team</p>
+            <div className="bg-[#FAF8F2] dark:bg-[#151c12] p-5 rounded-2xl space-y-1 border border-[#E8E6DC] dark:border-[#2a3624] text-sm">
+              <p className="font-bold text-[#292907] dark:text-[#ece9dd]">Gubaye Bet Support Team</p>
               <p className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#30402C]" />
+                <Mail className="w-4 h-4 text-[#30402C] dark:text-[#a8c99e]" />
                 Email:{" "}
-                <a href="mailto:supportgubaye@gmail.com" className="text-[#30402C] font-semibold underline">
+                <a href="mailto:supportgubaye@gmail.com" className="text-[#30402C] dark:text-[#d9a441] font-semibold underline">
                   supportgubaye@gmail.com
                 </a>
               </p>
-              <p className="text-xs text-[#77796E]">
+              <p className="text-xs text-[#77796E] dark:text-[#a0a597]">
                 See also our{" "}
-                <Link href="/privacy" className="underline font-medium text-[#30402C]">
+                <Link href="/privacy" className="underline font-medium text-[#30402C] dark:text-[#d9a441]">
                   Privacy Policy
                 </Link>{" "}
                 and{" "}
-                <Link href="/terms" className="underline font-medium text-[#30402C]">
+                <Link href="/terms" className="underline font-medium text-[#30402C] dark:text-[#d9a441]">
                   Terms and Conditions
                 </Link>.
               </p>

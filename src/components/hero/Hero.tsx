@@ -50,7 +50,7 @@ export const Hero = () => {
   };
 
   return (
-    <section className="relative mt-3 w-full overflow-hidden bg-[#fcfaf5] pb-14 pt-8 sm:mt-6 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-16 dark:bg-[#121203]">
+    <section className="relative w-full overflow-hidden bg-[#FCFAF5] pb-14 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-16 dark:bg-[#14180f]">
       <HeroBackdrop />
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-stretch gap-10 px-4 sm:px-6 md:gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14 lg:px-8">
@@ -77,7 +77,7 @@ function HeroBackdrop() {
   return (
     <>
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-[0.14] mix-blend-multiply dark:opacity-[0.06]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-[0.14] mix-blend-multiply dark:hidden"
         aria-hidden="true"
       >
         <Image

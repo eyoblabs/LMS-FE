@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { Button } from "@/components/ui/button";
@@ -351,7 +352,22 @@ export const TeacherProductTour = () => {
           </button>
         </div>
 
-        <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0]">{step.title}</h3>
+        <h3 className="font-bricolage text-base font-bold text-[#292907] dark:text-[#F8F7F0] flex items-center gap-2">
+          {stepIndex === 0 ? (
+            <>
+              Welcome to Gubaye
+              <Image
+                src="/assets/logo.png"
+                alt="Gubaye Logo"
+                width={20}
+                height={20}
+                className="inline-block"
+              />
+            </>
+          ) : (
+            step.title
+          )}
+        </h3>
         <p className="mt-1.5 font-manrope text-xs leading-relaxed text-[#38452E] dark:text-[#D1D5DB]">{step.body}</p>
       </div>
 

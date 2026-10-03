@@ -31,8 +31,10 @@ export default function CourseDetailsPage() {
     detailError,
     relatedCourses,
     isEnrolling,
+    enrolledCourseIds,
     fetchCourseDetail,
     fetchRelatedCourses,
+    fetchEnrolledCourses,
     enrollInCourse,
     initiatePayment,
   } = useCourseStore();
@@ -42,7 +44,10 @@ export default function CourseDetailsPage() {
   useEffect(() => {
     fetchCourseDetail(rawId);
     fetchRelatedCourses(rawId);
-  }, [rawId, fetchCourseDetail, fetchRelatedCourses]);
+    if (isAuthenticated) {
+      fetchEnrolledCourses();
+    }
+  }, [rawId, fetchCourseDetail, fetchRelatedCourses, fetchEnrolledCourses, isAuthenticated]);
 
   useEffect(() => {
     const onScroll = () => setShowBackToTop(window.scrollY > 300);
@@ -56,6 +61,11 @@ export default function CourseDetailsPage() {
       return;
     }
     if (!currentCourse) return;
+
+    if (currentCourse.isEnrolled || enrolledCourseIds.includes(currentCourse.id)) {
+      router.push("/dashboard");
+      return;
+    }
 
     const isFree = currentCourse.isFree || Number(currentCourse.price) === 0;
     if (isFree) {
@@ -91,7 +101,7 @@ export default function CourseDetailsPage() {
   if (!isDetailLoading && detailError) notFound();
 
   return (
-    <main className="relative w-full overflow-x-hidden bg-white">
+    <main className="relative w-full overflow-x-hidden bg-white dark:bg-[#14180f]">
       <Navbar />
 
       {isDetailLoading || !currentCourse ? (
@@ -100,19 +110,19 @@ export default function CourseDetailsPage() {
         <>
           <CourseHero course={currentCourse} onEnroll={handleEnroll} isEnrolling={isEnrolling} />
 
-          <section className="w-full bg-white py-16">
+          <section className="w-full bg-white py-16 dark:bg-[#14180f]">
             <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-10 px-4 md:px-6 lg:flex-row lg:gap-[140px]">
               <main className="flex w-full max-w-[800px] flex-col gap-10">
                 <section className="flex flex-col gap-4">
-                  <h2 className="font-bricolage text-2xl font-bold text-[#292907]">Course Overview</h2>
-                  <p className="font-sans text-base text-[#575757] md:text-lg">
+                  <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">Course Overview</h2>
+                  <p className="font-sans text-base text-[#575757] md:text-lg dark:text-[#c9ccbb]">
                     {currentCourse.description ||
                       "This curriculum provides a guided exploration structured according to ecclesiastical tradition."}
                   </p>
                 </section>
 
                 <section className="flex flex-col gap-6">
-                  <h2 className="font-bricolage text-2xl font-semibold text-[#292907]">Course Modules & Lessons</h2>
+                  <h2 className="font-bricolage text-2xl font-semibold text-[#292907] dark:text-[#ece9dd]">Course Modules & Lessons</h2>
                   <CourseLessonsAccordion lessons={currentCourse.lessons} />
                 </section>
 
@@ -132,11 +142,11 @@ export default function CourseDetailsPage() {
       <button
         aria-label="Back to top"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className={`fixed bottom-8 right-8 z-50 flex h-14 w-14 items-center justify-center rounded-full border border-solid border-[#babab4] bg-[#faf8f2] p-3 shadow-md transition-all duration-300 hover:bg-[#f0ede4] hover:shadow-lg ${
+        className={`fixed bottom-8 right-8 z-50 flex h-14 w-14 items-center justify-center rounded-full border border-solid border-[#babab4] bg-[#faf8f2] p-3 shadow-md transition-all duration-300 hover:bg-[#f0ede4] hover:shadow-lg dark:border-[#2a3624] dark:bg-[#1e2318] dark:hover:bg-[#252c1e] ${
           showBackToTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >
-        <ArrowUp className="h-6 w-6 text-[#292907]" />
+        <ArrowUp className="h-6 w-6 text-[#292907] dark:text-[#ece9dd]" />
       </button>
     </main>
   );

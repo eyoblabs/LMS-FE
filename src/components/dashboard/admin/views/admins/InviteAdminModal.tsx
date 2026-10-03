@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, UserPlus, Mail, Phone, ShieldCheck, Building2 } from "lucide-react";
+import { X, UserPlus, Mail, Phone, ShieldCheck, Building2, Loader2 } from "lucide-react";
 import { useAdminAdminsStore } from "@/stores/admin/useAdminAdminsStore";
 import { useI18n } from "@/i18n";
 
@@ -146,7 +146,7 @@ export function InviteAdminModal() {
               disabled={isSubmitting || !name || !email}
               className="px-4 py-2 bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
-              <UserPlus className="w-3.5 h-3.5" />
+              {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
               {isSubmitting ? t("adminAdmins.invite.sending") : t("adminAdmins.invite.send")}
             </button>
           </div>

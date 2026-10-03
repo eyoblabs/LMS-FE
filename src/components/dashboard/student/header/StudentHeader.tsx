@@ -8,11 +8,13 @@ import { StudentBreadcrumbs } from "./StudentBreadcrumbs";
 import { StudentSearchBar } from "./StudentSearchBar";
 import { StudentProfileDropdown } from "./StudentProfileDropdown";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
+import { useStudentNotificationsStore } from "@/stores/student/useStudentNotificationsStore";
 import { useI18n } from "@/i18n";
 
 export function StudentHeader() {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const { toggleSidebar } = useStudentDashboardStore();
+  const unreadCount = useStudentNotificationsStore((s) => s.unreadCount);
   const { t } = useI18n();
 
   return (
@@ -49,7 +51,7 @@ export function StudentHeader() {
             aria-label={t("studentHeader.notificationsLabel")}
           >
             <Bell className="w-3.5 h-3.5" />
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />
+            {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />}
           </Link>
 
           {/* USER PROFILE AVATAR DROPDOWN (Same as teacher) */}

@@ -6,6 +6,7 @@ import { X, Power, ShieldCheck, ShieldAlert, Sparkles } from "lucide-react";
 import { AdminTeacherUser } from "@/types/admin/teacher";
 import { AdminTeacherDrawerTabs, TeacherDrawerTab } from "./AdminTeacherDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
+import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 
@@ -122,34 +123,79 @@ export function AdminTeacherDetailDrawer({
           <AdminTeacherDrawerTabs activeTab={activeTab} teacher={teacher} />
         </div>
 
-        {/* Footer Actions */}
+        {/* Footer Actions — Quick Permissions & Status Toggles */}
         <div className="p-4 border-t border-[#EFEEE7] dark:border-[#2A3424] bg-[#FAFAF6] dark:bg-[#1E271B] flex flex-col gap-2">
-          <button type="button" onClick={handleToggleAi} disabled={isUpdatingAi} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isAiApproved ? "bg-[#F3EEDB] hover:bg-[#E7E0C5] text-[#6B4E12] border border-[#D9A441]/40" : "bg-[#D9A441] hover:bg-[#C29033] text-[#292907]"}`}>
-            <Sparkles className="w-4 h-4" />
-            {isUpdatingAi
-              ? t("adminTeachers.drawer.ai.updating")
-              : teacher.isAiApproved
-                ? t("adminTeachers.drawer.ai.revoke")
-                : teacher.aiAccessRequestedAt
-                  ? t("adminTeachers.drawer.ai.approveRequest")
-                  : t("adminTeachers.drawer.ai.grant")}
-          </button>
-          <button type="button" onClick={handleToggleApproval} disabled={isUpdatingApproval} className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isApprovedTeacher ? "bg-[#30402C] hover:bg-[#3E5239] text-white" : "bg-[#40572D] hover:bg-[#30402C] text-white"}`}>
-            {teacher.isApprovedTeacher ? <ShieldAlert className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
-            {isUpdatingApproval
-              ? t("adminTeachers.drawer.approval.updating")
-              : teacher.isApprovedTeacher
-                ? t("adminTeachers.drawer.approval.revoke")
-                : t("adminTeachers.drawer.approval.approve")}
-          </button>
-          <button type="button" onClick={handleToggleStatus} disabled={isUpdatingStatus} className={`w-full py-2 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs ${teacher.isActive ? "bg-[#C53030] hover:bg-[#A82828] text-white" : "bg-[#285E2B] hover:bg-[#1F4B22] text-white"}`}>
-            <Power className="w-3.5 h-3.5" />
-            {isUpdatingStatus
-              ? t("adminTeachers.drawer.status.updating")
-              : teacher.isActive
-                ? t("adminTeachers.drawer.status.suspend")
-                : t("adminTeachers.drawer.status.activate")}
-          </button>
+          {/* AI Suite Access Toggle */}
+          <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#EBE8DC] dark:border-[#2C3826] bg-white dark:bg-[#182115] shadow-2xs">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="p-1.5 rounded-lg bg-[#FDF8E7] dark:bg-[#2C2714] text-[#B8852D] dark:text-[#E5B85E] shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
+                  {t("adminTeachers.tabs.account.aiAccess")}
+                </span>
+                <span className="block text-[11px] text-[#7A8272] dark:text-[#9DA694] truncate">
+                  {teacher.isAiApproved
+                    ? t("adminTeachers.tabs.account.aiApproved")
+                    : t("adminTeachers.tabs.account.aiRevoked")}
+                </span>
+              </div>
+            </div>
+            <Switch
+              checked={teacher.isAiApproved}
+              onCheckedChange={handleToggleAi}
+              aria-label={t("adminTeachers.tabs.account.aiAccess")}
+            />
+          </div>
+
+          {/* Teaching Accreditation Toggle */}
+          <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#EBE8DC] dark:border-[#2C3826] bg-white dark:bg-[#182115] shadow-2xs">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="p-1.5 rounded-lg bg-[#EAF1E7] dark:bg-[#202E1B] text-[#2C5228] dark:text-[#A9DEA5] shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
+                  {t("adminTeachers.tabs.account.approvalStatus")}
+                </span>
+                <span className="block text-[11px] text-[#7A8272] dark:text-[#9DA694] truncate">
+                  {teacher.isApprovedTeacher
+                    ? t("adminTeachers.tabs.account.approved")
+                    : t("adminTeachers.tabs.account.notApproved")}
+                </span>
+              </div>
+            </div>
+            <Switch
+              checked={teacher.isApprovedTeacher}
+              onCheckedChange={handleToggleApproval}
+              aria-label={t("adminTeachers.tabs.account.approvalStatus")}
+            />
+          </div>
+
+          {/* Account Status Toggle (Active / Suspended) */}
+          <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#EBE8DC] dark:border-[#2C3826] bg-white dark:bg-[#182115] shadow-2xs">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className={`p-1.5 rounded-lg shrink-0 ${teacher.isActive ? "bg-[#EAF1E7] dark:bg-[#202E1B] text-[#2C5228] dark:text-[#A9DEA5]" : "bg-[#FDE8E8] dark:bg-[#3B1E1E] text-[#C53030] dark:text-[#F87171]"}`}>
+                <Power className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-xs font-bold text-[#1E281C] dark:text-[#ECE9DD] truncate">
+                  {t("adminTeachers.tabs.account.accountStatus")}
+                </span>
+                <span className={`block text-[11px] font-semibold truncate ${teacher.isActive ? "text-[#2C5228] dark:text-[#A9DEA5]" : "text-[#C53030] dark:text-[#F87171]"}`}>
+                  {teacher.isActive
+                    ? t("adminTeachers.tabs.account.active")
+                    : t("adminTeachers.tabs.account.suspended")}
+                </span>
+              </div>
+            </div>
+            <Switch
+              checked={teacher.isActive}
+              onCheckedChange={handleToggleStatus}
+              aria-label={t("adminTeachers.tabs.account.accountStatus")}
+            />
+          </div>
         </div>
       </div>
     </div>,

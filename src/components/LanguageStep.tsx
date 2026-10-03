@@ -49,10 +49,10 @@ export function LanguageStep({
           <Globe className="w-3.5 h-3.5 text-brand-gold" />
           <span>Language Preference / ቋንቋ ይምረጡ </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bricolage font-bold text-[#292907]">
+        <h1 className="text-3xl sm:text-4xl font-bricolage font-bold text-[#292907] dark:text-[#ece9dd]">
           Choose Your Language
         </h1>
-        <p className="text-base sm:text-lg font-manrope text-[#575757]">
+        <p className="text-base sm:text-lg font-manrope text-[#575757] dark:text-[#a0a597]">
           Select your preferred language for learning and dashboard interface.
         </p>
       </div>
@@ -64,8 +64,8 @@ export function LanguageStep({
             <Card
               key={code}
               className={`p-6 cursor-pointer border-2 transition-all duration-300 hover:scale-102 hover:shadow-lg relative group ${isSelected
-                  ? "border-[#d9a441] bg-white ring-2 ring-[#d9a441]/20 shadow-md"
-                  : "border-[#e9e9e9] hover:border-[#d9a441]/60 bg-white"
+                  ? "border-[#d9a441] bg-white dark:bg-[#1e2318] ring-2 ring-[#d9a441]/20 shadow-md"
+                  : "border-[#e9e9e9] dark:border-[#2a3624] hover:border-[#d9a441]/60 bg-white dark:bg-[#182015]"
                 }`}
               onClick={() => onSelectLanguage(code)}
             >
@@ -75,23 +75,23 @@ export function LanguageStep({
                 </div>
               )}
 
-              <div className="w-12 h-12 rounded-2xl bg-[#F6F5F0] border border-[#EBE8DC] flex items-center justify-center font-bricolage font-bold text-lg text-[#292907] mb-4 group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#F6F5F0] dark:bg-[#252e20] border border-[#EBE8DC] dark:border-[#333a2e] flex items-center justify-center font-bricolage font-bold text-lg text-[#292907] dark:text-[#ece9dd] mb-4 group-hover:scale-105 transition-transform">
                 {symbol}
               </div>
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <h3 className="text-2xl font-bold font-bricolage text-[#292907]">
+                  <h3 className="text-2xl font-bold font-bricolage text-[#292907] dark:text-[#ece9dd]">
                     {title}
                   </h3>
                   {code === "am" && (
-                    <span className="text-xs text-[#7A8272] font-manrope">({englishTitle})</span>
+                    <span className="text-xs text-[#7A8272] dark:text-[#9da694] font-manrope">({englishTitle})</span>
                   )}
                 </div>
-                <p className="text-xs font-semibold text-[#40572D] font-manrope">
+                <p className="text-xs font-semibold text-[#40572D] dark:text-[#88a96e] font-manrope">
                   {desc}
                 </p>
-                <p className="text-xs text-[#7A8272] font-manrope pt-1">
+                <p className="text-xs text-[#7A8272] dark:text-[#9da694] font-manrope pt-1">
                   {subdesc}
                 </p>
               </div>
@@ -105,7 +105,7 @@ export function LanguageStep({
           <button
             type="button"
             onClick={onBack}
-            className="text-xs font-semibold text-[#7A8272] hover:text-[#292907] transition-colors cursor-pointer"
+            className="text-xs font-semibold text-[#7A8272] dark:text-[#9da694] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors cursor-pointer"
           >
             ← Back to Welcome
           </button>

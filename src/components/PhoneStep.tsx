@@ -19,15 +19,15 @@ export function PhoneStep({ phone, onChangePhone, onBack, onNext }: PhoneStepPro
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="text-center space-y-2 mb-8">
         <Phone className="w-12 h-12 mx-auto text-[#d9a441]" />
-        <h1 className="text-3xl font-bricolage font-bold text-[#292907]">Add Your Phone Number</h1>
-        <p className="font-manrope text-[#575757]">
+        <h1 className="text-3xl font-bricolage font-bold text-[#292907] dark:text-[#ece9dd]">Add Your Phone Number</h1>
+        <p className="font-manrope text-[#575757] dark:text-[#a0a597]">
           We&apos;ll use this to send you important notifications and updates
         </p>
       </div>
 
-      <Card className="p-8 space-y-6 border-[#e9e9e9] bg-white shadow-md">
+      <Card className="p-8 space-y-6 border-[#e9e9e9] dark:border-[#2a3624] bg-white dark:bg-[#1e2318] shadow-md">
         <div>
-          <label className="block text-sm font-manrope font-medium mb-2 text-[#292907]">
+          <label className="block text-sm font-manrope font-medium mb-2 text-[#292907] dark:text-[#ece9dd]">
             Phone Number
           </label>
           <input
@@ -35,7 +35,7 @@ export function PhoneStep({ phone, onChangePhone, onBack, onNext }: PhoneStepPro
             placeholder="+251912345678"
             value={phone}
             onChange={(e) => onChangePhone(e.target.value)}
-            className="w-full h-10 px-3 rounded-lg border border-[#babab4] bg-transparent font-manrope text-sm text-[#292907] placeholder:text-[#babab4] outline-none focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20"
+            className="w-full h-10 px-3 rounded-lg border border-[#babab4] dark:border-[#333a2e] bg-transparent font-manrope text-sm text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20"
           />
           {isInvalidPhone ? (
             <p className="mt-1 text-xs text-red-500">
@@ -53,7 +53,7 @@ export function PhoneStep({ phone, onChangePhone, onBack, onNext }: PhoneStepPro
         <Button
           variant="outline"
           onClick={onBack}
-          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] border-[#babab4] hover:bg-[#e9e9e9]"
+          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] dark:text-[#ece9dd] border-[#babab4] dark:border-[#333a2e] hover:bg-[#e9e9e9] dark:hover:bg-[#252e20] bg-transparent"
         >
           <ChevronLeft className="w-4 h-4 mr-2" />
           Back

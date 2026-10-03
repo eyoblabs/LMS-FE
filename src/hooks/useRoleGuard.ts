@@ -66,7 +66,7 @@ export function useRoleGuard(allowedRoles: readonly AppRole[]): RoleGuardState {
     }
   }, [hydrated, initialized, isLoading, user, role, pathname, router]);
 
-  const ready = hydrated && initialized && !isLoading;
+  const ready = hydrated && initialized && (!isLoading || !!user);
   const allowed = ready && !!user && isAllowed;
 
   return { ready, allowed };

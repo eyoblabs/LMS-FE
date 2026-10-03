@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { toast } from "sonner";
+import { extractErrorMessage } from "@/lib/utils";
 import type { RealtimeNotification } from "@/hooks/useNotificationsSocket";
 import {
   NotificationRecord,
@@ -30,13 +32,14 @@ interface NotificationsState {
   setUnreadCount: (count: number) => void;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
+  deleteNotification: (id: string) => Promise<void>;
 
   fetchUnreadCount: () => Promise<void>;
   fetchNotifications: () => Promise<void>;
   fetchCampaigns: () => Promise<void>;
   fetchSms: () => Promise<void>;
   fetchPush: () => Promise<void>;
-  sendBroadcast: (title: string, body: string, channel: NotificationChannel, userEmail?: string) => Promise<void>;
+  sendBroadcast: (title: string, body: string, channel: NotificationChannel, audience?: string) => Promise<void>;
 }
 
 export const useAdminNotificationsStore = create<NotificationsState>((set, get) => ({
@@ -193,17 +196,70 @@ export const useAdminNotificationsStore = create<NotificationsState>((set, get) 
     }
   },
 
-  sendBroadcast: async (title, body, channel, userEmail) => {
+  sendBroadcast: async (title, body, channel, audience) => {
+    // Guard: prevent double-sends (e.g. double-click)
+    if (get().isLoading) return;
+
+    set({ isLoading: true });
     try {
-      const res = await fetch("/api/admin/notifications", {
+      // Generate a unique key so retries within 60s don't create duplicate rows
+      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      const res = await fetch("/api/admin/notifications/broadcast", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, body, channel, userEmail }),
+        body: JSON.stringify({
+          title,
+          body,
+          channel,
+          audience: audience || "everyone",
+          idempotency_key: idempotencyKey,
+        }),
       });
       const json = await res.json();
-      if (json.success) get().fetchNotifications();
+      if (json.success) await get().fetchNotifications();
     } catch (err) {
       console.error("Failed to send broadcast:", err);
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  deleteNotification: async (id) => {
+    const prevState = {
+      notifications: get().notifications,
+      campaigns: get().campaigns,
+      smsBroadcasts: get().smsBroadcasts,
+      pushBroadcasts: get().pushBroadcasts,
+      unreadCount: get().unreadCount,
+    };
+    const target = prevState.notifications.find((n) => n.id === id);
+
+    // Optimistic removal from all arrays
+    set((state) => ({
+      notifications: state.notifications.filter((n) => n.id !== id),
+      campaigns: state.campaigns.filter((c) => c.id !== id),
+      smsBroadcasts: state.smsBroadcasts.filter((s) => s.id !== id),
+      pushBroadcasts: state.pushBroadcasts.filter((p) => p.id !== id),
+      unreadCount: target && !target.isRead ? Math.max(0, state.unreadCount - 1) : state.unreadCount,
+    }));
+
+    try {
+      const res = await fetch(`/api/admin/notifications/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        // Rollback on failure
+        set(prevState);
+        const payload = await res.json().catch(() => null);
+        toast.error(
+          extractErrorMessage(
+            { response: { status: res.status, data: payload } },
+            "Failed to delete notification"
+          )
+        );
+      }
+    } catch (err) {
+      set(prevState);
+      toast.error(extractErrorMessage(err, "Failed to delete notification"));
     }
   },
 }));

@@ -19,7 +19,7 @@ const referralOptions = [
   { id: "telegram", label: "Telegram", icon: "/assets/telegram.png" },
   { id: "tiktok", label: "TikTok", icon: "/assets/tiktok.png" },
   { id: "youtube", label: "YouTube", icon: "/assets/youtube.png" },
-  { id: "twitter", label: "Twitter / X", icon: "🐦" },
+  { id: "twitter", label: "Twitter / X", icon: "/assets/twitter-x-logo.webp" },
   { id: "friend", label: "Friend / Family", icon: "👥" },
   { id: "church", label: "Church", icon: "⛪" },
   { id: "other", label: "Other", icon: "/assets/other.png" },
@@ -35,18 +35,18 @@ export function ReferralStep({
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="text-center space-y-2 mb-8">
         <span className="text-4xl">📢</span>
-        <h1 className="text-3xl font-bricolage font-bold text-[#292907]">How Did You Hear About Us?</h1>
-        <p className="font-manrope text-[#575757]">Help us understand where our community is growing</p>
+        <h1 className="text-3xl font-bricolage font-bold text-[#292907] dark:text-[#ece9dd]">How Did You Hear About Us?</h1>
+        <p className="font-manrope text-[#575757] dark:text-[#a0a597]">Help us understand where our community is growing</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto">
         {referralOptions.map(({ id, label, icon }) => (
           <Card
             key={id}
-            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:scale-105 bg-white text-center flex flex-col items-center justify-center ${
+            className={`p-4 cursor-pointer border-2 transition-all duration-300 hover:scale-105 text-center flex flex-col items-center justify-center ${
               referralSource === id
-                ? "border-[#d9a441] bg-[#faf8f2]"
-                : "border-[#e9e9e9] hover:border-[#d9a441]/50"
+                ? "border-[#d9a441] bg-[#faf8f2] dark:bg-[#252e20]"
+                : "border-[#e9e9e9] dark:border-[#2a3624] hover:border-[#d9a441]/50 bg-white dark:bg-[#1e2318]"
             }`}
             onClick={() => onSelectSource(id)}
           >
@@ -63,7 +63,7 @@ export function ReferralStep({
                 <span className="text-2xl leading-none">{icon}</span>
               )}
             </div>
-            <p className="font-manrope text-sm font-medium text-[#292907]">{label}</p>
+            <p className="font-manrope text-sm font-medium text-[#292907] dark:text-[#ece9dd]">{label}</p>
           </Card>
         ))}
       </div>
@@ -72,7 +72,7 @@ export function ReferralStep({
         <Button
           variant="outline"
           onClick={onBack}
-          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] border-[#babab4] hover:bg-[#e9e9e9]"
+          className="flex-1 rounded-[42px] h-12 font-manrope font-bold text-[#292907] dark:text-[#ece9dd] border-[#babab4] dark:border-[#333a2e] hover:bg-[#e9e9e9] dark:hover:bg-[#252e20] bg-transparent"
         >
           <ChevronLeft className="w-4 h-4 mr-2" />
           Back

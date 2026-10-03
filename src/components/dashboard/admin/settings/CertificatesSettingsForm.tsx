@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Award, Save, Check, QrCode } from "lucide-react";
+import { Award, Save, Check, QrCode, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { CertificateSettings } from "@/types/admin/settings";
 import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
 
@@ -19,7 +20,10 @@ export function CertificatesSettingsForm({ initial }: Props) {
     const ok = await updateSettings({ certificates: data });
     if (ok) {
       setSaved(true);
+      toast.success("Certificate template settings saved successfully.");
       setTimeout(() => setSaved(false), 2500);
+    } else {
+      toast.error("Failed to save certificate template settings.");
     }
   };
 
@@ -101,10 +105,16 @@ export function CertificatesSettingsForm({ initial }: Props) {
       <button
         type="submit"
         disabled={isSaving}
-        className="px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#3D5238] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
+        className="px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
       >
-        {saved ? <Check className="w-3.5 h-3.5 text-green-300" /> : <Save className="w-3.5 h-3.5" />}
-        <span>{saved ? "Saved" : isSaving ? "Saving..." : "Save Changes"}</span>
+        {isSaving ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : saved ? (
+          <Check className="w-3.5 h-3.5 text-green-300" />
+        ) : (
+          <Save className="w-3.5 h-3.5" />
+        )}
+        <span>{isSaving ? "Saving..." : saved ? "Saved" : "Save Changes"}</span>
       </button>
     </form>
   );

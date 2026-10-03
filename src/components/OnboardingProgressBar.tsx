@@ -7,6 +7,7 @@ export type OnboardingStep =
   | "language"
   | "profile"
   | "phone"
+  | "email"
   | "referral"
   | "interests"
   | "goals"

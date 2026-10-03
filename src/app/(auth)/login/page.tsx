@@ -53,6 +53,8 @@ export default function LoginPage() {
         formState: { errors },
     } = useForm<LoginFormSchema>({
         resolver: zodResolver(loginFormSchema),
+        mode: "onBlur",
+        reValidateMode: "onBlur",
         defaultValues: {
             email: "",
             password: "",
@@ -103,11 +105,11 @@ export default function LoginPage() {
     };
 
     return (
-        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
+        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] dark:bg-[#12160d] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto grid w-full max-w-240 grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
+            <section className="mx-auto grid w-full max-w-240 grid-cols-1 overflow-hidden rounded-[17px] bg-white dark:bg-[#1e2318] border border-transparent dark:border-[#2a3624] shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
                 {/* Left Side — Form */}
-                <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-4.5 md:pb-6 md:pt-4">
+                <div className="flex flex-col bg-white dark:bg-[#1e2318] px-6 pb-6 pt-4 md:px-4.5 md:pb-6 md:pt-4">
                     {/* Logo */}
                     <header className="mb-3 flex items-start justify-between">
                         <Link href="/">
@@ -128,10 +130,10 @@ export default function LoginPage() {
                             <div className="flex flex-col gap-6">
                                 {/* Heading */}
                                 <header className="flex flex-col">
-                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
+                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
                                         Welcome to Gubaye bet
                                     </h1>
-                                    <p className="font-manrope text-lg font-medium leading-6 tracking-[-0.19px] text-black">
+                                    <p className="font-manrope text-lg font-medium leading-6 tracking-[-0.19px] text-black dark:text-[#a0a597]">
                                         Sign in to continue your learning journey
                                     </p>
                                 </header>
@@ -170,24 +172,35 @@ export default function LoginPage() {
 
                                 {/* Form */}
                                 <div className="flex flex-col gap-4.25">
-                                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+                                    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
                                         <div className="flex flex-col gap-2">
                                             <div className="flex flex-col gap-4">
                                                 {/* Email Field */}
                                                 <label
                                                     htmlFor="email"
-                                                    className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
+                                                    className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                                        errors.email
+                                                            ? "border-red-500/80 focus-within:border-red-500"
+                                                            : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                    }`}
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907]">
-                                                        Email
-                                                    </span>
+                                                    <div className="flex items-center justify-between gap-2 h-[18px]">
+                                                        <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                            Email
+                                                        </span>
+                                                        {errors.email?.message && (
+                                                            <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
+                                                                {errors.email.message}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <input
                                                         id="email"
                                                         type="email"
                                                         autoComplete="email"
                                                         placeholder="Enter your email"
                                                         disabled={isLoading}
-                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                         {...register("email", {
                                                             onChange: () => {
                                                                 if (suspensionError) setSuspensionError(null);
@@ -195,18 +208,26 @@ export default function LoginPage() {
                                                         })}
                                                     />
                                                 </label>
-                                                {errors.email && (
-                                                    <p className="px-1 text-xs text-red-500">{errors.email.message}</p>
-                                                )}
 
                                                 {/* Password Field */}
                                                 <label
                                                     htmlFor="password"
-                                                    className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2"
+                                                    className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                                        errors.password
+                                                            ? "border-red-500/80 focus-within:border-red-500"
+                                                            : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                    }`}
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907]">
-                                                        Password
-                                                    </span>
+                                                    <div className="flex items-center justify-between gap-2 h-[18px]">
+                                                        <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                            Password
+                                                        </span>
+                                                        {errors.password?.message && (
+                                                            <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
+                                                                {errors.password.message}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <div className="flex items-center gap-2">
                                                         <input
                                                             id="password"
@@ -214,7 +235,7 @@ export default function LoginPage() {
                                                             autoComplete="current-password"
                                                             placeholder="Enter your password"
                                                             disabled={isLoading}
-                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                             {...register("password", {
                                                                 onChange: () => {
                                                                     if (suspensionError) setSuspensionError(null);
@@ -224,7 +245,7 @@ export default function LoginPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowPassword(!showPassword)}
-                                                            className="shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                            className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
                                                             aria-label={showPassword ? "Hide password" : "Show password"}
                                                         >
                                                             {showPassword ? (
@@ -235,9 +256,6 @@ export default function LoginPage() {
                                                         </button>
                                                     </div>
                                                 </label>
-                                                {errors.password && (
-                                                    <p className="px-1 text-xs text-red-500">{errors.password.message}</p>
-                                                )}
                                             </div>
 
                                             {/* Forgot Password */}
@@ -259,13 +277,13 @@ export default function LoginPage() {
                                                 {localLoading ? <Spinner className="mr-2" /> : "LOG IN"}
                                             </Button>
 
-                                            <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] mt-2">
+                                            <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] dark:text-[#a0a597] mt-2">
                                                 OR
                                             </div>
 
                                             <Link
                                                 href="/login/phone"
-                                                className={`flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors mt-2 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
+                                                className={`flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors mt-2 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                                             >
                                                 <Phone className="h-5 w-5" />
                                                 Continue with Phone
@@ -276,7 +294,7 @@ export default function LoginPage() {
                                                     type="button"
                                                     disabled={isLoading}
                                                     onClick={() => googleBtnRef.current?.querySelector<HTMLElement>('[role="button"]')?.click()}
-                                                    className="flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer"
+                                                    className="flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors disabled:opacity-50 cursor-pointer"
                                                 >
                                                     {isGoogleLoading ? (
                                                         <Spinner className="mr-2" />
@@ -307,7 +325,7 @@ export default function LoginPage() {
 
                                     {/* Sign Up Link */}
                                     <div className="inline-flex flex-wrap items-center gap-1">
-                                        <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907]">
+                                        <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
                                             New to Gubaye bet?
                                         </span>
                                         <Link
@@ -336,7 +354,7 @@ export default function LoginPage() {
                         type="button"
                         aria-label="Close"
                         onClick={() => router.push("/")}
-                        className="absolute right-5.5 top-6 flex h-10.75 w-10.75 items-center justify-center rounded-full bg-[#faf8f2] transition-transform hover:scale-105"
+                        className="absolute right-5.5 top-6 flex h-10.75 w-10.75 items-center justify-center rounded-full bg-[#faf8f2] dark:bg-[#252e20] transition-transform hover:scale-105"
                     >
                         <Image
                             src="/icons/close.svg"

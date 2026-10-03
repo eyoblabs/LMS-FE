@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { ENV } from '@/lib/env';
 import serverAxiosInstance from '@/lib/server-axios';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +17,11 @@ export async function GET(req: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Course ID is required' }, { status: 400 });
     }
 
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ENV.jwtCookieName)?.value;
+
     const res = await serverAxiosInstance.get(`/courses/${id}/`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       validateStatus: () => true,
     });
 

@@ -94,10 +94,22 @@ export const phoneLoginSchema = z.object({
       message: 'Enter a valid Ethiopian phone (e.g. 0912345678 or 0712345678)',
     })
     .transform((val) => normalizeEthiopianPhone(val)),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
 export type PhoneLoginSchema = z.infer<typeof phoneLoginSchema>;
+
+export const phoneSignupSchema = z.object({
+  fullName: z.string().min(2, 'Full Name must be at least 2 characters'),
+  phone: z
+    .string()
+    .min(1, 'Phone number is required')
+    .refine((val) => /^\+251[79]\d{8}$/.test(normalizeEthiopianPhone(val)), {
+      message: 'Enter a valid Ethiopian phone (e.g. 0912345678 or 0712345678)',
+    })
+    .transform((val) => normalizeEthiopianPhone(val)),
+});
+
+export type PhoneSignupSchema = z.infer<typeof phoneSignupSchema>;
 
 export const phoneOtpSchema = z.object({
   otp: z
@@ -108,3 +120,4 @@ export const phoneOtpSchema = z.object({
 });
 
 export type PhoneOtpSchema = z.infer<typeof phoneOtpSchema>;
+

@@ -11,6 +11,7 @@ export const SECTION_TITLE_KEYS: Record<string, TranslationKey> = {
   notifications: "adminBreadcrumbs.sectionNotifications",
   settings: "adminBreadcrumbs.sectionSettings",
   "audit-logs": "adminBreadcrumbs.sectionAuditLogs",
+  profile: "adminBreadcrumbs.sectionProfile",
 };
 
 export const SUBITEM_TITLE_KEYS: Record<string, TranslationKey> = {

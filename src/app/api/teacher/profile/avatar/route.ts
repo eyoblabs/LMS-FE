@@ -20,7 +20,7 @@ export const POST = async (req: NextRequest) => {
 
     const fileBuffer = Buffer.from(await file.arrayBuffer());
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const key = `avatars/teacher_${Date.now()}.${ext}`;
+    const key = `avatars/avatar_${Date.now()}.${ext}`;
 
     // 1. Upload to R2 public bucket for stable CDN URL
     let r2Url: string | null = null;

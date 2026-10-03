@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Sparkles, Plus, FileText } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Plus, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
@@ -10,11 +11,12 @@ import { AdminMetricCards } from "./AdminMetricCards";
 import { AdminLiturgicalTodayCard } from "./AdminLiturgicalTodayCard";
 import { AdminRevenueChartCard } from "./AdminRevenueChartCard";
 import { AdminSystemHealthCard } from "./AdminSystemHealthCard";
-import { AdminStorageCard, AdminWorkflowQueueCard } from "./AdminStorageActivityCards";
+import { AdminStorageCard } from "./AdminStorageActivityCards";
 import { AdminDashboardSkeleton } from "./AdminDashboardSkeleton";
 import { CreateAnnouncementModal } from "../../modals/CreateAnnouncementModal";
 
 export function AdminDashboardOverview() {
+  const router = useRouter();
   const [isAnnouncementOpen, setIsAnnouncementOpen] = useState(false);
   const [isShimmering, setIsShimmering] = useState(true);
   const { t, language } = useI18n();
@@ -63,7 +65,6 @@ export function AdminDashboardOverview() {
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#1E281C] dark:text-[#ECE9DD] flex items-center gap-2 mt-0.5">
             {t(greetingKey)}, {displayName}
-            <Sparkles className="w-5 h-5 text-[#D9A441]" />
           </h2>
           <p className="text-xs text-[#7A8272] dark:text-[#A8AB9D] font-manrope">
             {t("adminDashboard.pulseSummary")}
@@ -73,7 +74,11 @@ export function AdminDashboardOverview() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setSection("audit-logs", "all-activities")}
+            onClick={() => {
+              setSection("audit-logs", "all-activities");
+              window.history.pushState(null, "", "/dashboard/admin/audit-logs/all-activities");
+              router.push("/dashboard/admin/audit-logs/all-activities");
+            }}
             className="px-3.5 py-2 bg-white border border-[#E0DED4] text-[#292907] rounded-xl text-xs font-semibold hover:bg-black/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs font-manrope"
           >
             <FileText className="w-3.5 h-3.5 text-[#7B8272]" />
@@ -105,11 +110,6 @@ export function AdminDashboardOverview() {
           <AdminSystemHealthCard />
           <AdminStorageCard />
         </div>
-      </div>
-
-      {/* Bottom Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <AdminWorkflowQueueCard />
       </div>
 
       {/* CREATE ANNOUNCEMENT MODAL WITH BACKDROP BLUR */}

@@ -10,7 +10,8 @@ export type AdminSection =
   | "reports"
   | "notifications"
   | "settings"
-  | "audit-logs";
+  | "audit-logs"
+  | "profile";
 
 export type AdminView = AdminSection;
 

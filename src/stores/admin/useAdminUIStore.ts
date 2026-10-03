@@ -21,20 +21,51 @@ interface AdminUIState {
 export const useAdminUIStore = create<AdminUIState>((set) => ({
   currentSection: "dashboard",
   currentSubItem: "",
-  currentSettingsTab: "security",
+  currentSettingsTab: "organization",
   isSidebarCollapsed: false,
   searchQuery: "",
   expandedAccordions: ["users"],
 
-  setSection: (currentSection, subItem = "") =>
+  setSection: (currentSection, subItem = "") => {
+    const validSettingsTabs: AdminSettingsTab[] = [
+      "organization",
+      "languages",
+      "branding",
+      "security",
+      "storage",
+      "integrations",
+      "certificates",
+    ];
+    let resolvedSettingsTab: AdminSettingsTab | undefined;
+    if (currentSection === "settings") {
+      resolvedSettingsTab = (validSettingsTabs.includes(subItem as AdminSettingsTab)
+        ? subItem
+        : "organization") as AdminSettingsTab;
+    }
+
     set({
       currentSection,
-      currentSubItem: subItem,
+      currentSubItem: subItem || (currentSection === "settings" ? "organization" : ""),
       expandedAccordions: [currentSection],
-    }),
+      ...(resolvedSettingsTab
+        ? { currentSettingsTab: resolvedSettingsTab }
+        : {}),
+    });
+  },
 
-  setSubItem: (currentSubItem) => set({ currentSubItem }),
-  setSettingsTab: (currentSettingsTab) => set({ currentSettingsTab }),
+  setSubItem: (currentSubItem) =>
+    set((state) => ({
+      currentSubItem,
+      ...(state.currentSection === "settings" && currentSubItem
+        ? { currentSettingsTab: currentSubItem as AdminSettingsTab }
+        : {}),
+    })),
+
+  setSettingsTab: (currentSettingsTab) =>
+    set({
+      currentSettingsTab,
+      currentSubItem: currentSettingsTab,
+    }),
   setExpandedAccordions: (ids) => set({ expandedAccordions: ids.slice(-1) }),
   toggleSidebar: () =>
     set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),

@@ -19,6 +19,7 @@ import { AdminReportsView } from "./views/reports/AdminReportsView";
 import { AdminNotificationsManagementView } from "./views/notifications/AdminNotificationsManagementView";
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminAuditLogsView } from "./views/audit-logs/AdminAuditLogsView";
+import { AdminProfileView } from "./views/profile/AdminProfileView";
 import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 
 interface AdminSectionRouterProps {
@@ -28,6 +29,7 @@ interface AdminSectionRouterProps {
 
 export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSectionRouterProps) {
   if (currentSection === "dashboard") return <AdminDashboardOverview />;
+  if (currentSection === "profile") return <AdminProfileView />;
   if (currentSection === "users") {
     if (currentSubItem === "teachers") return <AdminTeacherManagementView />;
     if (currentSubItem === "gemgami") return <AdminGemgamiManagementView />;

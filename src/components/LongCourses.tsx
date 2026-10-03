@@ -11,7 +11,7 @@ export const LongCourses = () => {
             className="relative w-full bg-[#282906] px-4 py-16 md:px-10 xl:px-56"
         >
             {/* Background texture */}
-            <div className="absolute inset-x-0 top-4 h-[738px] opacity-[0.08]">
+            <div className="absolute inset-x-0 top-4 h-[738px] opacity-[0.08] dark:hidden">
                 <Image
                     src="/assets/bg--mask-group-1.png"
                     alt="Background texture"
@@ -32,7 +32,7 @@ export const LongCourses = () => {
 
                 <ScrollArea className="w-full whitespace-nowrap">
                     <div className="flex w-max gap-5 pb-4">
-                        {programmes.map(({ image, duration, rating, title }, index) => (
+                        {programmes.map(({ image, duration, title }, index) => (
                             <Card
                                 key={`programme-${index}`}
                                 data-testid={`card-programme-${index}`}

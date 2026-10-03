@@ -2,13 +2,17 @@
 
 import React from "react";
 import { useAdminReportsStore } from "@/stores/admin/useAdminReportsStore";
-import { Star, GraduationCap, CheckCircle2, Clock } from "lucide-react";
+import { Star, GraduationCap, CheckCircle2, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n, formatNumber } from "@/i18n";
 
 export function TeacherReportsView() {
-  const { teachers } = useAdminReportsStore();
+  const { teachers, teacherPage, pagination, setTeacherPage, isLoading } = useAdminReportsStore();
   const { t, language } = useI18n();
   const num = (value: number) => formatNumber(value, language);
+
+  const paginationInfo = pagination.teachers;
+  const hasNextPage = teacherPage < paginationInfo.pages;
+  const hasPrevPage = teacherPage > 1;
 
   return (
     <div className="bg-white dark:bg-[#1E2419] rounded-xl border border-[#E8E6DC] dark:border-[#2A2F22] overflow-hidden shadow-sm">
@@ -18,7 +22,7 @@ export function TeacherReportsView() {
           <p className="text-xs text-[#7E8272]">{t("adminReports.teachers.subtitle")}</p>
         </div>
         <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#D9A441]/15 text-[#D9A441]">
-          {t("adminReports.teachers.activeInstructors", { n: num(teachers.length) })}
+          {t("adminReports.teachers.activeInstructors", { n: num(paginationInfo.total) })}
         </span>
       </div>
 
@@ -68,6 +72,34 @@ export function TeacherReportsView() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination */}
+      {paginationInfo.pages > 1 && (
+        <div className="p-4 border-t border-[#E8E6DC] dark:border-[#2A2F22] flex items-center justify-between">
+          <div className="text-xs text-[#7E8272]">
+            Showing {(teacherPage - 1) * paginationInfo.pageSize + 1} to {Math.min(teacherPage * paginationInfo.pageSize, paginationInfo.total)} of {paginationInfo.total}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setTeacherPage(teacherPage - 1)}
+              disabled={!hasPrevPage || isLoading}
+              className="p-2 rounded-lg hover:bg-[#F8F7F0] dark:hover:bg-[#2A2F22] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="w-4 h-4 text-[#7E8272]" />
+            </button>
+            <span className="text-xs font-semibold text-[#292907] dark:text-[#ECE9DD] px-2">
+              Page {teacherPage} of {paginationInfo.pages}
+            </span>
+            <button
+              onClick={() => setTeacherPage(teacherPage + 1)}
+              disabled={!hasNextPage || isLoading}
+              className="p-2 rounded-lg hover:bg-[#F8F7F0] dark:hover:bg-[#2A2F22] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronRight className="w-4 h-4 text-[#7E8272]" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -40,6 +40,7 @@ export interface DisplayCourse {
   lessons: string;
   title: string;
   price: string;
+  isFree?: boolean;
   category: string;
   teacherName: string;
 }

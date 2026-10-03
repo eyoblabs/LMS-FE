@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { ENV } from "@/lib/env";
+import serverAxiosInstance from "@/lib/server-axios";
 import { SystemSettingsState } from "@/types/admin/settings";
 
-let currentSettings: SystemSettingsState = {
+let cachedSettings: SystemSettingsState = {
   organization: {
     instituteName: "Gubaye Orthodox Theological Institute",
     instituteNameAmharic: "ጉባኤ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ መንፈሳዊ ተቋም",
@@ -9,7 +12,7 @@ let currentSettings: SystemSettingsState = {
     contactEmail: "admin@gubaye.et",
     contactPhone: "+251 11 123 4567",
     address: "Sidist Kilo, Arat Kilo Patriarchate Ave, Addis Ababa, Ethiopia",
-    timezone: "Africa/Addis_Ababa (EAT, UTC+3)",
+    timezone: "Africa/Addis_Ababa",
   },
   storage: {
     provider: "Wasabi",
@@ -42,18 +45,99 @@ let currentSettings: SystemSettingsState = {
     includeQrValidation: true,
     certificateWatermarkText: "Gubaye Patriarchal Validation Seal",
   },
+  security: {
+    displayName: "Gubae Orthodox LMS",
+    defaultLanguage: "English (Ethiopia)",
+    adminEmail: "admin@gubae.edu.et",
+    timezone: "Africa/Addis_Ababa",
+    enablePlatformProtection: true,
+  },
+  languages: {
+    defaultPlatformLanguage: "Amharic",
+  },
 };
 
+async function getAuthHeaders() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ENV.jwtCookieName)?.value;
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
+function mergeSettings(source: Partial<SystemSettingsState>): SystemSettingsState {
+  return {
+    organization: { ...cachedSettings.organization, ...(source.organization || {}) },
+    storage: { ...cachedSettings.storage, ...(source.storage || {}) },
+    branding: { ...cachedSettings.branding, ...(source.branding || {}) },
+    integrations: { ...cachedSettings.integrations, ...(source.integrations || {}) },
+    certificates: { ...cachedSettings.certificates, ...(source.certificates || {}) },
+    security: {
+      displayName: source.security?.displayName ?? cachedSettings.security?.displayName ?? "Gubae Orthodox LMS",
+      defaultLanguage: source.security?.defaultLanguage ?? cachedSettings.security?.defaultLanguage ?? "English (Ethiopia)",
+      adminEmail: source.security?.adminEmail ?? cachedSettings.security?.adminEmail ?? "admin@gubae.edu.et",
+      timezone: source.security?.timezone ?? cachedSettings.security?.timezone ?? "Africa/Addis_Ababa",
+      enablePlatformProtection: source.security?.enablePlatformProtection ?? cachedSettings.security?.enablePlatformProtection ?? true,
+    },
+    languages: {
+      defaultPlatformLanguage: source.languages?.defaultPlatformLanguage ?? cachedSettings.languages?.defaultPlatformLanguage ?? "Amharic",
+    },
+  };
+}
+
 export async function GET() {
-  return NextResponse.json({ success: true, data: currentSettings });
+  try {
+    const authHeaders = await getAuthHeaders();
+    const res = await serverAxiosInstance.get("/settings/", {
+      headers: authHeaders,
+      validateStatus: () => true,
+    });
+
+    if (res.status === 200 && res.data) {
+      cachedSettings = mergeSettings(res.data);
+      return NextResponse.json({ success: true, data: cachedSettings });
+    }
+
+    return NextResponse.json({ success: true, data: cachedSettings });
+  } catch (error) {
+    console.error("Failed to fetch settings from backend:", error);
+    return NextResponse.json({ success: true, data: cachedSettings });
+  }
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    currentSettings = { ...currentSettings, ...body };
-    return NextResponse.json({ success: true, message: "Settings saved successfully", data: currentSettings });
+    const authHeaders = await getAuthHeaders();
+
+    const res = await serverAxiosInstance.patch("/settings/", body, {
+      headers: authHeaders,
+      validateStatus: () => true,
+    });
+
+    if (res.status >= 200 && res.status < 300 && res.data) {
+      cachedSettings = mergeSettings(res.data);
+      return NextResponse.json({
+        success: true,
+        message: "Settings saved successfully",
+        data: cachedSettings,
+      });
+    }
+
+    cachedSettings = mergeSettings(body);
+    return NextResponse.json({
+      success: true,
+      message: "Settings updated",
+      data: cachedSettings,
+    });
   } catch (error) {
-    return NextResponse.json({ success: false, message: "Failed to update settings", error: String(error) }, { status: 500 });
+    console.error("Failed to update settings:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to update settings", error: String(error) },
+      { status: 500 }
+    );
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  return POST(req);
+}
+

@@ -68,18 +68,18 @@ export default function PaymentSuccessPage() {
   }, [state, router]);
 
   return (
-    <main className="relative w-full overflow-x-hidden bg-[#f8f7f0]">
+    <main className="relative w-full overflow-x-hidden bg-[#f8f7f0] dark:bg-[#14180f]">
       <Navbar />
       {state === "success" && celebrate && width > 0 && height > 0 && (
         <Confetti width={width} height={height} numberOfPieces={350} recycle={false} colors={["#30402C", "#40572D", "#D9A441", "#292907", "#82a15d"]} />
       )}
       <section className="flex w-full items-center justify-center px-4 py-24 md:px-6">
-        <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-2xl bg-white p-8 text-center shadow-xs">
+        <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-2xl bg-white dark:bg-[#1e2318] p-8 text-center shadow-xs border border-transparent dark:border-[#2a3624]">
           {state === "verifying" && (
             <>
-              <Loader2 className="h-12 w-12 animate-spin text-[#30402C]" />
-              <h1 className="font-bricolage text-xl font-bold text-[#292907]">Confirming your payment...</h1>
-              <p className="font-sans text-sm text-[#575757]">Please wait while we verify your transaction.</p>
+              <Loader2 className="h-12 w-12 animate-spin text-[#30402C] dark:text-[#a8c99e]" />
+              <h1 className="font-bricolage text-xl font-bold text-[#292907] dark:text-[#ece9dd]">Confirming your payment...</h1>
+              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">Please wait while we verify your transaction.</p>
             </>
           )}
 
@@ -95,8 +95,8 @@ export default function PaymentSuccessPage() {
                   className="object-contain"
                 />
               </div>
-              <h1 className="font-bricolage text-2xl font-bold text-[#292907]">Payment successful</h1>
-              <p className="font-sans text-sm text-[#575757]">
+              <h1 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">Payment successful</h1>
+              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">
                 Your enrollment is confirmed. Your course is now available in your dashboard.
               </p>
               <div className="flex w-full flex-col gap-3">
@@ -109,7 +109,7 @@ export default function PaymentSuccessPage() {
                 <Button
                   variant="outline"
                   onClick={() => router.push("/courses")}
-                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white cursor-pointer"
+                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white dark:border-[#d9a441] dark:text-[#ece9dd] dark:hover:bg-[#d9a441] dark:hover:text-[#14180f] cursor-pointer"
                 >
                   BROWSE MORE COURSES
                 </Button>
@@ -120,8 +120,8 @@ export default function PaymentSuccessPage() {
           {state === "error" && (
             <>
               <XCircle className="h-12 w-12 text-[#B45309]" />
-              <h1 className="font-bricolage text-xl font-bold text-[#292907]">Could not confirm payment</h1>
-              <p className="font-sans text-sm text-[#575757]">{errorMessage || "If you were charged, your access will be granted shortly."}</p>
+              <h1 className="font-bricolage text-xl font-bold text-[#292907] dark:text-[#ece9dd]">Could not confirm payment</h1>
+              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">{errorMessage || "If you were charged, your access will be granted shortly."}</p>
               <div className="flex w-full flex-col gap-3">
                 <Button
                   onClick={handleRetry}
@@ -132,7 +132,7 @@ export default function PaymentSuccessPage() {
                 <Button
                   variant="outline"
                   onClick={() => router.push("/dashboard")}
-                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white cursor-pointer"
+                  className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white dark:border-[#d9a441] dark:text-[#ece9dd] dark:hover:bg-[#d9a441] dark:hover:text-[#14180f] cursor-pointer"
                 >
                   GO TO MY DASHBOARD
                 </Button>

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
 import { NotificationRecord, NotificationChannel } from "@/types/admin/notifications";
-import { Eye, Mail, MessageSquare, Bell, Search, ChevronLeft, ChevronRight, CheckCheck } from "lucide-react";
+import { Eye, Mail, MessageSquare, Bell, Search, ChevronLeft, ChevronRight, CheckCheck, Trash2 } from "lucide-react";
 
 interface NotificationsTableProps {
   onSelect: (n: NotificationRecord) => void;
@@ -20,6 +20,7 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
     setChannelFilter,
     markAsRead,
     markAllAsRead,
+    deleteNotification,
     isLoading,
   } = useAdminNotificationsStore();
   const [currentPage, setCurrentPage] = useState(1);
@@ -98,7 +99,7 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
               <th className="py-3 px-4">Channel</th>
               <th className="py-3 px-4">Title & Excerpt</th>
               <th className="py-3 px-4">Dispatched At</th>
-              <th className="py-3 px-4 text-right">Inspect</th>
+              <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60">
@@ -122,9 +123,14 @@ export function NotificationsTable({ onSelect }: NotificationsTableProps) {
                   </td>
                   <td className="py-3 px-4 text-[#7E8272]">{new Date(n.createdAt).toLocaleDateString()}</td>
                   <td className="py-3 px-4 text-right">
-                    <button onClick={() => handleInspect(n)} className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-[#F0EEE6] cursor-pointer">
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center justify-end gap-1">
+                      <button onClick={() => handleInspect(n)} title="Inspect" className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-[#F0EEE6] dark:hover:bg-[#20271C] cursor-pointer transition-colors">
+                        <Eye className="w-3.5 h-3.5 text-[#7E8272]" />
+                      </button>
+                      <button onClick={() => void deleteNotification(n.id)} title="Delete" className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-red-50 dark:hover:bg-red-950/20 hover:border-red-200 dark:hover:border-red-900/40 cursor-pointer transition-colors">
+                        <Trash2 className="w-3.5 h-3.5 text-[#7E8272] hover:text-red-500" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

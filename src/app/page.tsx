@@ -11,7 +11,7 @@ import { Footer } from "@/components/Footer";
 
 export default function Page() {
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[#FCFAF5] dark:bg-[#14180f]">
       <Navbar />
       <main className="flex-1">
         <Hero />
@@ -24,6 +24,6 @@ export default function Page() {
         <BeginJourney />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

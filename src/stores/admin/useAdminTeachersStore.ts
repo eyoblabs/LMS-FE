@@ -51,7 +51,7 @@ export const useAdminTeachersStore = create<AdminTeachersState>()(
 
     inviteTeacher: async (payload) => {
       try {
-        await axiosInstance.post('/api/admin/users', { ...payload, role: 'teacher', is_approved_teacher: true });
+        await axiosInstance.post('/api/admin/users', { ...payload, role: 'teacher', is_approved_teacher: true, temp_password_provided: true });
         toast.success(`Teacher invitation sent to ${payload.email}`);
         get().closeInvite();
         await get().fetchTeachers(1);

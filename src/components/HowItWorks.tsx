@@ -34,17 +34,17 @@ export const HowItWorks = () => {
     }, [shouldReduceMotion, visibleStep]);
 
     return (
-        <section id="how-it-works" className="w-full bg-[#FCFAF5] py-20 sm:py-24">
+        <section id="how-it-works" className="w-full bg-[#FCFAF5] py-20 sm:py-24 dark:bg-[#14180f]">
             <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-16 px-4 md:px-6">
                 <header className="flex w-full flex-col items-center gap-2">
-                    <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px]">
+                    <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
                         <span>Start Learning in </span>
                         <span className="font-[family-name:var(--font-pacifico)] text-[32px] font-semibold leading-tight tracking-[-0.4px] text-[#d9a441] sm:text-[40px] md:text-[48px] md:leading-[58px]">
                             Four
                         </span>
                         <span> Simple Steps</span>
                     </h2>
-                    <p className="max-w-[740px] text-center font-manrope text-[18px] font-normal leading-[26px] text-[#4a4a2e]">
+                    <p className="max-w-[740px] text-center font-manrope text-[18px] font-normal leading-[26px] text-[#4a4a2e] dark:text-[#c9ccbb]">
                         Join our learning community and begin your journey through structured Orthodox education
                     </p>
                 </header>
@@ -104,9 +104,9 @@ export const HowItWorks = () => {
                                     }}
                                 >
                                     <motion.div
-                                        className={`relative z-10 flex h-[78px] w-[78px] items-center justify-center rounded-full border bg-[#faf8f2] transition-colors duration-500 ${isActive
-                                            ? "border-[#d9a441] shadow-[0_0_0_8px_rgba(217,164,65,0.12),0_8px_24px_rgba(41,41,7,0.08)]"
-                                            : "border-[#d4d0c8]"
+                                        className={`relative z-10 flex h-[78px] w-[78px] items-center justify-center rounded-full border bg-[#faf8f2] transition-colors duration-500 dark:bg-[#1e2318] ${isActive
+                                            ? "border-[#d9a441] shadow-[0_0_0_8px_rgba(217,164,65,0.12),0_8px_24px_rgba(41,41,7,0.08)] dark:shadow-[0_0_0_8px_rgba(217,164,65,0.2),0_8px_24px_rgba(0,0,0,0.5)]"
+                                            : "border-[#d4d0c8] dark:border-[#333a2e]"
                                             }`}
                                         animate={
                                             shouldReduceMotion
@@ -122,17 +122,17 @@ export const HowItWorks = () => {
                                         }
                                     >
                                         <step.icon
-                                            className={`h-8 w-8 transition-colors duration-500 ${isActive ? "text-[#b48425]" : "text-[#292907]"
+                                            className={`h-8 w-8 transition-colors duration-500 ${isActive ? "text-[#b48425] dark:text-[#e5b85e]" : "text-[#292907] dark:text-[#ece9dd]"
                                                 }`}
                                             strokeWidth={1.5}
                                         />
                                     </motion.div>
 
                                     <div className={`flex flex-col items-center gap-3 ${index === 3 ? "max-w-[244px]" : "max-w-[254px]"}`}>
-                                        <h3 className="text-center font-bricolage text-[20px] font-bold leading-6 tracking-normal text-[#292907]">
+                                        <h3 className="text-center font-bricolage text-[20px] font-bold leading-6 tracking-normal text-[#292907] dark:text-[#ece9dd]">
                                             {step.title}
                                         </h3>
-                                        <p className="text-center font-manrope text-[14px] font-normal leading-[22px] tracking-normal text-[#717171]">
+                                        <p className="text-center font-manrope text-[14px] font-normal leading-[22px] tracking-normal text-[#717171] dark:text-[#a0a597]">
                                             {step.description}
                                         </p>
                                     </div>

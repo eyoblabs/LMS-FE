@@ -21,24 +21,24 @@ export default function PrivacyPolicyPage() {
   const lastUpdated = "September 7, 2026";
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#FAF8F2] text-[#292907]">
+    <main className="min-h-screen flex flex-col bg-[#FAF8F2] text-[#292907] dark:bg-[#14180f] dark:text-[#ece9dd]">
       <Navbar />
 
       {/* Header Banner */}
-      <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#E8E6DC] bg-white/60 backdrop-blur-xs">
+      <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#E8E6DC] bg-white/60 backdrop-blur-xs dark:border-[#2a3624] dark:bg-[#1e2318]/60">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF2E5] text-[#30402C] text-xs font-bold uppercase tracking-wider">
-            <Shield className="w-3.5 h-3.5 text-[#30402C]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF2E5] text-[#30402C] text-xs font-bold uppercase tracking-wider dark:bg-[#273523] dark:text-[#a8c99e]">
+            <Shield className="w-3.5 h-3.5 text-[#30402C] dark:text-[#a8c99e]" />
             Data Protection & Privacy
           </div>
-          <h1 className="font-bricolage text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#292907]">
+          <h1 className="font-bricolage text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#292907] dark:text-[#ece9dd]">
             Privacy Policy
           </h1>
-          <p className="font-manrope text-base sm:text-lg text-[#55574F] max-w-2xl mx-auto">
+          <p className="font-manrope text-base sm:text-lg text-[#55574F] max-w-2xl mx-auto dark:text-[#c9ccbb]">
             Your trust is sacred. We are dedicated to safeguarding your personal information,
             academic records, and spiritual learning journey.
           </p>
-          <p className="text-xs font-medium text-[#77796E]">Last Updated: {lastUpdated}</p>
+          <p className="text-xs font-medium text-[#77796E] dark:text-[#a0a597]">Last Updated: {lastUpdated}</p>
         </div>
       </section>
 
@@ -46,34 +46,34 @@ export default function PrivacyPolicyPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1 space-y-12">
         {/* Core Principles Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FDF6E2] text-[#856519] flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3 dark:bg-[#1e2318] dark:border-[#2a3624]">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF6E2] text-[#856519] flex items-center justify-center dark:bg-[#38301a] dark:text-[#d9b96a]">
               <Lock className="w-5 h-5" />
             </div>
-            <h2 className="font-bricolage text-lg font-bold">Data Minimization</h2>
-            <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            <h2 className="font-bricolage text-lg font-bold text-[#292907] dark:text-[#ece9dd]">Data Minimization</h2>
+            <p className="font-manrope text-sm text-[#55574F] leading-relaxed dark:text-[#c9ccbb]">
               We strictly collect only the essential information needed to provide authentic
               education and verifiable church certification.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EFF2E5] text-[#30402C] flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3 dark:bg-[#1e2318] dark:border-[#2a3624]">
+            <div className="w-10 h-10 rounded-xl bg-[#EFF2E5] text-[#30402C] flex items-center justify-center dark:bg-[#273523] dark:text-[#a8c99e]">
               <Eye className="w-5 h-5" />
             </div>
-            <h2 className="font-bricolage text-lg font-bold">Zero Ad Tracking</h2>
-            <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            <h2 className="font-bricolage text-lg font-bold text-[#292907] dark:text-[#ece9dd]">Zero Ad Tracking</h2>
+            <p className="font-manrope text-sm text-[#55574F] leading-relaxed dark:text-[#c9ccbb]">
               We never sell your data, display commercial banner advertisements, or share your profile
               with external data brokers.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF2F8] text-[#1B4D7E] flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 border border-[#E8E6DC] shadow-xs flex flex-col gap-3 dark:bg-[#1e2318] dark:border-[#2a3624]">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF2F8] text-[#1B4D7E] flex items-center justify-center dark:bg-[#1e2e3d] dark:text-[#7bb3e8]">
               <FileText className="w-5 h-5" />
             </div>
-            <h2 className="font-bricolage text-lg font-bold">Learner Rights</h2>
-            <p className="font-manrope text-sm text-[#55574F] leading-relaxed">
+            <h2 className="font-bricolage text-lg font-bold text-[#292907] dark:text-[#ece9dd]">Learner Rights</h2>
+            <p className="font-manrope text-sm text-[#55574F] leading-relaxed dark:text-[#c9ccbb]">
               You retain the full right to access, inspect, export, or request deletion of your
               personal learning data at any time.
             </p>
@@ -81,9 +81,9 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* Detailed Sections */}
-        <article className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E8E6DC] shadow-xs space-y-10 font-manrope text-[15px] leading-relaxed text-[#40423A]">
+        <article className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E8E6DC] shadow-xs space-y-10 font-manrope text-[15px] leading-relaxed text-[#40423A] dark:bg-[#1e2318] dark:border-[#2a3624] dark:text-[#c9ccbb]">
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907] flex items-center gap-2">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd] flex items-center gap-2">
               1. Information We Collect
             </h2>
             <p>
@@ -92,14 +92,14 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="space-y-2 list-none pl-1">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#30402C] mt-1 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#30402C] dark:text-[#a8c99e] mt-1 shrink-0" />
                 <span>
                   <strong>Account Identification:</strong> Full name, email address, optional phone
                   number (for SMS verification), and securely hashed authentication credentials.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#30402C] mt-1 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#30402C] dark:text-[#a8c99e] mt-1 shrink-0" />
                 <span>
                   <strong>Academic & Assessment Records:</strong> Enrolled courses, quiz results,
                   assignment submissions, recorded audio feedback (for liturgical chant/Zema and
@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#30402C] mt-1 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#30402C] dark:text-[#a8c99e] mt-1 shrink-0" />
                 <span>
                   <strong>Technical & Security Metadata:</strong> Essential session cookies, IP
                   address, and device browser type strictly for authenticated session management and
@@ -118,7 +118,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               2. How We Use Your Data
             </h2>
             <p>Your data is processed exclusively for legitimate educational purposes:</p>
@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               3. Data Minimization & Third-Party Service Providers
             </h2>
             <p>
@@ -141,15 +141,15 @@ export default function PrivacyPolicyPage() {
               infrastructure partners necessary for operational delivery:
             </p>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border border-[#E8E6DC] rounded-xl overflow-hidden text-sm">
-                <thead className="bg-[#FAF8F2] font-bricolage text-[#292907]">
+              <table className="w-full text-left border border-[#E8E6DC] dark:border-[#2a3624] rounded-xl overflow-hidden text-sm">
+                <thead className="bg-[#FAF8F2] dark:bg-[#151c12] font-bricolage text-[#292907] dark:text-[#ece9dd]">
                   <tr>
-                    <th className="p-3 border-b border-[#E8E6DC]">Provider</th>
-                    <th className="p-3 border-b border-[#E8E6DC]">Role</th>
-                    <th className="p-3 border-b border-[#E8E6DC]">Data Shared</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Provider</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Role</th>
+                    <th className="p-3 border-b border-[#E8E6DC] dark:border-[#2a3624]">Data Shared</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8E6DC]">
+                <tbody className="divide-y divide-[#E8E6DC] dark:divide-[#2a3624]">
                   <tr>
                     <td className="p-3 font-semibold">Google OAuth</td>
                     <td className="p-3">Optional federated login</td>
@@ -171,7 +171,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               4. Cookies & Tracking Technologies
             </h2>
             <p>
@@ -179,14 +179,14 @@ export default function PrivacyPolicyPage() {
               Embedded instructional videos utilize YouTube’s Privacy-Enhanced Mode (<code>youtube-nocookie.com</code>),
               ensuring no tracking cookies are placed until you choose to interact. For a detailed breakdown
               of all active cookies and your management options, please review our{" "}
-              <Link href="/cookies" className="text-[#30402C] font-bold underline hover:text-[#40572D]">
+              <Link href="/cookies" className="text-[#30402C] dark:text-[#d9a441] font-bold underline hover:text-[#40572D] dark:hover:text-[#e5b85e]">
                 Cookies Policy
               </Link>.
             </p>
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               5. Data Security & Storage
             </h2>
             <p>
@@ -198,7 +198,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               6. Your Legal Rights & Data Portability
             </h2>
             <p>
@@ -215,7 +215,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               7. Children & Youth Privacy
             </h2>
             <p>
@@ -225,23 +225,23 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-4 border-t border-[#E8E6DC] pt-8">
-            <h2 className="font-bricolage text-2xl font-bold text-[#292907]">
+          <section className="space-y-4 border-t border-[#E8E6DC] dark:border-[#2a3624] pt-8">
+            <h2 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">
               8. Contact Our Privacy Officer
             </h2>
             <p>
               For privacy inquiries, rights requests, or questions regarding our data governance, please reach out to us:
             </p>
-            <div className="bg-[#FAF8F2] p-5 rounded-2xl space-y-2 border border-[#E8E6DC]">
-              <p className="font-bold text-[#292907]">Gubaye Bet EOTC Digital Education Platform</p>
+            <div className="bg-[#FAF8F2] dark:bg-[#151c12] p-5 rounded-2xl space-y-2 border border-[#E8E6DC] dark:border-[#2a3624]">
+              <p className="font-bold text-[#292907] dark:text-[#ece9dd]">Gubaye Bet EOTC Digital Education Platform</p>
               <p className="flex items-center gap-2 text-sm">
-                <MapPin className="w-4 h-4 text-[#30402C]" />
+                <MapPin className="w-4 h-4 text-[#30402C] dark:text-[#a8c99e]" />
                 Debre Berhan & Addis Ababa, Ethiopia
               </p>
               <p className="flex items-center gap-2 text-sm">
-                <Mail className="w-4 h-4 text-[#30402C]" />
+                <Mail className="w-4 h-4 text-[#30402C] dark:text-[#a8c99e]" />
                 Email:{" "}
-                <a href="mailto:supportgubaye@gmail.com" className="text-[#30402C] font-semibold underline">
+                <a href="mailto:supportgubaye@gmail.com" className="text-[#30402C] dark:text-[#d9a441] font-semibold underline">
                   supportgubaye@gmail.com
                 </a>
               </p>

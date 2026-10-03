@@ -165,6 +165,17 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* Teacher Portal Dark Mode Tokens */
+  --parchment-50: #182015;
+  --parchment-100: #1e261a;
+  --parchment-200: #253020;
+  --ink-900: #ECE9DD;
+  --ink-700: #C9CCBB;
+  --ink-500: #A0A597;
+  --ink-300: #7A8072;
+  --surface-0: #141810;
+  --surface-1: #1a2318;
 }
 
 @layer base {
@@ -670,6 +681,12 @@
   border-right: 1px solid #E8E6DC;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow-x: hidden;
+}
+
+.dark .portal-shell,
+[data-theme="dark"] .portal-shell {
+  background: #141810 !important;
+  color: #ECE9DD !important;
 }
 
 .dark .portal-shell .side,

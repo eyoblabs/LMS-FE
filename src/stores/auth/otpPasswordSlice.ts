@@ -2,6 +2,8 @@ import axiosInstance from '@/lib/axios'
 import { extractErrorMessage } from '@/lib/utils'
 import type { AuthSliceSet, AuthSliceGet } from './types'
 
+let countdownInterval: NodeJS.Timeout | null = null
+
 export const createOtpPasswordSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
   verifyOtp: async (email: string, otp: string) => {
     set({ otpStatus: 'pending', isLoading: true, error: null, success: null })
@@ -108,13 +110,19 @@ export const createOtpPasswordSlice = (set: AuthSliceSet, get: AuthSliceGet) => 
       set({ isLoading: false })
     }
   },
-
   startCountdown: (seconds: number) => {
+    if (countdownInterval) {
+      clearInterval(countdownInterval)
+      countdownInterval = null
+    }
     set({ otpCountdown: seconds })
-    const interval = setInterval(() => {
+    countdownInterval = setInterval(() => {
       set((state) => {
         if (state.otpCountdown <= 1) {
-          clearInterval(interval)
+          if (countdownInterval) {
+            clearInterval(countdownInterval)
+            countdownInterval = null
+          }
           return { otpCountdown: 0 }
         }
         return { otpCountdown: state.otpCountdown - 1 }

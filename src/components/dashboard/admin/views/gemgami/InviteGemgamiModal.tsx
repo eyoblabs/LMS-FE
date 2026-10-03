@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, UserPlus, Mail, Phone, BookOpen, Award } from "lucide-react";
+import { X, UserPlus, Mail, Phone, BookOpen, Award, Loader2 } from "lucide-react";
 import { useAdminGemgamiStore } from "@/stores/admin/useAdminGemgamiStore";
 import { useI18n } from "@/i18n";
 
@@ -101,7 +101,7 @@ export function InviteGemgamiModal() {
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EBE8DC] dark:border-[#2C3826]">
             <button type="button" onClick={closeInvite} className="px-3.5 py-2 text-xs font-semibold text-[#7A8272] hover:text-[#1E281C] dark:hover:text-[#ECE9DD] transition-colors cursor-pointer">{t("adminGemgami.invite.cancel")}</button>
             <button type="submit" disabled={isSubmitting || !name || !email} className="px-4 py-2 bg-[#936417] hover:bg-[#A8741C] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
-              <UserPlus className="w-3.5 h-3.5" />
+              {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
               {isSubmitting ? t("adminGemgami.invite.inviting") : t("adminGemgami.invite.send")}
             </button>
           </div>

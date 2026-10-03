@@ -74,7 +74,8 @@ export const POST = async (req: NextRequest) => {
     const role = requestedRole === 'gemgami' ? 'committee' : requestedRole;
 
     const [firstName, ...rest] = (body.name || '').trim().split(/\s+/);
-    const initialCredential = body.password || generateTemporaryCredential();
+    const tempPasswordProvided = body.tempPassword ? true : false;
+    const initialCredential = body.tempPassword || body.password || generateTemporaryCredential();
     const cleanedPhone = body.phone ? normalizeEthiopianPhone(body.phone) : '';
 
     const formattedBody: Record<string, unknown> = {
@@ -85,6 +86,7 @@ export const POST = async (req: NextRequest) => {
       password_confirm: body.password_confirm || initialCredential,
       role,
       language_preference: body.language_preference || 'am',
+      temp_password_provided: tempPasswordProvided,
     };
     if (cleanedPhone) formattedBody.phone = cleanedPhone;
 
@@ -101,12 +103,6 @@ export const POST = async (req: NextRequest) => {
         errorMsg = `An account with ${body.email} is already registered. Please change the email or promote the existing account.`;
       }
       return NextResponse.json({ error: errorMsg, success: false }, { status: res.status });
-    }
-
-    try {
-      await serverAxiosInstance.post('/auth/password/reset/', { email: formattedBody.email });
-    } catch {
-      // Non-blocking password reset invite trigger
     }
 
     return NextResponse.json(res.data, { status: 201 });

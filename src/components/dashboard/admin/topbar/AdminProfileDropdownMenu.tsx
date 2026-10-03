@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { User, Settings, LogOut, Globe, ShieldCheck, HelpCircle } from "lucide-react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useI18n } from "@/i18n";
@@ -21,6 +22,7 @@ export function AdminProfileDropdownMenu({
   onSignOut,
   onOpenHelp,
 }: AdminProfileDropdownMenuProps) {
+  const router = useRouter();
   const { setSection } = useAdminUIStore();
   const { language, setLanguage } = useI18n();
 
@@ -40,7 +42,12 @@ export function AdminProfileDropdownMenu({
       <div className="py-1">
         <button
           type="button"
-          onClick={() => { setSection("settings", "organization"); onClose(); }}
+          onClick={() => {
+            setSection("profile");
+            window.history.pushState(null, "", "/dashboard/admin/profile");
+            router.push("/dashboard/admin/profile");
+            onClose();
+          }}
           className="flex items-center gap-3 w-full px-4 py-2 text-xs text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F5F4EE] dark:hover:bg-[#283224] transition-colors cursor-pointer"
         >
           <User className="w-3.5 h-3.5 text-[#737669] dark:text-[#A8AB9D]" />
@@ -48,7 +55,12 @@ export function AdminProfileDropdownMenu({
         </button>
         <button
           type="button"
-          onClick={() => { setSection("settings", "security"); onClose(); }}
+          onClick={() => {
+            setSection("settings", "security");
+            window.history.pushState(null, "", "/dashboard/admin/settings/security");
+            router.push("/dashboard/admin/settings/security");
+            onClose();
+          }}
           className="flex items-center gap-3 w-full px-4 py-2 text-xs text-[#292907] dark:text-[#ECE9DD] hover:bg-[#F5F4EE] dark:hover:bg-[#283224] transition-colors cursor-pointer"
         >
           <Settings className="w-3.5 h-3.5 text-[#737669] dark:text-[#A8AB9D]" />

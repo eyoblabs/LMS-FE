@@ -9,16 +9,19 @@ interface PaymentParams { courseId: string; amount: number | string; provider?: 
 interface ApiResult { success: boolean; error?: string; checkoutUrl?: string }
 
 interface CourseState {
-  courses: DisplayCourse[]; activeCategory: string; page: number;
+  courses: DisplayCourse[]; activeCategory: string; page: number; pageSize: number;
   hasMore: boolean; totalCount: number; isLoading: boolean; isLoadingMore: boolean;
   error: string | null; currentCourse: PublicCourseDetail | null;
   isDetailLoading: boolean; detailError: string | null;
   relatedCourses: DisplayCourse[]; isEnrolling: boolean;
-  fetchCourses: (category?: string, targetPage?: number, isAppend?: boolean) => Promise<void>;
+  enrolledCourseIds: string[];
+  fetchCourses: (category?: string, targetPage?: number, isAppend?: boolean, targetPageSize?: number) => Promise<void>;
   setCategory: (category: string) => void;
+  setPage: (page: number) => Promise<void>;
   loadMore: () => Promise<void>;
   fetchCourseDetail: (courseId: string) => Promise<PublicCourseDetail | null>;
   fetchRelatedCourses: (excludeId?: string) => Promise<void>;
+  fetchEnrolledCourses: () => Promise<void>;
   enrollInCourse: (courseId: string) => Promise<ApiResult>;
   initiatePayment: (params: PaymentParams) => Promise<ApiResult>;
 }
@@ -35,25 +38,39 @@ function extractApiError(err: unknown, fallback: string): string {
 
 export const useCourseStore = create<CourseState>()(
   devtools((set, get) => ({
-    courses: [], activeCategory: 'all', page: 1, hasMore: false, totalCount: 0,
+    courses: [], activeCategory: 'all', page: 1, pageSize: 8, hasMore: false, totalCount: 0,
     isLoading: true, isLoadingMore: false, error: null,
     currentCourse: null, isDetailLoading: true, detailError: null,
     relatedCourses: [], isEnrolling: false,
+    enrolledCourseIds: [],
 
-    fetchCourses: async (category = get().activeCategory, targetPage = 1, isAppend = false) => {
+    fetchCourses: async (category = get().activeCategory, targetPage = 1, isAppend = false, targetPageSize = get().pageSize || 8) => {
       set(isAppend ? { isLoadingMore: true } : { isLoading: true, error: null });
       try {
-        const params: Record<string, string | number> = { page: targetPage };
+        const params: Record<string, string | number> = { page: targetPage, page_size: targetPageSize };
         if (category && category !== 'all') params.category = category;
         const res = await axiosInstance.get('/api/courses', { params });
-        const rawList: PublicCourseItem[] = Array.isArray(res.data?.results)
-          ? res.data.results : Array.isArray(res.data) ? res.data : [];
+        const isBackendPaginated = Array.isArray(res.data?.results);
+        const rawList: PublicCourseItem[] = isBackendPaginated
+          ? res.data.results
+          : Array.isArray(res.data) ? res.data : [];
+        const totalCount = typeof res.data?.count === 'number'
+          ? res.data.count
+          : Array.isArray(res.data) ? res.data.length : rawList.length;
         const mapped = rawList.map((c, idx) => mapToDisplayCourse(c, idx, targetPage));
+        const displayList = isBackendPaginated
+          ? mapped
+          : mapped.slice((targetPage - 1) * targetPageSize, targetPage * targetPageSize);
+
         set((state) => ({
-          courses: isAppend ? [...state.courses, ...mapped] : mapped,
-          page: targetPage, hasMore: Boolean(res.data?.next),
-          totalCount: typeof res.data?.count === 'number' ? res.data.count : mapped.length,
-          isLoading: false, isLoadingMore: false, error: null,
+          courses: isAppend ? [...state.courses, ...displayList] : displayList,
+          page: targetPage,
+          pageSize: targetPageSize,
+          hasMore: Boolean(res.data?.next) || (targetPage * targetPageSize < totalCount),
+          totalCount,
+          isLoading: false,
+          isLoadingMore: false,
+          error: null,
         }));
       } catch (err: unknown) {
         set({ isLoading: false, isLoadingMore: false,
@@ -66,6 +83,10 @@ export const useCourseStore = create<CourseState>()(
       get().fetchCourses(category, 1, false);
     },
 
+    setPage: async (newPage: number) => {
+      await get().fetchCourses(get().activeCategory, newPage, false);
+    },
+
     loadMore: async () => {
       const { isLoadingMore, hasMore, page, activeCategory, fetchCourses } = get();
       if (isLoadingMore || !hasMore) return;
@@ -75,9 +96,15 @@ export const useCourseStore = create<CourseState>()(
     fetchCourseDetail: async (courseId: string) => {
       set({ isDetailLoading: true, detailError: null });
       try {
-        const res = await axiosInstance.get<PublicCourseDetail>(`/api/courses/${courseId}`);
-        set({ currentCourse: res.data, isDetailLoading: false, detailError: null });
-        return res.data;
+        const res = await axiosInstance.get<PublicCourseDetail & { is_enrolled?: boolean }>(`/api/courses/${courseId}`);
+        const isEnrolled = Boolean(
+          res.data.isEnrolled ||
+          res.data.is_enrolled ||
+          get().enrolledCourseIds.includes(courseId)
+        );
+        const courseData: PublicCourseDetail = { ...res.data, isEnrolled };
+        set({ currentCourse: courseData, isDetailLoading: false, detailError: null });
+        return courseData;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Failed to fetch course details.';
         set({ isDetailLoading: false, detailError: msg });
@@ -94,13 +121,36 @@ export const useCourseStore = create<CourseState>()(
       } catch { /* Silently preserve existing */ }
     },
 
+    fetchEnrolledCourses: async () => {
+      try {
+        const res = await axiosInstance.get('/api/student/courses');
+        const enrollments = res.data?.enrollments;
+        if (Array.isArray(enrollments)) {
+          const ids = enrollments
+            .map((e: { course?: { id?: string }; id?: string }) => e.course?.id ?? e.id)
+            .filter(Boolean) as string[];
+          set({ enrolledCourseIds: ids });
+          const curr = get().currentCourse;
+          if (curr && ids.includes(curr.id)) {
+            set({ currentCourse: { ...curr, isEnrolled: true } });
+          }
+        }
+      } catch {
+        /* Silently ignore for guest / unauthenticated users */
+      }
+    },
+
     enrollInCourse: async (courseId: string) => {
       set({ isEnrolling: true });
       try {
         await axiosInstance.post(`/api/courses/${courseId}/enroll`);
         const curr = get().currentCourse;
-        if (curr && curr.id === courseId) set({ currentCourse: { ...curr, isEnrolled: true } });
-        set({ isEnrolling: false });
+        const currentEnrolled = get().enrolledCourseIds;
+        set({
+          enrolledCourseIds: currentEnrolled.includes(courseId) ? currentEnrolled : [...currentEnrolled, courseId],
+          currentCourse: curr && curr.id === courseId ? { ...curr, isEnrolled: true } : curr,
+          isEnrolling: false,
+        });
         return { success: true };
       } catch (err: unknown) {
         set({ isEnrolling: false });

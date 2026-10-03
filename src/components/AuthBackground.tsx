@@ -11,7 +11,7 @@ export function AuthBackground() {
     if (!mounted) return null;
 
     return (
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#f5f5f0]">
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#f5f5f0] dark:bg-[#12160d]">
             {/* Subtle light rays */}
             <div className="absolute inset-0 z-0 opacity-30">
                 <div className="absolute top-[-20%] left-[20%] h-[140%] w-[100px] rotate-35 bg-linear-to-b from-transparent via-[#d9a441]/20 to-transparent blur-2xl animate-ray-fade" />

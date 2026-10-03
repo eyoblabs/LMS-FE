@@ -5,6 +5,7 @@ import GoogleProvider from "@/components/GoogleProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { BrandingProvider } from "@/components/BrandingProvider";
 
 import { LanguageProvider } from "@/i18n";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
@@ -145,17 +146,19 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(lmsStructuredData) }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#FCFAF5] text-[#292907] dark:bg-[#14180f] dark:text-[#ece9dd]">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <GoogleProvider>
-            <AuthProvider>
-              <LanguageProvider>
-                {children}
-                <CookieConsentBanner />
-                <Toaster position="top-right" richColors closeButton />
-              </LanguageProvider>
-            </AuthProvider>
-          </GoogleProvider>
+          <BrandingProvider>
+            <GoogleProvider>
+              <AuthProvider>
+                <LanguageProvider>
+                  {children}
+                  <CookieConsentBanner />
+                  <Toaster position="top-right" richColors closeButton />
+                </LanguageProvider>
+              </AuthProvider>
+            </GoogleProvider>
+          </BrandingProvider>
         </ThemeProvider>
       </body>
     </html>

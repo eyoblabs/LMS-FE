@@ -123,7 +123,7 @@ export function AdminWorkflowQueueCard() {
   const items = data?.workflowQueue ?? [];
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs font-manrope">
+    <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs font-manrope w-full">
       <div className="flex items-center justify-between mb-3">
         <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase">
           {t("adminDashboard.workflowQueue")}
@@ -133,23 +133,27 @@ export function AdminWorkflowQueueCard() {
         </span>
       </div>
 
-      <div className="space-y-2.5">
+      <div>
         {items.length === 0 ? (
-          <div className="flex items-center gap-2.5 text-xs text-[#7A8272] p-3 rounded-lg bg-[#FAF9F5] border border-[#F0EFEA]">
+          <div className="flex items-center gap-2.5 text-xs text-[#7A8272] p-3 rounded-lg bg-[#FAF9F5] border border-[#F0EFEA] w-full">
             <Inbox className="w-4 h-4 text-[#3E6B39] shrink-0" />
             <span className="font-medium">{t("adminDashboard.queueEmpty")}</span>
           </div>
         ) : (
-          items.map((it) => (
-            <div key={it.id}
-              className="flex items-center gap-2.5 text-xs text-[#292907] p-2 rounded-lg bg-[#FAF9F5] border border-[#F0EFEA]">
-              {it.type === "urgent" && <AlertCircle className="w-4 h-4 text-[#D9A441] shrink-0" />}
-              {it.type === "review" && <UserPlus className="w-4 h-4 text-[#436440] shrink-0" />}
-              {it.type === "success" && <CheckCircle2 className="w-4 h-4 text-[#3E6B39] shrink-0" />}
-              <span className="truncate flex-1 font-medium">{it.title}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#8A9184]" />
-            </div>
-          ))
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {items.map((it) => (
+              <div
+                key={it.id}
+                className="flex items-center gap-2.5 text-xs text-[#292907] p-2.5 rounded-lg bg-[#FAF9F5] border border-[#F0EFEA] hover:bg-[#F3F2EB] transition-colors"
+              >
+                {it.type === "urgent" && <AlertCircle className="w-4 h-4 text-[#D9A441] shrink-0" />}
+                {it.type === "review" && <UserPlus className="w-4 h-4 text-[#436440] shrink-0" />}
+                {it.type === "success" && <CheckCircle2 className="w-4 h-4 text-[#3E6B39] shrink-0" />}
+                <span className="truncate flex-1 font-medium">{it.title}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#8A9184]" />
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </div>

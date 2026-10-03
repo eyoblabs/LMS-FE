@@ -82,11 +82,15 @@ export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
     }
   },
 
-  sendPhoneOtp: async (phone: string, password?: string) => {
+  sendPhoneOtp: async (phone: string, isSignup = false, name = '') => {
     set({ isLoading: true, error: null, success: null })
     try {
       const normalizedPhone = normalizeEthiopianPhone(phone)
-      await axiosInstance.post('/api/auth/phone/send', { phone: normalizedPhone, password: password || '' })
+      await axiosInstance.post('/api/auth/phone/send', {
+        phone: normalizedPhone,
+        is_signup: isSignup,
+        name: name ? name.trim() : undefined,
+      })
       set({ success: 'OTP sent successfully.' })
       get().startCountdown(60)
     } catch (err) {

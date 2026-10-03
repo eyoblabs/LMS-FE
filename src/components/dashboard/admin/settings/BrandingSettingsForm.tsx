@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Palette, Save, Check } from "lucide-react";
+import { Palette, Save, Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { BrandingSettings } from "@/types/admin/settings";
 import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
+import { applyBrandingStyles } from "@/components/BrandingProvider";
 
 interface Props {
   initial: BrandingSettings;
@@ -14,12 +16,22 @@ export function BrandingSettingsForm({ initial }: Props) {
   const [saved, setSaved] = useState(false);
   const { updateSettings, isSaving } = useAdminSettingsStore();
 
+  const updateField = (partial: Partial<BrandingSettings>) => {
+    const next = { ...data, ...partial };
+    setData(next);
+    applyBrandingStyles(next);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const ok = await updateSettings({ branding: data });
     if (ok) {
+      applyBrandingStyles(data);
       setSaved(true);
+      toast.success("Branding settings saved successfully.");
       setTimeout(() => setSaved(false), 2500);
+    } else {
+      toast.error("Failed to save branding settings.");
     }
   };
 
@@ -38,7 +50,7 @@ export function BrandingSettingsForm({ initial }: Props) {
         <input
           type="text"
           value={data.portalTitle}
-          onChange={(e) => setData({ ...data, portalTitle: e.target.value })}
+          onChange={(e) => updateField({ portalTitle: e.target.value })}
           className="w-full px-3 py-2 text-xs rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0] dark:bg-[#121610] text-[#292907] dark:text-[#ECE9DD]"
         />
       </div>
@@ -50,13 +62,13 @@ export function BrandingSettingsForm({ initial }: Props) {
             <input
               type="color"
               value={data.primaryColor}
-              onChange={(e) => setData({ ...data, primaryColor: e.target.value })}
+              onChange={(e) => updateField({ primaryColor: e.target.value })}
               className="w-8 h-8 rounded border border-[#E8E6DC] cursor-pointer"
             />
             <input
               type="text"
               value={data.primaryColor}
-              onChange={(e) => setData({ ...data, primaryColor: e.target.value })}
+              onChange={(e) => updateField({ primaryColor: e.target.value })}
               className="flex-1 px-2.5 py-1.5 text-xs font-mono rounded border border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0] dark:bg-[#121610]"
             />
           </div>
@@ -68,13 +80,13 @@ export function BrandingSettingsForm({ initial }: Props) {
             <input
               type="color"
               value={data.goldAccentColor}
-              onChange={(e) => setData({ ...data, goldAccentColor: e.target.value })}
+              onChange={(e) => updateField({ goldAccentColor: e.target.value })}
               className="w-8 h-8 rounded border border-[#E8E6DC] cursor-pointer"
             />
             <input
               type="text"
               value={data.goldAccentColor}
-              onChange={(e) => setData({ ...data, goldAccentColor: e.target.value })}
+              onChange={(e) => updateField({ goldAccentColor: e.target.value })}
               className="flex-1 px-2.5 py-1.5 text-xs font-mono rounded border border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0] dark:bg-[#121610]"
             />
           </div>
@@ -86,13 +98,13 @@ export function BrandingSettingsForm({ initial }: Props) {
             <input
               type="color"
               value={data.backgroundColor}
-              onChange={(e) => setData({ ...data, backgroundColor: e.target.value })}
+              onChange={(e) => updateField({ backgroundColor: e.target.value })}
               className="w-8 h-8 rounded border border-[#E8E6DC] cursor-pointer"
             />
             <input
               type="text"
               value={data.backgroundColor}
-              onChange={(e) => setData({ ...data, backgroundColor: e.target.value })}
+              onChange={(e) => updateField({ backgroundColor: e.target.value })}
               className="flex-1 px-2.5 py-1.5 text-xs font-mono rounded border border-[#E8E6DC] dark:border-[#2A2F22] bg-[#F8F7F0] dark:bg-[#121610]"
             />
           </div>
@@ -102,10 +114,16 @@ export function BrandingSettingsForm({ initial }: Props) {
       <button
         type="submit"
         disabled={isSaving}
-        className="px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#3D5238] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
+        className="px-4 py-2 rounded-lg bg-[#30402C] hover:bg-[#3D5238] disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
       >
-        {saved ? <Check className="w-3.5 h-3.5 text-green-300" /> : <Save className="w-3.5 h-3.5" />}
-        <span>{saved ? "Saved" : isSaving ? "Saving..." : "Save Changes"}</span>
+        {isSaving ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : saved ? (
+          <Check className="w-3.5 h-3.5 text-green-300" />
+        ) : (
+          <Save className="w-3.5 h-3.5" />
+        )}
+        <span>{isSaving ? "Saving..." : saved ? "Saved" : "Save Changes"}</span>
       </button>
     </form>
   );

@@ -7,36 +7,6 @@ import {
 } from '@/types/student';
 import axiosInstance from '@/lib/axios';
 
-const DEFAULT_COURSE_PROGRESS: CourseProgressItem[] = [
-  {
-    id: 'prog-1',
-    courseId: 'geez-language',
-    number: 1,
-    title: "Ge'ez Language",
-    completionPercent: 68,
-    gradeAverage: 'B+',
-    courseHref: '/dashboard/courses/geez-language',
-  },
-  {
-    id: 'prog-2',
-    courseId: 'church-history',
-    number: 2,
-    title: 'Church History',
-    completionPercent: 82,
-    gradeAverage: 'A-',
-    courseHref: '/dashboard/courses/church-history',
-  },
-  {
-    id: 'prog-3',
-    courseId: 'zema-foundations',
-    number: 3,
-    title: 'Zema Foundations',
-    completionPercent: 41,
-    attendancePercent: 94,
-    courseHref: '/dashboard/courses/zema-foundations',
-  },
-];
-
 interface StudentProgressState {
   summary: StudentAcademicSummary | null;
   attendance: StudentAttendanceRecord[];
@@ -52,7 +22,7 @@ export const useStudentProgressStore = create<StudentProgressState>()(
   devtools((set) => ({
     summary: null,
     attendance: [],
-    courseProgressList: DEFAULT_COURSE_PROGRESS,
+    courseProgressList: [],
     isLoading: false,
     error: null,
 

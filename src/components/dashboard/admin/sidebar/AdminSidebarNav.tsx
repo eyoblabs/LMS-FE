@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useI18n, type TranslationKey } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { AdminSidebarNavButton } from "./AdminSidebarNavButton";
 import { AdminSidebarAccordion } from "./AdminSidebarAccordion";
 import {
@@ -29,13 +30,13 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
     groups: NavGroupConfig[],
     isFirst = false
   ) => (
-    <div className="space-y-0.5">
+    <div className={effectiveCollapsed ? "space-y-2.5" : "space-y-0.5"}>
       {!effectiveCollapsed ? (
         <div className="text-[10px] font-bold tracking-wider text-[#A6A89B] dark:text-[#7E8272] px-3 pt-2 pb-0.5 uppercase select-none truncate font-manrope">
           {t(titleKey)}
         </div>
       ) : (
-        !isFirst && <div className="w-6 h-px bg-[#E8E6DC]/80 dark:bg-[#2A2F22] mx-auto my-1.5" />
+        !isFirst && <div className="w-7 h-px bg-[#E8E6DC]/90 dark:bg-[#2A2F22] mx-auto my-3" />
       )}
       {groups.map((group) => {
         const Icon = group.icon;
@@ -68,7 +69,10 @@ export function AdminSidebarNav({ effectiveCollapsed }: AdminSidebarNavProps) {
   return (
     <nav
       data-tour="sidebar-nav"
-      className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3"
+      className={cn(
+        "nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+        effectiveCollapsed ? "px-2 py-4 space-y-4" : "px-2.5 py-3 space-y-3"
+      )}
     >
       {renderSection("adminNav.groupOverview", OVERVIEW_GROUPS, true)}
       {renderSection("adminNav.groupPlatform", PLATFORM_GROUPS)}

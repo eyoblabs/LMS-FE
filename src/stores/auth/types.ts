@@ -20,6 +20,8 @@ export interface ProfileUpdateData {
   is_onboarding_complete?: boolean
   role?: string
   bio?: string
+  baptismal_name?: string
+  baptismalName?: string
   ordination_title?: string
   ordinationTitle?: string
   subjects_taught?: string[]
@@ -49,7 +51,7 @@ export interface AuthState {
   register: (data: { name: string; email: string; phone?: string; password: string }) => Promise<void>
   login: (data: { email: string; password: string }) => Promise<void>
   loginWithGoogle: (idToken: string) => Promise<void>
-  sendPhoneOtp: (phone: string, password?: string) => Promise<void>
+  sendPhoneOtp: (phone: string, isSignup?: boolean, name?: string) => Promise<void>
   verifyPhoneOtp: (phone: string, otp: string) => Promise<void>
   logout: () => Promise<void>
   verifyOtp: (email: string, otp: string) => Promise<void>

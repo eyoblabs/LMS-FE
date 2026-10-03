@@ -106,24 +106,6 @@ export function AdminDashboardSkeleton() {
           </div>
         </div>
       </div>
-
-      {/* Bottom Grid: Workflow Queue */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className={cn(cardCls, "h-48 space-y-4")}>
-          <S h="1.25rem" w="11rem" tone="medium" />
-          <div className="space-y-3">
-            {[1, 2].map((i) => (
-              <div key={i} className="flex items-center justify-between border-t border-[#F2F1EA] dark:border-[#2A3624] pt-3">
-                <div className="space-y-1.5">
-                  <S h="0.875rem" w="12rem" tone="strong" />
-                  <S h="0.75rem" w="8rem" />
-                </div>
-                <S h="1.75rem" w="4.5rem" rounded="rounded-lg" tone="medium" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

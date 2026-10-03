@@ -3,10 +3,10 @@
 import React, { useEffect } from "react";
 import { useAdminNotificationsStore } from "@/stores/admin/useAdminNotificationsStore";
 import { NotificationsSubViewSkeleton } from "./NotificationsSubViewSkeleton";
-import { Mail, CheckCircle2 } from "lucide-react";
+import { Mail, CheckCircle2, Trash2 } from "lucide-react";
 
 export function EmailNotificationsView() {
-  const { campaigns, fetchCampaigns, isLoading } = useAdminNotificationsStore();
+  const { campaigns, fetchCampaigns, deleteNotification, isLoading } = useAdminNotificationsStore();
 
   useEffect(() => {
     fetchCampaigns();
@@ -38,12 +38,13 @@ export function EmailNotificationsView() {
               <th className="py-3 px-4">Open Rate</th>
               <th className="py-3 px-4">Dispatched At</th>
               <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E6DC]/60 dark:divide-[#2A2F22]/60">
             {campaigns.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-[#7E8272]">
+                <td colSpan={7} className="py-8 text-center text-[#7E8272]">
                   No email campaigns dispatched yet. Use &ldquo;Dispatch Broadcast&rdquo; to send an announcement.
                 </td>
               </tr>
@@ -63,6 +64,15 @@ export function EmailNotificationsView() {
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
                       <CheckCircle2 className="w-3 h-3" /> {c.status}
                     </span>
+                  </td>
+                  <td className="py-3 px-4 text-right">
+                    <button
+                      onClick={() => void deleteNotification(c.id)}
+                      title="Delete"
+                      className="p-1.5 rounded-lg border border-[#E8E6DC] dark:border-[#2A2F22] hover:bg-red-50 dark:hover:bg-red-950/20 hover:border-red-200 dark:hover:border-red-900/40 cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 text-[#7E8272] hover:text-red-500" />
+                    </button>
                   </td>
                 </tr>
               ))

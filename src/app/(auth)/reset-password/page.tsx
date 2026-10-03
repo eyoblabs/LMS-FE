@@ -124,10 +124,10 @@ function ResetPasswordContent() {
     };
 
     return (
-        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
+        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] dark:bg-[#12160d] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto w-full max-w-120 overflow-hidden rounded-[17px] bg-white shadow-lg relative z-10">
-                <div className="flex flex-col overflow-y-auto bg-white px-6 pb-10 pt-6 md:px-8 md:pb-8 md:pt-6">
+            <section className="mx-auto w-full max-w-120 overflow-hidden rounded-[17px] bg-white dark:bg-[#1e2318] border border-transparent dark:border-[#2a3624] shadow-lg relative z-10">
+                <div className="flex flex-col overflow-y-auto bg-white dark:bg-[#1e2318] px-6 pb-10 pt-6 md:px-8 md:pb-8 md:pt-6">
                     <header className="mb-4.5 flex items-start justify-between">
                         <Link href="/">
                             <Image
@@ -147,24 +147,24 @@ function ResetPasswordContent() {
                                 <header className="flex flex-col gap-2">
                                     <div className="flex items-center gap-2">
                                         <span
-                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 1 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] text-[#7a7a7a]"}`}
+                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 1 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] dark:bg-[#2a3624] text-[#7a7a7a] dark:text-[#a0a597]"}`}
                                         >
                                             1
                                         </span>
                                         <span
-                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 2 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] text-[#7a7a7a]"}`}
+                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 2 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] dark:bg-[#2a3624] text-[#7a7a7a] dark:text-[#a0a597]"}`}
                                         >
                                             2
                                         </span>
                                     </div>
-                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
+                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
                                         {step === 1 ? "Verify your code" : "Set a new password"}
                                     </h1>
-                                    <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757]">
+                                    <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757] dark:text-[#a0a597]">
                                         {step === 1 ? (
                                             <>
                                                 Enter the code we sent to{" "}
-                                                <span className="font-semibold text-[#292907]">{email || "your email"}</span>.
+                                                <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{email || "your email"}</span>.
                                             </>
                                         ) : (
                                             "Choose a strong password for your account."
@@ -176,8 +176,8 @@ function ResetPasswordContent() {
                                     <form onSubmit={handleVerifyCode} className="flex flex-col gap-5">
                                         {!emailFromParams && (
                                             <div className="flex flex-col gap-1">
-                                                <label htmlFor="reset-email" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                                <label htmlFor="reset-email" className="flex flex-col gap-1 rounded-lg border border-[#babab4] dark:border-[#333a2e] px-3 pb-3 pt-2 bg-transparent transition-colors focus-within:border-[#d9a441]">
+                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
                                                         Email
                                                     </span>
                                                     <input
@@ -188,7 +188,7 @@ function ResetPasswordContent() {
                                                         disabled={isLoading}
                                                         value={email}
                                                         onChange={(e) => setEmail(e.target.value)}
-                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                     />
                                                 </label>
                                                 {errors.email && <p className="px-1 text-xs text-red-500">{errors.email}</p>}
@@ -196,7 +196,7 @@ function ResetPasswordContent() {
                                         )}
 
                                         <div className="flex flex-col gap-3">
-                                            <span className="font-manrope text-sm font-medium text-[#292907]">Reset Code</span>
+                                            <span className="font-manrope text-sm font-medium text-[#292907] dark:text-[#ece9dd]">Reset Code</span>
                                             <div className="flex items-center justify-between gap-2" onPaste={handlePaste}>
                                                 {otp.map((digit, index) => (
                                                     <input
@@ -209,7 +209,7 @@ function ResetPasswordContent() {
                                                         disabled={isLoading}
                                                         onChange={(e) => handleOtpChange(index, e.target.value)}
                                                         onKeyDown={(e) => handleKeyDown(index, e)}
-                                                        className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#babab4] bg-transparent text-center font-bricolage text-2xl font-semibold text-[#292907] outline-none transition-colors focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20 disabled:opacity-50"
+                                                        className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#babab4] dark:border-[#333a2e] bg-transparent text-center font-bricolage text-2xl font-semibold text-[#292907] dark:text-[#ece9dd] outline-none transition-colors focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20 disabled:opacity-50"
                                                         aria-label={`Digit ${index + 1}`}
                                                     />
                                                 ))}
@@ -226,12 +226,26 @@ function ResetPasswordContent() {
                                         </Button>
                                     </form>
                                 ) : (
-                                    <form onSubmit={handleResetPassword} className="flex flex-col gap-5">
-                                        <div className="flex flex-col gap-1">
-                                            <label htmlFor="new-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
-                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    New Password
-                                                </span>
+                                    <form onSubmit={handleResetPassword} noValidate className="flex flex-col gap-5">
+                                        <div className="flex flex-col gap-4">
+                                            <label
+                                                htmlFor="new-password"
+                                                className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                                    errors.password
+                                                        ? "border-red-500/80 focus-within:border-red-500"
+                                                        : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-2 h-[18px]">
+                                                    <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                        New Password
+                                                    </span>
+                                                    {errors.password && (
+                                                        <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
+                                                            {errors.password}
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <div className="flex items-center gap-2">
                                                     <input
                                                         id="new-password"
@@ -241,12 +255,12 @@ function ResetPasswordContent() {
                                                         disabled={isLoading}
                                                         value={password}
                                                         onChange={(e) => setPassword(e.target.value)}
-                                                        className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                     />
                                                     <button
                                                         type="button"
                                                         onClick={() => setShowPassword(!showPassword)}
-                                                        className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                        className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
                                                         aria-label={showPassword ? "Hide password" : "Show password"}
                                                     >
                                                         {showPassword ? (
@@ -257,14 +271,25 @@ function ResetPasswordContent() {
                                                     </button>
                                                 </div>
                                             </label>
-                                            {errors.password && <p className="px-1 text-xs text-red-500">{errors.password}</p>}
-                                        </div>
 
-                                        <div className="flex flex-col gap-1">
-                                            <label htmlFor="confirm-password" className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]">
-                                                <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                    Confirm New Password
-                                                </span>
+                                            <label
+                                                htmlFor="confirm-password"
+                                                className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                                    (errors.confirmPassword || showPasswordMismatch)
+                                                        ? "border-red-500/80 focus-within:border-red-500"
+                                                        : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-2 h-[18px]">
+                                                    <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                        Confirm New Password
+                                                    </span>
+                                                    {(errors.confirmPassword || showPasswordMismatch) && (
+                                                        <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
+                                                            {errors.confirmPassword || "Mismatch"}
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <div className="flex items-center gap-2">
                                                     <input
                                                         id="confirm-password"
@@ -274,12 +299,12 @@ function ResetPasswordContent() {
                                                         disabled={isLoading}
                                                         value={confirmPassword}
                                                         onChange={(e) => setConfirmPassword(e.target.value)}
-                                                        className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                     />
                                                     <button
                                                         type="button"
                                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                                        className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                        className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
                                                         aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                                                     >
                                                         {showConfirmPassword ? (
@@ -290,18 +315,13 @@ function ResetPasswordContent() {
                                                     </button>
                                                 </div>
                                             </label>
-                                            {errors.confirmPassword ? (
-                                                <p className="px-1 text-xs text-red-500">{errors.confirmPassword}</p>
-                                            ) : showPasswordMismatch ? (
-                                                <p className="px-1 text-xs text-red-500">Passwords do not match</p>
-                                            ) : null}
                                         </div>
 
-                                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a]">
-                                            <span className={hasUppercase ? 'text-green-600' : ''}>• At least 1 uppercase letter</span>
-                                            <span className={hasNumber ? 'text-green-600' : ''}>• At least 1 number</span>
-                                            <span className={hasSpecial ? 'text-green-600' : ''}>• At least 1 special character</span>
-                                            <span className={hasMinLength ? 'text-green-600' : ''}>• Minimum 8 characters</span>
+                                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a] dark:text-[#a0a597]">
+                                            <span className={hasUppercase ? 'text-green-600 dark:text-green-400' : ''}>• At least 1 uppercase letter</span>
+                                            <span className={hasNumber ? 'text-green-600 dark:text-green-400' : ''}>• At least 1 number</span>
+                                            <span className={hasSpecial ? 'text-green-600 dark:text-green-400' : ''}>• At least 1 special character</span>
+                                            <span className={hasMinLength ? 'text-green-600 dark:text-green-400' : ''}>• Minimum 8 characters</span>
                                         </div>
 
                                         <Button
@@ -315,7 +335,7 @@ function ResetPasswordContent() {
                                 )}
 
                                 <div className="inline-flex flex-wrap items-center gap-1">
-                                    <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907]">
+                                    <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
                                         {step === 2 ? "Didn't get a code?" : "Remember your password?"}
                                     </span>
                                     <Link

@@ -4,19 +4,24 @@ import { useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/authStore";
 import { useCourseStore } from "@/stores/useCourseStore";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { CourseSkeletonGrid } from "@/components/courses/CourseSkeletonGrid";
 
 export const ShortCourses = () => {
   const router = useRouter();
-  const { courses, isLoading, fetchCourses } = useCourseStore();
+  const { courses, isLoading, fetchCourses, fetchEnrolledCourses } = useCourseStore();
+  const { isAuthenticated } = useAuthStore();
 
   useEffect(() => {
-    fetchCourses("all", 1, false);
-  }, [fetchCourses]);
+    fetchCourses("all", 1, false, 8);
+    if (isAuthenticated) {
+      fetchEnrolledCourses();
+    }
+  }, [fetchCourses, fetchEnrolledCourses, isAuthenticated]);
 
-  const displayedCourses = courses.slice(0, 3);
+  const displayedCourses = courses.slice(0, 4);
 
   return (
     <section id="courses" className="w-full bg-[#FCFAF5] pb-[114px] pt-[10px] dark:bg-[#14180f]">
@@ -32,9 +37,9 @@ export const ShortCourses = () => {
         </header>
 
         {isLoading && courses.length === 0 ? (
-          <CourseSkeletonGrid />
+          <CourseSkeletonGrid count={4} />
         ) : (
-          <div className="grid w-full gap-8 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid w-full gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {displayedCourses.map((course, index) => (
               <CourseCard
                 key={`featured-${course.id || index}`}

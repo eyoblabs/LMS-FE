@@ -53,6 +53,7 @@ export const GOVERNANCE_GROUPS: NavGroupConfig[] = [
       { id: "security", labelKey: "adminNav.security" },
       { id: "storage", labelKey: "adminNav.storage" },
       { id: "integrations", labelKey: "adminNav.integrations" },
+      { id: "certificates", labelKey: "adminNav.certificates" },
     ],
   },
   {

@@ -12,44 +12,13 @@ import {
   ProgramProgressCard,
   QuizNoticeCard,
   CertificatesCard,
+  StudentDashboardSkeleton,
 } from "@/components/dashboard/student";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 import BrandSplash from "@/components/ui/brand-splash";
 import { useI18n } from "@/i18n";
 
 const STUDENT_DASHBOARD_ROLES = ["student", "committee", "admission"] as const;
-
-function DashboardSkeleton() {
-  return (
-    <div className="space-y-6 pb-12 animate-pulse" aria-hidden="true">
-      <div className="space-y-2">
-        <div className="h-3 w-40 rounded bg-[#E6E4D8] dark:bg-[#2B3326]" />
-        <div className="h-8 w-64 rounded bg-[#E6E4D8] dark:bg-[#2B3326]" />
-        <div className="h-3 w-72 rounded bg-[#EFEDE2] dark:bg-[#262E21]" />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="h-[130px] rounded-2xl bg-[#F1EFE6] dark:bg-[#20271B] border border-[#E7E5DB] dark:border-[#2C3425]"
-          />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 space-y-6">
-          <div className="h-52 rounded-2xl bg-[#EFEDE2] dark:bg-[#1E241B] border border-[#E7E5DB] dark:border-[#2C3425]" />
-          <div className="h-56 rounded-2xl bg-[#EFEDE2] dark:bg-[#1E241B] border border-[#E7E5DB] dark:border-[#2C3425]" />
-          <div className="h-56 rounded-2xl bg-[#EFEDE2] dark:bg-[#1E241B] border border-[#E7E5DB] dark:border-[#2C3425]" />
-        </div>
-        <div className="lg:col-span-4 space-y-6">
-          <div className="h-64 rounded-2xl bg-[#F1EFE6] dark:bg-[#20271B] border border-[#E7E5DB] dark:border-[#2C3425]" />
-          <div className="h-40 rounded-2xl bg-[#ECEEE6] dark:bg-[#20271B] border border-[#DFE2D7] dark:border-[#2C3524]" />
-          <div className="h-20 rounded-2xl bg-[#EFEDE2] dark:bg-[#1E241B] border border-[#E7E5DB] dark:border-[#2C3425]" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function DashboardError({ onRetry }: { onRetry: () => void }) {
   const { t } = useI18n();
@@ -91,7 +60,7 @@ export default function DashboardPage() {
   }
 
   if (isLoading && !hasLoaded) {
-    return <DashboardSkeleton />;
+    return <StudentDashboardSkeleton />;
   }
 
   if (!data || error) {

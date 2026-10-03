@@ -33,8 +33,8 @@ export default function SignUpPage() {
         formState: { errors },
     } = useForm<SignupFormSchema>({
         resolver: zodResolver(signupFormSchema),
-        mode: "onChange",
-        reValidateMode: "onChange",
+        mode: "onBlur",
+        reValidateMode: "onBlur",
         defaultValues: {
             fullName: "",
             email: "",
@@ -47,7 +47,12 @@ export default function SignUpPage() {
 
     const passwordValue = watch("password") || "";
     const confirmPasswordValue = watch("confirmPassword") || "";
-    const showPasswordMismatch = confirmPasswordValue.length > 0 && passwordValue !== confirmPasswordValue;
+    const showPasswordMismatch = Boolean(
+        confirmPasswordValue.length > 0 &&
+        passwordValue.length > 0 &&
+        confirmPasswordValue.length >= passwordValue.length &&
+        passwordValue !== confirmPasswordValue
+    );
     const hasUppercase = /[A-Z]/.test(passwordValue);
     const hasNumber = /[0-9]/.test(passwordValue);
     const hasSpecial = /[^A-Za-z0-9]/.test(passwordValue);
@@ -91,11 +96,11 @@ export default function SignUpPage() {
     };
 
     return (
-        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
+        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] dark:bg-[#12160d] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
+            <section className="mx-auto grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[17px] bg-white dark:bg-[#1e2318] border border-transparent dark:border-[#2a3624] shadow-lg md:grid-cols-2 md:min-h-[638px] md:h-auto relative z-10">
                 {/* Left Side — Form */}
-                <div className="flex flex-col bg-white px-6 pb-6 pt-4 md:px-[18px] md:pb-6 md:pt-4">
+                <div className="flex flex-col bg-white dark:bg-[#1e2318] px-6 pb-6 pt-4 md:px-[18px] md:pb-6 md:pt-4">
                     {/* Logo */}
                     <header className="mb-3 flex items-start justify-between">
                         <Link href="/">
@@ -116,75 +121,102 @@ export default function SignUpPage() {
                             <div className="flex flex-col gap-3">
                                 {/* Heading */}
                                 <header className="flex flex-col">
-                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
+                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
                                         Create your account
                                     </h1>
-                                    <p className="font-manrope text-lg font-medium leading-6 tracking-[-0.19px] text-black">
+                                    <p className="font-manrope text-lg font-medium leading-6 tracking-[-0.19px] text-black dark:text-[#a0a597]">
                                         Join Gubaye bet and start your learning journey
                                     </p>
                                 </header>
 
                                 {/* Form */}
                                 <div className="flex flex-col gap-4">
-                                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+                                    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             {/* Full Name Field */}
-                                            <div className="flex flex-col gap-1">
+                                            <div className="flex flex-col">
                                                 <label
                                                     htmlFor="fullName"
-                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                        errors.fullName
+                                                            ? "border-red-500/80 focus-within:border-red-500"
+                                                            : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                    }`}
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                        Full Name
-                                                    </span>
+                                                    <div className="flex items-center justify-between gap-1 h-[17px]">
+                                                        <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                            Full Name
+                                                        </span>
+                                                        {errors.fullName?.message && (
+                                                            <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
+                                                                Required
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <input
                                                         id="fullName"
                                                         type="text"
                                                         autoComplete="name"
                                                         placeholder="John Doe"
                                                         disabled={isLoading}
-                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                         {...register("fullName")}
                                                     />
                                                 </label>
-                                                {errors.fullName && (
-                                                    <p className="px-1 text-[10px] text-red-500">{errors.fullName.message}</p>
-                                                )}
                                             </div>
 
                                             {/* Email Field */}
-                                            <div className="flex flex-col gap-1">
+                                            <div className="flex flex-col">
                                                 <label
                                                     htmlFor="email"
-                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                        errors.email
+                                                            ? "border-red-500/80 focus-within:border-red-500"
+                                                            : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                    }`}
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                        Email
-                                                    </span>
+                                                    <div className="flex items-center justify-between gap-1 h-[17px]">
+                                                        <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                            Email
+                                                        </span>
+                                                        {errors.email?.message && (
+                                                            <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
+                                                                Invalid email
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <input
                                                         id="email"
                                                         type="email"
                                                         autoComplete="email"
                                                         placeholder="John@example.com"
                                                         disabled={isLoading}
-                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                        className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                         {...register("email")}
                                                     />
                                                 </label>
-                                                {errors.email && (
-                                                    <p className="px-1 text-[10px] text-red-500">{errors.email.message}</p>
-                                                )}
                                             </div>
 
                                             {/* Password Field */}
-                                            <div className="flex flex-col gap-1">
+                                            <div className="flex flex-col">
                                                 <label
                                                     htmlFor="password"
-                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                        errors.password
+                                                            ? "border-red-500/80 focus-within:border-red-500"
+                                                            : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                    }`}
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                        Password
-                                                    </span>
+                                                    <div className="flex items-center justify-between gap-1 h-[17px]">
+                                                        <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                            Password
+                                                        </span>
+                                                        {errors.password?.message && (
+                                                            <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
+                                                                Invalid
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <div className="flex items-center gap-2">
                                                         <input
                                                             id="password"
@@ -192,13 +224,13 @@ export default function SignUpPage() {
                                                             autoComplete="new-password"
                                                             placeholder="*******"
                                                             disabled={isLoading}
-                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                             {...register("password")}
                                                         />
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowPassword(!showPassword)}
-                                                            className="flex-shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                            className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
                                                             aria-label={showPassword ? "Hide password" : "Show password"}
                                                         >
                                                             {showPassword ? (
@@ -209,20 +241,28 @@ export default function SignUpPage() {
                                                         </button>
                                                     </div>
                                                 </label>
-                                                {errors.password && (
-                                                    <p className="px-1 text-[10px] text-red-500">{errors.password.message}</p>
-                                                )}
                                             </div>
 
                                             {/* Confirm Password Field */}
-                                            <div className="flex flex-col gap-1">
+                                            <div className="flex flex-col">
                                                 <label
                                                     htmlFor="confirmPassword"
-                                                    className="flex flex-col gap-0.5 rounded-lg border border-[#babab4] px-3 pb-2 pt-1.5"
+                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                        (errors.confirmPassword || showPasswordMismatch)
+                                                            ? "border-red-500/80 focus-within:border-red-500"
+                                                            : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                                    }`}
                                                 >
-                                                    <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
-                                                        Confirm Password
-                                                    </span>
+                                                    <div className="flex items-center justify-between gap-1 h-[17px]">
+                                                        <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
+                                                            Confirm Password
+                                                        </span>
+                                                        {(errors.confirmPassword?.message || showPasswordMismatch) && (
+                                                            <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
+                                                                Mismatch
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <div className="flex items-center gap-2">
                                                         <input
                                                             id="confirmPassword"
@@ -230,13 +270,13 @@ export default function SignUpPage() {
                                                             autoComplete="new-password"
                                                             placeholder="*******"
                                                             disabled={isLoading}
-                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
+                                                            className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                             {...register("confirmPassword")}
                                                         />
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                                            className="shrink-0 text-[#babab4] hover:text-[#292907] transition-colors flex items-center justify-center p-1"
+                                                            className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
                                                             aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                                                         >
                                                             {showConfirmPassword ? (
@@ -247,23 +287,18 @@ export default function SignUpPage() {
                                                         </button>
                                                     </div>
                                                 </label>
-                                                {errors.confirmPassword ? (
-                                                    <p className="px-1 text-[10px] text-red-500">{errors.confirmPassword.message}</p>
-                                                ) : showPasswordMismatch ? (
-                                                    <p className="px-1 text-[10px] text-red-500">Passwords do not match</p>
-                                                ) : null}
                                             </div>
                                         </div>
 
                                         {/* Password Criteria */}
-                                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a]">
-                                            <span className={`transition-colors ${hasUppercase ? 'text-green-600' : ''}`}>• At least 1 uppercase letter</span>
-                                            <span className={`transition-colors ${hasNumber ? 'text-green-600' : ''}`}>• At least 1 number</span>
-                                            <span className={`transition-colors ${hasSpecial ? 'text-green-600' : ''}`}>• At least 1 special character</span>
-                                            <span className={`transition-colors ${hasMinLength ? 'text-green-600' : ''}`}>• Minimum 8 characters</span>
+                                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a] dark:text-[#a0a597]">
+                                            <span className={`transition-colors ${hasUppercase ? 'text-green-600 dark:text-green-400' : ''}`}>• At least 1 uppercase letter</span>
+                                            <span className={`transition-colors ${hasNumber ? 'text-green-600 dark:text-green-400' : ''}`}>• At least 1 number</span>
+                                            <span className={`transition-colors ${hasSpecial ? 'text-green-600 dark:text-green-400' : ''}`}>• At least 1 special character</span>
+                                            <span className={`transition-colors ${hasMinLength ? 'text-green-600 dark:text-green-400' : ''}`}>• Minimum 8 characters</span>
                                         </div>
 
-                                            {/* Terms & Conditions */}
+                                        {/* Terms & Conditions */}
                                         <label className={`flex items-start gap-3 cursor-pointer mt-4 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}>
                                             <div className="relative flex items-center justify-center mt-0.5">
                                                 <input
@@ -271,7 +306,7 @@ export default function SignUpPage() {
                                                     disabled={isLoading}
                                                     aria-invalid={!!errors.agreedToTerms}
                                                     aria-describedby={errors.agreedToTerms ? "agreedToTerms-error" : undefined}
-                                                    className="peer h-5 w-5 appearance-none rounded-[4px] border border-[#babab4] bg-transparent checked:border-[#d9a441] checked:bg-[#d9a441] focus-visible:ring-2 focus-visible:ring-[#d9a441] focus-visible:ring-offset-1 focus:outline-none disabled:opacity-50 cursor-pointer"
+                                                    className="peer h-5 w-5 appearance-none rounded-[4px] border border-[#babab4] dark:border-[#333a2e] bg-transparent checked:border-[#d9a441] checked:bg-[#d9a441] focus-visible:ring-2 focus-visible:ring-[#d9a441] focus-visible:ring-offset-1 focus:outline-none disabled:opacity-50 cursor-pointer"
                                                     {...register("agreedToTerms")}
                                                 />
                                                 <Image
@@ -282,7 +317,7 @@ export default function SignUpPage() {
                                                     className="pointer-events-none absolute h-3.5 w-3.5 opacity-0 peer-checked:opacity-100"
                                                 />
                                             </div>
-                                            <span className="font-manrope text-[13px] leading-snug text-[#292907]">
+                                            <span className="font-manrope text-[13px] leading-snug text-[#292907] dark:text-[#ece9dd]">
                                                 I agree to the{" "}
                                                 <Link href="/terms" className="font-semibold underline hover:text-[#b8852d] focus-visible:ring-1 focus-visible:ring-[#d9a441]">
                                                     Terms &amp; Conditions
@@ -293,14 +328,16 @@ export default function SignUpPage() {
                                                 </Link>
                                             </span>
                                         </label>
-                                        {errors.agreedToTerms && (
-                                            <p id="agreedToTerms-error" className="text-[11px] text-red-500 font-medium">
-                                                {errors.agreedToTerms.message}
-                                            </p>
-                                        )}
+                                        <div className="min-h-[18px] mt-1">
+                                            {errors.agreedToTerms && (
+                                                <p id="agreedToTerms-error" className="text-[11px] text-red-500 font-medium">
+                                                    {errors.agreedToTerms.message}
+                                                </p>
+                                            )}
+                                        </div>
 
                                         {/* Buttons */}
-                                        <div className="flex flex-col items-center gap-1 mt-7">
+                                        <div className="flex flex-col items-center gap-1 mt-4">
                                             <Button
                                                 type="submit"
                                                 disabled={isLoading}
@@ -309,13 +346,13 @@ export default function SignUpPage() {
                                                 {localLoading ? <Spinner className="mr-2" /> : "CREATE ACCOUNT"}
                                             </Button>
 
-                                            <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] mt-2">
+                                            <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] dark:text-[#a0a597] mt-2">
                                                 OR
                                             </div>
 
                                             <Link
                                                 href="/login/phone?from=signup"
-                                                className={`flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors mt-2 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
+                                                className={`flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors mt-2 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                                             >
                                                 <Phone className="h-5 w-5" />
                                                 Continue with Phone
@@ -326,7 +363,7 @@ export default function SignUpPage() {
                                                     type="button"
                                                     disabled={isLoading}
                                                     onClick={() => googleBtnRef.current?.querySelector<HTMLElement>('[role="button"]')?.click()}
-                                                    className="flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer"
+                                                    className="flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors disabled:opacity-50 cursor-pointer"
                                                 >
                                                     {isGoogleLoading ? (
                                                         <Spinner className="mr-2" />
@@ -357,7 +394,7 @@ export default function SignUpPage() {
 
                                     {/* Login Link */}
                                     <div className="inline-flex flex-wrap items-center gap-1">
-                                        <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907]">
+                                        <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
                                             Already have an account?
                                         </span>
                                         <Link
@@ -386,7 +423,7 @@ export default function SignUpPage() {
                         type="button"
                         aria-label="Close"
                         onClick={() => router.push("/")}
-                        className="absolute right-[22px] top-6 flex h-[43px] w-[43px] items-center justify-center rounded-full bg-[#faf8f2] transition-transform hover:scale-105"
+                        className="absolute right-[22px] top-6 flex h-[43px] w-[43px] items-center justify-center rounded-full bg-[#faf8f2] dark:bg-[#252e20] transition-transform hover:scale-105"
                     >
                         <Image
                             src="/icons/close.svg"

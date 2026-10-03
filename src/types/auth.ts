@@ -16,6 +16,7 @@ export interface User {
   avatar?: string;
   avatarUrl?: string;
   bio?: string;
+  baptismalName?: string;
   ordinationTitle?: string;
   subjectsTaught?: string[];
   weeklyAvailability?: string[];

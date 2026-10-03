@@ -4,47 +4,40 @@ import { cn } from "@/lib/utils";
 import Kenat from "kenat";
 import { useMemo } from "react";
 import { useI18n } from "@/i18n";
+import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 
 const AMHARIC_DAYS = ["እሑድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "አርብ", "ቅዳሜ"];
 
 export function AttendanceWidget() {
   const { t, language } = useI18n();
+  const { data } = useStudentDashboardStore();
+  const attendancePercent = data?.metrics?.attendancePercent;
 
   const { ethDate, weekDays } = useMemo(() => {
     const today = new Kenat();
-    // Amharic uses Geez numerals, English uses Latin digits for the same Ethiopic date
     const date = today.formatWithWeekday(language === "am" ? "amharic" : "english", language === "am");
 
     // Generate last 7 days including today
     const days = Array.from({ length: 7 }).map((_, i) => {
       const d = today.addDays(-(6 - i));
-
-      // Get the first character of the day for the UI (e.g. 'ሰ' for ሰኞ)
       const shortDay = AMHARIC_DAYS[d.weekday()].charAt(0);
-
-      // Mock some attendance data based on the loop index
-      let status = "present";
-      if (i === 3) status = "absent";
-
-      // Mark weekends (Saturday=6, Sunday=0) as empty usually, but for LMS it might be different
-      if (d.weekday() === 0 || d.weekday() === 6) status = "empty";
-      // Guarantee today is present just for visual
-      if (i === 6) status = "present";
-
-      return { day: shortDay, status };
+      const isWeekend = d.weekday() === 0 || d.weekday() === 6;
+      return { day: shortDay, status: isWeekend ? "empty" : (attendancePercent && attendancePercent > 0 ? "present" : "empty") };
     });
 
     return { ethDate: date, weekDays: days };
-  }, [language]);
+  }, [language, attendancePercent]);
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-sm mt-4 hover:shadow-md transition-shadow duration-300">
+    <div className="rounded-3xl border border-border bg-card p-6 shadow-xs mt-4 hover:shadow-md transition-shadow duration-300">
       <div className="flex items-start justify-between mb-8">
         <div>
           <h2 className="text-sm font-semibold text-foreground">{t("studentLegacy.attendanceTitle")}</h2>
           <p className="text-[10px] text-muted-foreground mt-1 font-medium">{ethDate}</p>
         </div>
-        <span className="text-[10px] font-bold text-brand-gold bg-brand-gold/10 px-2 py-1 rounded-full">92%</span>
+        <span className="text-[10px] font-bold text-brand-gold bg-brand-gold/10 px-2 py-1 rounded-full">
+          {attendancePercent !== null && attendancePercent !== undefined ? `${attendancePercent}%` : "—"}
+        </span>
       </div>
       
       <div className="flex justify-between gap-1 mb-6 px-2">

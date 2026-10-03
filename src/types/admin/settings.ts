@@ -43,10 +43,24 @@ export interface CertificateSettings {
   certificateWatermarkText: string;
 }
 
+export interface SecuritySettings {
+  displayName: string;
+  defaultLanguage: string;
+  adminEmail: string;
+  timezone: string;
+  enablePlatformProtection: boolean;
+}
+
+export interface LanguagesSettings {
+  defaultPlatformLanguage: string;
+}
+
 export interface SystemSettingsState {
   organization: OrganizationSettings;
   storage: StorageSettings;
   branding: BrandingSettings;
   integrations: IntegrationSettings;
   certificates: CertificateSettings;
+  security?: SecuritySettings;
+  languages?: LanguagesSettings;
 }

@@ -61,10 +61,10 @@ export function ContactForm() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-center gap-8 lg:flex-row pb-20">
       {/* Contact Form Card */}
-      <Card className="w-full lg:w-[680px] rounded-2xl border-0 bg-white shadow-sm shrink-0">
+      <Card className="w-full lg:w-[680px] rounded-2xl border-0 bg-white shadow-sm shrink-0 dark:bg-[#1e2318] dark:border dark:border-[#2a3624]">
         <CardContent className="flex flex-col gap-10 p-8">
           <header>
-            <h2 className="font-bricolage text-[32px] font-semibold leading-10 text-[#292907]">
+            <h2 className="font-bricolage text-[32px] font-semibold leading-10 text-[#292907] dark:text-[#ece9dd]">
               Get in touch
             </h2>
           </header>
@@ -75,7 +75,7 @@ export function ContactForm() {
                 <div key={field.id} className="flex flex-col gap-2.5">
                   <Label
                     htmlFor={field.id}
-                    className="font-manrope text-lg font-normal leading-[26px] text-[#292907]"
+                    className="font-manrope text-lg font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]"
                   >
                     {field.label}
                   </Label>
@@ -84,7 +84,7 @@ export function ContactForm() {
                     type={field.type}
                     placeholder={field.placeholder}
                     disabled={isLoading}
-                    className="h-auto rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7b7b] shadow-none disabled:opacity-50"
+                    className="h-auto rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7b7b] shadow-none disabled:opacity-50 dark:border-[#2a3624] dark:bg-[#151c12] dark:text-[#ece9dd]"
                     {...register(field.id as keyof ContactFormSchema)}
                   />
                   {errors[field.id as keyof ContactFormSchema] && (
@@ -99,7 +99,7 @@ export function ContactForm() {
             <div className="flex w-full flex-col gap-2.5">
               <Label
                 htmlFor="subject"
-                className="font-manrope text-lg font-normal leading-[26px] text-[#292907]"
+                className="font-manrope text-lg font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]"
               >
                 Subject
               </Label>
@@ -108,7 +108,7 @@ export function ContactForm() {
                 type="text"
                 placeholder="Subject.."
                 disabled={isLoading}
-                className="h-auto rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7a7a] shadow-none disabled:opacity-50"
+                className="h-auto rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7a7a] shadow-none disabled:opacity-50 dark:border-[#2a3624] dark:bg-[#151c12] dark:text-[#ece9dd]"
                 {...register("subject")}
               />
               {errors.subject && (
@@ -119,7 +119,7 @@ export function ContactForm() {
             <div className="flex w-full flex-col gap-2.5">
               <Label
                 htmlFor="message"
-                className="font-manrope text-lg font-normal leading-[26px] text-[#292907]"
+                className="font-manrope text-lg font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]"
               >
                 Message
               </Label>
@@ -127,7 +127,7 @@ export function ContactForm() {
                 id="message"
                 placeholder="Write Something"
                 disabled={isLoading}
-                className="min-h-[140px] resize-y rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7b7b] shadow-none disabled:opacity-50"
+                className="min-h-[140px] resize-y rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7b7b] shadow-none disabled:opacity-50 dark:border-[#2a3624] dark:bg-[#151c12] dark:text-[#ece9dd]"
                 {...register("message")}
               />
               {errors.message && (
@@ -209,20 +209,20 @@ export function ContactForm() {
             data={globeArcs}
           />
         </div>
-        <Card className="w-full rounded-none border-0 bg-white shadow-none">
+        <Card className="w-full rounded-none border-0 bg-transparent shadow-none">
           <CardContent className="flex flex-col gap-1 p-1">
             {contactInfo.map(({ title, value }, index) => (
               <article
                 key={title}
                 className={`flex flex-col items-start gap-2 pl-3 pb-4 ${index < contactInfo.length - 1
-                  ? "border-b border-[#eae6e6]"
+                  ? "border-b border-[#eae6e6] dark:border-[#2a3624]"
                   : ""
                   }`}
               >
-                <h3 className="font-bricolage text-2xl font-semibold leading-8 text-[#292907]">
+                <h3 className="font-bricolage text-2xl font-semibold leading-8 text-[#292907] dark:text-[#ece9dd]">
                   {title}
                 </h3>
-                <p className="font-manrope text-lg font-normal leading-[26px] text-[#292907]">
+                <p className="font-manrope text-lg font-normal leading-[26px] text-[#292907]/80 dark:text-[#c9ccbb]">
                   {value}
                 </p>
               </article>

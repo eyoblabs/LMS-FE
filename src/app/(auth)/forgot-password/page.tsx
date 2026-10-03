@@ -26,6 +26,7 @@ export default function ForgotPasswordPage() {
         formState: { errors },
     } = useForm<ForgotPasswordFormSchema>({
         resolver: zodResolver(forgotPasswordFormSchema),
+        mode: "onBlur",
         defaultValues: {
             email: "",
         },
@@ -46,10 +47,10 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] p-4 relative">
+        <main className="flex min-h-screen w-full items-center justify-center bg-[#f5f5f0] dark:bg-[#12160d] p-4 relative">
             <AuthBackground />
-            <section className="mx-auto flex w-full max-w-[560px] items-center justify-center overflow-hidden rounded-[17px] bg-white shadow-lg relative z-10">
-                <div className="flex w-full flex-col overflow-y-auto bg-white px-6 py-10 md:px-10 md:py-12 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
+            <section className="mx-auto flex w-full max-w-[560px] items-center justify-center overflow-hidden rounded-[17px] bg-white dark:bg-[#1e2318] border border-transparent dark:border-[#2a3624] shadow-lg relative z-10">
+                <div className="flex w-full flex-col overflow-y-auto bg-white dark:bg-[#1e2318] px-6 py-10 md:px-10 md:py-12 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                     {/* Logo */}
                     <header className="mb-[18px] flex items-start justify-between">
                         <Link href="/">
@@ -71,7 +72,7 @@ export default function ForgotPasswordPage() {
                                 {/* Back link */}
                                 <Link
                                     href="/login"
-                                    className="inline-flex items-center gap-2 font-manrope text-sm font-medium text-[#575757] transition-colors hover:text-[#292907]"
+                                    className="inline-flex items-center gap-2 font-manrope text-sm font-medium text-[#575757] dark:text-[#a0a597] transition-colors hover:text-[#292907] dark:hover:text-[#ece9dd]"
                                 >
                                     <ArrowLeft className="w-4 h-4" />
                                     Back to login
@@ -79,39 +80,45 @@ export default function ForgotPasswordPage() {
 
                                 {/* Heading */}
                                 <header className="flex flex-col gap-2">
-                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black">
+                                    <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
                                         Forgot password?
                                     </h1>
-                                    <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757]">
+                                    <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757] dark:text-[#a0a597]">
                                         No worries! Enter your email and we&apos;ll send you a reset code.
                                     </p>
                                 </header>
 
                                 {/* Form */}
-                                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+                                <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
                                     {/* Email Field */}
-                                    <div className="flex flex-col gap-2">
-                                        <label
-                                            htmlFor="forgot-email"
-                                            className="flex flex-col gap-1 rounded-lg border border-[#babab4] px-3 pb-3 pt-2 transition-colors focus-within:border-[#d9a441]"
-                                        >
-                                            <span className="font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907]">
+                                    <label
+                                        htmlFor="forgot-email"
+                                        className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                            errors.email
+                                                ? "border-red-500/80 focus-within:border-red-500"
+                                                : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between gap-2 h-[18px]">
+                                            <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
                                                 Email
                                             </span>
-                                            <input
-                                                id="forgot-email"
-                                                type="email"
-                                                autoComplete="email"
-                                                placeholder="Enter your email address"
-                                                disabled={isLoading}
-                                                className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] placeholder:text-[#babab4] outline-none disabled:opacity-50"
-                                                {...register("email")}
-                                            />
-                                        </label>
-                                        {errors.email && (
-                                            <p className="px-1 text-xs text-red-500">{errors.email.message}</p>
-                                        )}
-                                    </div>
+                                            {errors.email?.message && (
+                                                <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
+                                                    {errors.email.message}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <input
+                                            id="forgot-email"
+                                            type="email"
+                                            autoComplete="email"
+                                            placeholder="Enter your email address"
+                                            disabled={isLoading}
+                                            className="h-auto border-0 bg-transparent p-0 font-manrope text-sm font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
+                                            {...register("email")}
+                                        />
+                                    </label>
 
                                     {/* Submit Button */}
                                     <Button
@@ -125,7 +132,7 @@ export default function ForgotPasswordPage() {
 
                                 {/* Back to login link */}
                                 <div className="inline-flex flex-wrap items-center gap-1">
-                                    <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907]">
+                                    <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
                                         Remember your password?
                                     </span>
                                     <Link
