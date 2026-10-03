@@ -13,7 +13,7 @@ import { CourseLessonsAccordion } from "@/components/courses/detail/CourseLesson
 import { CourseSidebar } from "@/components/courses/detail/CourseSidebar";
 import { RelatedCoursesSection } from "@/components/courses/detail/RelatedCoursesSection";
 import { CourseDetailSkeleton } from "@/components/courses/detail/CourseDetailSkeleton";
-import { CurriculumReviewCard } from "@/components/courses/detail/CurriculumReviewCard";
+import { CourseReviewsSection } from "@/components/reviews/CourseReviewsSection";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -126,7 +126,10 @@ export default function CourseDetailsPage() {
                   <CourseLessonsAccordion lessons={currentCourse.lessons} />
                 </section>
 
-                <CurriculumReviewCard />
+                <CourseReviewsSection
+                  courseId={currentCourse.id}
+                  isEnrolled={Boolean(currentCourse.isEnrolled || enrolledCourseIds.includes(currentCourse.id))}
+                />
               </main>
 
               <CourseSidebar course={currentCourse} onEnroll={handleEnroll} isEnrolling={isEnrolling} />

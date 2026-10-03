@@ -66,7 +66,7 @@ export default function ProgramDetailPage() {
           <section className="mx-auto w-full max-w-[1290px] px-4 py-14 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <ProgramCurriculum program={currentProgram} />
+                <ProgramCurriculum program={currentProgram} isEnrolled={isEnrolled} />
               </div>
               <div className="flex justify-center lg:col-span-4 lg:justify-end">
                 <ProgramInfoSidebar

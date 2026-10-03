@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Star, User } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { ProgramDetail } from "@/types/program";
+import { ProgramReviewsSection } from "@/components/reviews/ProgramReviewsSection";
 
 interface ProgramCurriculumProps {
   program: ProgramDetail;
+  isEnrolled?: boolean;
 }
 
-export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
+export function ProgramCurriculum({
+  program,
+  isEnrolled = false,
+}: ProgramCurriculumProps) {
   const [openModule, setOpenModule] = useState<string>("m1");
 
   const toggleModule = (id: string) => {
@@ -71,39 +76,8 @@ export function ProgramCurriculum({ program }: ProgramCurriculumProps) {
         </div>
       </section>
 
-      {/* Student Review */}
-      {program.review && (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-bricolage text-2xl font-semibold text-[#292907] dark:text-[#ece9dd]">
-            Student Review of This Course
-          </h2>
-          <div className="rounded-2xl border border-[#babab4] bg-[#faf8f2] p-6 shadow-none dark:border-[#2a3624] dark:bg-[#1e2318]">
-            <p className="mb-5 font-manrope text-sm leading-relaxed italic text-[#575757] dark:text-[#c9ccbb]">
-              &ldquo;{program.review.quote}&rdquo;
-            </p>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#242e1f] text-white">
-                  <User className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="font-bricolage text-sm font-bold text-[#292907] dark:text-[#ece9dd]">
-                    {program.review.author}
-                  </h4>
-                  <p className="font-manrope text-xs text-[#888A75]">
-                    {program.review.role}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center text-[#d9a441]">
-                {[...Array(program.review.rating || 5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-current" />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Dynamic Program Reviews Section */}
+      <ProgramReviewsSection programId={program.id} isEnrolled={isEnrolled} />
     </div>
   );
 }
