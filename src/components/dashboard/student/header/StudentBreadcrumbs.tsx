@@ -21,6 +21,7 @@ const PATH_TITLE_KEYS: Record<string, TranslationKey> = {
   "/dashboard/assessments": "studentNav.assessments",
   "/dashboard/live-classes": "studentNav.liveClasses",
   "/dashboard/progress": "studentNav.progress",
+  "/dashboard/messages": "studentNav.messages",
   "/dashboard/discussions": "studentNav.discussions",
   "/dashboard/library": "studentNav.digitalLibrary",
   "/dashboard/certificates": "studentNav.certificates",

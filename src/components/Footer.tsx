@@ -82,8 +82,8 @@ export const Footer = () => {
                     {/* Brand Info */}
                     <div className="flex flex-col max-w-sm">
                         <div className="flex items-center gap-3 mb-4">
-                            <Image src="/icons/logo.svg" alt="Gubaye Bet Logo" width={48} height={48} />
-                            <h2 className="font-bricolage text-[36px] md:text-[44px] font-bold text-white tracking-[-1px]">Gubaye Bet</h2>
+                            <Image src="/assets/logo.png" alt="Gubaye Bet Logo" width={48} height={48} />
+                            <h2 className="font-bricolage text-[20px] md:text-[25px] font-bold text-white tracking-[-1px]">Gubaye Bet</h2>
                         </div>
                         <p className="font-manrope text-[15px] text-[#c4c4b5] dark:text-[#d4d4c5] leading-relaxed pr-8 mb-5">
                             Preserving Orthodox wisdom through modern digital learning
@@ -154,7 +154,7 @@ export const Footer = () => {
                             <strong>Gubaye Bet EOTC Digital Learning Platform</strong> · Debre Berhan &amp; Addis Ababa, Ethiopia · Contact: <a href="mailto:supportgubaye@gmail.com" className="underline hover:text-white">supportgubaye@gmail.com</a>
                         </p>
                         <p>
-                            Proudly engineered by <a href="https://www.eotcopensource.com" target="_blank" rel="noopener noreferrer" className="font-bold text-[#D9A441] dark:text-[#e5b85e] underline hover:text-[#e5b85e] dark:hover:text-[#f0cc7a]">ነህምያ Open Source Community</a>. All courses, liturgical manuscripts, sacred chant notations (Zema), and icons are property of the Ethiopian Orthodox Tewahedo Church and contributing scholars, licensed for personal study. Platform software &copy; 2026 Gubaye Bet.
+                            Proudly engineered by <a href="https://www.eotcopensource.com" target="_blank" rel="noopener noreferrer" className="font-bold text-[#D9A441] dark:text-[#e5b85e] underline hover:text-[#e5b85e] dark:hover:text-[#f0cc7a]">ነህምያ Open Source Community</a>. All courses, liturgical manuscripts, sacred chant notations (Zema), and icons are property of the Ethiopian Orthodox Tewahedo Church and contributing scholars, licensed for personal study.
                         </p>
                     </div>
 

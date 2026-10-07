@@ -87,7 +87,7 @@ export function ProfileForm({ user }: { user: User }) {
         </div>
         <div className="space-y-1">
           <h4 className="text-xs font-bold text-[#1A2016] dark:text-[#ECF0E7]">{isAm ? "የመገለጫ ምስል" : "Profile Picture"}</h4>
-          <p className="text-[11px] text-[#707669] dark:text-[#A4AB9D]">{isAm ? "PNG፣ JPG እስከ 5MB" : "PNG or JPG up to 5MB (stored on Cloudflare R2)"}</p>
+          <p className="text-[11px] text-[#707669] dark:text-[#A4AB9D]">{isAm ? "PNG፣ JPG እስከ 5MB" : "PNG or JPG up to 5MB"}</p>
           <button
             type="button"
             disabled={isUploading}

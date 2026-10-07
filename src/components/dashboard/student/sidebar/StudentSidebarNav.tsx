@@ -3,24 +3,14 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Layers,
-  BookOpen,
-  Calendar,
-  FileText,
-  CheckSquare,
-  Video,
-  BarChart2,
-  MessageSquare,
-  Library,
-  Award,
-  Bell,
-  Settings,
-  ShieldCheck,
+  LayoutDashboard, Layers, BookOpen, Calendar, FileText,
+  CheckSquare, Video, BarChart2, MessageCircle, MessageSquare,
+  Library, Award, Bell, Settings, ShieldCheck,
 } from "lucide-react";
 import { StudentNavButton } from "./StudentNavButton";
 import { useAuthStore } from "@/stores/authStore";
 import { useStudentNotificationsStore } from "@/stores/student/useStudentNotificationsStore";
+import { useTeacherMessagingStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { TranslationKey } from "@/i18n/types";
 
@@ -61,6 +51,7 @@ const GROUPS: NavGroup[] = [
   {
     titleKey: "studentNav.groupCommunity",
     items: [
+      { labelKey: "studentNav.messages", href: "/dashboard/messages", icon: MessageCircle },
       { labelKey: "studentNav.discussions", href: "/dashboard/discussions", icon: MessageSquare },
       { labelKey: "studentNav.digitalLibrary", href: "/dashboard/library", icon: Library },
       { labelKey: "studentNav.certificates", href: "/dashboard/certificates", icon: Award },
@@ -90,6 +81,8 @@ export function StudentSidebarNav({
   const user = useAuthStore((s) => s.user);
   const { unreadCount, fetchUnreadCount } = useStudentNotificationsStore();
   const { t } = useI18n();
+  const conversations = useTeacherMessagingStore((s) => s.conversations);
+  const unreadMsg = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
 
   React.useEffect(() => {
     fetchUnreadCount();
@@ -121,9 +114,12 @@ export function StudentSidebarNav({
                 ? pathname === "/dashboard" || pathname === "/dashboard/student"
                 : pathname?.startsWith(item.href);
 
-            const badge = item.href === "/dashboard/notifications"
-              ? (unreadCount > 0 ? unreadCount : undefined)
-              : item.badge;
+            const badge =
+              item.href === "/dashboard/notifications"
+                ? (unreadCount > 0 ? unreadCount : undefined)
+                : item.href === "/dashboard/messages"
+                ? (unreadMsg > 0 ? unreadMsg : undefined)
+                : item.badge;
 
             return (
               <StudentNavButton

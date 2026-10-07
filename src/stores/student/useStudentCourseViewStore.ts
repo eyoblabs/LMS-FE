@@ -1,4 +1,4 @@
-﻿import { create } from 'zustand';
+import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import axiosInstance from '@/lib/axios';
 import { deriveCourseStatus } from '@/lib/student-course-filters';
@@ -66,17 +66,19 @@ const EMPTY_DETAIL: CourseDetailFull = {
 
 function mapBackendCourseDetail(raw: BackendCourseDetail): CourseDetailFull {
   const lessons = raw.lessons ?? [];
-  const completedCount = lessons.length;
+  const completedLessons = lessons.filter(
+    (l) => Boolean((l as unknown as { isCompleted?: boolean; completed?: boolean }).isCompleted || (l as unknown as { isCompleted?: boolean; completed?: boolean }).completed)
+  );
+  const completedCount = completedLessons.length;
   const totalLessons = raw.lessonsCount || lessons.length;
   const progressPercent =
     totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
-  const firstActive = lessons.find(
-    (l) => !l.isPreview && lessons.indexOf(l) >= completedCount,
-  );
+  const firstActiveIndex = Math.min(completedCount, Math.max(0, lessons.length - 1));
+  const firstActive = lessons[firstActiveIndex];
   const currentLessonTitle = firstActive?.title ?? lessons[0]?.title ?? '';
   const moduleTitle = currentLessonTitle
-    ? `${raw.title} Â· Lesson ${lessons.indexOf(firstActive ?? lessons[0]) + 1}`
+    ? `${raw.title} · Lesson ${firstActiveIndex + 1}`
     : '';
 
   return {
@@ -101,17 +103,23 @@ function mapBackendCourseDetail(raw: BackendCourseDetail): CourseDetailFull {
       {
         id: raw.id,
         title: raw.title,
-        items: lessons.map((l) => ({
-          id: l.id,
-          title: l.title,
-          isCompleted: true,
-          isActive: l.id === firstActive?.id,
-          isLocked: false,
-          videoUrl: l.videoUrl ?? undefined,
-          hlsMasterUrl: l.hlsMasterUrl ?? undefined,
-          audioUrl: l.audioUrl ?? undefined,
-          pdfUrl: l.pdfUrl ?? undefined,
-        })),
+        items: lessons.map((l, idx) => {
+          const isDone = Boolean(
+            (l as unknown as { isCompleted?: boolean; completed?: boolean }).isCompleted ||
+            (l as unknown as { isCompleted?: boolean; completed?: boolean }).completed
+          );
+          return {
+            id: l.id,
+            title: l.title,
+            isCompleted: isDone,
+            isActive: idx === firstActiveIndex,
+            isLocked: idx > firstActiveIndex && !l.isPreview,
+            videoUrl: l.videoUrl ?? undefined,
+            hlsMasterUrl: l.hlsMasterUrl ?? undefined,
+            audioUrl: l.audioUrl ?? undefined,
+            pdfUrl: l.pdfUrl ?? undefined,
+          };
+        }),
       },
     ],
     resources: lessons

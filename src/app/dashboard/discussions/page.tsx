@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { MessageSquare, Plus, Search, Pin, MessageCircle } from "lucide-react";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import BrandSplash from "@/components/ui/brand-splash";
+import { DiscussionsSkeleton } from "@/components/dashboard/student/discussions/DiscussionsSkeleton";
 import { NewDiscussionModal } from "@/components/dashboard/student/discussions/NewDiscussionModal";
 import { ThreadDetailModal } from "@/components/dashboard/student/discussions/ThreadDetailModal";
 import { useI18n } from "@/i18n";
@@ -44,7 +44,7 @@ export default function StudentDiscussionsPage() {
     return threads.filter((t) => t.title.toLowerCase().includes(search.toLowerCase()));
   }, [threads, search]);
 
-  if (!ready || !allowed) return <BrandSplash className="min-h-[80vh]" />;
+  if (!ready || !allowed) return <DiscussionsSkeleton />;
 
   return (
     <div className="space-y-6 pb-12">

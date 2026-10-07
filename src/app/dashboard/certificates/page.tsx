@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Award, Download, ExternalLink, ShieldCheck, Check } from "lucide-react";
 import { useStudentCertificatesStore } from "@/stores/student";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import BrandSplash from "@/components/ui/brand-splash";
+import { CertificatesSkeleton } from "@/components/dashboard/student/certificates/CertificatesSkeleton";
 import { useI18n } from "@/i18n";
 
 export default function StudentCertificatesPage() {
@@ -18,7 +18,7 @@ export default function StudentCertificatesPage() {
     fetchCertificates();
   }, [ready, allowed, fetchCertificates]);
 
-  if (!ready || !allowed) return <BrandSplash className="min-h-[80vh]" />;
+  if (!ready || !allowed) return <CertificatesSkeleton />;
 
   const handleCopy = (certNumber: string, id: string) => {
     navigator.clipboard.writeText(`https://gubaye.org/verify/${certNumber}`);

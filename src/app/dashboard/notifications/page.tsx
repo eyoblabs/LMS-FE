@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Bell, CheckCheck, BookOpen, Award, Info } from "lucide-react";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import BrandSplash from "@/components/ui/brand-splash";
+import { NotificationsSkeleton } from "@/components/dashboard/student/notifications/NotificationsSkeleton";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 import { useStudentNotificationsStore } from "@/stores/student";
@@ -32,7 +32,7 @@ export default function StudentNotificationsPage() {
 
   const unreadCount = useMemo(() => notifications.filter((n) => !n.isRead).length, [notifications]);
 
-  if (!ready || !allowed) return <BrandSplash className="min-h-[80vh]" />;
+  if (!ready || !allowed) return <NotificationsSkeleton />;
 
   const isAm = language === "am";
 

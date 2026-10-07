@@ -23,7 +23,6 @@ export function StudentGreeting() {
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1A2016] dark:text-[#ECF0E7] flex items-center gap-2">
           <span>{t("studentDashboard.greetingSelam", { name: greeting.studentName })}</span>
-          <span className="text-[#D9A441] text-2xl select-none" aria-hidden="true">✦</span>
         </h1>
         <p className="text-xs text-[#707669] dark:text-[#A4AB9D]">
           {/* TODO(i18n): subtext — greeting blurb baked by the API, no dictionary key */}

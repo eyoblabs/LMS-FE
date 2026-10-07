@@ -1,61 +1,101 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { StudentScheduleEvent } from "@/types/student";
+import {
+  StudentScheduleEvent,
+  EthiopianDateObj,
+  CalendarFilterType,
+} from "@/types/student/calendar";
+import { getKenatNow } from "@/lib/calendar/kenatCalendarAdapter";
+import { getMonthAcademicSchedule } from "@/lib/calendar/calendarSeedEvents";
 import axiosInstance from "@/lib/axios";
 
-const DEFAULT_SCHEDULE: StudentScheduleEvent[] = [
-  {
-    id: "evt-1",
-    orderNumber: 1,
-    dateLabel: "Today",
-    timeLabel: "10:00 AM",
-    title: "Qene Composition live class",
-    type: "class",
-    linkHref: "/dashboard/live-classes",
-  },
-  {
-    id: "evt-2",
-    orderNumber: 2,
-    dateLabel: "Tomorrow",
-    timeLabel: "11:59 PM",
-    title: "Grammar assignment due",
-    type: "assignment",
-    linkHref: "/dashboard/assignments/grammar-exercises-noun-forms",
-  },
-  {
-    id: "evt-3",
-    orderNumber: 3,
-    dateLabel: "Aug 05",
-    timeLabel: "10:00 AM",
-    title: "Ge'ez oral examination",
-    type: "assessment",
-    linkHref: "/dashboard/assessments",
-  },
-];
-
 interface StudentCalendarState {
+  selectedYear: number;
+  selectedMonth: number;
+  selectedDate: EthiopianDateObj;
+  useGeezNumerals: boolean;
+  activeFilter: CalendarFilterType;
   events: StudentScheduleEvent[];
   isLoading: boolean;
+
+  nextMonth: () => void;
+  prevMonth: () => void;
+  goToToday: () => void;
+  selectDate: (date: EthiopianDateObj) => void;
+  toggleGeezNumerals: () => void;
+  setFilter: (filter: CalendarFilterType) => void;
   fetchCalendar: () => Promise<void>;
 }
 
+const initialDate = getKenatNow().ethiopian;
+
 export const useStudentCalendarStore = create<StudentCalendarState>()(
-  devtools((set) => ({
-    events: DEFAULT_SCHEDULE,
+  devtools((set, get) => ({
+    selectedYear: initialDate.year,
+    selectedMonth: initialDate.month,
+    selectedDate: initialDate,
+    useGeezNumerals: false,
+    activeFilter: "all",
+    events: [],
     isLoading: false,
+
+    nextMonth: () => {
+      const { selectedYear, selectedMonth } = get();
+      const nextYear = selectedMonth === 13 ? selectedYear + 1 : selectedYear;
+      const nextMonthVal = selectedMonth === 13 ? 1 : selectedMonth + 1;
+      set({
+        selectedYear: nextYear,
+        selectedMonth: nextMonthVal,
+        selectedDate: { year: nextYear, month: nextMonthVal, day: 1 },
+      });
+      get().fetchCalendar();
+    },
+
+    prevMonth: () => {
+      const { selectedYear, selectedMonth } = get();
+      const prevYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
+      const prevMonthVal = selectedMonth === 1 ? 13 : selectedMonth - 1;
+      set({
+        selectedYear: prevYear,
+        selectedMonth: prevMonthVal,
+        selectedDate: { year: prevYear, month: prevMonthVal, day: 1 },
+      });
+      get().fetchCalendar();
+    },
+
+    goToToday: () => {
+      const now = getKenatNow().ethiopian;
+      set({
+        selectedYear: now.year,
+        selectedMonth: now.month,
+        selectedDate: now,
+      });
+      get().fetchCalendar();
+    },
+
+    selectDate: (date: EthiopianDateObj) => set({ selectedDate: date }),
+
+    toggleGeezNumerals: () =>
+      set((state) => ({ useGeezNumerals: !state.useGeezNumerals })),
+
+    setFilter: (filter: CalendarFilterType) => set({ activeFilter: filter }),
 
     fetchCalendar: async () => {
       set({ isLoading: true });
+      const { selectedYear, selectedMonth } = get();
+      const loadedEvents: StudentScheduleEvent[] = [];
+
       try {
-        const res = await axiosInstance.get("/api/student/calendar");
+        const url = `/api/student/calendar?year=${selectedYear}&month=${selectedMonth}`;
+        const res = await axiosInstance.get(url);
         if (Array.isArray(res.data) && res.data.length > 0) {
-          set({ events: res.data, isLoading: false });
-          return;
+          loadedEvents.push(...res.data);
         }
       } catch {
-        // Fallback to default schedule
+        loadedEvents.push(...getMonthAcademicSchedule(selectedYear, selectedMonth));
       }
-      set({ isLoading: false });
+
+      set({ events: loadedEvents, isLoading: false });
     },
   }))
 );

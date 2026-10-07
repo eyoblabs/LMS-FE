@@ -1,11 +1,11 @@
-import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
 import {
   StudentAcademicSummary,
   StudentAttendanceRecord,
   CourseProgressItem,
-} from '@/types/student';
-import axiosInstance from '@/lib/axios';
+} from "@/types/student";
+import axiosInstance from "@/lib/axios";
 
 interface StudentProgressState {
   summary: StudentAcademicSummary | null;
@@ -29,31 +29,34 @@ export const useStudentProgressStore = create<StudentProgressState>()(
     fetchAcademicSummary: async () => {
       set({ isLoading: true, error: null });
       try {
-        const res = await axiosInstance.get<StudentAcademicSummary>('/api/student/progress/summary');
+        const res = await axiosInstance.get<StudentAcademicSummary>("/api/student/progress/summary");
         set({ summary: res.data, isLoading: false });
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Failed to fetch academic summary';
+        const message = err instanceof Error ? err.message : "Failed to fetch academic summary";
         set({ error: message, isLoading: false });
       }
     },
 
     fetchAttendanceRecords: async () => {
       try {
-        const res = await axiosInstance.get<StudentAttendanceRecord[]>('/api/student/attendance');
+        const res = await axiosInstance.get<StudentAttendanceRecord[]>("/api/student/attendance");
         set({ attendance: Array.isArray(res.data) ? res.data : [] });
       } catch (err: unknown) {
-        console.error('Failed to fetch attendance records:', err);
+        console.error("Failed to fetch attendance records:", err);
       }
     },
 
     fetchCourseProgress: async () => {
+      set({ isLoading: true, error: null });
       try {
-        const res = await axiosInstance.get<CourseProgressItem[]>('/api/student/progress/courses');
-        if (Array.isArray(res.data) && res.data.length > 0) {
-          set({ courseProgressList: res.data });
-        }
-      } catch {
-        // retain default mock matching Figma
+        const res = await axiosInstance.get<CourseProgressItem[]>("/api/student/progress/courses");
+        set({
+          courseProgressList: Array.isArray(res.data) ? res.data : [],
+          isLoading: false,
+        });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Failed to fetch course progress";
+        set({ error: message, courseProgressList: [], isLoading: false });
       }
     },
   }))

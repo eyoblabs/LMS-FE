@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { CheckCircle, Sparkles } from "lucide-react";
+import { CheckCircle, Clock, PlayCircle, Sparkles, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { DisplayCourse } from "@/types/course";
@@ -15,7 +15,7 @@ interface CourseCardProps {
 
 export function CourseCard({ course, index }: CourseCardProps) {
   const router = useRouter();
-  const { id, title, image, duration, lessons, price, category } = course;
+  const { id, title, image, duration, lessons, price, rating } = course;
   const { enrolledCourseIds } = useCourseStore();
   const isEnrolled = enrolledCourseIds.includes(id);
   const isFree = course.isFree ?? (price === "Free" || !price || Number(price) === 0);
@@ -39,21 +39,22 @@ export function CourseCard({ course, index }: CourseCardProps) {
 
         {/* Course Meta Info */}
         <div className="flex flex-col gap-3 px-1 pb-1">
-          {/* Metadata Badges */}
-          <div className="flex w-full items-center justify-between gap-1 text-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="flex items-center gap-1 font-manrope text-xs font-medium text-[#575747] dark:text-[#c4c7b8]">
-                <Image src="/icons/clock.svg" alt="Clock" width={13} height={13} className="opacity-80" />
+          {/* Metadata Badges: Duration, Lessons, Star Rating */}
+          <div className="flex w-full items-center justify-between text-xs">
+            <div className="flex items-center gap-3 text-[#575747] dark:text-[#c4c7b8]">
+              <span className="inline-flex items-center gap-1 font-manrope text-xs font-medium">
+                <Clock className="h-3.5 w-3.5 opacity-70" />
                 {duration}
               </span>
-              <span className="flex items-center gap-1 font-manrope text-xs font-medium text-[#575747] dark:text-[#c4c7b8]">
-                <Image src="/icons/play-circle.svg" alt="Play" width={13} height={13} className="opacity-80" />
+              <span className="inline-flex items-center gap-1 font-manrope text-xs font-medium">
+                <PlayCircle className="h-3.5 w-3.5 opacity-70" />
                 {lessons}
               </span>
             </div>
-            <span className="rounded-full bg-[#EFF2E5] px-2 py-0.5 font-manrope text-[11px] font-bold capitalize text-[#30402C] dark:bg-[#2b3827] dark:text-[#a8c99e]">
-              {category}
-            </span>
+            <div className="inline-flex items-center gap-1 font-manrope text-xs font-semibold text-[#292907] dark:text-[#ece9dd]">
+              <Star className="h-3.5 w-3.5 fill-[#d9a441] text-[#d9a441]" />
+              <span>{rating || "5.0"}</span>
+            </div>
           </div>
 
           {/* Title & Status */}
@@ -83,7 +84,7 @@ export function CourseCard({ course, index }: CourseCardProps) {
           {/* Action Button */}
           <Button
             variant="outline"
-            onClick={() => router.push(isEnrolled ? "/dashboard" : `/courses/${id}`)}
+            onClick={() => router.push(`/courses/${id}`)}
             data-testid={`button-view-course-${index}`}
             className={`group/btn relative flex h-10 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[40px] border pl-4 pr-11 font-manrope text-xs font-bold tracking-[-0.15px] transition-all duration-300 ${
               isEnrolled
@@ -93,7 +94,7 @@ export function CourseCard({ course, index }: CourseCardProps) {
           >
             <span className="pointer-events-none absolute inset-y-[2px] right-[2px] w-[34px] rounded-full bg-[#d9a441] transition-[width] duration-500 ease-in-out group-hover/btn:w-[calc(100%-4px)]" />
             <span className="relative z-10">
-              {isEnrolled ? "CONTINUE LEARNING" : "VIEW COURSE"}
+              {isEnrolled ? "VIEW COURSE & REVIEWS" : "VIEW COURSE"}
             </span>
             <div className="absolute right-0.5 top-0.5 z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full">
               <Image src="/icons/icon.svg" alt="Arrow" width={34} height={34} />

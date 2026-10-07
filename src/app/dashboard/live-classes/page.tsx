@@ -8,15 +8,20 @@ import { LiveClassesStatsGrid } from "@/components/dashboard/student/live-classe
 import { LiveClassesTabs } from "@/components/dashboard/student/live-classes/LiveClassesTabs";
 import { LiveClassCardItem } from "@/components/dashboard/student/live-classes/LiveClassCardItem";
 import { LiveClassesAttendanceBanner } from "@/components/dashboard/student/live-classes/LiveClassesAttendanceBanner";
+import { LiveClassesSkeleton } from "@/components/dashboard/student/live-classes/LiveClassesSkeleton";
 
 export default function StudentLiveClassesPage() {
   const { t } = useI18n();
-  const { classes, stats, activeTab, setActiveTab, fetchLiveClasses } =
+  const { classes, stats, activeTab, isLoading, setActiveTab, fetchLiveClasses } =
     useStudentLiveClassesStore();
 
   useEffect(() => {
     fetchLiveClasses();
   }, [fetchLiveClasses]);
+
+  if (isLoading && classes.length === 0) {
+    return <LiveClassesSkeleton />;
+  }
 
   const filteredClasses = classes.filter((cls) => {
     if (activeTab === "live") {

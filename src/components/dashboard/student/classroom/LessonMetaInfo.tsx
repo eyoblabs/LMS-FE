@@ -1,23 +1,61 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useI18n } from "@/i18n";
+import axiosInstance from "@/lib/axios";
 
 interface LessonMetaInfoProps {
   moduleTitle: string;
   lessonTitle: string;
   description: string;
+  courseId?: string;
+  lessonId?: string;
+  initialCompleted?: boolean;
 }
 
 export function LessonMetaInfo({
   moduleTitle,
   lessonTitle,
   description,
+  courseId,
+  lessonId,
+  initialCompleted = false,
 }: LessonMetaInfoProps) {
-  const [isCompleted, setIsCompleted] = useState(false);
+  const [completedOverride, setCompletedOverride] = useState<boolean | null>(null);
+  const [prevLessonId, setPrevLessonId] = useState(lessonId);
   const [isSaved, setIsSaved] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const { t } = useI18n();
+
+  if (lessonId !== prevLessonId) {
+    setPrevLessonId(lessonId);
+    setCompletedOverride(null);
+  }
+
+  const isCompleted = completedOverride ?? initialCompleted;
+
+  const handleToggleComplete = async () => {
+    if (!courseId || !lessonId || isUpdating) return;
+    setIsUpdating(true);
+    const targetState = !isCompleted;
+    try {
+      if (targetState) {
+        await axiosInstance.post(
+          `/api/student/courses/${courseId}/lessons/${lessonId}/complete`
+        );
+      } else {
+        await axiosInstance.delete(
+          `/api/student/courses/${courseId}/lessons/${lessonId}/complete`
+        );
+      }
+      setCompletedOverride(targetState);
+    } catch (err) {
+      console.error("Failed to update lesson completion on backend:", err);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
@@ -48,14 +86,19 @@ export function LessonMetaInfo({
 
         <button
           type="button"
-          onClick={() => setIsCompleted(!isCompleted)}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
+          disabled={isUpdating}
+          onClick={handleToggleComplete}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 ${
             isCompleted
               ? "bg-[#38562E] text-white"
               : "bg-[#283922] text-white hover:bg-[#344A2C]"
           }`}
         >
-          {isCompleted && <Check className="w-3.5 h-3.5" />}
+          {isUpdating ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            isCompleted && <Check className="w-3.5 h-3.5" />
+          )}
           <span>
             {isCompleted ? t("studentClassroom.completed") : t("studentClassroom.markComplete")}
           </span>

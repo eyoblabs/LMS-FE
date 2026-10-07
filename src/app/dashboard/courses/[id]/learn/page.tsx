@@ -13,7 +13,7 @@ import { useI18n, type TranslationKey } from "@/i18n";
 import { useStudentCourseViewStore } from "@/stores/student/useStudentCourseViewStore";
 import { useAuthStore } from "@/stores/authStore";
 import { CourseCurriculumModuleItem } from "@/types/student/courseDetail";
-import BrandSplash from "@/components/ui/brand-splash";
+import { CourseLearnSkeleton } from "@/components/dashboard/student/courses/CourseLearnSkeleton";
 
 const STUDENT_ROLES = ["student", "committee", "admission"] as const;
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
@@ -60,7 +60,7 @@ export default function StudentClassroomPage() {
   }, [ready, allowed, courseId, fetchCourseDetail]);
 
   if (!ready || !allowed) {
-    return <BrandSplash className="min-h-[80vh]" />;
+    return <CourseLearnSkeleton />;
   }
 
   const allItems = courseDetail.modules.flatMap((m) => m.items);
@@ -96,6 +96,9 @@ export default function StudentClassroomPage() {
         moduleTitle={`${courseDetail.title.toUpperCase()} · ${courseDetail.currentModuleTitle.toUpperCase()}`}
         lessonTitle={courseDetail.currentLessonTitle}
         description={courseDetail.description}
+        courseId={courseId}
+        lessonId={currentItem?.id}
+        initialCompleted={currentItem?.isCompleted}
       />
 
       {/* 2-Column Section: Learning Objectives & Resources */}

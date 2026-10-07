@@ -25,6 +25,9 @@ export interface PublicCourseItem {
   thumbnail?: string | null;
   lessonsCount?: number;
   students?: number;
+  durationSeconds?: number;
+  averageRating?: number | null;
+  reviewCount?: number;
 }
 
 export interface PublicCourseDetail extends PublicCourseItem {
@@ -43,4 +46,7 @@ export interface DisplayCourse {
   isFree?: boolean;
   category: string;
   teacherName: string;
+  rating?: string;
+  reviewCount?: number;
 }
+

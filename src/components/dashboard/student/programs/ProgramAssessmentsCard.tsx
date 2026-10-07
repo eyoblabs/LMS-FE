@@ -5,28 +5,22 @@ import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 import { useStudentProgramsStore } from "@/stores/student/useStudentProgramsStore";
 
+const ASSESSMENT_KEYS: Record<string, { title: TranslationKey; details: TranslationKey }> = {
+  "Ge'ez oral examination": {
+    title: "studentPrograms.examOral",
+    details: "studentPrograms.examOralDetails",
+  },
+  "Semester 1 written exam": {
+    title: "studentPrograms.examWritten",
+    details: "studentPrograms.examWrittenDetails",
+  },
+};
+
 export function ProgramAssessmentsCard() {
   const { t } = useI18n();
   const { program } = useStudentProgramsStore();
 
-  // Assessment title/details arrive as English text from the store. Map the
-  // values we know; anything else falls through untranslated.
-  // TODO(i18n): no key exists for assessments outside these two.
-  const assessmentKeys = React.useMemo<
-    Record<string, { title: TranslationKey; details: TranslationKey }>
-  >(
-    () => ({
-      "Ge'ez oral examination": {
-        title: "studentPrograms.examOral",
-        details: "studentPrograms.examOralDetails",
-      },
-      "Semester 1 written exam": {
-        title: "studentPrograms.examWritten",
-        details: "studentPrograms.examWrittenDetails",
-      },
-    }),
-    []
-  );
+  if (!program) return null;
 
   return (
     <div className="p-6 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs space-y-4">
@@ -41,7 +35,7 @@ export function ProgramAssessmentsCard() {
           </p>
         ) : (
           program.upcomingAssessments.map(({ id, dateBadge, title, details }) => {
-            const keys = assessmentKeys[title];
+            const keys = ASSESSMENT_KEYS[title];
             return (
               <div
                 key={id}

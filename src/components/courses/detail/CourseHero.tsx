@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowRight, CheckCircle } from "lucide-react";
+import { Loader2, ArrowRight, CheckCircle, Star } from "lucide-react";
 import type { PublicCourseDetail } from "@/types/course";
 import { coursePriceText } from "@/stores/courseMappers";
 
@@ -68,14 +68,27 @@ export function CourseHero({ course, onEnroll, isEnrolling = false }: CourseHero
             </div>
 
             {isEnrolled ? (
-              <Link
-                href="/dashboard"
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white transition-all hover:bg-[#40572D]"
-              >
-                <CheckCircle className="h-5 w-5 text-[#d9a441]" />
-                <span>CONTINUE LEARNING</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-3 w-full">
+                <Link
+                  href={`/dashboard/courses/${course.id}`}
+                  className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white transition-all hover:bg-[#40572D]"
+                >
+                  <CheckCircle className="h-5 w-5 text-[#d9a441]" />
+                  <span>CONTINUE LEARNING</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("reviews");
+                    el?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="flex h-14 items-center justify-center gap-2 rounded-[40px] border border-[#d9a441] bg-[#d9a441]/10 px-6 font-sans text-sm font-semibold text-[#8a6820] dark:text-[#f3cc78] transition-colors hover:bg-[#d9a441]/20 cursor-pointer shrink-0"
+                >
+                  <Star className="h-4 w-4 fill-[#d9a441] text-[#d9a441]" />
+                  <span>RATE & REVIEW</span>
+                </button>
+              </div>
             ) : (
               <Button
                 onClick={onEnroll}

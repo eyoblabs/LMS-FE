@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowRight } from "lucide-react";
+import { Loader2, ArrowRight, Star } from "lucide-react";
 import type { PublicCourseDetail } from "@/types/course";
 import { coursePriceText } from "@/stores/courseMappers";
 
@@ -52,13 +52,26 @@ export function CourseSidebar({ course, onEnroll, isEnrolling = false }: CourseS
           </section>
 
           {isEnrolled ? (
-            <Link
-              href="/dashboard"
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[#40572D]"
-            >
-              <span>CONTINUE LEARNING</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="flex flex-col gap-2.5 w-full">
+              <Link
+                href={`/dashboard/courses/${course.id}`}
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[#40572D]"
+              >
+                <span>CONTINUE LEARNING</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("reviews");
+                  el?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-[40px] border border-[#d9a441] bg-[#d9a441]/10 font-sans text-xs font-bold text-[#8a6820] dark:text-[#f3cc78] transition-colors hover:bg-[#d9a441]/20 cursor-pointer"
+              >
+                <Star className="h-4 w-4 fill-[#d9a441] text-[#d9a441]" />
+                <span>WRITE A REVIEW</span>
+              </button>
+            </div>
           ) : (
             <Button
               variant="outline"

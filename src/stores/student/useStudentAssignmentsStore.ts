@@ -15,8 +15,10 @@ interface StudentAssignmentsState {
   assignments: AssignmentListItemData[];
   currentAssignment: StudentAssignmentDetail | null;
   uploadedFile: File | null;
+  isLoading: boolean;
   isSubmitting: boolean;
   isSavedDraft: boolean;
+  error: string | null;
   fetchAssignments: () => Promise<void>;
   fetchAssignmentDetail: (id: string) => Promise<void>;
   setUploadedFile: (file: File | null) => void;
@@ -29,31 +31,33 @@ export const useStudentAssignmentsStore = create<StudentAssignmentsState>()(
     assignments: [],
     currentAssignment: null,
     uploadedFile: null,
+    isLoading: false,
     isSubmitting: false,
     isSavedDraft: false,
+    error: null,
 
     fetchAssignments: async () => {
+      set({ isLoading: true, error: null });
       try {
         const res = await axiosInstance.get("/api/student/assignments");
-        if (Array.isArray(res.data)) {
-          set({ assignments: res.data });
-        } else {
-          set({ assignments: [] });
-        }
-      } catch {
-        set({ assignments: [] });
+        set({
+          assignments: Array.isArray(res.data) ? res.data : [],
+          isLoading: false,
+        });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to load assignments";
+        set({ assignments: [], error: msg, isLoading: false });
       }
     },
 
     fetchAssignmentDetail: async (id: string) => {
+      set({ isLoading: true, error: null });
       try {
         const res = await axiosInstance.get(`/api/student/assignments/${id}`);
-        if (res.data) {
-          set({ currentAssignment: res.data });
-          return;
-        }
-      } catch {
-        set({ currentAssignment: null });
+        set({ currentAssignment: res.data ?? null, isLoading: false });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to load assignment detail";
+        set({ currentAssignment: null, error: msg, isLoading: false });
       }
     },
 
@@ -64,26 +68,33 @@ export const useStudentAssignmentsStore = create<StudentAssignmentsState>()(
     submitCurrentAssignment: async () => {
       const { currentAssignment, uploadedFile } = get();
       if (!currentAssignment) return false;
-      set({ isSubmitting: true });
+      set({ isSubmitting: true, error: null });
       try {
         const formData = new FormData();
         if (uploadedFile) formData.append("file", uploadedFile);
-        await axiosInstance.post(
+        const res = await axiosInstance.post(
           `/api/student/assignments/${currentAssignment.id}/submit`,
           formData
         );
-      } catch {
-        // Fallback simulation
+        if (res.status >= 200 && res.status < 300) {
+          set((state) => ({
+            isSubmitting: false,
+            uploadedFile: null,
+            assignments: state.assignments.map((a) =>
+              a.id === currentAssignment.id
+                ? { ...a, statusLabel: "Submitted · Awaiting grade", isCompleted: true }
+                : a
+            ),
+          }));
+          return true;
+        }
+        set({ isSubmitting: false, error: "Failed to submit assignment" });
+        return false;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Submission failed";
+        set({ isSubmitting: false, error: msg });
+        return false;
       }
-      set((state) => ({
-        isSubmitting: false,
-        assignments: state.assignments.map((a) =>
-          a.id === currentAssignment.id
-            ? { ...a, statusLabel: "Submitted · Awaiting grade" }
-            : a
-        ),
-      }));
-      return true;
     },
   }))
 );

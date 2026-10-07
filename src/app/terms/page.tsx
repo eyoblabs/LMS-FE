@@ -27,10 +27,7 @@ export default function TermsPage() {
       {/* Header Banner */}
       <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#E8E6DC] bg-white/60 backdrop-blur-xs dark:border-[#2a3624] dark:bg-[#1e2318]/60">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF2E5] text-[#30402C] text-xs font-bold uppercase tracking-wider dark:bg-[#273523] dark:text-[#a8c99e]">
-            <Scale className="w-3.5 h-3.5 text-[#30402C] dark:text-[#a8c99e]" />
-            Academic & Service Agreement
-          </div>
+
           <h1 className="font-bricolage text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#292907] dark:text-[#ece9dd]">
             Terms and Conditions
           </h1>

@@ -4,7 +4,7 @@ import React from "react";
 import { useI18n, type TranslationKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-export const COURSE_TABS = ["Overview", "Content", "Assignments", "Assessments", "Discussion", "Resources"] as const;
+export const COURSE_TABS = ["Overview", "Content", "Assignments", "Assessments", "Discussion", "Resources", "Reviews"] as const;
 export type CourseTab = (typeof COURSE_TABS)[number];
 
 /** Tab values stay stable for state; only their rendered labels are localized. */
@@ -15,6 +15,7 @@ const TAB_LABEL_KEYS: Record<CourseTab, TranslationKey> = {
   Assessments: "studentCourseDetail.tabAssessments",
   Discussion: "studentCourseDetail.tabDiscussion",
   Resources: "studentCourseDetail.tabResources",
+  Reviews: "studentCourseDetail.tabReviews",
 };
 
 interface CourseDetailTabsProps {

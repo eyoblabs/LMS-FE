@@ -72,7 +72,7 @@ export const useTeacherLiveClassesStore = create<TeacherLiveClassesState>()(
     fetchJoinToken: async (sessionId) => {
       set({ isJoining: true, error: null });
       try {
-        const res = await axiosInstance.get<TeacherJoinToken>(`/api/teacher/live-classes/${sessionId}/token`);
+        const res = await axiosInstance.get<TeacherJoinToken>(`/api/teacher/live-classes/${sessionId}/join-token`);
         const token = res.data;
         set({ joinToken: token, isJoining: false });
         return token;

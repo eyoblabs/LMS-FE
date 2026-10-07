@@ -8,6 +8,7 @@ import { AssignmentInstructionsCard } from "@/components/dashboard/student/assig
 import { AssignmentUploadDropzone } from "@/components/dashboard/student/assignment-detail/AssignmentUploadDropzone";
 import { AssignmentSubmitActions } from "@/components/dashboard/student/assignment-detail/AssignmentSubmitActions";
 import { AssignmentRubricCard } from "@/components/dashboard/student/assignment-detail/AssignmentRubricCard";
+import { AssignmentDetailSkeleton } from "@/components/dashboard/student/assignment-detail/AssignmentDetailSkeleton";
 
 export default function AssignmentDetailPage() {
   const params = useParams();
@@ -16,6 +17,7 @@ export default function AssignmentDetailPage() {
   const {
     currentAssignment,
     uploadedFile,
+    isLoading,
     isSubmitting,
     isSavedDraft,
     fetchAssignmentDetail,
@@ -28,7 +30,9 @@ export default function AssignmentDetailPage() {
     fetchAssignmentDetail(assignmentId);
   }, [assignmentId, fetchAssignmentDetail]);
 
-  if (!currentAssignment) return null;
+  if (isLoading || !currentAssignment) {
+    return <AssignmentDetailSkeleton />;
+  }
 
   return (
     <div className="space-y-6 pb-12">

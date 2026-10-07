@@ -54,17 +54,15 @@ function TeacherAvatar({ teacher }: { teacher: ProgramTeacher }) {
   );
 }
 
+const OFFICE_HOURS_KEYS: Record<string, TranslationKey> = {
+  "Office hours Tue 3 PM": "studentPrograms.teacherOfficeHours",
+};
+
 export function ProgramTeachersCard() {
   const { t } = useI18n();
   const { program } = useStudentProgramsStore();
 
-  // officeHours arrives as English text from the store. Map the values we know;
-  // anything else falls through untranslated.
-  // TODO(i18n): no key exists for office hour values outside this one.
-  const officeHoursKeys = React.useMemo<Record<string, TranslationKey>>(
-    () => ({ "Office hours Tue 3 PM": "studentPrograms.teacherOfficeHours" }),
-    []
-  );
+  if (!program) return null;
 
   return (
     <div className="p-6 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs space-y-4">
@@ -93,8 +91,8 @@ export function ProgramTeachersCard() {
                   </h3>
                   <p className="text-xs text-[#707768] dark:text-[#A2A99A] mt-0.5 truncate">
                     {teacher.course} ·{" "}
-                    {officeHoursKeys[teacher.officeHours]
-                      ? t(officeHoursKeys[teacher.officeHours])
+                    {OFFICE_HOURS_KEYS[teacher.officeHours]
+                      ? t(OFFICE_HOURS_KEYS[teacher.officeHours])
                       : teacher.officeHours}
                   </p>
                 </div>
@@ -102,7 +100,7 @@ export function ProgramTeachersCard() {
 
               {/* Message Action */}
               <Link
-                href="/dashboard/discussions"
+                href={`/dashboard/messages?recipientId=${teacher.id}&name=${encodeURIComponent(teacher.name)}`}
                 className="px-4 py-1.5 rounded-xl bg-white dark:bg-[#1E241B] border border-[#E5E3D8] dark:border-[#2F3628] text-xs font-semibold text-[#1F251A] dark:text-[#ECF0E7] hover:bg-[#F4F2E9] dark:hover:bg-[#262F22] shrink-0 transition-colors shadow-2xs"
               >
                 {t("studentCommon.message")}

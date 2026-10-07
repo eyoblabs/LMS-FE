@@ -20,7 +20,6 @@ import { AdminNotificationsManagementView } from "./views/notifications/AdminNot
 import { AdminSettingsView } from "./settings/AdminSettingsView";
 import { AdminAuditLogsView } from "./views/audit-logs/AdminAuditLogsView";
 import { AdminProfileView } from "./views/profile/AdminProfileView";
-import { MOCK_ADMIN_RECORDS } from "./views/tables/mockData";
 
 interface AdminSectionRouterProps {
   currentSection: AdminSection;
@@ -67,7 +66,7 @@ export function AdminSectionRouter({ currentSection, currentSubItem }: AdminSect
     <AdminDataTable
       title={title}
       subtitle={`Manage and govern your platform's ${title.toLowerCase()}.`}
-      records={MOCK_ADMIN_RECORDS.default}
+      records={[]}
     />
   );
 }

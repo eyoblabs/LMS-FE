@@ -20,8 +20,16 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const page = searchParams.get("page") || "1";
     const pageSize = searchParams.get("page_size") || "10";
 
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ENV.jwtCookieName)?.value;
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
     const res = await serverAxiosInstance.get(`/courses/${id}/reviews/list/`, {
       params: { page, page_size: pageSize },
+      headers,
       validateStatus: () => true,
     });
 

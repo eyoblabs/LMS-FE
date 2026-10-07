@@ -74,7 +74,9 @@ export const POST = async (req: NextRequest) => {
     const role = requestedRole === 'gemgami' ? 'committee' : requestedRole;
 
     const [firstName, ...rest] = (body.name || '').trim().split(/\s+/);
-    const tempPasswordProvided = body.tempPassword ? true : false;
+    const tempPasswordProvided = Boolean(
+      body.temp_password_provided ?? body.tempPasswordProvided ?? body.tempPassword ?? true
+    );
     const initialCredential = body.tempPassword || body.password || generateTemporaryCredential();
     const cleanedPhone = body.phone ? normalizeEthiopianPhone(body.phone) : '';
 

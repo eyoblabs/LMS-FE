@@ -7,21 +7,16 @@ import { CURRICULUM_STATUS_KEY, useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 import { useStudentProgramsStore } from "@/stores/student/useStudentProgramsStore";
 
+const LOCK_REASON_KEYS: Record<string, TranslationKey> = {
+  "Opens after Semester 1": "studentPrograms.lockOpensAfter",
+  "Prerequisites required": "studentPrograms.lockPrerequisites",
+};
+
 export function CurriculumProgression() {
   const { t } = useI18n();
   const { program } = useStudentProgramsStore();
+  if (!program) return null;
   const { year, semesters, futureYears } = program.progression;
-
-  // lockReason arrives as English text from the store. Map the values we know;
-  // anything else falls through untranslated.
-  // TODO(i18n): no key exists for lockReason values outside these two.
-  const lockReasonKeys = React.useMemo<Record<string, TranslationKey>>(
-    () => ({
-      "Opens after Semester 1": "studentPrograms.lockOpensAfter",
-      "Prerequisites required": "studentPrograms.lockPrerequisites",
-    }),
-    []
-  );
 
   return (
     <div className="p-6 rounded-2xl bg-white dark:bg-[#1C2218] border border-[#E7E5DB] dark:border-[#2C3425] shadow-2xs space-y-4">
@@ -63,20 +58,26 @@ export function CurriculumProgression() {
               {semesters[0].title}
             </h3>
             <div className="space-y-1.5">
-              {semesters[0].courses?.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#E7EFE1] dark:bg-[#24331F] text-[#2D4226] dark:text-[#B2E2A6] text-xs font-medium"
-                >
-                  <span className="truncate pr-2">
-                    {c.isCompleted ? "✓ " : "→ "}
-                    {c.name}
-                  </span>
-                  <span className="text-[11px] font-bold shrink-0">
-                    {c.progressPercent}%
-                  </span>
-                </div>
-              ))}
+              {!semesters[0].courses || semesters[0].courses.length === 0 ? (
+                <p className="text-xs text-[#707769] dark:text-[#A4AB9D] py-2">
+                  No courses enrolled yet
+                </p>
+              ) : (
+                semesters[0].courses.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#E7EFE1] dark:bg-[#24331F] text-[#2D4226] dark:text-[#B2E2A6] text-xs font-medium"
+                  >
+                    <span className="truncate pr-2">
+                      {c.isCompleted ? "✓ " : "→ "}
+                      {c.name}
+                    </span>
+                    <span className="text-[11px] font-bold shrink-0">
+                      {c.progressPercent}%
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
@@ -92,7 +93,7 @@ export function CurriculumProgression() {
                 <div key={i} className="flex items-center gap-1.5">
                   <Lock className="w-3 h-3 text-[#A0A798]" />
                   <span>
-                    {lockReasonKeys[reason] ? t(lockReasonKeys[reason]) : reason}
+                    {LOCK_REASON_KEYS[reason] ? t(LOCK_REASON_KEYS[reason]) : reason}
                   </span>
                 </div>
               ))}

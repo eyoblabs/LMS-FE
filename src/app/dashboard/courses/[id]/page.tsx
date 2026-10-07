@@ -11,11 +11,12 @@ import { AssignmentsPanel } from "@/components/dashboard/student/course-detail/A
 import { AssessmentsPanel } from "@/components/dashboard/student/course-detail/AssessmentsPanel";
 import { DiscussionPanel } from "@/components/dashboard/student/course-detail/DiscussionPanel";
 import { ResourcesPanel } from "@/components/dashboard/student/course-detail/ResourcesPanel";
+import { CourseReviewsSection } from "@/components/reviews/CourseReviewsSection";
 import {
   useStudentCourseViewStore,
   useCourseTabDataStore,
 } from "@/stores/student/useStudentCourseViewStore";
-import BrandSplash from "@/components/ui/brand-splash";
+import { CourseDetailSkeleton } from "@/components/courses/detail/CourseDetailSkeleton";
 
 const STUDENT_ROLES = ["student", "committee", "admission"] as const;
 
@@ -54,7 +55,7 @@ export default function StudentCourseDetailPage() {
   }, [activeTab, courseId, fetchAssignments, fetchQuizzes, fetchThreads]);
 
   if (!ready || !allowed) {
-    return <BrandSplash className="min-h-[80vh]" />;
+    return <CourseDetailSkeleton />;
   }
 
   const lessons = backendCourse?.lessons ?? [];
@@ -63,7 +64,10 @@ export default function StudentCourseDetailPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* 1. Hero Summary Card */}
-      <CourseDetailHero detail={courseDetail} />
+      <CourseDetailHero
+        detail={courseDetail}
+        onReviewClick={() => setActiveTab("Reviews")}
+      />
 
       {/* 2. Content Tabs */}
       <CourseDetailTabs activeTab={activeTab} onTabChange={setActiveTab} />
@@ -95,6 +99,12 @@ export default function StudentCourseDetailPage() {
 
       {activeTab === "Resources" && (
         <ResourcesPanel lessons={lessons} />
+      )}
+
+      {activeTab === "Reviews" && (
+        <div className="rounded-2xl border border-[#E7E5DB] bg-white p-6 shadow-2xs dark:border-[#2C3425] dark:bg-[#1C2218]">
+          <CourseReviewsSection courseId={courseId} isEnrolled={true} />
+        </div>
       )}
     </div>
   );

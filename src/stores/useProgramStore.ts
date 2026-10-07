@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import axiosInstance from "@/lib/axios";
 import { ProgramDetail, ProgramItem } from "@/types/program";
-import { DEFAULT_PROGRAMS, DEFAULT_PROGRAM_DETAIL } from "@/data/programsData";
 
 interface ProgramState {
   programs: ProgramItem[];
@@ -17,7 +16,7 @@ interface ProgramState {
 
 export const useProgramStore = create<ProgramState>()(
   devtools((set) => ({
-    programs: DEFAULT_PROGRAMS,
+    programs: [],
     currentProgram: null,
     isLoading: false,
     isDetailLoading: false,
@@ -29,13 +28,13 @@ export const useProgramStore = create<ProgramState>()(
       try {
         const res = await axiosInstance.get<{ success: boolean; data: ProgramItem[] }>("/api/programs");
         if (res.data?.success && Array.isArray(res.data.data)) {
-          set({ programs: res.data.data, isLoading: false });
+          set({ programs: res.data.data, isLoading: false, error: null });
         } else {
-          set({ programs: DEFAULT_PROGRAMS, isLoading: false });
+          set({ programs: [], isLoading: false, error: "Failed to load programs" });
         }
       } catch (err: unknown) {
-        console.error("fetchPrograms error:", err);
-        set({ programs: DEFAULT_PROGRAMS, isLoading: false });
+        const msg = err instanceof Error ? err.message : "Failed to load programs";
+        set({ programs: [], isLoading: false, error: msg });
       }
     },
 
@@ -44,15 +43,15 @@ export const useProgramStore = create<ProgramState>()(
       try {
         const res = await axiosInstance.get<{ success: boolean; data: ProgramDetail }>(`/api/programs/${id}`);
         if (res.data?.success && res.data.data) {
-          set({ currentProgram: res.data.data, isDetailLoading: false });
+          set({ currentProgram: res.data.data, isDetailLoading: false, detailError: null });
           return res.data.data;
         }
-        set({ currentProgram: DEFAULT_PROGRAM_DETAIL, isDetailLoading: false });
-        return DEFAULT_PROGRAM_DETAIL;
+        set({ currentProgram: null, isDetailLoading: false, detailError: "Program not found" });
+        return null;
       } catch (err: unknown) {
-        console.error("fetchProgramDetail error:", err);
-        set({ currentProgram: DEFAULT_PROGRAM_DETAIL, isDetailLoading: false });
-        return DEFAULT_PROGRAM_DETAIL;
+        const msg = err instanceof Error ? err.message : "Failed to load program detail";
+        set({ currentProgram: null, isDetailLoading: false, detailError: msg });
+        return null;
       }
     },
   }))

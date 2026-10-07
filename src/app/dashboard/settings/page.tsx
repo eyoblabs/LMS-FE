@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { User as UserIcon, Shield } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
-import BrandSplash from "@/components/ui/brand-splash";
+import { SettingsSkeleton } from "@/components/dashboard/student/settings/SettingsSkeleton";
 import { StudentSecurityTab } from "@/components/dashboard/student/settings/StudentSecurityTab";
 import { ProfileForm } from "@/components/dashboard/student/settings/ProfileForm";
 import { useI18n } from "@/i18n";
@@ -16,7 +16,7 @@ export default function StudentSettingsPage() {
   const { language } = useI18n();
   const isAm = language === "am";
 
-  if (!ready || !allowed) return <BrandSplash className="min-h-[80vh]" />;
+  if (!ready || !allowed) return <SettingsSkeleton />;
 
   return (
     <div className="space-y-6 pb-12 max-w-4xl">

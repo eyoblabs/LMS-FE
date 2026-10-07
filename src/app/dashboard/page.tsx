@@ -15,7 +15,6 @@ import {
   StudentDashboardSkeleton,
 } from "@/components/dashboard/student";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
-import BrandSplash from "@/components/ui/brand-splash";
 import { useI18n } from "@/i18n";
 
 const STUDENT_DASHBOARD_ROLES = ["student", "committee", "admission"] as const;
@@ -55,11 +54,7 @@ export default function DashboardPage() {
     }
   }, [ready, allowed, fetchDashboardData]);
 
-  if (!ready || !allowed) {
-    return <BrandSplash className="min-h-[80vh]" />;
-  }
-
-  if (isLoading && !hasLoaded) {
+  if (!ready || !allowed || (isLoading && !hasLoaded)) {
     return <StudentDashboardSkeleton />;
   }
 

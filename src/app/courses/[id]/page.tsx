@@ -56,25 +56,18 @@ export default function CourseDetailsPage() {
   }, []);
 
   const handleEnroll = async () => {
-    if (!isAuthenticated) {
-      router.push(`/login?redirect=/courses/${rawId}`);
-      return;
-    }
+    if (!isAuthenticated) return router.push(`/login?redirect=/courses/${rawId}`);
     if (!currentCourse) return;
-
     if (currentCourse.isEnrolled || enrolledCourseIds.includes(currentCourse.id)) {
-      router.push("/dashboard");
-      return;
+      return router.push(`/dashboard/courses/${currentCourse.id}`);
     }
 
     const isFree = currentCourse.isFree || Number(currentCourse.price) === 0;
     if (isFree) {
       const res = await enrollInCourse(currentCourse.id);
       if (res.success) {
-        toast.success("Enrolled successfully!", {
-          description: "Welcome to the course. Opening your dashboard...",
-        });
-        router.push("/dashboard");
+        toast.success("Enrolled successfully!", { description: "Opening your course dashboard..." });
+        router.push(`/dashboard/courses/${currentCourse.id}`);
       } else {
         toast.error("Enrollment failed", { description: res.error || "Please try again later." });
       }
@@ -92,9 +85,7 @@ export default function CourseDetailsPage() {
       toast.loading("Redirecting to secure Chapa checkout...", { duration: 2500 });
       window.location.href = payRes.checkoutUrl;
     } else {
-      toast.error("Payment initiation failed", {
-        description: payRes.error || "Could not connect to payment gateway. Please try again.",
-      });
+      toast.error("Payment initiation failed", { description: payRes.error || "Please try again." });
     }
   };
 
@@ -126,10 +117,12 @@ export default function CourseDetailsPage() {
                   <CourseLessonsAccordion lessons={currentCourse.lessons} />
                 </section>
 
-                <CourseReviewsSection
-                  courseId={currentCourse.id}
-                  isEnrolled={Boolean(currentCourse.isEnrolled || enrolledCourseIds.includes(currentCourse.id))}
-                />
+                <div id="reviews" className="scroll-mt-24">
+                  <CourseReviewsSection
+                    courseId={currentCourse.id}
+                    isEnrolled={Boolean(currentCourse.isEnrolled || enrolledCourseIds.includes(currentCourse.id))}
+                  />
+                </div>
               </main>
 
               <CourseSidebar course={currentCourse} onEnroll={handleEnroll} isEnrolling={isEnrolling} />
@@ -145,9 +138,7 @@ export default function CourseDetailsPage() {
       <button
         aria-label="Back to top"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className={`fixed bottom-8 right-8 z-50 flex h-14 w-14 items-center justify-center rounded-full border border-solid border-[#babab4] bg-[#faf8f2] p-3 shadow-md transition-all duration-300 hover:bg-[#f0ede4] hover:shadow-lg dark:border-[#2a3624] dark:bg-[#1e2318] dark:hover:bg-[#252c1e] ${
-          showBackToTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-        }`}
+        className={`fixed bottom-8 right-8 z-50 flex h-14 w-14 items-center justify-center rounded-full border border-[#babab4] bg-[#faf8f2] p-3 shadow-md transition-all duration-300 hover:bg-[#f0ede4] dark:border-[#2a3624] dark:bg-[#1e2318] ${showBackToTop ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <ArrowUp className="h-6 w-6 text-[#292907] dark:text-[#ece9dd]" />
       </button>

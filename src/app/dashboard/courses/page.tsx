@@ -10,7 +10,7 @@ import { CourseEmptyState } from "@/components/dashboard/student/courses/CourseE
 import { useStudentCourseViewStore } from "@/stores/student/useStudentCourseViewStore";
 import { courseFilterCounts, filterStudentCourses } from "@/lib/student-course-filters";
 import { useI18n } from "@/i18n";
-import BrandSplash from "@/components/ui/brand-splash";
+import { CoursesPageSkeleton } from "@/components/dashboard/student/courses/CoursesPageSkeleton";
 
 const STUDENT_ROLES = ["student", "committee", "admission"] as const;
 
@@ -40,7 +40,7 @@ export default function StudentCoursesPage() {
   );
 
   if (!ready || !allowed) {
-    return <BrandSplash className="min-h-[80vh]" />;
+    return <CoursesPageSkeleton />;
   }
 
   return (

@@ -5,7 +5,7 @@ import { ShieldCheck, BookOpen } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { GemgamiReviewerView } from "@/components/dashboard/gemgami/GemgamiReviewerView";
-import BrandSplash from "@/components/ui/brand-splash";
+import { GemgamiSkeleton } from "@/components/dashboard/gemgami/GemgamiSkeleton";
 
 const GEMGAMI_ROLES = ["committee", "gemgami", "admin"] as const;
 
@@ -14,7 +14,7 @@ export default function GemgamiPage() {
   const { t } = useI18n();
 
   if (!ready || !allowed) {
-    return <BrandSplash className="min-h-screen" />;
+    return <GemgamiSkeleton />;
   }
 
   return (

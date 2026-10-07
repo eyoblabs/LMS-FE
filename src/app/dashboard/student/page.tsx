@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { getHomePathForRole } from "@/lib/auth/roleRouting";
-import BrandSplash from "@/components/ui/brand-splash";
+import { StudentDashboardSkeleton } from "@/components/dashboard/student";
 
 export default function StudentPage() {
   const { user, isLoading } = useAuthStore();
@@ -19,5 +19,5 @@ export default function StudentPage() {
     router.replace(getHomePathForRole(user.role));
   }, [user, isLoading, router]);
 
-  return <BrandSplash className="h-screen" />;
+  return <StudentDashboardSkeleton />;
 }

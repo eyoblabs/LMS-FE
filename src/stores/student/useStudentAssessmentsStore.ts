@@ -6,7 +6,9 @@ import axiosInstance from "@/lib/axios";
 interface StudentAssessmentsState {
   cards: AssessmentCard[];
   session: AssessmentSession | null;
+  isLoading: boolean;
   isSubmitting: boolean;
+  error: string | null;
   fetchAssessments: () => Promise<void>;
   startSession: (id: string) => void;
   selectAnswer: (questionId: string, optionId: string) => void;
@@ -19,15 +21,21 @@ export const useStudentAssessmentsStore = create<StudentAssessmentsState>()(
   devtools((set, get) => ({
     cards: [],
     session: null,
+    isLoading: false,
     isSubmitting: false,
+    error: null,
 
     fetchAssessments: async () => {
+      set({ isLoading: true, error: null });
       try {
         const res = await axiosInstance.get("/api/student/assessments");
-        if (Array.isArray(res.data)) set({ cards: res.data });
-        else set({ cards: [] });
-      } catch {
-        set({ cards: [] });
+        set({
+          cards: Array.isArray(res.data) ? res.data : [],
+          isLoading: false,
+        });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to load assessments";
+        set({ cards: [], error: msg, isLoading: false });
       }
     },
 
@@ -73,14 +81,23 @@ export const useStudentAssessmentsStore = create<StudentAssessmentsState>()(
     submitSession: async () => {
       const { session } = get();
       if (!session) return false;
-      set({ isSubmitting: true });
+      set({ isSubmitting: true, error: null });
       try {
-        await axiosInstance.post(`/api/student/assessments/${session.assessmentId}/submit`, {
+        const res = await axiosInstance.post("/api/student/assessments/submit", {
+          assessmentId: session.assessmentId,
           answers: session.selectedAnswers,
         });
-      } catch { /* fallback */ }
-      set({ isSubmitting: false, session: null });
-      return true;
+        if (res.status >= 200 && res.status < 300) {
+          set({ isSubmitting: false });
+          return true;
+        }
+        set({ isSubmitting: false, error: "Failed to submit assessment" });
+        return false;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Assessment submission failed";
+        set({ isSubmitting: false, error: msg });
+        return false;
+      }
     },
   }))
 );

@@ -9,6 +9,7 @@ export { StudentSidebarProfile } from "./sidebar/StudentSidebarProfile";
 export { StudentHeader } from "./header/StudentHeader";
 export { StudentBreadcrumbs } from "./header/StudentBreadcrumbs";
 export { StudentSearchBar } from "./header/StudentSearchBar";
+export { StudentGlobalSearch } from "./search/StudentGlobalSearch";
 export { StudentProfileDropdown } from "./header/StudentProfileDropdown";
 export { StudentHeaderSearch } from "./header/StudentHeaderSearch";
 export { StudentHeaderControls } from "./header/StudentHeaderControls";
@@ -30,6 +31,7 @@ export { ProgramHeroBanner } from "./programs/ProgramHeroBanner";
 export { CurriculumProgression } from "./programs/CurriculumProgression";
 export { ProgramAssessmentsCard } from "./programs/ProgramAssessmentsCard";
 export { ProgramTeachersCard } from "./programs/ProgramTeachersCard";
+export { ProgramSkeleton } from "./programs/ProgramSkeleton";
 
 // Course Listing Components
 export { CourseListHeader } from "./courses/CourseListHeader";
@@ -64,6 +66,12 @@ export { AssignmentRubricCard } from "./assignment-detail/AssignmentRubricCard";
 export { CalendarHeader } from "./calendar/CalendarHeader";
 export { CalendarListItem } from "./calendar/CalendarListItem";
 export { CalendarList } from "./calendar/CalendarList";
+export { CalendarBahireHasabBanner } from "./calendar/CalendarBahireHasabBanner";
+export { CalendarFilterToolbar } from "./calendar/CalendarFilterToolbar";
+export { KenatMonthGrid } from "./calendar/KenatMonthGrid";
+export { KenatDayCell } from "./calendar/KenatDayCell";
+export { CalendarDayAgenda } from "./calendar/CalendarDayAgenda";
+export { CalendarSkeleton } from "./calendar/CalendarSkeleton";
 
 // Assessments Components
 export { AssessmentStatBar } from "./assessments/AssessmentStatBar";
@@ -86,8 +94,21 @@ export { LiveClassesTabs } from "./live-classes/LiveClassesTabs";
 export { LiveClassCardItem } from "./live-classes/LiveClassCardItem";
 export { LiveClassesAttendanceBanner } from "./live-classes/LiveClassesAttendanceBanner";
 
-// Loading skeleton
+// Loading skeletons
 export { StudentDashboardSkeleton } from "./StudentDashboardSkeleton";
+export { CoursesPageSkeleton } from "./courses/CoursesPageSkeleton";
+export { CourseLearnSkeleton } from "./courses/CourseLearnSkeleton";
+export { AssignmentsSkeleton } from "./assignments/AssignmentsSkeleton";
+export { AssignmentDetailSkeleton } from "./assignment-detail/AssignmentDetailSkeleton";
+export { AssessmentsSkeleton } from "./assessments/AssessmentsSkeleton";
+export { LiveClassesSkeleton } from "./live-classes/LiveClassesSkeleton";
+export { ProgressSkeleton } from "./progress/ProgressSkeleton";
+export { DiscussionsSkeleton } from "./discussions/DiscussionsSkeleton";
+export { DigitalLibrarySkeleton } from "./library/DigitalLibrarySkeleton";
+export { CertificatesSkeleton } from "./certificates/CertificatesSkeleton";
+export { NotificationsSkeleton } from "./notifications/NotificationsSkeleton";
+export { SettingsSkeleton } from "./settings/SettingsSkeleton";
+export { StudentMessagingView } from "./messaging/StudentMessagingView";
 
 // Legacy components for backward compatibility
 export { AcademicProgress } from "./AcademicProgress";

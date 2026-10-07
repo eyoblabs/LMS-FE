@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Search, Bell } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { StudentBreadcrumbs } from "./StudentBreadcrumbs";
-import { StudentSearchBar } from "./StudentSearchBar";
+import { StudentGlobalSearch } from "../search/StudentGlobalSearch";
 import { StudentProfileDropdown } from "./StudentProfileDropdown";
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 import { useStudentNotificationsStore } from "@/stores/student/useStudentNotificationsStore";
@@ -25,7 +25,7 @@ export function StudentHeader() {
 
         {/* CENTER: SEARCH BAR (Desktop) */}
         <div className="hidden md:block">
-          <StudentSearchBar />
+          <StudentGlobalSearch />
         </div>
 
         {/* RIGHT CONTROLS */}
@@ -62,10 +62,10 @@ export function StudentHeader() {
       {/* MOBILE SEARCH BAR ACCORDION */}
       {isMobileSearchOpen && (
         <div className="md:hidden px-4 py-2.5 bg-[#FBFAF5] dark:bg-[#1B2018] border-b border-[#E8E6DC] dark:border-[#333A2E] animate-in fade-in duration-150">
-          <StudentSearchBar
+          <StudentGlobalSearch
             className="w-full"
             autoFocus={true}
-            onClearCallback={() => setIsMobileSearchOpen(false)}
+            onNavigate={() => setIsMobileSearchOpen(false)}
           />
         </div>
       )}

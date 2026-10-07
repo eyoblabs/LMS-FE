@@ -21,11 +21,23 @@ export function coursePriceText(
   return `${symbol}${price}`;
 }
 
+export function formatCourseDuration(seconds?: number, courseType?: string): string {
+  if (typeof seconds === "number" && seconds > 0) {
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.round((seconds % 3600) / 60);
+    if (hours > 0 && mins > 0) return `${hours}h ${mins}m`;
+    if (hours > 0) return `${hours}h`;
+    if (mins > 0) return `${mins}m`;
+  }
+  return courseType === "short_term" ? "Short track" : "Self-paced";
+}
+
 export function mapToDisplayCourse(c: PublicCourseItem, index: number, page: number): DisplayCourse {
   const fallbackImg = FALLBACK_THUMBNAILS[(page * 10 + index) % FALLBACK_THUMBNAILS.length];
   const priceDisplay = coursePriceText(c.price, c.isFree, c.currency);
-  const durationDisplay = c.courseType === "short_term" ? "Short-Term Track" : "Full Semester";
+  const durationDisplay = formatCourseDuration(c.durationSeconds, c.courseType);
   const lessonsCount = typeof c.lessonsCount === "number" ? c.lessonsCount : 0;
+  const ratingValue = typeof c.averageRating === "number" && c.averageRating > 0 ? c.averageRating : 5.0;
 
   const isFree = c.isFree !== undefined ? Boolean(c.isFree) : (!c.price || c.price === "Free" || Number(c.price) === 0);
 
@@ -33,11 +45,14 @@ export function mapToDisplayCourse(c: PublicCourseItem, index: number, page: num
     id: c.id,
     image: c.thumbnail && c.thumbnail.trim().length > 0 ? c.thumbnail : fallbackImg,
     duration: durationDisplay,
-    lessons: lessonsCount === 1 ? "1 Lesson" : `${lessonsCount} Lessons`,
+    lessons: lessonsCount === 1 ? "1 lesson" : `${lessonsCount} lessons`,
     title: c.title || "Orthodox Theological Study",
     price: priceDisplay,
     isFree,
     category: c.category || "theology",
     teacherName: c.teacherName || "Authorized Instructor",
+    rating: ratingValue.toFixed(1),
+    reviewCount: c.reviewCount ?? 0,
   };
 }
+

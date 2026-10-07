@@ -7,6 +7,7 @@ import { useStudentProgramsStore } from "@/stores/student/useStudentProgramsStor
 export function ProgramHeroBanner() {
   const { t } = useI18n();
   const { program } = useStudentProgramsStore();
+  if (!program) return null;
   const prog = program.progress;
 
   return (

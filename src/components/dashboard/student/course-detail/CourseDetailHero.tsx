@@ -2,11 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { Play, Star } from "lucide-react";
 import { formatStudentNumber, useI18n } from "@/i18n";
 import { CourseDetailFull } from "@/types/student/courseDetail";
 
-export function CourseDetailHero({ detail }: { detail: CourseDetailFull }) {
+interface CourseDetailHeroProps {
+  detail: CourseDetailFull;
+  onReviewClick?: () => void;
+}
+
+export function CourseDetailHero({ detail, onReviewClick }: CourseDetailHeroProps) {
   const { t, language } = useI18n();
 
   return (
@@ -48,14 +53,26 @@ export function CourseDetailHero({ detail }: { detail: CourseDetailFull }) {
           </div>
         </div>
 
-        {/* Action Button */}
-        <Link
-          href={`/dashboard/courses/${detail.id}/learn`}
-          className="w-full md:w-auto px-6 py-3 rounded-xl bg-[#283922] text-white hover:bg-[#344A2C] text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-xs shrink-0 self-end md:self-center"
-        >
-          <Play className="w-3.5 h-3.5 fill-current" />
-          <span>{t("studentCourseDetail.continueLearning")}</span>
-        </Link>
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center gap-3 shrink-0 self-end md:self-center">
+          <Link
+            href={`/dashboard/courses/${detail.id}/learn`}
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#283922] text-white hover:bg-[#344A2C] text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-xs"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>{t("studentCourseDetail.continueLearning")}</span>
+          </Link>
+          {onReviewClick && (
+            <button
+              type="button"
+              onClick={onReviewClick}
+              className="w-full sm:w-auto px-4 py-3 rounded-xl border border-[#D9A441] bg-[#D9A441]/10 text-[#7A6330] dark:text-[#E2BD63] hover:bg-[#D9A441]/20 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Star className="w-3.5 h-3.5 fill-[#D9A441] text-[#D9A441]" />
+              <span>Rate Course</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
