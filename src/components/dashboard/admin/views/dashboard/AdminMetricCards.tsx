@@ -19,18 +19,18 @@ function MetricCard({
   iconBg: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#182015] rounded-2xl p-5 border border-[#EBE8DC] dark:border-[#283522] shadow-xs flex flex-col justify-between transition-colors">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-medium text-[#7A8272] font-manrope">{label}</span>
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${iconBg}`}>
+        <span className="text-xs font-medium text-[#7A8272] dark:text-[#A4AC9B] font-manrope">{label}</span>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${iconBg}`}>
           <Icon className="w-4 h-4" />
         </div>
       </div>
       <div>
-        <p className="text-2xl font-bold font-bricolage text-[#1E281C] tracking-tight mb-1">
+        <p className="text-2xl font-bold font-bricolage text-[#1E281C] dark:text-[#F3F5EE] tracking-tight mb-1">
           {value}
         </p>
-        <p className="text-[11px] font-manrope text-[#3E6B39] font-medium">{subtext}</p>
+        <p className="text-[11px] font-manrope text-[#3E6B39] dark:text-[#7EB574] font-medium">{subtext}</p>
       </div>
     </div>
   );
@@ -38,7 +38,7 @@ function MetricCard({
 
 function SkeletonCard() {
   return (
-    <div className="bg-white dark:bg-[#1E2419] rounded-2xl p-5 border border-[#EBE8DC] dark:border-[#2A3424] shadow-xs">
+    <div className="bg-white dark:bg-[#182015] rounded-2xl p-5 border border-[#EBE8DC] dark:border-[#283522] shadow-xs">
       <div className="h-3 w-24 rounded shimmer mb-4" />
       <div className="h-8 w-28 rounded shimmer-strong mb-2" />
       <div className="h-3 w-32 rounded shimmer" />
@@ -60,14 +60,14 @@ export function AdminMetricCards() {
           value: `ETB ${formatCompactAmount(data.totalRevenue, language)}`,
           subtext: deltaText(data.revenueDelta),
           icon: RefreshCw as React.ComponentType<{ className?: string }>,
-          iconBg: "bg-[#F5EEDB] text-[#9E731C]",
+          iconBg: "bg-[#F5EEDB] text-[#9E731C] dark:bg-[#2C3322] dark:text-[#D9A441]",
         },
         {
           label: t("adminDashboard.metricActiveUsers"),
           value: formatNumber(data.totalUsers, language),
           subtext: deltaText(data.usersDelta),
           icon: Users,
-          iconBg: "bg-[#F1ECE1] text-[#7A6436]",
+          iconBg: "bg-[#F1ECE1] text-[#7A6436] dark:bg-[#2A3120] dark:text-[#CBB588]",
         },
         {
           label: t("adminDashboard.metricCoursesLive"),
@@ -76,7 +76,7 @@ export function AdminMetricCards() {
             n: formatNumber(data.newCoursesThisMonth, language),
           }),
           icon: BookOpen,
-          iconBg: "bg-[#F3EFE7] text-[#8C7646]",
+          iconBg: "bg-[#F3EFE7] text-[#8C7646] dark:bg-[#283020] dark:text-[#C5B382]",
         },
         {
           label: t("adminDashboard.metricPendingApprovals"),
@@ -85,7 +85,7 @@ export function AdminMetricCards() {
             n: formatNumber(data.pendingDueToday, language),
           }),
           icon: Clock,
-          iconBg: "bg-[#F6EFE3] text-[#A67E28]",
+          iconBg: "bg-[#F6EFE3] text-[#A67E28] dark:bg-[#2E3522] dark:text-[#E0B85C]",
         },
       ]
     : [];

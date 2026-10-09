@@ -9,9 +9,11 @@ import { AuthBackground } from "@/components/AuthBackground";
 import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/i18n";
 
 function VerifyEmailForm() {
     const router = useRouter();
+    const { t } = useI18n();
     const searchParams = useSearchParams();
     const emailFromParams = searchParams.get("email") ?? "";
 
@@ -76,20 +78,20 @@ function VerifyEmailForm() {
     const handleVerify = async () => {
         const otpCode = otp.join("");
         if (otpCode.length !== 6 || !email) {
-            toast.error("Please enter a valid 6-digit code and your email.");
+            toast.error(t("auth.verifyEmail.invalidInput"));
             return;
         }
         setIsVerifying(true);
         try {
             await verifyOtp(email, otpCode);
             await useAuthStore.getState().fetchCurrentUser();
-            toast.success("Email verified successfully!");
+            toast.success(t("auth.verifyEmail.verifiedToast"));
             const currentUser = useAuthStore.getState().user;
             const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
             router.push(onboardingComplete ? "/dashboard" : "/onboarding");
         } catch (error: unknown) {
             const err = error as { response?: { data?: { error?: string } }; message?: string };
-            const msg = err?.response?.data?.error || err?.message || "Verification failed";
+            const msg = err?.response?.data?.error || err?.message || t("auth.verifyEmail.verifyFailed");
             toast.error(msg);
         } finally {
             setIsVerifying(false);
@@ -98,17 +100,17 @@ function VerifyEmailForm() {
 
     const handleResend = async () => {
         if (!email) {
-            toast.error("Please enter your email address.");
+            toast.error(t("auth.verifyEmail.emailRequired"));
             return;
         }
         setIsResending(true);
         try {
             await resendOtp(email, "");
-            toast.success("A new code has been sent to your email.");
+            toast.success(t("auth.verifyEmail.resentToast"));
             startCountdown(60);
         } catch (error: unknown) {
             const err = error as { response?: { data?: { error?: string } }; message?: string };
-            const msg = err?.response?.data?.error || err?.message || "Failed to resend code";
+            const msg = err?.response?.data?.error || err?.message || t("auth.verifyEmail.resendFailed");
             toast.error(msg);
         } finally {
             setIsResending(false);
@@ -127,7 +129,7 @@ function VerifyEmailForm() {
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
-                                alt="Logo"
+                                alt={t("auth.common.logoAlt")}
                                 width={48}
                                 height={48}
                                 className="rounded-full bg-[#282906]"
@@ -143,12 +145,12 @@ function VerifyEmailForm() {
                                 {/* Heading */}
                                 <header className="flex flex-col gap-2">
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
-                                        Verify your email
+                                        {t("auth.verifyEmail.title")}
                                     </h1>
                                     <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757] dark:text-[#a0a597]">
                                         {email
-                                            ? <>We&apos;ve sent a 6-digit verification code to <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{maskEmail(email)}</span>. Enter it below to confirm your account.</>
-                                            : "We&apos;ve sent a 6-digit verification code to your email address. Enter it below to confirm your account."}
+                                            ? <>{t("auth.verifyEmail.subtitlePrefix")} <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{maskEmail(email)}</span>{t("auth.verifyEmail.subtitleSuffix")}</>
+                                            : t("auth.verifyEmail.subtitleGeneric")}
                                     </p>
                                 </header>
 

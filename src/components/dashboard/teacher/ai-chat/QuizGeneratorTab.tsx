@@ -32,21 +32,21 @@ export function QuizGeneratorTab() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FCFBF7] min-h-0">
-      <div className="px-4 py-3 border-b border-[#F2F1EA]">
-        <b className="text-xs font-bricolage text-[#292907] block">Quiz generator</b>
-        <span className="text-[10px] text-[#77796E]">
+    <div className="flex-1 overflow-y-auto bg-[#FCFBF7] dark:bg-[#121610] min-h-0">
+      <div className="px-4 py-3 border-b border-[#F2F1EA] dark:border-[#283522]">
+        <b className="text-xs font-bricolage text-[#292907] dark:text-[#ECE9DD] block">Quiz generator</b>
+        <span className="text-[10px] text-[#77796E] dark:text-[#A0A896]">
           AI drafts a multiple-choice quiz and saves it to My Quizzes as a draft.
         </span>
       </div>
 
       <div className="p-4 space-y-3">
         <div>
-          <label className="block text-[11px] font-bold text-[#38452E] mb-1">Course</label>
+          <label className="block text-[11px] font-bold text-[#38452E] dark:text-[#C4C9BD] mb-1">Course</label>
           <select
             value={courseId}
             onChange={(e) => handleCourseChange(e.target.value)}
-            className="w-full px-3 py-2 border border-[#E8E6DC] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744] bg-white"
+            className="w-full px-3 py-2 border border-[#E8E6DC] dark:border-[#283522] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744] bg-white dark:bg-[#121610] text-[#292907] dark:text-[#ECE9DD]"
           >
             <option value="">Select a course</option>
             {courses.map((c) => (
@@ -57,12 +57,12 @@ export function QuizGeneratorTab() {
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-bold text-[#38452E] mb-1">Lesson</label>
+          <label className="block text-[11px] font-bold text-[#38452E] dark:text-[#C4C9BD] mb-1">Lesson</label>
           <select
             value={lessonId}
             onChange={(e) => setLessonId(e.target.value)}
             disabled={!courseId || lessons.length === 0}
-            className="w-full px-3 py-2 border border-[#E8E6DC] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744] bg-white disabled:opacity-50"
+            className="w-full px-3 py-2 border border-[#E8E6DC] dark:border-[#283522] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744] bg-white dark:bg-[#121610] text-[#292907] dark:text-[#ECE9DD] disabled:opacity-50"
           >
             <option value="">
               {courseId && lessons.length === 0 ? "This course has no lessons yet" : "Select a lesson"}
@@ -74,22 +74,22 @@ export function QuizGeneratorTab() {
             ))}
           </select>
           {courseId && lessons.length === 0 && (
-            <p className="mt-1 text-[10px] text-[#A1A397]">
+            <p className="mt-1 text-[10px] text-[#A1A397] dark:text-[#8C9384]">
               Add lessons in the Course Builder first — quizzes attach to lessons.
             </p>
           )}
         </div>
         <div>
-          <label className="block text-[11px] font-bold text-[#38452E] mb-1">Topic</label>
+          <label className="block text-[11px] font-bold text-[#38452E] dark:text-[#C4C9BD] mb-1">Topic</label>
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g. The Psalms of David"
-            className="w-full px-3 py-2 border border-[#E8E6DC] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+            className="w-full px-3 py-2 border border-[#E8E6DC] dark:border-[#283522] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F8744] bg-white dark:bg-[#121610] text-[#292907] dark:text-[#ECE9DD]"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-bold text-[#38452E] mb-1">Questions</label>
+          <label className="block text-[11px] font-bold text-[#38452E] dark:text-[#C4C9BD] mb-1">Questions</label>
           <div className="flex gap-1.5">
             {[3, 5, 10].map((n) => (
               <button
@@ -98,8 +98,8 @@ export function QuizGeneratorTab() {
                 onClick={() => setQuestionCount(n)}
                 className={`flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                   questionCount === n
-                    ? "bg-[#EFF2E5] border-[#C8D8B8] text-[#40572D]"
-                    : "bg-white border-[#E8E6DC] text-[#77796E] hover:border-[#D6DCBF]"
+                    ? "bg-[#EFF2E5] dark:bg-[#2D4226] border-[#C8D8B8] dark:border-[#384732] text-[#40572D] dark:text-[#ECE9DD]"
+                    : "bg-white dark:bg-[#1C2518] border-[#E8E6DC] dark:border-[#283522] text-[#77796E] dark:text-[#A0A896] hover:border-[#D6DCBF]"
                 }`}
               >
                 {n}
@@ -127,7 +127,7 @@ export function QuizGeneratorTab() {
         </button>
 
         {error && (
-          <div className="flex items-center gap-2 bg-[#F8E3E3] border border-[#F0C8C0] text-[#A33A2C] rounded-xl px-3 py-2.5 text-[11px] font-bold">
+          <div className="flex items-center gap-2 bg-[#F8E3E3] dark:bg-[#3D1E1B] border border-[#F0C8C0] dark:border-[#522521] text-[#A33A2C] dark:text-[#F87171] rounded-xl px-3 py-2.5 text-[11px] font-bold">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
             {error}
           </div>
@@ -135,18 +135,18 @@ export function QuizGeneratorTab() {
       </div>
 
       {result && (
-        <div className="border-t border-[#F2F1EA]">
-          <div className="px-4 py-2.5 bg-[#FAF9F3] border-b border-[#E8E6DC] flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#477337]" />
-            <b className="text-[11px] text-[#292907] truncate">{result.title}</b>
-            <span className="ml-auto text-[10px] font-bold text-[#477337] bg-[#E0ECD7] px-2 py-0.5 rounded-full shrink-0">
+        <div className="border-t border-[#F2F1EA] dark:border-[#283522]">
+          <div className="px-4 py-2.5 bg-[#FAF9F3] dark:bg-[#1C2518] border-b border-[#E8E6DC] dark:border-[#283522] flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#477337] dark:text-[#90C280]" />
+            <b className="text-[11px] text-[#292907] dark:text-[#ECE9DD] truncate">{result.title}</b>
+            <span className="ml-auto text-[10px] font-bold text-[#477337] dark:text-[#90C280] bg-[#E0ECD7] dark:bg-[#2D4226] px-2 py-0.5 rounded-full shrink-0">
               {result.questionCount} questions
             </span>
           </div>
 
           {/* SAVED CONFIRMATION + ACTIONS */}
           <div className="px-4 pt-3 pb-1 space-y-2">
-            <p className="font-manrope text-[11px] leading-relaxed text-[#38452E] bg-[#E0ECD7] border border-[#C8D8B8] rounded-lg px-3 py-2">
+            <p className="font-manrope text-[11px] leading-relaxed text-[#38452E] dark:text-[#ECE9DD] bg-[#E0ECD7] dark:bg-[#1C2B18] border border-[#C8D8B8] dark:border-[#283522] rounded-lg px-3 py-2">
               ✅ Saved to <b>My Quizzes</b> as a draft ({result.timeLimitMinutes ?? 15} min · pass{" "}
               {result.passingScore ?? 60}%). Review it there, then publish when ready.
             </p>
@@ -154,7 +154,7 @@ export function QuizGeneratorTab() {
               <button
                 type="button"
                 onClick={openMyQuizzes}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-[#30402C] text-white font-bold text-[11px] rounded-lg hover:bg-[#42563A] transition-colors cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-[#30402C] dark:bg-[#3D5237] text-white font-bold text-[11px] rounded-lg hover:bg-[#42563A] dark:hover:bg-[#4C6645] transition-colors cursor-pointer"
               >
                 Open My Quizzes
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ export function QuizGeneratorTab() {
               <button
                 type="button"
                 onClick={clearResult}
-                className="flex items-center justify-center gap-1.5 px-3 py-2 border border-[#D8D8CC] bg-white font-bold text-[11px] text-[#38452E] rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1.5 px-3 py-2 border border-[#D8D8CC] dark:border-[#283522] bg-white dark:bg-[#1C2518] font-bold text-[11px] text-[#38452E] dark:text-[#ECE9DD] rounded-lg hover:bg-gray-50 dark:hover:bg-[#252F21] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 New quiz
@@ -174,7 +174,7 @@ export function QuizGeneratorTab() {
           <div className="p-4 space-y-4">
             {result.questions.map((q, qi) => (
               <div key={qi}>
-                <p className="text-[11px] font-bold text-[#292907] mb-1.5">
+                <p className="text-[11px] font-bold text-[#292907] dark:text-[#ECE9DD] mb-1.5">
                   {qi + 1}. {q.text}
                 </p>
                 <ul className="space-y-1">
@@ -183,8 +183,8 @@ export function QuizGeneratorTab() {
                       key={ci}
                       className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] border ${
                         c.isCorrect
-                          ? "bg-[#E0ECD7] border-[#C8D8B8] text-[#477337] font-bold"
-                          : "bg-white border-[#EFEEE7] text-[#38452E]"
+                          ? "bg-[#E0ECD7] dark:bg-[#2D4226] border-[#C8D8B8] dark:border-[#384732] text-[#477337] dark:text-[#90C280] font-bold"
+                          : "bg-white dark:bg-[#1C2518] border-[#EFEEE7] dark:border-[#283522] text-[#38452E] dark:text-[#ECE9DD]"
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full border flex items-center justify-center text-[8px] shrink-0">

@@ -34,6 +34,7 @@ interface ReportsState {
   finance: FinanceReportItem[];
   platform: PlatformHealthMetric | null;
   learningAnalytics: CourseAnalytic[];
+  referrals: import("@/types/admin/reports").ReferralReportData | null;
   isLoading: boolean;
   isLoadingAnalytics: boolean;
   activeType: ReportType;
@@ -66,6 +67,7 @@ export const useAdminReportsStore = create<ReportsState>((set, get) => ({
   finance: [],
   platform: null,
   learningAnalytics: [],
+  referrals: null,
   isLoading: false,
   isLoadingAnalytics: false,
   activeType: "students",
@@ -126,6 +128,7 @@ export const useAdminReportsStore = create<ReportsState>((set, get) => ({
         }
         if (type === "finance") set({ finance: json.data });
         if (type === "platform") set({ platform: json.data });
+        if (type === "referrals") set({ referrals: json.data });
       }
     } catch (err) {
       console.error("Failed to fetch report:", err);
@@ -137,7 +140,7 @@ export const useAdminReportsStore = create<ReportsState>((set, get) => ({
   fetchAllReports: async () => {
     set({ isLoading: true });
     try {
-      const types: ReportType[] = ["students", "teachers", "gemgami", "finance", "platform"];
+      const types: ReportType[] = ["students", "teachers", "gemgami", "finance", "platform", "referrals"];
       await Promise.all(
         types.map(async (t) => {
           const page = t === "students" ? get().studentPage : t === "teachers" ? get().teacherPage : t === "gemgami" ? get().gemgamiPage : 1;
@@ -151,6 +154,7 @@ export const useAdminReportsStore = create<ReportsState>((set, get) => ({
             if (t === "gemgami") set({ gemgami: json.data, pagination: { ...get().pagination, gemgami: paginationInfo } });
             if (t === "finance") set({ finance: json.data });
             if (t === "platform") set({ platform: json.data });
+            if (t === "referrals") set({ referrals: json.data });
           }
         })
       );

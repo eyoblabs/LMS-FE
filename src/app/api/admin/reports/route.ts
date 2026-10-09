@@ -2,29 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { ENV } from "@/lib/env";
 import serverAxiosInstance from "@/lib/server-axios";
-import {
-  StudentReportItem,
-  TeacherReportItem,
-  GemgamiReportItem,
-  FinanceReportItem,
-  PlatformHealthMetric,
-} from "@/types/admin/reports";
-
-interface BackendUser {
-  id: string;
-  email: string;
-  first_name?: string;
-  last_name?: string;
-  firstName?: string;
-  lastName?: string;
-  role: string;
-  is_approved_teacher?: boolean;
-  isApprovedTeacher?: boolean;
-  created_at?: string;
-  last_login?: string;
-  courses_count?: number;
-  enrollments_count?: number;
-}
+import { FinanceReportItem } from "@/types/admin/reports";
 
 interface BackendPayment {
   id: string;
@@ -148,6 +126,22 @@ export async function GET(req: NextRequest) {
         }
         
         return NextResponse.json({ success: true, data: res.data.data || {} });
+      }
+
+      case "referrals": {
+        const res = await serverAxiosInstance.get("/auth/admin/reports/referrals/", {
+          headers: authHeaders,
+          validateStatus: () => true,
+        });
+
+        if (!res.data?.success) {
+          return NextResponse.json({
+            success: false,
+            data: { totalTracked: 0, sources: [], otherBreakdown: [] },
+          });
+        }
+
+        return NextResponse.json({ success: true, data: res.data.data });
       }
 
       case "students":

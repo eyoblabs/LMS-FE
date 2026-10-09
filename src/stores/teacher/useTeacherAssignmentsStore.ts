@@ -49,7 +49,11 @@ export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>()(
     createAssignment: async (payload) => {
       const { courseId, ...body } = payload;
       try {
-        await axiosInstance.post(`/api/teacher/courses/${courseId}/assignments`, body);
+        await axiosInstance.post(`/api/teacher/courses/${courseId}/assignments`, {
+          ...body,
+          maxScore: body.totalPoints,
+          dueDate: body.dueDate ? new Date(body.dueDate).toISOString() : undefined,
+        });
         notifySuccess('Assignment created.');
         await get().fetchAssignments();
         return true;
@@ -64,7 +68,7 @@ export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>()(
       set({ submissionsLoading: true, error: null });
       try {
         const res = await axiosInstance.get<TeacherSubmission[]>(
-          `/api/teacher/courses/${courseId}/assignments/${assignmentId}/submissions`
+          `/api/teacher/assignments/${courseId}/${assignmentId}/submissions`
         );
         set({ submissions: Array.isArray(res.data) ? res.data : [], submissionsLoading: false });
       } catch (err: unknown) {
@@ -76,17 +80,10 @@ export const useTeacherAssignmentsStore = create<TeacherAssignmentsState>()(
     gradeSubmission: async (courseId, assignmentId, submissionId, payload) => {
       try {
         await axiosInstance.post(
-          `/api/teacher/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/grade`,
+          `/api/teacher/assignments/${courseId}/${assignmentId}/submissions/${submissionId}/grade`,
           payload
         );
-        set((state) => ({
-          submissions: state.submissions.map((s) =>
-            s.id === submissionId
-              ? { ...s, status: 'graded', score: payload.score, feedback: payload.feedback }
-              : s
-          ),
-          error: null,
-        }));
+        await get().fetchSubmissions(courseId, assignmentId);
         notifySuccess('Submission graded. The student will see their score.');
       } catch (err: unknown) {
         set({ error: 'Failed to grade submission' });

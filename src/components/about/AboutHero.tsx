@@ -14,11 +14,6 @@ export function AboutHero() {
   return (
     <section className="relative flex flex-col items-center justify-center px-4 pb-12 pt-28 text-center md:pb-16 md:pt-36">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#d9a441]/30 bg-[#d9a441]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#8a6519] dark:text-[#e5b85e]">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>{t("about.badge")}</span>
-        </div>
-
         <h1 className="mb-5 font-bricolage text-3xl font-bold leading-tight text-[#292907] sm:text-4xl md:text-[50px] md:leading-[60px] dark:text-[#ece9dd]">
           {t("about.titleLead")}{" "}
           <span className="text-[#d9a441]">{t("about.titleHighlight")}</span> {t("about.titleTrail")}

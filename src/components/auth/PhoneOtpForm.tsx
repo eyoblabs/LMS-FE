@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { phoneOtpSchema, type PhoneOtpSchema } from "@/lib/form-validation";
+import { useI18n } from "@/i18n";
 
 interface PhoneOtpFormProps {
   isLoading: boolean;
@@ -24,6 +25,7 @@ export function PhoneOtpForm({
   onResend,
   onChangePhone,
 }: PhoneOtpFormProps) {
+  const { t } = useI18n();
   const {
     register,
     handleSubmit,
@@ -42,7 +44,7 @@ export function PhoneOtpForm({
             htmlFor="otp"
             className="font-manrope text-xs font-bold uppercase tracking-wider text-[#292907] dark:text-[#ece9dd]"
           >
-            Verification Code
+            {t("auth.common.verificationCode")}
           </label>
           {errors.otp?.message && (
             <span className="font-manrope text-xs font-semibold text-red-500">
@@ -70,7 +72,7 @@ export function PhoneOtpForm({
           onClick={onResend}
           className="cursor-pointer font-semibold text-[#D9A441] hover:underline disabled:cursor-not-allowed disabled:text-[#babab4] dark:disabled:text-[#666d60]"
         >
-          {otpCountdown > 0 ? `Resend code in ${otpCountdown}s` : "Resend code"}
+          {otpCountdown > 0 ? t("auth.common.resendCodeIn", { n: otpCountdown }) : t("auth.common.resendCode")}
         </button>
 
         <button
@@ -80,7 +82,7 @@ export function PhoneOtpForm({
           className="flex cursor-pointer items-center gap-1 font-medium text-[#7A8272] transition-colors hover:text-[#292907] dark:text-[#a0a597] dark:hover:text-[#ece9dd]"
         >
           <ArrowLeft className="h-3 w-3" />
-          <span>Change phone</span>
+          <span>{t("auth.phone.changePhone")}</span>
         </button>
       </div>
 
@@ -92,9 +94,9 @@ export function PhoneOtpForm({
         {isLoading ? (
           <Spinner className="mr-2" />
         ) : isSignup ? (
-          "Create Account & Continue"
+          t("auth.phone.createAccountContinue")
         ) : (
-          "Verify & Sign In"
+          t("auth.phone.verifySignIn")
         )}
       </Button>
     </form>

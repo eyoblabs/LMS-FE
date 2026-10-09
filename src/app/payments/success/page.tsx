@@ -60,12 +60,11 @@ export default function PaymentSuccessPage() {
   useEffect(() => {
     if (state !== "success") return;
     const celebrateTimer = setTimeout(() => setCelebrate(false), 6000);
-    const redirectTimer = setTimeout(() => router.replace("/dashboard"), 4000);
+    // Removed auto-redirect to dashboard - user can click button manually
     return () => {
       clearTimeout(celebrateTimer);
-      clearTimeout(redirectTimer);
     };
-  }, [state, router]);
+  }, [state]);
 
   return (
     <main className="relative w-full overflow-x-hidden bg-[#f8f7f0] dark:bg-[#14180f]">
@@ -87,12 +86,12 @@ export default function PaymentSuccessPage() {
             <>
               <div className="w-24 h-24 flex items-center justify-center">
                 <Image
-                  src="/icons/icons8-verified-account.gif"
+                  src="/icons/icons8-verified-account-transparent.gif"
                   alt={t("payments.verifiedAlt")}
                   width={80}
                   height={80}
                   unoptimized
-                  className="object-contain"
+                  className="object-contain mix-blend-multiply dark:mix-blend-screen"
                 />
               </div>
               <h1 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">{t("payments.successTitle")}</h1>

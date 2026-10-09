@@ -11,10 +11,6 @@ const FRIENDLY_ERROR_RULES: ReadonlyArray<readonly [RegExp, string]> = [
     'Incorrect email or password. Please try again.',
   ],
   [
-    /already (?:exists|registered|in use)|unique constraint|duplicate/i,
-    'An account with this email is already registered. Try logging in instead.',
-  ],
-  [
     /e-?mail(?: address)? (?:is )?not verified|unverified e-?mail|verify your e-?mail|confirm your e-?mail/i,
     'Please verify your email address before signing in.',
   ],
@@ -35,6 +31,23 @@ const toFriendlyMessage = (message: string): string | null => {
   if (/expected available in|\d+\s*(?:seconds?|minutes?|hours?)/i.test(message) && /throttl|too many|rate ?limit/i.test(message)) {
     return message;
   }
+
+  const isPhoneContext =
+    /(?:phone|mobile)/i.test(message) ||
+    (typeof window !== 'undefined' && window.location.pathname.includes('/phone'));
+
+  if (/already (?:exists|registered|in use)|unique constraint|duplicate/i.test(message)) {
+    return isPhoneContext
+      ? 'An account with this phone number is already registered. Try logging in instead.'
+      : 'An account with this email is already registered. Try logging in instead.';
+  }
+
+  if (/user[-_ ]?not[-_ ]?found|no account found/i.test(message)) {
+    return isPhoneContext
+      ? 'No account found with this phone number. Please sign up first.'
+      : 'No account found with this email. Please sign up first.';
+  }
+
   for (const [pattern, friendly] of FRIENDLY_ERROR_RULES) {
     if (pattern.test(message)) return friendly;
   }
@@ -67,8 +80,13 @@ const collectApiErrorMessages = (data: unknown): string[] => {
     messages.push(...collectApiErrorMessages(record.details));
   }
 
+  for (const key of ['message', 'detail', 'non_field_errors']) {
+    const value = record[key];
+    if (typeof value === 'string' && value) messages.push(value);
+  }
+
   for (const [key, value] of Object.entries(record)) {
-    if (['error', 'detail', 'message', 'non_field_errors', 'details', 'success'].includes(key)) continue;
+    if (['error', 'detail', 'message', 'non_field_errors', 'details', 'success', 'code', 'status_code', 'status'].includes(key)) continue;
     if (Array.isArray(value)) {
       messages.push(...value.filter((v): v is string => typeof v === 'string'));
     } else if (typeof value === 'string' && value) {
@@ -76,9 +94,8 @@ const collectApiErrorMessages = (data: unknown): string[] => {
     }
   }
 
-  for (const key of ['detail', 'message', 'error', 'non_field_errors']) {
-    const value = record[key];
-    if (typeof value === 'string' && value) messages.push(value);
+  if (typeof record.error === 'string' && record.error) {
+    messages.push(record.error);
   }
 
   return messages.filter(Boolean);

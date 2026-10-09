@@ -20,47 +20,20 @@ import { GoalsStep } from "@/components/GoalsStep";
 import { CompleteStep } from "@/components/CompleteStep";
 import { WelcomeStep } from "@/components/WelcomeStep";
 import { EmailStep } from "@/components/EmailStep";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslationKey } from "@/i18n";
 import { getHomePathForRole } from "@/lib/auth/roleRouting";
 import { extractErrorMessage } from "@/lib/utils";
 
-const stepCaptions: Record<OnboardingStep, { title: string; desc: string }> = {
-  welcome: {
-    title: "Gubaye Learning Platform",
-    desc: "Authentic Orthodox Tewahedo theology, sacred liturgy & ancient wisdom.",
-  },
-  language: {
-    title: "Sacred Languages",
-    desc: "ቋንቋ የቅዱሳት መጻሕፍት መክፈቻ ቁልፍ ነው • Preserving the ancient holy heritage.",
-  },
-  profile: {
-    title: "Student Identity",
-    desc: "ለቅዱስ ጉባኤ ጥናት የተዘጋጀ • Preparing your spiritual journey in faith.",
-  },
-  email: {
-    title: "Direct Delivery",
-    desc: "የምስክር ወረቀትና ማሳወቂያዎች መድረሻ • Official certificates, receipts & updates.",
-  },
-  phone: {
-    title: "Instant Updates",
-    desc: "ፈጣን ማሳወቂያዎችና ጥበቃ • Direct notifications, security & SMS alerts.",
-  },
-  referral: {
-    title: "Gubaye Community",
-    desc: "የጉባኤ ቤተሰብ መስፋፋት • Growing together in holy faith and wisdom.",
-  },
-  interests: {
-    title: "Spiritual Path",
-    desc: "በሃይማኖትና በጥበብ ማደግ • Deepen understanding in scripture and theology.",
-  },
-  goals: {
-    title: "Faith Formation",
-    desc: "መንፈሳዊ ግብና ዓላማ • Dedicated daily targets for sacred learning.",
-  },
-  complete: {
-    title: "Journey Begun",
-    desc: "እንኳን በደህና መጡ • Welcome to the Gubaye spiritual community.",
-  },
+const stepCaptionKeys: Record<OnboardingStep, { title: TranslationKey; desc: TranslationKey }> = {
+  welcome: { title: "studentOnboarding.captions.welcomeTitle", desc: "studentOnboarding.captions.welcomeDesc" },
+  language: { title: "studentOnboarding.captions.languageTitle", desc: "studentOnboarding.captions.languageDesc" },
+  profile: { title: "studentOnboarding.captions.profileTitle", desc: "studentOnboarding.captions.profileDesc" },
+  email: { title: "studentOnboarding.captions.emailTitle", desc: "studentOnboarding.captions.emailDesc" },
+  phone: { title: "studentOnboarding.captions.phoneTitle", desc: "studentOnboarding.captions.phoneDesc" },
+  referral: { title: "studentOnboarding.captions.referralTitle", desc: "studentOnboarding.captions.referralDesc" },
+  interests: { title: "studentOnboarding.captions.interestsTitle", desc: "studentOnboarding.captions.interestsDesc" },
+  goals: { title: "studentOnboarding.captions.goalsTitle", desc: "studentOnboarding.captions.goalsDesc" },
+  complete: { title: "studentOnboarding.captions.completeTitle", desc: "studentOnboarding.captions.completeDesc" },
 };
 
 interface UserProfile {
@@ -71,6 +44,7 @@ interface UserProfile {
   phone: string;
   email: string;
   referralSource: string;
+  referralOther: string;
   interests: string[];
   learningGoals: string[];
   dailyTarget: number;
@@ -88,6 +62,7 @@ const buildProfileFromUser = (user: AppUser | null): UserProfile => ({
   phone: user?.phone || "",
   email: isSyntheticEmail(user?.email) ? "" : user?.email || "",
   referralSource: "",
+  referralOther: "",
   interests: user?.interests || [],
   learningGoals: user?.learningGoals || [],
   dailyTarget: user?.dailyTarget || 30,
@@ -109,7 +84,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const { width, height } = useWindowSize();
   const { updateProfile, fetchCurrentUser, user } = useAuthStore();
-  const { setLanguage } = useI18n();
+  const { setLanguage, t } = useI18n();
 
   const needsEmail = isSyntheticEmail(user?.email) || !user?.email;
   const needsPhone = !user?.phone;
@@ -151,7 +126,7 @@ export default function OnboardingPage() {
             learningGoals: parsed.learningGoals || [],
             interests: parsed.interests || [],
           };
-        } catch {}
+        } catch { }
       }
     }
     return initial;
@@ -161,8 +136,8 @@ export default function OnboardingPage() {
     step === "phone" && !needsPhone && needsEmail
       ? "email"
       : step === "phone" && !needsPhone
-      ? "referral"
-      : step;
+        ? "referral"
+        : step;
 
   useEffect(() => {
     sessionStorage.setItem("onboarding_step", currentStep);
@@ -203,6 +178,7 @@ export default function OnboardingPage() {
         last_name: profile.lastName,
         phone: profile.phone || user?.phone || undefined,
         referral_source: profile.referralSource || undefined,
+        referral_other: profile.referralSource === "other" ? (profile.referralOther || "").trim() : undefined,
         interests: profile.interests,
         learning_goals: profile.learningGoals,
         daily_target: profile.dailyTarget,
@@ -229,19 +205,19 @@ export default function OnboardingPage() {
         console.warn("Token refresh failed:", e);
       }
 
-      toast.success("Onboarding complete!");
+      toast.success(t("studentOnboarding.page.completeToast"));
       sessionStorage.removeItem("onboarding_step");
       sessionStorage.removeItem("onboarding_profile");
 
       const targetRole = freshUser?.role || profile.role || user?.role;
       router.push(getHomePathForRole(targetRole || undefined));
     } catch (err: unknown) {
-      const errMsg = extractErrorMessage(err, "Failed to complete onboarding. Please try again.");
-      if (/email.*already exists|unique.*email/i.test(errMsg)) {
-        toast.error("This email is already registered to another account. Please use another email.");
+      const errMsg = extractErrorMessage(err, t("studentOnboarding.page.failedToast"));
+      if (/email.*(?:already|registered|in use|unique)|(?:already|registered|in use|unique).*email/i.test(errMsg)) {
+        toast.error(t("studentOnboarding.page.emailTakenToast"));
         setStep("email");
-      } else if (/phone.*already exists|unique.*phone/i.test(errMsg)) {
-        toast.error("This phone number is already registered to another account. Please use a different phone or skip.");
+      } else if (/phone.*(?:already|registered|in use|unique)|(?:already|registered|in use|unique).*phone/i.test(errMsg)) {
+        toast.error(t("studentOnboarding.page.phoneTakenToast"));
         setStep("phone");
       } else {
         toast.error(errMsg);
@@ -261,7 +237,7 @@ export default function OnboardingPage() {
       <OnboardingProgressBar step={currentStep} allSteps={activeSteps} />
 
       {currentStep === "complete" ? (
-        <div className="w-full max-w-2xl mt-8 sm:mt-10 z-10 transition-all duration-300">
+        <div className="w-full max-w-2xl mt-16 sm:mt-20 md:mt-24 z-10 transition-all duration-300">
           <CompleteStep
             role={profile.role}
             firstName={profile.firstName}
@@ -275,12 +251,12 @@ export default function OnboardingPage() {
           />
         </div>
       ) : (
-        <div className="w-full max-w-4xl lg:max-w-5xl bg-white dark:bg-[#1E261A] rounded-2xl sm:rounded-3xl shadow-xl border border-[#ECE8DC] dark:border-[#2D3A26] overflow-hidden grid md:grid-cols-12 min-h-[560px] md:h-[620px] mt-8 sm:mt-10 z-10 transition-all duration-300">
+        <div className="w-full max-w-4xl lg:max-w-5xl bg-white dark:bg-[#1E261A] rounded-2xl sm:rounded-3xl shadow-xl border border-[#ECE8DC] dark:border-[#2D3A26] overflow-hidden grid md:grid-cols-12 min-h-[560px] md:h-[620px] mt-16 sm:mt-20 md:mt-24 z-10 transition-all duration-300">
           {/* Left Column: Persistent Ethiopian Orthodox Sacred Art */}
           <div className="relative hidden md:block md:col-span-5 bg-[#1F2B1D] overflow-hidden select-none">
             <Image
               src="/assets/orthodox-welcome-hero-v2.jpg"
-              alt="Ethiopian Orthodox Sacred Art"
+              alt={t("studentOnboarding.page.heroAlt")}
               fill
               priority
               sizes="(max-width: 1024px) 42vw, 440px"
@@ -293,17 +269,17 @@ export default function OnboardingPage() {
             <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-[#D9A441]/40 text-[#F5E6BE] text-[11px] font-medium tracking-wide">
                 <span className="text-[#D9A441] text-xs">✝</span>
-                <span>በስመ አብ ወወልድ ወመንፈስ ቅዱስ</span>
+                <span>በስመ አብ፣ ወወልድ፣ ወመንፈስ ቅዱስ፣ አሐዱ አምላክ። አሜን።</span>
               </div>
             </div>
 
             {/* Bottom Caption: Dynamically reflects active step */}
             <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/10 text-white space-y-1 transition-all duration-300">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441]">
-                {stepCaptions[currentStep]?.title || "Gubaye Learning Platform"}
+                {t(stepCaptionKeys[currentStep].title)}
               </p>
               <p className="text-xs text-[#EAE8DD] leading-snug">
-                {stepCaptions[currentStep]?.desc || "Authentic Orthodox Tewahedo theology & ancient wisdom."}
+                {t(stepCaptionKeys[currentStep].desc)}
               </p>
             </div>
           </div>
@@ -361,7 +337,9 @@ export default function OnboardingPage() {
             {currentStep === "referral" && (
               <ReferralStep
                 referralSource={profile.referralSource}
+                otherText={profile.referralOther}
                 onSelectSource={(src) => setProfile({ ...profile, referralSource: src })}
+                onOtherTextChange={(val) => setProfile({ ...profile, referralOther: val })}
                 onBack={() => setStep(needsEmail ? "email" : needsPhone ? "phone" : "profile")}
                 onNext={() => setStep("interests")}
               />

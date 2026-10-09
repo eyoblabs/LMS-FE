@@ -13,6 +13,7 @@ export interface AssignmentAttachment {
 
 export interface StudentAssignmentDetail {
   id: string;
+  courseId?: string;
   title: string;
   courseTitle: string;
   instructorName: string;

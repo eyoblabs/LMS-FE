@@ -15,10 +15,14 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
+    console.log('Payment initiate request body:', body);
+    
     const res = await serverAxiosInstance.post('/payments/payments/initiate/', body, {
       headers: { 'Authorization': `Bearer ${token}` },
       validateStatus: () => true,
     });
+
+    console.log('Payment initiate response status:', res.status, 'data:', res.data);
 
     if (res.status >= 400) {
       const errMsg = typeof res.data?.error === 'string'

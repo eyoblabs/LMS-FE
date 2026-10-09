@@ -53,10 +53,22 @@ export function CourseCard({ course, index }: CourseCardProps) {
                 {lessons}
               </span>
             </div>
-            <div className="inline-flex items-center gap-1 font-manrope text-xs font-semibold text-[#292907] dark:text-[#ece9dd]">
-              <Star className="h-3.5 w-3.5 fill-[#d9a441] text-[#d9a441]" />
-              <span>{rating || "5.0"}</span>
-            </div>
+            {rating ? (
+              <div className="inline-flex items-center gap-1 font-manrope text-xs font-semibold text-[#292907] dark:text-[#ece9dd]">
+                <Star className="h-3.5 w-3.5 fill-[#d9a441] text-[#d9a441]" />
+                <span>{rating}</span>
+                {course.reviewCount && course.reviewCount > 0 ? (
+                  <span className="text-[11px] text-[#7A8272] dark:text-[#a0a597] font-normal">
+                    ({course.reviewCount})
+                  </span>
+                ) : null}
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-1 font-manrope text-xs font-medium text-[#7A8272] dark:text-[#a0a597]">
+                <Star className="h-3.5 w-3.5 text-[#BABAB4] dark:text-[#404C35]" />
+                <span>New</span>
+              </div>
+            )}
           </div>
 
           {/* Title & Status */}

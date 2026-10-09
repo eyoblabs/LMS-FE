@@ -4,6 +4,7 @@ import React from "react";
 import { Check, Globe } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Language } from "@/i18n/types";
+import { useI18n } from "@/i18n";
 
 interface LanguageStepProps {
   selectedLanguage: Language;
@@ -16,6 +17,7 @@ export function LanguageStep({
   onSelectLanguage,
   onBack,
 }: LanguageStepProps) {
+  const { t } = useI18n();
   const languages: Array<{
     code: Language;
     title: string;
@@ -26,18 +28,18 @@ export function LanguageStep({
   }> = [
       {
         code: "am",
-        title: "አማርኛ",
-        englishTitle: "Amharic",
-        desc: "የመማሪያ መድረኩ እና ማሳወቂያዎች በአማርኛ ይቀርባሉ",
-        subdesc: "Courses, live classes, and dashboard in Amharic",
+        title: t("lang.amharicNative"),
+        englishTitle: t("lang.amharic"),
+        desc: t("studentOnboarding.language.amDesc"),
+        subdesc: t("studentOnboarding.language.amSubdesc"),
         symbol: "ሀ-ሁ",
       },
       {
         code: "en",
-        title: "English",
-        englishTitle: "English",
-        desc: "Platform interface and notifications in English",
-        subdesc: "Courses, live classes, and dashboard in English",
+        title: t("lang.englishNative"),
+        englishTitle: t("lang.english"),
+        desc: t("studentOnboarding.language.enDesc"),
+        subdesc: t("studentOnboarding.language.enSubdesc"),
         symbol: "A-Z",
       },
     ];
@@ -47,13 +49,13 @@ export function LanguageStep({
       <div className="text-center space-y-2 mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8E6DC] dark:bg-[#2A3624] text-[#292907] dark:text-[#ECE9DD] text-xs font-semibold mb-2">
           <Globe className="w-3.5 h-3.5 text-brand-gold" />
-          <span>Language Preference / ቋንቋ ይምረጡ </span>
+          <span>{t("studentOnboarding.language.badge")}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bricolage font-bold text-[#292907] dark:text-[#ece9dd]">
-          Choose Your Language
+          {t("studentOnboarding.language.title")}
         </h1>
         <p className="text-base sm:text-lg font-manrope text-[#575757] dark:text-[#a0a597]">
-          Select your preferred language for learning and dashboard interface.
+          {t("studentOnboarding.language.subtitle")}
         </p>
       </div>
 
@@ -107,7 +109,7 @@ export function LanguageStep({
             onClick={onBack}
             className="text-xs font-semibold text-[#7A8272] dark:text-[#9da694] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors cursor-pointer"
           >
-            ← Back to Welcome
+            {t("studentOnboarding.language.backToWelcome")}
           </button>
         </div>
       )}

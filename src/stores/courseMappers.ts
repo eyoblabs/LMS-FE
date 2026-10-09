@@ -37,7 +37,11 @@ export function mapToDisplayCourse(c: PublicCourseItem, index: number, page: num
   const priceDisplay = coursePriceText(c.price, c.isFree, c.currency);
   const durationDisplay = formatCourseDuration(c.durationSeconds, c.courseType);
   const lessonsCount = typeof c.lessonsCount === "number" ? c.lessonsCount : 0;
-  const ratingValue = typeof c.averageRating === "number" && c.averageRating > 0 ? c.averageRating : 5.0;
+  const hasRating =
+    typeof c.averageRating === "number" &&
+    c.averageRating > 0 &&
+    typeof c.reviewCount === "number" &&
+    c.reviewCount > 0;
 
   const isFree = c.isFree !== undefined ? Boolean(c.isFree) : (!c.price || c.price === "Free" || Number(c.price) === 0);
 
@@ -51,7 +55,7 @@ export function mapToDisplayCourse(c: PublicCourseItem, index: number, page: num
     isFree,
     category: c.category || "theology",
     teacherName: c.teacherName || "Authorized Instructor",
-    rating: ratingValue.toFixed(1),
+    rating: hasRating ? (c.averageRating as number).toFixed(1) : undefined,
     reviewCount: c.reviewCount ?? 0,
   };
 }

@@ -155,6 +155,18 @@ export function TeacherTopbar({
             )}
           </button>
 
+          {/* HELP CENTER BUTTON */}
+          <button
+            type="button"
+            data-tour="help-button"
+            className="w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
+            onClick={() => setIsHelpOpen(true)}
+            title={t("help.title")}
+            aria-label={t("help.title")}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+          </button>
+
           {/* USER PROFILE AVATAR DROPDOWN */}
           <div className="relative" ref={profileRef}>
             <button

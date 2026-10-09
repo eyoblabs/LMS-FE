@@ -26,12 +26,10 @@ export function AdminTourSpotlight({ rect, onClose }: AdminTourSpotlightProps) {
   }
 
   const pad = 6;
-  const maxLeft = typeof window !== "undefined" ? Math.max(0, window.innerWidth - (rect.width + pad * 2)) : 0;
-  const maxTop = typeof window !== "undefined" ? Math.max(0, window.innerHeight - (rect.height + pad * 2)) : 0;
-  const spotLeft = Math.min(Math.max(0, rect.left - pad), maxLeft);
-  const spotTop = Math.min(Math.max(0, rect.top - pad), maxTop);
-  const spotWidth = rect.width + pad * 2;
-  const spotHeight = rect.height + pad * 2;
+  const spotLeft = Math.max(0, rect.left - pad);
+  const spotTop = Math.max(0, rect.top - pad);
+  const spotWidth = typeof window !== "undefined" ? Math.min(window.innerWidth - spotLeft, rect.width + pad * 2) : rect.width + pad * 2;
+  const spotHeight = typeof window !== "undefined" ? Math.min(window.innerHeight - spotTop, rect.height + pad * 2) : rect.height + pad * 2;
 
   return (
     <>

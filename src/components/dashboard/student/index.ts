@@ -53,6 +53,7 @@ export { NextActivityBanner } from "./classroom/NextActivityBanner";
 // Assignments Components
 export { AssignmentsHeader } from "./assignments/AssignmentsHeader";
 export { AssignmentListItem } from "./assignments/AssignmentListItem";
+export { AssignmentLoadError } from "./assignments/AssignmentLoadError";
 export { AssignmentsList } from "./assignments/AssignmentsList";
 
 // Assignment Detail Components

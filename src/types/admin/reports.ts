@@ -1,4 +1,22 @@
-export type ReportType = "students" | "teachers" | "gemgami" | "finance" | "platform" | "learning-analytics";
+export type ReportType = "students" | "teachers" | "gemgami" | "finance" | "platform" | "learning-analytics" | "referrals";
+
+export interface ReferralSourceMetric {
+  source: string;
+  count: number;
+  percentage: number;
+}
+
+export interface ReferralOtherEntry {
+  id: string;
+  text: string;
+  createdAt: string | null;
+}
+
+export interface ReferralReportData {
+  totalTracked: number;
+  sources: ReferralSourceMetric[];
+  otherBreakdown: ReferralOtherEntry[];
+}
 
 export interface StudentReportItem {
   studentId: string;

@@ -85,6 +85,7 @@ export function TeacherSidebar({
 
   return (
     <aside
+      data-tour="sidebar-nav"
       onMouseEnter={() => {
         if (hoverOpen && isCollapsed && !isMobile) {
           setIsHovered(true);
@@ -115,7 +116,7 @@ export function TeacherSidebar({
       />
 
       {/* Navigation Groups */}
-      <div data-tour="sidebar-nav" className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
+      <div className="nav-container flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2.5 py-3 space-y-3">
         {/* OVERVIEW */}
         <div className="space-y-0.5">
           {!effectiveCollapsed ? (

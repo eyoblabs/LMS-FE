@@ -5,6 +5,9 @@ export interface AdminTourStep {
   body: string;
 }
 
+export const ADMIN_TOUR_EVENT = "gubaye:start-admin-tour";
+export const STORAGE_KEY_ADMIN_TOUR = "gubaye-admin-tour-completed";
+
 export const ADMIN_TOUR_STEPS: AdminTourStep[] = [
   {
     id: "welcome",
@@ -47,6 +50,3 @@ export const ADMIN_TOUR_STEPS: AdminTourStep[] = [
     body: "You can reopen operational guides or replay this tour anytime from the Super Admin Help Center in your profile menu.",
   },
 ];
-
-export const ADMIN_TOUR_EVENT = "gubaye:start-admin-tour";
-export const STORAGE_KEY_ADMIN_TOUR = "gubaye-admin-tour-completed";

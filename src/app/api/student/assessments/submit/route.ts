@@ -16,15 +16,22 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const quizId = body.quizId || body.assessmentId;
-    const answers = body.answers || {};
+    const rawAnswers = body.answers || {};
 
     if (!quizId) {
       return NextResponse.json({ error: "Quiz ID is required" }, { status: 400 });
     }
 
+    const answersArray = Array.isArray(rawAnswers)
+      ? rawAnswers
+      : Object.entries(rawAnswers).map(([question_id, selected_choice_id]) => ({
+          question_id,
+          selected_choice_id: selected_choice_id || null,
+        }));
+
     const res = await serverAxiosInstance.post(
       `/assessments/attempts/current/${quizId}/submit/`,
-      { answers },
+      { answers: answersArray },
       {
         headers: { Authorization: `Bearer ${token}` },
         validateStatus: () => true,

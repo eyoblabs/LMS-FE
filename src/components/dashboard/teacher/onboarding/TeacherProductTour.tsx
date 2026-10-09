@@ -275,6 +275,18 @@ export const TeacherProductTour = () => {
     ? Math.min(340, window.innerWidth - viewportPadding * 2)
     : Math.min(380, window.innerWidth - viewportPadding * 2);
 
+  const pad = 6;
+  const spotLeft = rect ? Math.max(0, rect.left - pad) : 0;
+  const spotTop = rect ? Math.max(0, rect.top - pad) : 0;
+  const spotWidth =
+    rect && typeof window !== "undefined"
+      ? Math.min(window.innerWidth - spotLeft, rect.width + pad * 2)
+      : 0;
+  const spotHeight =
+    rect && typeof window !== "undefined"
+      ? Math.min(window.innerHeight - spotTop, rect.height + pad * 2)
+      : 0;
+
   let tooltipStyle: React.CSSProperties = {};
 
   if (!rect || isMobileScreen) {
@@ -287,17 +299,95 @@ export const TeacherProductTour = () => {
       transform: "translate(-50%, -50%)",
     };
   } else {
-    // Desktop targeted positioning
-    const belowTop = rect.top + rect.height + 14;
-    const fitsBelow = belowTop + 260 <= window.innerHeight;
-    const top = fitsBelow ? belowTop : Math.max(viewportPadding, rect.top - 274);
-    const centeredLeft = rect.left + rect.width / 2 - tooltipWidth / 2;
-    const left = Math.min(
-      Math.max(viewportPadding, centeredLeft),
-      Math.max(viewportPadding, window.innerWidth - tooltipWidth - viewportPadding)
-    );
+    // Desktop targeted positioning: never overlap or obscure the spotlighted element
+    const cardWidth = tooltipWidth;
+    const estCardHeight = 280;
+    const gap = 16;
+
+    const spotRight = spotLeft + spotWidth;
+    const spotBottom = spotTop + spotHeight;
+
+    const spaceRight = window.innerWidth - spotRight - viewportPadding;
+    const spaceLeft = spotLeft - viewportPadding;
+    const spaceBelow = window.innerHeight - spotBottom - viewportPadding;
+    const spaceAbove = spotTop - viewportPadding;
+
+    const isTall = spotHeight > 300 || spotHeight > window.innerHeight * 0.45;
+
+    let top = 0;
+    let left = 0;
+
+    if (isTall) {
+      // Tall elements (like sidebar): prioritize side positioning so the full section stays visible
+      if (spaceRight >= cardWidth + gap) {
+        left = spotRight + gap;
+        top = Math.max(
+          viewportPadding,
+          Math.min(window.innerHeight - estCardHeight - viewportPadding, spotTop + 24)
+        );
+      } else if (spaceLeft >= cardWidth + gap) {
+        left = spotLeft - gap - cardWidth;
+        top = Math.max(
+          viewportPadding,
+          Math.min(window.innerHeight - estCardHeight - viewportPadding, spotTop + 24)
+        );
+      } else if (spaceBelow >= estCardHeight + gap) {
+        top = spotBottom + gap;
+        left = Math.max(
+          viewportPadding,
+          Math.min(window.innerWidth - cardWidth - viewportPadding, spotLeft)
+        );
+      } else {
+        top = Math.max(viewportPadding, spotTop - gap - estCardHeight);
+        left = Math.max(
+          viewportPadding,
+          Math.min(window.innerWidth - cardWidth - viewportPadding, spotLeft)
+        );
+      }
+    } else {
+      // Standard elements (buttons, inputs, widgets):
+      if (spaceBelow >= estCardHeight + gap) {
+        top = spotBottom + gap;
+        const center = rect.left + rect.width / 2 - cardWidth / 2;
+        left = Math.max(
+          viewportPadding,
+          Math.min(window.innerWidth - cardWidth - viewportPadding, center)
+        );
+      } else if (spaceAbove >= estCardHeight + gap) {
+        top = spotTop - gap - estCardHeight;
+        const center = rect.left + rect.width / 2 - cardWidth / 2;
+        left = Math.max(
+          viewportPadding,
+          Math.min(window.innerWidth - cardWidth - viewportPadding, center)
+        );
+      } else if (spaceRight >= cardWidth + gap) {
+        left = spotRight + gap;
+        top = Math.max(
+          viewportPadding,
+          Math.min(window.innerHeight - estCardHeight - viewportPadding, spotTop)
+        );
+      } else if (spaceLeft >= cardWidth + gap) {
+        left = spotLeft - gap - cardWidth;
+        top = Math.max(
+          viewportPadding,
+          Math.min(window.innerHeight - estCardHeight - viewportPadding, spotTop)
+        );
+      } else {
+        if (spaceBelow >= spaceAbove) {
+          top = spotBottom + gap;
+        } else {
+          top = Math.max(viewportPadding, spotTop - gap - estCardHeight);
+        }
+        const center = rect.left + rect.width / 2 - cardWidth / 2;
+        left = Math.max(
+          viewportPadding,
+          Math.min(window.innerWidth - cardWidth - viewportPadding, center)
+        );
+      }
+    }
+
     tooltipStyle = {
-      width: `${tooltipWidth}px`,
+      width: `${cardWidth}px`,
       maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
       top: `${top}px`,
       left: `${left}px`,
@@ -356,13 +446,15 @@ export const TeacherProductTour = () => {
           {stepIndex === 0 ? (
             <>
               Welcome to Gubaye
-              <Image
-                src="/assets/logo.png"
-                alt="Gubaye Logo"
-                width={20}
-                height={20}
-                className="inline-block"
-              />
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#282906] border border-[#D9A441]/40 overflow-hidden shrink-0 shadow-2xs">
+                <Image
+                  src="/assets/logo.png"
+                  alt="Gubaye Logo"
+                  width={20}
+                  height={20}
+                  className="object-contain"
+                />
+              </span>
             </>
           ) : (
             step.title
@@ -391,35 +483,38 @@ export const TeacherProductTour = () => {
 
   return (
     <>
-      {/* DIM BACKDROP */}
-      <div
-        className={cn(
-          "fixed inset-0 z-[100000] transition-opacity duration-300",
-          rect ? "bg-[#141A10]/60" : "bg-[#141A10]/80"
-        )}
-        onClick={close}
-      />
+      {/* BACKDROP:
+          When no target rect exists (welcome / ready steps) or on mobile, show standard dim overlay.
+          When a target element is actively spotlighted, render a transparent click-backdrop so the
+          target element is 100% visible with ZERO dark tint or blur, while the box-shadow dims the rest.
+      */}
+      {!rect || isMobileScreen ? (
+        <div
+          role="presentation"
+          className="fixed inset-0 z-[100000] bg-[#141A10]/75 transition-opacity duration-300 pointer-events-auto"
+          onClick={close}
+        />
+      ) : (
+        <div
+          role="presentation"
+          className="fixed inset-0 z-[100000] pointer-events-auto"
+          onClick={close}
+        />
+      )}
 
-      {/* SPOTLIGHT CUTOUT — punches through the dim layer around the target */}
-      {rect && !isMobileScreen && (() => {
-        const pad = 6;
-        const maxLeft = Math.max(0, window.innerWidth - (rect.width + pad * 2));
-        const maxTop = Math.max(0, window.innerHeight - (rect.height + pad * 2));
-        const spotLeft = Math.min(Math.max(0, rect.left - pad), maxLeft);
-        const spotTop = Math.min(Math.max(0, rect.top - pad), maxTop);
-        return (
-          <div
-            className="spot-cutout fixed z-[100001] rounded-xl ring-2 ring-[#D9A441] transition-all duration-200 pointer-events-none"
-            style={{
-              top: `${spotTop}px`,
-              left: `${spotLeft}px`,
-              width: `${rect.width + pad * 2}px`,
-              height: `${rect.height + pad * 2}px`,
-              boxShadow: "0 0 0 9999px rgba(20, 26, 16, 0.72)",
-            }}
-          />
-        );
-      })()}
+      {/* SPOTLIGHT CUTOUT — box-shadow covers the rest of the screen, leaving the inside 100% crystal clear */}
+      {rect && !isMobileScreen && (
+        <div
+          className="spot-cutout fixed z-[100001] rounded-xl ring-2 ring-[#D9A441] shadow-[0_0_24px_rgba(217,164,65,0.45)] transition-all duration-200 pointer-events-none"
+          style={{
+            top: `${spotTop}px`,
+            left: `${spotLeft}px`,
+            width: `${spotWidth}px`,
+            height: `${spotHeight}px`,
+            boxShadow: "0 0 0 9999px rgba(20, 26, 16, 0.75)",
+          }}
+        />
+      )}
 
       {/* TOOLTIP CARD - Centered flex wrapper for mobile & intro, targeted floating box on desktop */}
       {!rect || isMobileScreen ? (
@@ -438,7 +533,7 @@ export const TeacherProductTour = () => {
           role="dialog"
           aria-modal="true"
           aria-label={step.title}
-          className="fixed z-100002 bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
+          className="fixed z-[100002] bg-white dark:bg-[#182015] border border-[#E8E6DC] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] rounded-2xl shadow-2xl p-5 animate-fadeIn max-h-[85vh] overflow-y-auto"
           style={tooltipStyle}
         >
           {cardBody}

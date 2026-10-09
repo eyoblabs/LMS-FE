@@ -89,7 +89,7 @@ export default function StudentCourseDetailPage() {
         <ContentPanel lessons={lessons} courseId={courseId} />
       )}
 
-      {activeTab === "Assignments" && <AssignmentsPanel />}
+      {activeTab === "Assignments" && <AssignmentsPanel courseId={courseId} />}
 
       {activeTab === "Assessments" && <AssessmentsPanel />}
 

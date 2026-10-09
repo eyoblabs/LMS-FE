@@ -30,7 +30,7 @@ export function CourseTable({
       <div className="p-10 text-center bg-white dark:bg-[#1A2217] rounded-2xl border border-[#EBE8DC] dark:border-[#2C3826] shadow-xs font-manrope">
         <div className="w-16 h-16 mx-auto mb-2 flex items-center justify-center">
           <Image
-            src="/icons/icons8-magnifying-glass.gif"
+            src="/icons/icons8-magnifying-glass-transparent.gif"
             alt={t("adminCourses.noCoursesAlt")}
             width={56}
             height={56}

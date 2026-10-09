@@ -19,7 +19,7 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const { t } = useI18n();
   return (
-    <div className="border-t border-[#F2F1EA] p-3 bg-white shrink-0">
+    <div className="border-t border-[#F2F1EA] dark:border-[#283522] p-3 bg-white dark:bg-[#182015] shrink-0">
       <div className="flex items-end gap-2">
         <textarea
           value={draft}
@@ -32,7 +32,7 @@ export function ChatComposer({
           }}
           placeholder={t("aiChat.askAssistant")}
           rows={1}
-          className="flex-1 px-3.5 py-2.5 border border-[#E8E6DC] rounded-xl text-xs text-[#38452E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744] resize-none placeholder:text-[#A1A397] max-h-24"
+          className="flex-1 px-3.5 py-2.5 border border-[#E8E6DC] dark:border-[#283522] rounded-xl text-xs text-[#38452E] dark:text-[#ECE9DD] bg-white dark:bg-[#121610] focus:outline-none focus:ring-2 focus:ring-[#5F8744] resize-none placeholder:text-[#A1A397] dark:placeholder:text-[#8C9384] max-h-24"
         />
         <button
           type="button"

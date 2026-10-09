@@ -39,10 +39,17 @@ export function ProgramCard({ program, index }: ProgramCardProps) {
               <Image src="/icons/clock.svg" alt={t("landing.programCard.clockAlt")} width={14} height={14} className="opacity-80" />
               {program.duration}
             </span>
-            <span className="flex items-center gap-1 font-manrope font-bold text-[#856519] bg-[#FDF6E2] px-2.5 py-0.5 rounded-full dark:bg-[#38301a] dark:text-[#d9b96a]">
-              <Star className="h-3 w-3 fill-current text-[#d9a441]" />
-              {program.rating || "5.0"}
-            </span>
+            {program.rating ? (
+              <span className="flex items-center gap-1 font-manrope font-bold text-[#856519] bg-[#FDF6E2] px-2.5 py-0.5 rounded-full dark:bg-[#38301a] dark:text-[#d9b96a]">
+                <Star className="h-3 w-3 fill-current text-[#d9a441]" />
+                {program.rating}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 font-manrope font-medium text-[#7A8272] bg-[#F8F7F0] px-2.5 py-0.5 rounded-full dark:bg-[#252E20] dark:text-[#A0A597]">
+                <Star className="h-3 w-3 text-[#BABAB4] dark:text-[#404C35]" />
+                New
+              </span>
+            )}
           </div>
 
           <div className="border-b border-dashed border-[#e7e6e6] pb-2.5 dark:border-[#2a3624]">

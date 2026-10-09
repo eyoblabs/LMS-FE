@@ -44,17 +44,17 @@ export function AdminRevenueChartCard() {
   const total = data?.totalRevenue ?? 0;
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-[#EBE8DC] shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#182015] rounded-2xl p-6 border border-[#EBE8DC] dark:border-[#283522] shadow-xs flex flex-col justify-between transition-colors">
       <div className="flex items-start justify-between mb-20">
         <div>
-          <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase font-manrope">
+          <span className="text-[10px] font-bold tracking-wider text-[#7B8573] dark:text-[#A4AC9B] uppercase font-manrope">
             {t("adminDashboard.revenueOverview")}
           </span>
           <div className="flex items-baseline gap-2 mt-1">
-            <h3 className="text-xl font-bold font-bricolage text-[#1E281C]">
+            <h3 className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#F3F5EE]">
               ETB {formatCompactAmount(total, language)}
             </h3>
-            <span className="text-xs font-semibold text-[#3E6B39] font-manrope">
+            <span className="text-xs font-semibold text-[#3E6B39] dark:text-[#7EB574] font-manrope">
               {data && data.revenueDelta >= 0 ? "+" : ""}
               {data?.revenueDelta ?? 0}%
             </span>
@@ -66,7 +66,7 @@ export function AdminRevenueChartCard() {
             value={period}
             onChange={(e) => setPeriod(e.target.value as RevenuePeriod)}
             aria-label={t("adminDashboard.revenueOverview")}
-            className="appearance-none bg-white border border-[#E0DED4] rounded-lg px-3 py-1.5 pr-8 text-xs font-medium text-[#292907] cursor-pointer hover:bg-black/5 transition-colors focus:outline-none focus:ring-1 focus:ring-[#304831]"
+            className="appearance-none bg-white dark:bg-[#222B1E] border border-[#E0DED4] dark:border-[#333E2B] rounded-lg px-3 py-1.5 pr-8 text-xs font-medium text-[#292907] dark:text-[#ECE9DD] cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors focus:outline-none focus:ring-1 focus:ring-[#304831]"
           >
             {PERIODS.map((p) => (
               <option key={p} value={p}>
@@ -74,7 +74,7 @@ export function AdminRevenueChartCard() {
               </option>
             ))}
           </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A8272] pointer-events-none" />
+          <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A8272] dark:text-[#A4AC9B] pointer-events-none" />
         </div>
       </div>
 
@@ -85,7 +85,7 @@ export function AdminRevenueChartCard() {
               <XAxis dataKey="shortMonth" tickLine={false} axisLine={false} fontSize={11} stroke="#77796E" />
               <YAxis hide domain={[0, (max: number) => max * 1.2]} />
               <ChartTooltip
-                cursor={{ fill: "#F5F6EE" }}
+                cursor={{ fill: "rgba(128, 128, 128, 0.08)" }}
                 content={
                   <ChartTooltipContent
                     formatter={(value) => `ETB ${formatCompactAmount(Number(value), language)}`}
@@ -96,7 +96,7 @@ export function AdminRevenueChartCard() {
             </BarChart>
           </ChartContainer>
         ) : (
-          <div className="h-full flex items-center justify-center text-xs text-[#8A9184] font-manrope">
+          <div className="h-full flex items-center justify-center text-xs text-[#8A9184] dark:text-[#A4AC9B] font-manrope">
             {t("adminDashboard.loadingRevenue")}
           </div>
         )}

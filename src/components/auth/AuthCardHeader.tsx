@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface AuthCardHeaderProps {
   title: string;
@@ -17,6 +18,7 @@ export function AuthCardHeader({
   onBack,
   showBack = false,
 }: AuthCardHeaderProps) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -38,7 +40,7 @@ export function AuthCardHeader({
             className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-manrope text-xs font-semibold text-[#7A8272] transition-colors hover:bg-[#faf8f2] hover:text-[#292907] dark:text-[#a0a597] dark:hover:bg-[#20271b] dark:hover:text-[#ece9dd]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{t("auth.common.back")}</span>
           </button>
         )}
       </div>

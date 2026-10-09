@@ -42,11 +42,67 @@ export function AdminTourCard({
       width: `${width}px`,
     };
   } else {
-    const below = rect.top + rect.height + 14;
-    const fitsBelow = below + 220 <= window.innerHeight;
-    const top = fitsBelow ? below : Math.max(16, rect.top - 230);
-    const center = rect.left + rect.width / 2 - width / 2;
-    const left = Math.min(Math.max(16, center), window.innerWidth - width - 16);
+    const pad = 6;
+    const estCardHeight = 240;
+    const gap = 16;
+    const viewportPad = 16;
+
+    const spotLeft = Math.max(0, rect.left - pad);
+    const spotTop = Math.max(0, rect.top - pad);
+    const spotWidth = typeof window !== "undefined" ? Math.min(window.innerWidth - spotLeft, rect.width + pad * 2) : rect.width + pad * 2;
+    const spotHeight = typeof window !== "undefined" ? Math.min(window.innerHeight - spotTop, rect.height + pad * 2) : rect.height + pad * 2;
+    const spotRight = spotLeft + spotWidth;
+    const spotBottom = spotTop + spotHeight;
+
+    const spaceRight = typeof window !== "undefined" ? window.innerWidth - spotRight - viewportPad : 0;
+    const spaceLeft = spotLeft - viewportPad;
+    const spaceBelow = typeof window !== "undefined" ? window.innerHeight - spotBottom - viewportPad : 0;
+    const spaceAbove = spotTop - viewportPad;
+
+    const isTall = spotHeight > 300 || (typeof window !== "undefined" && spotHeight > window.innerHeight * 0.45);
+
+    let top = 0;
+    let left = 0;
+
+    if (isTall) {
+      if (spaceRight >= width + gap) {
+        left = spotRight + gap;
+        top = Math.max(viewportPad, Math.min(window.innerHeight - estCardHeight - viewportPad, spotTop + 24));
+      } else if (spaceLeft >= width + gap) {
+        left = spotLeft - gap - width;
+        top = Math.max(viewportPad, Math.min(window.innerHeight - estCardHeight - viewportPad, spotTop + 24));
+      } else if (spaceBelow >= estCardHeight + gap) {
+        top = spotBottom + gap;
+        left = Math.max(viewportPad, Math.min(window.innerWidth - width - viewportPad, spotLeft));
+      } else {
+        top = Math.max(viewportPad, spotTop - gap - estCardHeight);
+        left = Math.max(viewportPad, Math.min(window.innerWidth - width - viewportPad, spotLeft));
+      }
+    } else {
+      if (spaceBelow >= estCardHeight + gap) {
+        top = spotBottom + gap;
+        const center = rect.left + rect.width / 2 - width / 2;
+        left = Math.max(viewportPad, Math.min(window.innerWidth - width - viewportPad, center));
+      } else if (spaceAbove >= estCardHeight + gap) {
+        top = spotTop - gap - estCardHeight;
+        const center = rect.left + rect.width / 2 - width / 2;
+        left = Math.max(viewportPad, Math.min(window.innerWidth - width - viewportPad, center));
+      } else if (spaceRight >= width + gap) {
+        left = spotRight + gap;
+        top = Math.max(viewportPad, Math.min(window.innerHeight - estCardHeight - viewportPad, spotTop));
+      } else if (spaceLeft >= width + gap) {
+        left = spotLeft - gap - width;
+        top = Math.max(viewportPad, Math.min(window.innerHeight - estCardHeight - viewportPad, spotTop));
+      } else {
+        if (spaceBelow >= spaceAbove) {
+          top = spotBottom + gap;
+        } else {
+          top = Math.max(viewportPad, spotTop - gap - estCardHeight);
+        }
+        const center = rect.left + rect.width / 2 - width / 2;
+        left = Math.max(viewportPad, Math.min(window.innerWidth - width - viewportPad, center));
+      }
+    }
 
     cardStyle = {
       position: "fixed",

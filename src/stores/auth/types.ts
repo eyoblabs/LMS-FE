@@ -8,6 +8,7 @@ export type AuthSliceGet = Parameters<StateCreator<AuthState, [['zustand/devtool
 
 
 export interface ProfileUpdateData {
+  email?: string
   first_name?: string
   firstName?: string
   last_name?: string

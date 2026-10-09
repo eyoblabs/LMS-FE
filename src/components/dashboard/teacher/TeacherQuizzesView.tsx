@@ -72,7 +72,11 @@ export function TeacherQuizzesView({}: TeacherQuizzesViewProps) {
     }
   ) => {
     const targetCourse = payload.courseId || (courses[0]?.id ?? "");
-    const targetLesson = payload.lessonId || "default-lesson";
+    const targetLesson = payload.lessonId;
+    if (!targetCourse || !targetLesson) {
+      toast.error(t("quizzes.selectLesson") || "Please select both a course and a lesson.");
+      return;
+    }
 
     // Map builder questions to the backend contract; validate before saving.
     const questions = payload.questions

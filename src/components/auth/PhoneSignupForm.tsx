@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { phoneSignupSchema, type PhoneSignupSchema } from "@/lib/form-validation";
+import { useI18n } from "@/i18n";
 
 interface PhoneSignupFormProps {
   isLoading: boolean;
@@ -14,6 +15,7 @@ interface PhoneSignupFormProps {
 }
 
 export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
+  const { t } = useI18n();
   const {
     register,
     handleSubmit,
@@ -34,7 +36,7 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
               htmlFor="fullName"
               className="font-manrope text-xs font-bold uppercase tracking-wider text-[#292907] dark:text-[#ece9dd]"
             >
-              Full Name
+              {t("auth.common.fullName")}
             </label>
             {errors.fullName?.message && (
               <span className="font-manrope text-xs font-semibold text-red-500">
@@ -47,7 +49,7 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
               id="fullName"
               type="text"
               autoComplete="name"
-              placeholder="e.g. Abebe Bikila"
+              placeholder={t("auth.phone.fullNamePlaceholder")}
               disabled={isLoading}
               className="h-12 w-full rounded-xl border border-[#babab4]/80 bg-[#faf8f2]/60 px-4 pr-10 font-manrope text-sm text-[#292907] placeholder:text-[#babab4] transition-all focus:border-[#D9A441] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9A441]/20 dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd] dark:placeholder:text-[#666d60] dark:focus:border-[#D9A441] dark:focus:bg-[#151910] disabled:opacity-50"
               {...register("fullName")}
@@ -63,7 +65,7 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
               htmlFor="signup-phone"
               className="font-manrope text-xs font-bold uppercase tracking-wider text-[#292907] dark:text-[#ece9dd]"
             >
-              Phone Number
+              {t("auth.common.phoneNumber")}
             </label>
             {errors.phone?.message && (
               <span className="font-manrope text-xs font-semibold text-red-500">
@@ -81,7 +83,7 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
               id="signup-phone"
               type="tel"
               autoComplete="tel"
-              placeholder="91 234 5678"
+              placeholder={t("auth.common.phonePlaceholder")}
               disabled={isLoading}
               className="h-12 w-full rounded-xl border border-[#babab4]/80 bg-[#faf8f2]/60 pl-24 pr-4 font-manrope text-sm text-[#292907] placeholder:text-[#babab4] transition-all focus:border-[#D9A441] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9A441]/20 dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd] dark:placeholder:text-[#666d60] dark:focus:border-[#D9A441] dark:focus:bg-[#151910] disabled:opacity-50"
               {...register("phone")}
@@ -94,13 +96,13 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
           disabled={isLoading}
           className="mt-1 h-auto min-h-11 w-full cursor-pointer rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] shadow-xs transition-colors hover:bg-[#d9a441]/90 disabled:opacity-50"
         >
-          {isLoading ? <Spinner className="mr-2" /> : "Send Verification Code"}
+          {isLoading ? <Spinner className="mr-2" /> : t("auth.phone.sendVerificationCode")}
         </Button>
       </form>
 
       {/* Alternative Signup Divider */}
       <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
-        OR
+        {t("auth.common.or")}
       </div>
 
       <Link
@@ -108,19 +110,19 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
         className="flex h-11 w-full items-center justify-center gap-2 rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] transition-colors hover:bg-gray-50 dark:border-[#333a2e] dark:bg-[#252e20] dark:text-[#ece9dd] dark:hover:bg-[#2a3624]"
       >
         <Mail className="h-5 w-5" />
-        <span>Continue with Email</span>
+        <span>{t("auth.common.continueWithEmail")}</span>
       </Link>
 
       {/* Footer Switcher */}
       <div className="pt-2 text-center inline-flex flex-wrap items-center justify-center gap-1">
         <span className="font-manrope text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
-          Already have an account?
+          {t("auth.common.alreadyHaveAccount")}
         </span>
         <Link
           href="/login/phone"
           className="font-bricolage text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline hover:underline"
         >
-          Sign in with Phone
+          {t("auth.phone.signInWithPhone")}
         </Link>
       </div>
     </div>

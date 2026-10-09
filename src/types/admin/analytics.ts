@@ -24,6 +24,17 @@ export interface AdminStorageInfo {
   breakdown: Record<string, number>;
 }
 
+export interface AdminReferralSourceSummary {
+  source: string;
+  count: number;
+  percentage: number;
+}
+
+export interface AdminReferralsSummary {
+  totalTracked: number;
+  sources: AdminReferralSourceSummary[];
+}
+
 export interface AdminAnalytics {
   totalRevenue: number;
   revenueDelta: number;
@@ -36,6 +47,7 @@ export interface AdminAnalytics {
   revenueByMonth: AdminRevenuePoint[];
   workflowQueue: AdminWorkflowItem[];
   storage: AdminStorageInfo;
+  referrals?: AdminReferralsSummary;
 }
 
 export interface AdminHealthResponse {

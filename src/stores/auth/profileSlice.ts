@@ -62,6 +62,7 @@ export const createProfileSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
         ...(firstName !== undefined ? { first_name: firstName, firstName } : {}),
         ...(lastName !== undefined ? { last_name: lastName, lastName } : {}),
         ...(phone !== undefined ? { phone } : {}), ...(lang !== undefined ? { language_preference: lang, languagePreference: lang } : {}),
+        ...(data.email ? { email: data.email } : {}),
         ...(data.interests ? { interests: data.interests } : {}), ...(data.learning_goals ? { learning_goals: data.learning_goals } : {}),
         ...(data.daily_target !== undefined ? { daily_target: data.daily_target } : {}),
         ...(data.is_onboarding_complete !== undefined ? { is_onboarding_complete: data.is_onboarding_complete } : {}), ...(data.referral_source ? { referral_source: data.referral_source } : {}),

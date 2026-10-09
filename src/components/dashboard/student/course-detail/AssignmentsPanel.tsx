@@ -1,11 +1,16 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { FileText, ArrowRight } from "lucide-react";
 import { formatStudentDate, formatStudentNumber, useI18n } from "@/i18n";
 import { useCourseTabDataStore } from "@/stores/student/useStudentCourseViewStore";
 
-export function AssignmentsPanel() {
+interface AssignmentsPanelProps {
+  courseId?: string;
+}
+
+export function AssignmentsPanel({ courseId }: AssignmentsPanelProps) {
   const { t, language } = useI18n();
   const { assignments, isLoadingAssignments } = useCourseTabDataStore();
 
@@ -59,8 +64,9 @@ export function AssignmentsPanel() {
             : t("studentCourseDetail.noDueDate");
 
           return (
-            <div
+            <Link
               key={assignment.id}
+              href={`/dashboard/assignments/${assignment.id}${courseId ? `?courseId=${encodeURIComponent(courseId)}` : ""}`}
               className="group flex items-center justify-between p-4 sm:px-5 hover:bg-[#F9FBF6] dark:hover:bg-[#1F271B] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -88,7 +94,7 @@ export function AssignmentsPanel() {
               </div>
 
               <ArrowRight className="w-4 h-4 text-[#9EA695] group-hover:text-[#263622] dark:group-hover:text-[#E8ECE2] group-hover:translate-x-0.5 transition-all shrink-0" />
-            </div>
+            </Link>
           );
         })}
       </div>

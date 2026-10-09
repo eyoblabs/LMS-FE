@@ -11,8 +11,9 @@ import { GemgamiReportsView } from "./GemgamiReportsView";
 import { FinanceReportsView } from "./FinanceReportsView";
 import { PlatformReportsView } from "./PlatformReportsView";
 import { LearningAnalyticsView } from "./LearningAnalyticsView";
+import { ReferralReportsView } from "./ReferralReportsView";
 import { ReportsSubViewSkeleton } from "./ReportsSubViewSkeleton";
-import { Users, GraduationCap, Award, DollarSign, Activity, BookOpen } from "lucide-react";
+import { Users, GraduationCap, Award, DollarSign, Activity, BookOpen, Share2 } from "lucide-react";
 import { useI18n } from "@/i18n";
 
 export function AdminReportsView() {
@@ -39,6 +40,7 @@ export function AdminReportsView() {
     { id: "finance", label: t("adminReports.tabs.finance"), icon: DollarSign },
     { id: "platform", label: t("adminReports.tabs.platform"), icon: Activity },
     { id: "learning-analytics", label: t("adminReports.tabs.learningAnalytics"), icon: BookOpen },
+    { id: "referrals", label: t("adminReports.tabs.referrals"), icon: Share2 },
   ];
 
   return (
@@ -76,6 +78,7 @@ export function AdminReportsView() {
           {activeTab === "finance" && <FinanceReportsView />}
           {activeTab === "platform" && <PlatformReportsView />}
           {activeTab === "learning-analytics" && <LearningAnalyticsView />}
+          {activeTab === "referrals" && <ReferralReportsView />}
           {activeTab === "students" && <StudentReportsView />}
         </>
       )}

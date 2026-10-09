@@ -27,8 +27,47 @@ export async function GET() {
       return NextResponse.json([]);
     }
 
-    const items = res.data?.data || res.data?.results || res.data || [];
-    return NextResponse.json(Array.isArray(items) ? items : []);
+    const rawItems = res.data?.data || res.data?.results || res.data || [];
+    const items = Array.isArray(rawItems) ? rawItems : [];
+
+    interface RawQuizItem {
+      id: string | number;
+      lessonTitle?: string;
+      lesson_title?: string;
+      title?: string;
+      description?: string;
+      questions?: unknown[];
+      questionCount?: number;
+      question_count?: number;
+      timeLimitMinutes?: number;
+      time_limit_minutes?: number;
+      passingScore?: number;
+      passing_score?: number;
+      attemptsCount?: number;
+      attempts_count?: number;
+    }
+
+    const cards = (items as RawQuizItem[]).map((q) => {
+      const questionsCount = Array.isArray(q.questions)
+        ? q.questions.length
+        : Number(q.questionCount ?? q.question_count ?? 0);
+
+      return {
+        id: String(q.id),
+        moduleLabel: q.lessonTitle || q.lesson_title || 'MODULE ASSESSMENT',
+        title: q.title || 'Course Quiz',
+        subtitle:
+          q.description ||
+          'Confirm your understanding before moving to the next lesson.',
+        questionCount: questionsCount,
+        timeLimitMinutes: Number(q.timeLimitMinutes ?? q.time_limit_minutes ?? 20),
+        passingScorePercent: Number(q.passingScore ?? q.passing_score ?? 60),
+        attemptsUsed: Number(q.attemptsCount ?? q.attempts_count ?? 0),
+        autoSaveNote: 'Auto-saved per question',
+      };
+    });
+
+    return NextResponse.json(cards);
   } catch (error: unknown) {
     console.error('Student Assessments proxy error:', error);
     return NextResponse.json([]);

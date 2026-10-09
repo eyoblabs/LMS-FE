@@ -94,19 +94,19 @@ onClick={() => setOpen(true)}
       {open && (
         <div
           ref={windowRef}
-          className="fixed bottom-5 right-5 z-50 flex flex-col w-100 max-w-[calc(100vw-32px)] h-155 max-h-[calc(100vh-40px)] bg-white rounded-2xl shadow-2xl border border-[#E8E6DC] overflow-hidden animate-fadeIn"
+          className="fixed bottom-5 right-5 z-50 flex flex-col w-100 max-w-[calc(100vw-32px)] h-155 max-h-[calc(100vh-40px)] bg-white dark:bg-[#182015] rounded-2xl shadow-2xl border border-[#E8E6DC] dark:border-[#283522] overflow-hidden animate-fadeIn"
         >
           <AiWidgetHeader onClose={() => setOpen(false)} />
           <AiWidgetTabs tab={tab} onSelectTab={setTab} showAdvanced={isAiApproved} />
 
           {chat.error && (
-            <div className="flex items-center gap-2 bg-[#F8E3E3] border-b border-[#F0C8C0] text-[#A33A2C] px-4 py-2.5 text-[11px] font-bold shrink-0">
+            <div className="flex items-center gap-2 bg-[#F8E3E3] dark:bg-[#3D1E1B] border-b border-[#F0C8C0] dark:border-[#522521] text-[#A33A2C] dark:text-[#F87171] px-4 py-2.5 text-[11px] font-bold shrink-0">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{chat.error}</span>
             </div>
           )}
 
-          <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+          <div className="flex-1 overflow-hidden flex flex-col min-h-0 bg-white dark:bg-[#182015]">
             {tab === "chat" && (
               <>
                 <ChatMessagesTab
@@ -115,7 +115,7 @@ onClick={() => setOpen(true)}
                   setAudioSrc={setAudioSrc}
                 />
                 {!isAiApproved && (
-                  <div className="shrink-0 px-3 pb-3 border-t border-[#F2F1EA] bg-[#FAF8F3]">
+                  <div className="shrink-0 px-3 pb-3 border-t border-[#F2F1EA] dark:border-[#283522] bg-[#FAF8F3] dark:bg-[#182015]">
                     <AiAccessRequestButton variant="inline" />
                   </div>
                 )}
@@ -126,7 +126,7 @@ onClick={() => setOpen(true)}
           </div>
 
           {audioSrc && (
-            <div className="p-2.5 bg-[#FAF9F3] border-t border-[#E8E6DC] flex items-center gap-2 shrink-0">
+            <div className="p-2.5 bg-[#FAF9F3] dark:bg-[#1C2518] border-t border-[#E8E6DC] dark:border-[#283522] flex items-center gap-2 shrink-0">
               <audio src={audioSrc} controls autoPlay className="w-full h-7" />
             </div>
           )}

@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { ModalPortal } from "@/components/ui/modal";
 import { Course } from "@/types/teacher";
+import { useTeacherCoursesStore } from "@/stores/teacher";
 import { QuestionType, QuizQuestion, buildOptionsForType } from "./types";
 import { QuestionTypeTabs } from "./QuestionTypeTabs";
 import { QuestionCardItem } from "./QuestionCardItem";
@@ -31,12 +33,56 @@ export function QuizBuilderModal({
   onSave,
 }: QuizBuilderModalProps) {
   const { t } = useI18n();
-  const [courseId, setCourseId] = useState("");
+  const [courseId, setCourseId] = useState(courses[0]?.id || "");
   const [lessonId, setLessonId] = useState("");
-  const [quizTitle, setQuizTitle] = useState("Qene Meter Quiz");
+  const [courseLessons, setCourseLessons] = useState<{ id: string; title: string }[]>(
+    selectedCourseLessons || []
+  );
+  const [quizTitle, setQuizTitle] = useState("Course Quiz");
   const [timeLimit, setTimeLimit] = useState("20");
   const [scheduleDate, setScheduleDate] = useState("");
   const [scheduleTime, setScheduleTime] = useState("");
+
+  const handleCourseChange = (newCourseId: string) => {
+    setCourseId(newCourseId);
+    if (!newCourseId) {
+      setCourseLessons([]);
+      setLessonId("");
+      return;
+    }
+    void useTeacherCoursesStore
+      .getState()
+      .fetchCourseDetail(newCourseId)
+      .then((detail) => {
+        const fetchedLessons = detail?.lessons || [];
+        setCourseLessons(fetchedLessons);
+        setLessonId(fetchedLessons[0]?.id || "");
+      })
+      .catch(() => {
+        setCourseLessons([]);
+        setLessonId("");
+      });
+  };
+
+  useEffect(() => {
+    const initialCourseId = courses[0]?.id;
+    if (!initialCourseId) return;
+
+    let isCancelled = false;
+    void useTeacherCoursesStore
+      .getState()
+      .fetchCourseDetail(initialCourseId)
+      .then((detail) => {
+        if (isCancelled) return;
+        const fetchedLessons = detail?.lessons || [];
+        setCourseLessons(fetchedLessons);
+        setLessonId(fetchedLessons[0]?.id || "");
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [courses]);
 
   const [selectedQuestionType, setSelectedQuestionType] = useState<QuestionType>("Multiple Choice");
   const [questions, setQuestions] = useState<QuizQuestion[]>([
@@ -126,15 +172,28 @@ export function QuizBuilderModal({
   };
 
   const handleSave = async (publish: boolean) => {
+    if (!courseId) {
+      toast.error(t("quizzes.selectCourseFirst") || "Please select a course first.");
+      return;
+    }
+    if (!lessonId) {
+      toast.error(
+        "Please select a lesson for this quiz. If this course has no lessons, please create a lesson first."
+      );
+      return;
+    }
     setSaving(true);
-    await onSave(publish, {
-      courseId,
-      lessonId,
-      title: quizTitle,
-      timeLimit,
-      questions,
-    });
-    setSaving(false);
+    try {
+      await onSave(publish, {
+        courseId,
+        lessonId,
+        title: quizTitle,
+        timeLimit,
+        questions,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -156,9 +215,9 @@ export function QuizBuilderModal({
         <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-[#FCFCFA]">
           <QuizBuilderTopFields
             courses={courses}
-            selectedCourseLessons={selectedCourseLessons}
+            selectedCourseLessons={courseLessons}
             courseId={courseId}
-            setCourseId={setCourseId}
+            setCourseId={handleCourseChange}
             lessonId={lessonId}
             setLessonId={setLessonId}
             quizTitle={quizTitle}

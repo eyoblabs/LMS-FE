@@ -1,78 +1,84 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { ENV } from "@/lib/env";
-import serverAxiosInstance from "@/lib/server-axios";
+import { NextRequest, NextResponse } from 'next/server';
+import { ENV } from '@/lib/env';
+import serverAxiosInstance from '@/lib/server-axios';
+import { cookies } from 'next/headers';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
-interface RouteContext {
-  params: Promise<{ id: string }>;
-}
-
-export async function POST(req: NextRequest, context: RouteContext) {
+export async function POST(
+  req: NextRequest,
+  ctx: { params: Promise<{ id: string }> }
+) {
   try {
-    const { id } = await context.params;
-    if (!id) {
-      return NextResponse.json({ error: "Assignment ID is required" }, { status: 400 });
-    }
-
+    const { id } = await ctx.params;
     const cookieStore = await cookies();
     const token = cookieStore.get(ENV.jwtCookieName)?.value;
+
     if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Read form data (file or text)
-    const formData = await req.formData();
-    const courseId = req.nextUrl.searchParams.get("courseId") || formData.get("courseId")?.toString();
+    const headers = { 'Authorization': `Bearer ${token}` };
+    const url = new URL(req.url);
+    let courseId = url.searchParams.get('courseId');
 
-    // If courseId is known, submit directly to course assignments endpoint
-    if (courseId) {
-      const res = await serverAxiosInstance.post(
-        `/courses/${courseId}/assignments/${id}/submit/`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-          validateStatus: () => true,
-        }
-      );
-      return NextResponse.json(res.data, { status: res.status });
-    }
-
-    // Otherwise retrieve active course enrollments to find matching course
-    const enrollRes = await serverAxiosInstance.get("/courses/my/", {
-      headers: { Authorization: `Bearer ${token}` },
-      validateStatus: () => true,
-    });
-    const enrollments = enrollRes.data?.enrollments || enrollRes.data || [];
-    for (const e of enrollments) {
-      const cId = e.course?.id || e.id;
-      if (!cId) continue;
-      const submitRes = await serverAxiosInstance.post(
-        `/courses/${cId}/assignments/${id}/submit/`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-          validateStatus: () => true,
-        }
-      );
-      if (submitRes.status >= 200 && submitRes.status < 300) {
-        return NextResponse.json(submitRes.data, { status: submitRes.status });
+    const body = await req.formData();
+    
+    // If courseId not in query, try to get from form data
+    if (!courseId) {
+      const formCourseId = body.get('courseId');
+      if (formCourseId && typeof formCourseId === 'string') {
+        courseId = formCourseId;
       }
     }
 
-    return NextResponse.json(
-      { error: "Could not submit assignment for course" },
-      { status: 400 }
+    if (!courseId) {
+      return NextResponse.json(
+        { error: 'courseId is required' },
+        { status: 400 }
+      );
+    }
+
+    const payload = new FormData();
+
+    // Map form fields to Django expectations
+    for (const [key, value] of body.entries()) {
+      if (key === 'file') {
+        // Django expects 'file_key' for the file field
+        payload.append('file_key', value);
+      } else if (key === 'courseId') {
+        // Skip courseId since we pass it in the URL path
+        continue;
+      } else {
+        // Pass through other fields (textBody, etc.)
+        payload.append(key, value);
+      }
+    }
+
+    // Submit to Django backend
+    const res = await serverAxiosInstance.post(
+      `/courses/${courseId}/assignments/${id}/submit/`,
+      payload,
+      { headers, validateStatus: () => true }
     );
-  } catch (error) {
-    console.error("Assignment submission proxy error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+
+    if (res.status === 401) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (res.status < 200 || res.status >= 300) {
+      return NextResponse.json(
+        { error: res.data?.detail || 'Failed to submit assignment' },
+        { status: res.status }
+      );
+    }
+
+    return NextResponse.json(res.data);
+  } catch (error: unknown) {
+    console.error('Student Assignment Submit error:', error);
+    return NextResponse.json(
+      { error: 'Failed to submit assignment' },
+      { status: 500 }
+    );
   }
 }

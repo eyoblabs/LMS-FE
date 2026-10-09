@@ -22,15 +22,15 @@ export const AiWidgetTabs = ({ tab, onSelectTab, showAdvanced = true }: AiWidget
   const { t } = useI18n();
   const items = showAdvanced ? tabItems : tabItems.filter((item) => !item.advanced);
   return (
-    <div className="flex border-b border-[#F2F1EA] text-[11px] font-bold shrink-0">
+    <div className="flex border-b border-[#F2F1EA] dark:border-[#283522] bg-white dark:bg-[#182015] text-[11px] font-bold shrink-0">
       {items.map((item) => (
         <button
           key={item.key}
           type="button"
           onClick={() => onSelectTab(item.key)}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 transition-colors cursor-pointer ${tab === item.key
-            ? "border-b-2 border-[#D9A441] text-[#30402C]"
-            : "text-[#77796E] hover:text-[#292907]"
+            ? "border-b-2 border-[#D9A441] text-[#30402C] dark:text-[#E2C068]"
+            : "text-[#77796E] hover:text-[#292907] dark:text-[#A0A896] dark:hover:text-[#ECE9DD]"
             }`}
         >
           {item.icon}

@@ -15,7 +15,7 @@ export function CourseEmptyState({ activeCategory, onResetCategory }: CourseEmpt
     <div className="flex flex-col items-center justify-center rounded-2xl border border-[#babab4]/40 bg-white/60 p-12 text-center">
       <div className="mb-4 flex h-20 w-20 items-center justify-center">
         <Image
-          src="/icons/icons8-magnifying-glass.gif"
+          src="/icons/icons8-magnifying-glass-transparent.gif"
           alt={t("landing.courseEmpty.imageAlt")}
           width={72}
           height={72}

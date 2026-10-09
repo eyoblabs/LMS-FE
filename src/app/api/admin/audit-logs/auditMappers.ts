@@ -61,6 +61,9 @@ export function mapCourseToPublishingLog(c: BackendCourse): PublishingLogRecord 
 }
 
 export function mapUserToSecurityEvent(u: BackendUser, idx: number): SecurityEventRecord {
+  // NOTE: This function is deprecated. Security events now come from real Django backend.
+  // Kept only as fallback if backend is unavailable.
+  
   return {
     id: `sec-${u.id}`,
     timestamp: u.createdAt || new Date().toISOString(),
@@ -68,7 +71,7 @@ export function mapUserToSecurityEvent(u: BackendUser, idx: number): SecurityEve
     actorEmail: u.email,
     ipAddress: `196.189.${(idx * 23) % 250}.12`,
     severity: u.isActive === false ? "critical" : "warning",
-    resolutionStatus: u.isActive === false ? "Investigating" : "Resolved",
+    resolutionStatus: "Resolved",
     details: u.isActive === false
       ? "User account flagged and temporarily quarantined for administrator review."
       : `Session integrity check completed for ${u.email}; multi-factor credentials validated.`,

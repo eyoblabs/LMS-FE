@@ -12,6 +12,7 @@ import { AdminLiturgicalTodayCard } from "./AdminLiturgicalTodayCard";
 import { AdminRevenueChartCard } from "./AdminRevenueChartCard";
 import { AdminSystemHealthCard } from "./AdminSystemHealthCard";
 import { AdminStorageCard } from "./AdminStorageActivityCards";
+import { AdminReferralOverviewCard } from "./AdminReferralOverviewCard";
 import { AdminDashboardSkeleton } from "./AdminDashboardSkeleton";
 import { CreateAnnouncementModal } from "../../modals/CreateAnnouncementModal";
 
@@ -79,9 +80,9 @@ export function AdminDashboardOverview() {
               window.history.pushState(null, "", "/dashboard/admin/audit-logs/all-activities");
               router.push("/dashboard/admin/audit-logs/all-activities");
             }}
-            className="px-3.5 py-2 bg-white border border-[#E0DED4] text-[#292907] rounded-xl text-xs font-semibold hover:bg-black/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs font-manrope"
+            className="px-3.5 py-2 bg-white dark:bg-[#182015] border border-[#E0DED4] dark:border-[#283522] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs font-manrope"
           >
-            <FileText className="w-3.5 h-3.5 text-[#7B8272]" />
+            <FileText className="w-3.5 h-3.5 text-[#7B8272] dark:text-[#A4AC9B]" />
             {t("adminDashboard.viewAuditLog")}
           </button>
           <button
@@ -111,6 +112,9 @@ export function AdminDashboardOverview() {
           <AdminStorageCard />
         </div>
       </div>
+
+      {/* Acquisition & Referrals Overview Card */}
+      <AdminReferralOverviewCard />
 
       {/* CREATE ANNOUNCEMENT MODAL WITH BACKDROP BLUR */}
       <CreateAnnouncementModal

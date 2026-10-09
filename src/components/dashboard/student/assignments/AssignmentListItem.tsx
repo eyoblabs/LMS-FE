@@ -21,6 +21,9 @@ export function AssignmentListItem({ item }: AssignmentListItemProps) {
     if (label === "Submitted · Awaiting grade") {
       return t("studentAssignments.statusSubmittedAwaitingGrade");
     }
+    if (label === "Overdue") {
+      return t("studentDashboard.assignmentStatusOverdue");
+    }
     const graded = /^Graded\s+·\s+(\d+)\s*\/\s*(\d+)$/.exec(label);
     if (graded) {
       return t("studentAssignments.statusGraded", { score: graded[1], total: graded[2] });
@@ -31,7 +34,7 @@ export function AssignmentListItem({ item }: AssignmentListItemProps) {
 
   return (
     <Link
-      href={`/dashboard/assignments/${item.id}`}
+      href={`/dashboard/assignments/${item.id}${item.courseId ? `?courseId=${encodeURIComponent(item.courseId)}` : ""}`}
       className="group flex items-center justify-between p-4 sm:p-5 hover:bg-[#F9FBF6] dark:hover:bg-[#1F271B] transition-colors"
     >
       <div className="flex items-center gap-4 min-w-0">

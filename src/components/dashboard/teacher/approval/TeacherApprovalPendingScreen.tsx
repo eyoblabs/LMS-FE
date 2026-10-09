@@ -74,7 +74,7 @@ export function TeacherApprovalPendingScreen() {
       <div className="max-w-md w-full bg-white rounded-3xl border border-[#E8E6DC] shadow-lg p-8 flex flex-col items-center text-center">
         <div className="w-18 h-18 rounded-2xl bg-[#F6F1E2] flex items-center justify-center mb-5">
           <Image
-            src="/assets/icons8-sand-timer.gif"
+            src="/assets/icons8-sand-timer-transparent.gif"
             alt="Waiting list sand timer"
             width={48}
             height={48}

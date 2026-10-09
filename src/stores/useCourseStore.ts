@@ -5,7 +5,7 @@ import { isAxiosError, type AxiosError } from 'axios';
 import type { DisplayCourse, PublicCourseDetail, PublicCourseItem } from '@/types/course';
 import { mapToDisplayCourse } from './courseMappers';
 
-interface PaymentParams { courseId: string; amount: number | string; provider?: string; currency?: string }
+interface PaymentParams { courseId: string; amount: number | string; provider?: string; currency?: string; email?: string }
 interface ApiResult { success: boolean; error?: string; checkoutUrl?: string }
 
 interface CourseState {
@@ -163,13 +163,20 @@ export const useCourseStore = create<CourseState>()(
       set({ isEnrolling: true });
       try {
         const res = await axiosInstance.post('/api/payments/initiate', {
-          provider: params.provider || 'chapa', amount: Number(params.amount),
-          currency: params.currency || 'ETB', course_id: params.courseId,
+          provider: params.provider || 'chapa',
+          amount: Number(params.amount),
+          currency: params.currency || 'ETB',
+          course_id: params.courseId,
+          ...(params.email ? { email: params.email } : {}),
+          // Additional fields Chapa may require
+          return_url: `${typeof window !== 'undefined' ? window.location.origin : ''}/payments/success`,
+          cancel_url: `${typeof window !== 'undefined' ? window.location.origin : ''}/payments/cancel`,
         });
         set({ isEnrolling: false });
         return { success: true, checkoutUrl: res.data?.checkout_url || res.data?.checkoutUrl };
       } catch (err: unknown) {
         set({ isEnrolling: false });
+        console.error('Payment initiation error:', err);
         return { success: false, error: extractApiError(err, 'Payment initiation failed.') };
       }
     },

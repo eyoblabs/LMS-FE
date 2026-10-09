@@ -39,16 +39,16 @@ export function AdminStorageCard() {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#182015] rounded-2xl p-5 border border-[#EBE8DC] dark:border-[#283522] shadow-xs flex flex-col justify-between transition-colors">
       <div className="flex items-start justify-between">
         <div>
-          <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase font-manrope">
+          <span className="text-[10px] font-bold tracking-wider text-[#7B8573] dark:text-[#A4AC9B] uppercase font-manrope">
             {t("adminDashboard.storage")}
           </span>
           <div className="mt-1">
-            <span className="text-xl font-bold font-bricolage text-[#1E281C]">{storage?.usedFormatted ?? "—"}</span>
+            <span className="text-xl font-bold font-bricolage text-[#1E281C] dark:text-[#F3F5EE]">{storage?.usedFormatted ?? "—"}</span>
             {storage?.totalFormatted && (
-              <span className="text-xs text-[#7A8272] ml-1.5 font-manrope">
+              <span className="text-xs text-[#7A8272] dark:text-[#A4AC9B] ml-1.5 font-manrope">
                 {t("adminDashboard.ofTotal", { total: storage.totalFormatted })}
               </span>
             )}
@@ -57,7 +57,7 @@ export function AdminStorageCard() {
 
         <div className="flex items-center gap-2">
           <button type="button" aria-label={t("adminDashboard.refreshStorage")} onClick={() => fetchAnalytics(true)}
-            className="w-7 h-7 rounded-lg border border-[#E5E2D6] flex items-center justify-center text-[#525B4C] hover:bg-[#F3F2EB] transition-colors cursor-pointer">
+            className="w-7 h-7 rounded-lg border border-[#E5E2D6] dark:border-[#333E2B] flex items-center justify-center text-[#525B4C] dark:text-[#A4AC9B] hover:bg-[#F3F2EB] dark:hover:bg-[#252E20] transition-colors cursor-pointer">
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </button>
           {storage?.manageUrl ? (
@@ -77,22 +77,22 @@ export function AdminStorageCard() {
       <div className="mt-4">
         <div className="flex items-center gap-2 text-[11px] font-manrope mb-1.5">
           {level && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCEBE7] text-[#A63C2E]">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCEBE7] dark:bg-[#3B1E19] text-[#A63C2E] dark:text-[#F08272]">
               {t(level)}
             </span>
           )}
-          <span className={storage?.level === "ok" ? "text-[#7A8272]" : "text-[#A63C2E]"}>
+          <span className={storage?.level === "ok" ? "text-[#7A8272] dark:text-[#A4AC9B]" : "text-[#A63C2E] dark:text-[#F08272]"}>
             {storage?.remainingFormatted
               ? t("adminDashboard.storageLeft", { amount: storage.remainingFormatted })
               : t("adminDashboard.capacityNotConfigured")}
           </span>
           {percentage != null && (
-            <span className="font-semibold text-[#525B4C] ml-auto">
+            <span className="font-semibold text-[#525B4C] dark:text-[#A4AC9B] ml-auto">
               {t("adminDashboard.percentUsed", { n: percentage })}
             </span>
           )}
         </div>
-        <div className="w-full bg-[#EAE8DD] h-2.5 rounded-full overflow-hidden">
+        <div className="w-full bg-[#EAE8DD] dark:bg-[#252E20] h-2.5 rounded-full overflow-hidden">
           {percentage != null ? (
             <div
               className={`${storage?.level === "full" || storage?.level === "critical" ? "bg-[#A63C2E]" : storage?.level === "warning" ? "bg-[#D9A441]" : "bg-[#4E6E48]"} h-full rounded-full transition-all duration-500`}
@@ -106,7 +106,7 @@ export function AdminStorageCard() {
           <div className="flex flex-wrap gap-1.5 mt-3">
             {Object.entries(breakdown).map(([bucket, bytes]) => (
               <span key={bucket}
-                className="text-[10px] font-medium text-[#525B4C] bg-[#F3F2EB] px-2 py-0.5 rounded-full font-manrope">
+                className="text-[10px] font-medium text-[#525B4C] dark:text-[#ECE9DD] bg-[#F3F2EB] dark:bg-[#252E20] px-2 py-0.5 rounded-full font-manrope">
                 {bucket}: {fmtBytes(bytes)}
               </span>
             ))}
@@ -123,20 +123,20 @@ export function AdminWorkflowQueueCard() {
   const items = data?.workflowQueue ?? [];
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-[#EBE8DC] shadow-xs font-manrope w-full">
+    <div className="bg-white dark:bg-[#182015] rounded-2xl p-5 border border-[#EBE8DC] dark:border-[#283522] shadow-xs font-manrope w-full transition-colors">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-[10px] font-bold tracking-wider text-[#7B8573] uppercase">
+        <span className="text-[10px] font-bold tracking-wider text-[#7B8573] dark:text-[#A4AC9B] uppercase">
           {t("adminDashboard.workflowQueue")}
         </span>
-        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${items.length ? "text-[#B37B19] bg-[#FAF3E5]" : "text-[#3E6B39] bg-[#EEF5ED]"}`}>
+        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${items.length ? "text-[#B37B19] dark:text-[#E0B85C] bg-[#FAF3E5] dark:bg-[#2E2817]" : "text-[#3E6B39] dark:text-[#7EB574] bg-[#EEF5ED] dark:bg-[#1C2819]"}`}>
           {items.length ? t("adminDashboard.requiresAttention") : t("adminDashboard.allClear")}
         </span>
       </div>
 
       <div>
         {items.length === 0 ? (
-          <div className="flex items-center gap-2.5 text-xs text-[#7A8272] p-3 rounded-lg bg-[#FAF9F5] border border-[#F0EFEA] w-full">
-            <Inbox className="w-4 h-4 text-[#3E6B39] shrink-0" />
+          <div className="flex items-center gap-2.5 text-xs text-[#7A8272] dark:text-[#A4AC9B] p-3 rounded-lg bg-[#FAF9F5] dark:bg-[#20291B] border border-[#F0EFEA] dark:border-[#2A3424] w-full">
+            <Inbox className="w-4 h-4 text-[#3E6B39] dark:text-[#7EB574] shrink-0" />
             <span className="font-medium">{t("adminDashboard.queueEmpty")}</span>
           </div>
         ) : (
@@ -144,13 +144,13 @@ export function AdminWorkflowQueueCard() {
             {items.map((it) => (
               <div
                 key={it.id}
-                className="flex items-center gap-2.5 text-xs text-[#292907] p-2.5 rounded-lg bg-[#FAF9F5] border border-[#F0EFEA] hover:bg-[#F3F2EB] transition-colors"
+                className="flex items-center gap-2.5 text-xs text-[#292907] dark:text-[#ECE9DD] p-2.5 rounded-lg bg-[#FAF9F5] dark:bg-[#20291B] border border-[#F0EFEA] dark:border-[#2A3424] hover:bg-[#F3F2EB] dark:hover:bg-[#252E20] transition-colors"
               >
                 {it.type === "urgent" && <AlertCircle className="w-4 h-4 text-[#D9A441] shrink-0" />}
-                {it.type === "review" && <UserPlus className="w-4 h-4 text-[#436440] shrink-0" />}
-                {it.type === "success" && <CheckCircle2 className="w-4 h-4 text-[#3E6B39] shrink-0" />}
+                {it.type === "review" && <UserPlus className="w-4 h-4 text-[#436440] dark:text-[#7EB574] shrink-0" />}
+                {it.type === "success" && <CheckCircle2 className="w-4 h-4 text-[#3E6B39] dark:text-[#7EB574] shrink-0" />}
                 <span className="truncate flex-1 font-medium">{it.title}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#8A9184]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#8A9184] dark:text-[#A4AC9B]" />
               </div>
             ))}
           </div>

@@ -37,12 +37,12 @@ export function ChatControlsHeader({
 }: ChatControlsHeaderProps) {
   const { t } = useI18n();
   return (
-    <div className="px-3 py-2 border-b border-[#F2F1EA] bg-[#FCFBF7] shrink-0 space-y-2">
+    <div className="px-3 py-2 border-b border-[#F2F1EA] dark:border-[#283522] bg-[#FCFBF7] dark:bg-[#182015] shrink-0 space-y-2">
       <div className="flex items-center gap-2">
         <select
           value={agentType}
           onChange={(e) => setAgentType(e.target.value as AiAgentType)}
-          className="flex-1 min-w-0 px-2 py-1.5 border border-[#E8E6DC] rounded-lg text-[11px] font-semibold text-[#38452E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+          className="flex-1 min-w-0 px-2 py-1.5 border border-[#E8E6DC] dark:border-[#283522] rounded-lg text-[11px] font-semibold text-[#38452E] dark:text-[#ECE9DD] bg-white dark:bg-[#121610] focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
         >
           {agentOptions.map((a) => (
             <option key={a.value} value={a.value}>
@@ -64,7 +64,7 @@ export function ChatControlsHeader({
         <select
           value={activeConversationId ?? "new"}
           onChange={(e) => onSelectConversation(e.target.value === "new" ? null : e.target.value)}
-          className="flex-1 min-w-0 px-2 py-1.5 border border-[#E8E6DC] rounded-lg text-[11px] font-semibold text-[#38452E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
+          className="flex-1 min-w-0 px-2 py-1.5 border border-[#E8E6DC] dark:border-[#283522] rounded-lg text-[11px] font-semibold text-[#38452E] dark:text-[#ECE9DD] bg-white dark:bg-[#121610] focus:outline-none focus:ring-2 focus:ring-[#5F8744]"
         >
           <option value="new">{t("aiChat.newChat")}</option>
           {conversations.map((c) => (
@@ -85,7 +85,7 @@ export function ChatControlsHeader({
             <button
               type="button"
               onClick={onCancelDelete}
-              className="p-1.5 text-[#77796E] hover:text-[#292907] rounded-lg hover:bg-[#F2F1EA] transition-colors cursor-pointer"
+              className="p-1.5 text-[#77796E] dark:text-[#A0A896] hover:text-[#292907] dark:hover:text-[#ECE9DD] rounded-lg hover:bg-[#F2F1EA] dark:hover:bg-[#283522] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -95,7 +95,7 @@ export function ChatControlsHeader({
             type="button"
             onClick={onRequestDelete}
             disabled={!activeConversationId}
-            className="p-1.5 text-[#A33A2C] rounded-lg hover:bg-[#F8E3E3] transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+            className="p-1.5 text-[#A33A2C] dark:text-[#F87171] rounded-lg hover:bg-[#F8E3E3] dark:hover:bg-[#3D1E1B] transition-colors cursor-pointer disabled:opacity-40 shrink-0"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
