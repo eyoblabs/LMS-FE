@@ -202,8 +202,8 @@ export function ContactForm() {
 
       {/* Side Info Cards */}
       <div className="flex w-full lg:w-[570px] flex-col rounded-2xl overflow-hidden shadow-sm shrink-0 bg-white dark:bg-[#1E2318] border border-[#EAE6E6] dark:border-[#2A3624]">
-        {/* Interactive Globe */}
-        <div className="h-[400px] w-full flex items-center justify-center overflow-hidden bg-[#FAF8F2] dark:bg-[#151C12] border-b border-[#EAE6E6] dark:border-[#2A3624]">
+        {/* Interactive Globe (Hidden on mobile and small screens) */}
+        <div className="hidden lg:flex h-[400px] w-full items-center justify-center overflow-hidden bg-[#FAF8F2] dark:bg-[#151C12] border-b border-[#EAE6E6] dark:border-[#2A3624]">
           <World
             globeConfig={{
               pointSize: 4,
