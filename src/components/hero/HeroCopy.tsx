@@ -1,7 +1,10 @@
+"use client";
+
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Award, BookOpen, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
 
 const entrance = {
   hidden: { opacity: 0, y: 22 },
@@ -15,6 +18,7 @@ interface HeroCopyProps {
 }
 
 export function HeroCopy({ shouldReduceMotion, onExplore, onPrograms }: HeroCopyProps) {
+  const { t } = useI18n();
   return (
     <motion.div
       className="flex h-full flex-col justify-between items-start"
@@ -28,9 +32,9 @@ export function HeroCopy({ shouldReduceMotion, onExplore, onPrograms }: HeroCopy
           className="max-w-[580px] pt-2 font-bricolage text-[42px] font-bold leading-[0.98] tracking-[-2.2px] text-[#292907] sm:text-[56px] lg:text-[68px] dark:text-[#f7f5ee]"
           data-testid="hero-heading"
         >
-          A clear path into
+          {t("landing.hero.headingLead")}
           <span className="relative ml-2 inline-block text-[#c4902d] dark:text-[#e5b85e]">
-            living wisdom.
+            {t("landing.hero.headingHighlight")}
             <span
               className="absolute -bottom-2 left-0 h-[3px] w-[calc(100%-5px)] rounded-full bg-[#d9a441]/60"
               aria-hidden="true"
@@ -42,14 +46,13 @@ export function HeroCopy({ shouldReduceMotion, onExplore, onPrograms }: HeroCopy
           className="mt-10 max-w-[500px] font-manrope text-[17px] leading-7 text-[#5d5e3d] sm:text-[19px] dark:text-[#c5c3ab]"
           data-testid="hero-description"
         >
-          Gubaye brings Orthodox learning into one steady rhythm: guided courses,
-          trusted teachers, live conversation, and a record of how far you have come.
+          {t("landing.hero.description")}
         </p>
 
         <div className="mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <HeroCta label="EXPLORE COURSES" onClick={onExplore} data-testid="hero-cta" />
+          <HeroCta label={t("landing.hero.ctaCourses")} onClick={onExplore} data-testid="hero-cta" />
           <HeroCta
-            label="SEE THE PROGRAMMES"
+            label={t("landing.hero.ctaPrograms")}
             onClick={onPrograms}
             data-testid="hero-programs-cta"
           />
@@ -59,15 +62,15 @@ export function HeroCopy({ shouldReduceMotion, onExplore, onPrograms }: HeroCopy
       <div className="mt-12 flex w-full flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#dcd8ca] pt-5 font-manrope text-[11px] font-semibold uppercase tracking-[0.11em] text-[#77785e] lg:mt-auto lg:pb-1.5 dark:border-[#d9a441]/15 dark:text-[#c5c3ab]">
         <span className="inline-flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-[#b48425] dark:text-[#e5b85e]" strokeWidth={1.7} />
-          Structured study
+          {t("landing.hero.badgeStructured")}
         </span>
         <span className="inline-flex items-center gap-2">
           <Radio className="h-4 w-4 text-[#b48425] dark:text-[#e5b85e]" strokeWidth={1.7} />
-          Live teachers
+          {t("landing.hero.badgeLive")}
         </span>
         <span className="inline-flex items-center gap-2">
           <Award className="h-4 w-4 text-[#b48425] dark:text-[#e5b85e]" strokeWidth={1.7} />
-          Earn your record
+          {t("landing.hero.badgeRecord")}
         </span>
       </div>
     </motion.div>

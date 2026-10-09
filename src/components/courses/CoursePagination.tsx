@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface CoursePaginationProps {
   currentPage: number;
@@ -17,6 +18,7 @@ export function CoursePagination({
   onPageChange,
   isLoading = false,
 }: CoursePaginationProps) {
+  const { t } = useI18n();
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   if (totalPages <= 1) return null;
@@ -47,13 +49,13 @@ export function CoursePagination({
 
   return (
     <nav
-      aria-label="Course catalog pagination"
+      aria-label={t("landing.pagination.ariaLabel")}
       className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#e7e6e0] pt-6 sm:flex-row dark:border-[#2a3624]"
     >
       <span className="font-manrope text-xs font-medium text-[#7a7a72] dark:text-[#a0a597]">
-        Showing <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{startItem}</span>–
-        <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{endItem}</span> of{" "}
-        <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{totalCount}</span> courses
+        {t("landing.pagination.showing")} <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{startItem}</span>–
+        <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{endItem}</span> {t("landing.pagination.of")}{" "}
+        <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{totalCount}</span> {t("landing.pagination.courses")}
       </span>
 
       <div className="flex items-center gap-1.5">
@@ -62,10 +64,10 @@ export function CoursePagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1 || isLoading}
           className="flex h-9 items-center gap-1 rounded-full border border-[#babab4] px-3 font-manrope text-xs font-medium text-[#292907] transition-colors hover:border-[#d9a441] hover:text-[#d9a441] disabled:cursor-not-allowed disabled:opacity-30 dark:border-[#384330] dark:text-[#ece9dd] dark:hover:border-[#d9a441]"
-          aria-label="Previous page"
+          aria-label={t("landing.pagination.previousAria")}
         >
           <ChevronLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">Prev</span>
+          <span className="hidden sm:inline">{t("landing.pagination.prev")}</span>
         </button>
 
         {pages.map((p, idx) => {
@@ -104,9 +106,9 @@ export function CoursePagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages || isLoading}
           className="flex h-9 items-center gap-1 rounded-full border border-[#babab4] px-3 font-manrope text-xs font-medium text-[#292907] transition-colors hover:border-[#d9a441] hover:text-[#d9a441] disabled:cursor-not-allowed disabled:opacity-30 dark:border-[#384330] dark:text-[#ece9dd] dark:hover:border-[#d9a441]"
-          aria-label="Next page"
+          aria-label={t("landing.pagination.nextAria")}
         >
-          <span className="hidden sm:inline">Next</span>
+          <span className="hidden sm:inline">{t("landing.pagination.next")}</span>
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>

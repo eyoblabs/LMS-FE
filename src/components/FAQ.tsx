@@ -3,9 +3,20 @@
 import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { faqs } from "@/data/data";
+import { useI18n, type TranslationKey } from "@/i18n";
+
+const FAQ_KEYS: { q: TranslationKey; a: TranslationKey }[] = [
+    { q: "landing.faq.q1", a: "landing.faq.a1" },
+    { q: "landing.faq.q2", a: "landing.faq.a2" },
+    { q: "landing.faq.q3", a: "landing.faq.a3" },
+    { q: "landing.faq.q4", a: "landing.faq.a4" },
+    { q: "landing.faq.q5", a: "landing.faq.a5" },
+    { q: "landing.faq.q6", a: "landing.faq.a6" },
+];
 
 export const FAQ = () => {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
+    const { t } = useI18n();
 
     const toggleFAQ = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
@@ -17,16 +28,16 @@ export const FAQ = () => {
                 {/* Header */}
                 <header className="flex flex-col items-center gap-3">
                     <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
-                        Frequently Asked Questions
+                        {t("landing.faq.title")}
                     </h2>
                     <p className="max-w-[600px] text-center font-manrope text-[16px] font-normal leading-[26px] text-[#4a4a2e] dark:text-[#c9ccbb]">
-                        Find answers to common questions about our programs, courses, and learning experience
+                        {t("landing.faq.subtitle")}
                     </p>
                 </header>
 
                 {/* FAQ Items */}
                 <div className="flex w-full flex-col gap-3">
-                    {faqs.map((faq, index) => (
+                    {faqs.map((_, index) => (
                         <div
                             key={`faq-${index}`}
                             className="overflow-hidden rounded-xl bg-white transition-all duration-300 dark:bg-[#1e2318]"
@@ -45,7 +56,7 @@ export const FAQ = () => {
                                     )}
                                 </div>
                                 <span className="font-manrope text-[16px] font-semibold leading-[24px] text-[#292907] dark:text-[#ece9dd]">
-                                    {faq.question}
+                                    {t(FAQ_KEYS[index].q)}
                                 </span>
                             </button>
 
@@ -58,7 +69,7 @@ export const FAQ = () => {
                             >
                                 <div className="overflow-hidden">
                                     <p className="px-6 pb-5 pl-16 font-manrope text-[14px] font-normal leading-[22px] text-[#717171] dark:text-[#a8ab9d]">
-                                        {faq.answer}
+                                        {t(FAQ_KEYS[index].a)}
                                     </p>
                                 </div>
                             </div>

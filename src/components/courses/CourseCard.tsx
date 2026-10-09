@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { DisplayCourse } from "@/types/course";
 import { useCourseStore } from "@/stores/useCourseStore";
+import { useI18n } from "@/i18n";
 
 interface CourseCardProps {
   course: DisplayCourse;
@@ -15,6 +16,7 @@ interface CourseCardProps {
 
 export function CourseCard({ course, index }: CourseCardProps) {
   const router = useRouter();
+  const { t } = useI18n();
   const { id, title, image, duration, lessons, price, rating } = course;
   const { enrolledCourseIds } = useCourseStore();
   const isEnrolled = enrolledCourseIds.includes(id);
@@ -30,7 +32,7 @@ export function CourseCard({ course, index }: CourseCardProps) {
         <div className="relative h-[175px] w-full overflow-hidden rounded-xl bg-[#f0eee6] dark:bg-[#252c1e]">
           <Image
             src={image}
-            alt={`Course thumbnail for ${title}`}
+            alt={t("landing.courseCard.thumbnailAlt", { title })}
             fill
             className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -66,16 +68,16 @@ export function CourseCard({ course, index }: CourseCardProps) {
               {isEnrolled ? (
                 <span className="inline-flex items-center gap-1.5 font-manrope text-xs font-bold text-[#30402C] dark:text-[#a8c99e]">
                   <CheckCircle className="h-3.5 w-3.5 text-[#30402C] dark:text-[#a8c99e]" />
-                  Enrolled
+                  {t("landing.courseCard.enrolled")}
                 </span>
               ) : isFree ? (
                 <span className="font-bricolage text-base font-bold text-[#30402C] dark:text-[#a8c99e]">
-                  Free
+                  {t("landing.courseCard.free")}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 font-manrope text-xs font-bold uppercase tracking-wider text-[#b8852d] dark:text-[#d9a441]">
                   <Sparkles className="h-3.5 w-3.5 text-[#d9a441]" />
-                  Premium
+                  {t("landing.courseCard.premium")}
                 </span>
               )}
             </div>
@@ -94,10 +96,10 @@ export function CourseCard({ course, index }: CourseCardProps) {
           >
             <span className="pointer-events-none absolute inset-y-[2px] right-[2px] w-[34px] rounded-full bg-[#d9a441] transition-[width] duration-500 ease-in-out group-hover/btn:w-[calc(100%-4px)]" />
             <span className="relative z-10">
-              {isEnrolled ? "VIEW COURSE & REVIEWS" : "VIEW COURSE"}
+              {isEnrolled ? t("landing.courseCard.viewCourseReviews") : t("landing.courseCard.viewCourse")}
             </span>
             <div className="absolute right-0.5 top-0.5 z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full">
-              <Image src="/icons/icon.svg" alt="Arrow" width={34} height={34} />
+              <Image src="/icons/icon.svg" alt={t("landing.courseCard.arrowAlt")} width={34} height={34} />
             </div>
           </Button>
         </div>

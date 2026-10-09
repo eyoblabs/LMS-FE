@@ -13,8 +13,18 @@ import { CourseSkeletonGrid } from "@/components/courses/CourseSkeletonGrid";
 import { CourseEmptyState } from "@/components/courses/CourseEmptyState";
 import { CourseErrorState } from "@/components/courses/CourseErrorState";
 import { CoursePagination } from "@/components/courses/CoursePagination";
+import { useI18n, type TranslationKey } from "@/i18n";
+
+const TAB_LABEL_KEYS: Record<string, TranslationKey> = {
+  all: "landing.coursesPage.tabAll",
+  theology: "landing.coursesPage.tabTheology",
+  language: "landing.coursesPage.tabLanguage",
+  liturgy: "landing.coursesPage.tabLiturgy",
+  history: "landing.coursesPage.tabHistory",
+};
 
 export default function CoursesPage() {
+  const { t } = useI18n();
   const {
     courses,
     activeCategory,
@@ -44,19 +54,17 @@ export default function CoursesPage() {
       {/* Hero Section */}
       <section className="flex flex-col items-center justify-center px-4 pb-10 pt-28 text-center md:pt-36">
         <h1 className="mb-6 max-w-3xl font-bricolage text-3xl font-bold leading-tight text-[#292907] sm:text-4xl md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
-          Deepen your understanding of{" "}
-          <span className="text-[#d9a441]">Orthodox teachings</span> with
-          courses.
+          {t("landing.coursesPage.titleLead")}{" "}
+          <span className="text-[#d9a441]">{t("landing.coursesPage.titleHighlight")}</span> {t("landing.coursesPage.titleTrail")}
         </h1>
         <p className="max-w-[842px] font-bricolage text-lg leading-[26px] text-[#292907] md:text-2xl dark:text-[#c9ccbb]">
-          Flexible and practical courses designed to help learners deepen their
-          knowledge and strengthen their understanding of Orthodox teachings
+          {t("landing.coursesPage.subtitle")}
         </p>
       </section>
 
       {/* Category Tabs */}
       <section
-        aria-label="Course categories"
+        aria-label={t("landing.coursesPage.categoriesAria")}
         className="flex w-full items-center justify-center px-4 pb-12"
       >
         <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
@@ -74,7 +82,7 @@ export default function CoursesPage() {
                     : "border-[#babab4] bg-transparent text-[#292907] hover:border-[#282906] hover:text-[#292907] dark:border-[#384330] dark:text-[#ece9dd] dark:hover:border-[#d9a441] dark:hover:text-[#d9a441]"
                 }`}
               >
-                {tab.label}
+                {t(TAB_LABEL_KEYS[tab.id] ?? "landing.coursesPage.tabAll")}
               </Button>
             );
           })}

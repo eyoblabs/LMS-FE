@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
-import { heroSlides, SLIDE_INTERVAL } from "./slides";
+import { getHeroSlides, SLIDE_INTERVAL } from "./slides";
 import { HeroCopy } from "./HeroCopy";
 import { HeroCardStack } from "./HeroCardStack";
+import { useI18n } from "@/i18n";
 
 export const Hero = () => {
+  const { t } = useI18n();
+  const heroSlides = useMemo(() => getHeroSlides(t), [t]);
   const shouldReduceMotion = useReducedMotion();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
@@ -24,7 +27,7 @@ export const Hero = () => {
   const nextSlide = useCallback(() => {
     setPrevIndex(currentIndex);
     setCurrentIndex((prev) => (prev + 1) % heroSlides.length);
-  }, [currentIndex]);
+  }, [currentIndex, heroSlides]);
 
   useEffect(() => {
     if (shouldReduceMotion || isHovered) return;
@@ -37,7 +40,7 @@ export const Hero = () => {
     }, duration);
 
     return () => window.clearTimeout(timer);
-  }, [shouldReduceMotion, isHovered, nextSlide, currentIndex]);
+  }, [shouldReduceMotion, isHovered, nextSlide, currentIndex, heroSlides]);
 
   const handleExplore = () => {
     const el = document.querySelector("#courses");
@@ -61,6 +64,7 @@ export const Hero = () => {
         />
 
         <HeroCardStack
+          slides={heroSlides}
           currentIndex={currentIndex}
           prevIndex={prevIndex}
           isMobile={isMobile}

@@ -1,13 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { heroSlides, type HeroSlide } from "./slides";
+import type { HeroSlide } from "./slides";
 import { CardAnimation, frontAnimate, backResting, cardPeelAnimate, hiddenAnimate } from "./cardAnimations";
 import { SlideFace } from "./SlideFace";
 
 interface HeroCardProps {
   slide: HeroSlide;
   index: number;
+  total: number;
   currentIndex: number;
   prevIndex: number | null;
   offsetX: number;
@@ -19,6 +20,7 @@ interface HeroCardProps {
 export function HeroCard({
   slide,
   index,
+  total,
   currentIndex,
   prevIndex,
   offsetX,
@@ -27,7 +29,7 @@ export function HeroCard({
   onActivate,
 }: HeroCardProps) {
   const isFront = index === currentIndex;
-  const isBack = index === (currentIndex + 1) % heroSlides.length;
+  const isBack = index === (currentIndex + 1) % total;
   const isExiting = index === prevIndex;
 
   const activeAnimation: CardAnimation = isFront

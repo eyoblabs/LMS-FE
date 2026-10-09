@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
-import { heroSlides, getOffsets } from "./slides";
+import { getOffsets, type HeroSlide } from "./slides";
 import { HeroCard } from "./HeroCard";
 
 interface HeroCardStackProps {
+  slides: HeroSlide[];
   currentIndex: number;
   prevIndex: number | null;
   isMobile: boolean;
@@ -12,6 +13,7 @@ interface HeroCardStackProps {
 }
 
 export function HeroCardStack({
+  slides,
   currentIndex,
   prevIndex,
   isMobile,
@@ -33,11 +35,12 @@ export function HeroCardStack({
         onMouseLeave={() => onHoverChange(false)}
         className="relative h-[510px] w-full sm:h-[550px] lg:h-[570px] [perspective:1400px]"
       >
-        {heroSlides.map((slide, index) => (
+        {slides.map((slide, index) => (
           <HeroCard
             key={slide.id}
             slide={slide}
             index={index}
+            total={slides.length}
             currentIndex={currentIndex}
             prevIndex={prevIndex}
             offsetX={offsetX}

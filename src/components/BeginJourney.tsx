@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
 
 export const BeginJourney = () => {
+    const { t } = useI18n();
 
     return (
         <section className="relative w-full overflow-hidden bg-[#FCFAF5] pb-0 pt-16 md:pt-24 dark:bg-[#14180f]">
@@ -28,7 +30,7 @@ export const BeginJourney = () => {
             <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-4 sm:px-6 lg:px-8">
                 {/* Heading */}
                 <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
-                    Begin Your Orthodox Learning Journey
+                    {t("landing.begin.title")}
                 </h2>
 
                 {/* CTA Buttons */}
@@ -45,11 +47,11 @@ export const BeginJourney = () => {
                         <span
                             className="pointer-events-none absolute inset-y-[3px] right-[3px] w-[42px] rounded-full bg-[#FCFAF5] transition-all duration-700 ease-in-out group-hover:w-[calc(100%-6px)]"
                         />
-                        <span className="relative z-10">EXPLORE SHORT COURSES</span>
+                        <span className="relative z-10">{t("landing.begin.ctaCourses")}</span>
                         <div className="absolute right-[4px] top-[3px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
                             <Image
                                 src="/icons/icon-14.svg"
-                                alt="Arrow"
+                                alt={t("landing.courses.arrowAlt")}
                                 width={40}
                                 height={40}
                             />
@@ -69,12 +71,12 @@ export const BeginJourney = () => {
                         <span
                             className="pointer-events-none absolute inset-y-[3px] left-[3px] w-0 rounded-full bg-[#282906] transition-all duration-700 ease-in-out group-hover:w-[calc(100%-6px)] dark:bg-[#2a3624]"
                         />
-                        <span className="relative z-10">VIEW LONG-TERM PROGRAMS</span>
+                        <span className="relative z-10">{t("landing.begin.ctaPrograms")}</span>
                         {/* Arrow */}
                         <div className="absolute right-[4px] top-[3px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
                             <Image
                                 src="/icons/icon-14.svg"
-                                alt="Arrow"
+                                alt={t("landing.courses.arrowAlt")}
                                 width={40}
                                 height={40}
                             />
@@ -86,7 +88,7 @@ export const BeginJourney = () => {
                 <div className="relative mt-4 w-full overflow-hidden max-h-[340px] sm:max-h-[400px] md:max-h-[440px]">
                     <Image
                         src="/icons/content.svg"
-                        alt="Orthodox Christian cultural images"
+                        alt={t("landing.begin.imageAlt")}
                         width={1732}
                         height={486}
                         className="w-full"

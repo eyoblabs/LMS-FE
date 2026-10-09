@@ -3,9 +3,25 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { steps } from "@/data/data";
+import { useI18n, type TranslationKey } from "@/i18n";
+
+const STEP_TITLE_KEYS: TranslationKey[] = [
+    "landing.how.step1Title",
+    "landing.how.step2Title",
+    "landing.how.step3Title",
+    "landing.how.step4Title",
+];
+
+const STEP_DESC_KEYS: TranslationKey[] = [
+    "landing.how.step1Desc",
+    "landing.how.step2Desc",
+    "landing.how.step3Desc",
+    "landing.how.step4Desc",
+];
 
 export const HowItWorks = () => {
     const shouldReduceMotion = useReducedMotion();
+    const { t } = useI18n();
     const [visibleStep, setVisibleStep] = useState(0);
     const [movingArrow, setMovingArrow] = useState(-1);
 
@@ -38,14 +54,14 @@ export const HowItWorks = () => {
             <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-16 px-4 md:px-6">
                 <header className="flex w-full flex-col items-center gap-2">
                     <h2 className="text-center font-bricolage text-[32px] font-bold leading-tight tracking-[-1px] text-[#292907] sm:text-[40px] md:text-[48px] md:leading-[58px] dark:text-[#ece9dd]">
-                        <span>Start Learning in </span>
+                        <span>{t("landing.how.titleLead")} </span>
                         <span className="font-[family-name:var(--font-pacifico)] text-[32px] font-semibold leading-tight tracking-[-0.4px] text-[#d9a441] sm:text-[40px] md:text-[48px] md:leading-[58px]">
-                            Four
+                            {t("landing.how.titleHighlight")}
                         </span>
-                        <span> Simple Steps</span>
+                        <span> {t("landing.how.titleTrail")}</span>
                     </h2>
                     <p className="max-w-[740px] text-center font-manrope text-[18px] font-normal leading-[26px] text-[#4a4a2e] dark:text-[#c9ccbb]">
-                        Join our learning community and begin your journey through structured Orthodox education
+                        {t("landing.how.subtitle")}
                     </p>
                 </header>
 
@@ -82,7 +98,7 @@ export const HowItWorks = () => {
 
                             return (
                                 <motion.article
-                                    key={step.title}
+                                    key={`step-${index}`}
                                     className={`relative flex flex-col items-center gap-6 ${index === 0
                                         ? "xl:translate-y-0"
                                         : index === 1
@@ -130,10 +146,10 @@ export const HowItWorks = () => {
 
                                     <div className={`flex flex-col items-center gap-3 ${index === 3 ? "max-w-[244px]" : "max-w-[254px]"}`}>
                                         <h3 className="text-center font-bricolage text-[20px] font-bold leading-6 tracking-normal text-[#292907] dark:text-[#ece9dd]">
-                                            {step.title}
+                                            {t(STEP_TITLE_KEYS[index])}
                                         </h3>
                                         <p className="text-center font-manrope text-[14px] font-normal leading-[22px] tracking-normal text-[#717171] dark:text-[#a0a597]">
-                                            {step.description}
+                                            {t(STEP_DESC_KEYS[index])}
                                         </p>
                                     </div>
                                 </motion.article>

@@ -1,9 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
 
 export const Footer = () => {
+    const { t } = useI18n();
     return (
         <footer className="relative w-full overflow-hidden bg-[#292907] dark:bg-[#1a1a06] pt-16 md:pt-24">
             {/* Background grid pattern */}
@@ -25,22 +29,22 @@ export const Footer = () => {
                     {/* Left CTA */}
                     <div className="flex flex-col items-start gap-6 w-full lg:w-1/2">
                         <h2 className="font-bricolage text-[36px] font-bold leading-[1.2] tracking-[-1px] text-white md:text-[44px]">
-                            Begin Your <span className="text-[#D9A441] dark:text-[#e5b85e]">Orthodox</span><br />
-                            Learning Journey Today.
+                            {t("landing.footer.ctaHeading1")} <span className="text-[#D9A441] dark:text-[#e5b85e]">{t("landing.footer.ctaHeading2")}</span><br />
+                            {t("landing.footer.ctaHeading3")}
                         </h2>
 
                         <div className="flex flex-col gap-4 mt-2">
                             <div className="flex items-center gap-3">
                                 <CheckCircle2 className="h-6 w-6 fill-white text-[#292907] dark:text-[#1a1a06]" />
-                                <span className="font-manrope text-white text-[15px]">Expert Teachers</span>
+                                <span className="font-manrope text-white text-[15px]">{t("landing.footer.bulletTeachers")}</span>
                             </div>
                             <div className="flex items-center gap-3">
                                 <CheckCircle2 className="h-6 w-6 fill-white text-[#292907]" />
-                                <span className="font-manrope text-white text-[15px]">Quality Courses</span>
+                                <span className="font-manrope text-white text-[15px]">{t("landing.footer.bulletCourses")}</span>
                             </div>
                             <div className="flex items-center gap-3">
                                 <CheckCircle2 className="h-6 w-6 fill-white text-[#292907]" />
-                                <span className="font-manrope text-white text-[15px]">Recognized certificates</span>
+                                <span className="font-manrope text-white text-[15px]">{t("landing.footer.bulletCertificates")}</span>
                             </div>
                         </div>
                     </div>
@@ -48,8 +52,8 @@ export const Footer = () => {
                     {/* Right CTA */}
                     <div className="flex flex-col items-center lg:items-end gap-6 w-full lg:w-1/2">
                         <h3 className="font-bricolage text-[28px] font-bold text-white mb-2 text-center lg:text-right">
-                            <span className="text-[#D9A441] dark:text-[#e5b85e]">Knowledge . Faith . Tradition</span><br />
-                            All In One Place
+                            <span className="text-[#D9A441] dark:text-[#e5b85e]">{t("landing.footer.ctaRightHighlight")}</span><br />
+                            {t("landing.footer.ctaRightRest")}
                         </h3>
 
                         <div className="flex flex-col items-center sm:items-start w-full sm:w-[380px] gap-4">
@@ -57,9 +61,9 @@ export const Footer = () => {
                             <Button
                                 className="group relative flex h-[52px] w-full sm:w-[380px] cursor-pointer items-center justify-center overflow-hidden rounded-[50px] bg-[#D9A441] pl-6 pr-14 font-manrope text-[13px] font-bold tracking-wider text-white transition-all duration-700 ease-in-out hover:bg-[#c49237] sm:hover:w-[400px]"
                             >
-                                <span className="relative z-10">EXPLORE OUR COURSES</span>
+                                <span className="relative z-10">{t("landing.footer.exploreCourses")}</span>
                                 <div className="absolute right-[6px] top-[6px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full transition-all duration-700 ease-in-out group-hover:rotate-45">
-                                    <Image src="/icons/icon-21.svg" alt="Arrow" width={40} height={40} />
+                                    <Image src="/icons/icon-21.svg" alt={t("landing.courses.arrowAlt")} width={40} height={40} />
                                 </div>
                             </Button>
 
@@ -68,9 +72,9 @@ export const Footer = () => {
                                 variant="outline"
                                 className="group relative flex h-[52px] w-full sm:w-[380px] cursor-pointer items-center justify-center overflow-hidden rounded-[50px] border border-white/40 bg-transparent pl-6 pr-14 font-manrope text-[13px] font-bold tracking-wider text-white transition-all duration-700 ease-in-out hover:border-white/80 hover:bg-transparent hover:text-white sm:hover:w-[400px]"
                             >
-                                <span className="relative z-10">EXPLORE OUR PROGRAMS</span>
+                                <span className="relative z-10">{t("landing.footer.explorePrograms")}</span>
                                 <div className="absolute right-[6px] top-[6px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full transition-all duration-700 ease-in-out group-hover:rotate-45">
-                                    <Image src="/icons/icon-21.svg" alt="Arrow" width={40} height={40} />
+                                    <Image src="/icons/icon-21.svg" alt={t("landing.courses.arrowAlt")} width={40} height={40} />
                                 </div>
                             </Button>
                         </div>
@@ -82,11 +86,11 @@ export const Footer = () => {
                     {/* Brand Info */}
                     <div className="flex flex-col max-w-sm">
                         <div className="flex items-center gap-3 mb-4">
-                            <Image src="/assets/logo.png" alt="Gubaye Bet Logo" width={48} height={48} />
-                            <h2 className="font-bricolage text-[20px] md:text-[25px] font-bold text-white tracking-[-1px]">Gubaye Bet</h2>
+                            <Image src="/assets/logo.png" alt={t("landing.footer.logoAlt")} width={48} height={48} />
+                            <h2 className="font-bricolage text-[20px] md:text-[25px] font-bold text-white tracking-[-1px]">{t("landing.footer.brandName")}</h2>
                         </div>
                         <p className="font-manrope text-[15px] text-[#c4c4b5] dark:text-[#d4d4c5] leading-relaxed pr-8 mb-5">
-                            Preserving Orthodox wisdom through modern digital learning
+                            {t("landing.footer.brandTagline")}
                         </p>
 
                         {/* Nehemiah Open Source Community Showcase Badge */}
@@ -99,7 +103,7 @@ export const Footer = () => {
                             <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 ">
                                 <Image
                                     src="/assets/nehemiah-eotc-logo.png"
-                                    alt="ነህምያ Open Source Community"
+                                    alt={t("landing.footer.community")}
                                     width={28}
                                     height={34}
                                     className="object-contain max-h-full w-auto"
@@ -107,13 +111,13 @@ export const Footer = () => {
                             </div>
                             <div className="flex flex-col text-left">
                                 <span className="font-manrope text-[10px] font-bold uppercase tracking-wider text-[#D9A441] dark:text-[#e5b85e]">
-                                    Built by Community
+                                    {t("landing.footer.builtByCommunity")}
                                 </span>
                                 <span className="font-bricolage text-xs font-bold text-white group-hover:text-[#D9A441] dark:group-hover:text-[#e5b85e] transition-colors">
-                                    ነህምያ Open Source
+                                    {t("landing.footer.communityName")}
                                 </span>
                                 <span className="font-manrope text-[10px] text-[#a1a190] dark:text-[#b5b5a5]">
-                                    Building for the Glory of God
+                                    {t("landing.footer.buildingGlory")}
                                 </span>
                             </div>
                         </a>
@@ -121,25 +125,25 @@ export const Footer = () => {
 
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-8 lg:gap-16">
                         <div className="flex flex-col gap-4">
-                            <h4 className="font-manrope text-[16px] font-bold text-white mb-2">Quick Links</h4>
-                            <Link href="/" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">HOME</Link>
-                            <Link href="/#about" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">ABOUT US</Link>
-                            <Link href="/contact" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">CONTACT US</Link>
+                            <h4 className="font-manrope text-[16px] font-bold text-white mb-2">{t("landing.footer.quickLinks")}</h4>
+                            <Link href="/" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.home")}</Link>
+                            <Link href="/#about" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.aboutUs")}</Link>
+                            <Link href="/contact" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.contactUs")}</Link>
                         </div>
 
                         <div className="flex flex-col gap-4">
-                            <h4 className="font-manrope text-[16px] font-bold text-white mb-2">Explore</h4>
-                            <Link href="/#programs" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">PROGRAMS</Link>
-                            <Link href="/courses" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">COURSES</Link>
-                            <Link href="/#faq" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">FAQ</Link>
+                            <h4 className="font-manrope text-[16px] font-bold text-white mb-2">{t("landing.footer.exploreTitle")}</h4>
+                            <Link href="/#programs" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.programs")}</Link>
+                            <Link href="/courses" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.courses")}</Link>
+                            <Link href="/#faq" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.faq")}</Link>
                         </div>
 
                         <div className="flex flex-col gap-4 col-span-2 md:col-span-1">
-                            <h4 className="font-manrope text-[16px] font-bold text-white mb-2">Policies & Legal</h4>
-                            <Link href="/privacy" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">PRIVACY POLICY</Link>
-                            <Link href="/terms" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">TERMS &amp; CONDITIONS</Link>
-                            <Link href="/cookies" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">COOKIES POLICY</Link>
-                            <Link href="/refund-policy" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">REFUND POLICY</Link>
+                            <h4 className="font-manrope text-[16px] font-bold text-white mb-2">{t("landing.footer.policiesTitle")}</h4>
+                            <Link href="/privacy" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.privacy")}</Link>
+                            <Link href="/terms" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.terms")}</Link>
+                            <Link href="/cookies" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.cookies")}</Link>
+                            <Link href="/refund-policy" className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5] hover:text-white dark:hover:text-[#e5b85e] transition-colors">{t("landing.footer.refund")}</Link>
                         </div>
                     </div>
                 </div>
@@ -151,17 +155,19 @@ export const Footer = () => {
                     {/* Legal Entity & Copyright Disclaimer */}
                     <div className="py-4 text-xs text-[#a5a596] dark:text-[#b8b8a8] leading-relaxed border-t border-white/20 dark:border-[#D9A441]/15">
                         <p className="mb-1">
-                            <strong>Gubaye Bet EOTC Digital Learning Platform</strong> · Debre Berhan &amp; Addis Ababa, Ethiopia · Contact: <a href="mailto:supportgubaye@gmail.com" className="underline hover:text-white">supportgubaye@gmail.com</a>
+                            <strong>{t("landing.footer.platformName")}</strong> · {t("landing.footer.location")} · {t("landing.footer.contactLabel")} <a href="mailto:supportgubaye@gmail.com" className="underline hover:text-white">supportgubaye@gmail.com</a>
                         </p>
                         <p>
-                            Proudly engineered by <a href="https://www.eotcopensource.com" target="_blank" rel="noopener noreferrer" className="font-bold text-[#D9A441] dark:text-[#e5b85e] underline hover:text-[#e5b85e] dark:hover:text-[#f0cc7a]">ነህምያ Open Source Community</a>. All courses, liturgical manuscripts, sacred chant notations (Zema), and icons are property of the Ethiopian Orthodox Tewahedo Church and contributing scholars, licensed for personal study.
+                            {t("landing.footer.engineeredPrefix")}{" "}
+                            <a href="https://www.eotcopensource.com" target="_blank" rel="noopener noreferrer" className="font-bold text-[#D9A441] dark:text-[#e5b85e] underline hover:text-[#e5b85e] dark:hover:text-[#f0cc7a]">{t("landing.footer.community")}</a>
+                            {t("landing.footer.engineeredSuffix")}
                         </p>
                     </div>
 
                     {/* Footer Bottom */}
                     <div className="flex flex-col sm:flex-row items-center justify-between py-6 border-t border-white/20 dark:border-[#D9A441]/15 gap-4">
                         <p className="font-manrope text-[13px] text-[#c4c4b5] dark:text-[#d4d4c5]">
-                            &copy; 2026 Gubaye Bet
+                            {t("landing.footer.copyright")}
                         </p>
                         {/* Social Links */}
                         <div className="flex items-center gap-3">

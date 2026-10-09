@@ -6,6 +6,7 @@ import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgramItem } from "@/types/program";
+import { useI18n } from "@/i18n";
 
 interface ProgramCardProps {
   program: ProgramItem;
@@ -14,6 +15,7 @@ interface ProgramCardProps {
 
 export function ProgramCard({ program, index }: ProgramCardProps) {
   const router = useRouter();
+  const { t } = useI18n();
 
   return (
     <Card
@@ -34,7 +36,7 @@ export function ProgramCard({ program, index }: ProgramCardProps) {
         <div className="flex w-full flex-col gap-3 px-1 pb-1">
           <div className="flex w-full items-center justify-between text-xs">
             <span className="flex items-center gap-1.5 font-manrope font-medium text-[#575747] dark:text-[#c4c7b8]">
-              <Image src="/icons/clock.svg" alt="Clock" width={14} height={14} className="opacity-80" />
+              <Image src="/icons/clock.svg" alt={t("landing.programCard.clockAlt")} width={14} height={14} className="opacity-80" />
               {program.duration}
             </span>
             <span className="flex items-center gap-1 font-manrope font-bold text-[#856519] bg-[#FDF6E2] px-2.5 py-0.5 rounded-full dark:bg-[#38301a] dark:text-[#d9b96a]">
@@ -56,9 +58,9 @@ export function ProgramCard({ program, index }: ProgramCardProps) {
             className="group/btn relative flex h-10 w-full cursor-pointer items-center justify-center overflow-hidden rounded-[40px] border border-[#babab4] bg-transparent pl-4 pr-11 font-manrope text-xs font-bold tracking-[-0.15px] text-[#292907] transition-all duration-300 hover:border-[#7f7a6f] hover:bg-transparent dark:border-[#404c35] dark:text-[#ece9dd] dark:hover:border-[#d9a441]"
           >
             <span className="pointer-events-none absolute inset-y-[2px] right-[2px] w-[34px] rounded-full bg-[#d9a441] transition-[width] duration-500 ease-in-out group-hover/btn:w-[calc(100%-4px)]" />
-            <span className="relative z-10 transition-colors duration-300">VIEW PROGRAM</span>
+            <span className="relative z-10 transition-colors duration-300">{t("landing.programCard.viewProgram")}</span>
             <div className="absolute right-0.5 top-0.5 z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full">
-              <Image src="/icons/icon.svg" alt="Arrow" width={34} height={34} />
+              <Image src="/icons/icon.svg" alt={t("landing.programCard.arrowAlt")} width={34} height={34} />
             </div>
           </Button>
         </div>
