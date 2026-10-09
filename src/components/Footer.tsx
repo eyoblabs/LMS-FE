@@ -18,7 +18,7 @@ export const Footer = () => {
                     width={1280}
                     height={400}
                     aria-hidden="true"
-                    className="w-full max-w-7xl object-cover"
+                    className="w-full max-w-7xl object-cover h-auto"
                 />
             </div>
 

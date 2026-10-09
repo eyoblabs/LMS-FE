@@ -16,9 +16,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { GoogleLogin } from "@react-oauth/google";
 import { extractErrorMessage } from "@/lib/utils";
 import { getHomePathForRole } from "@/lib/auth/roleRouting";
+import { useI18n } from "@/i18n";
 
 export default function LoginPage() {
     const router = useRouter();
+    const { t } = useI18n();
     const { login, isLoading: globalLoading } = useAuthStore();
     const [localLoading, setLocalLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -67,7 +69,7 @@ export default function LoginPage() {
         try {
             await login(data);
             await useAuthStore.getState().fetchCurrentUser();
-            toast.success("Welcome back! You're now signed in.");
+            toast.success(t("auth.login.welcomeToast"));
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: unknown) {
             const errData = (error as { response?: { data?: Record<string, unknown> } })?.response?.data;
@@ -78,9 +80,9 @@ export default function LoginPage() {
                 JSON.stringify(errData || {}).toLowerCase().includes('suspended');
 
             if (isSuspended) {
-                setSuspensionError("Your Gubaye account has been suspended by an administrator. Please contact support.");
+                setSuspensionError(t("auth.login.suspendedMessage"));
             } else {
-                const msg = extractErrorMessage(error, "Incorrect email or password. Please try again.");
+                const msg = extractErrorMessage(error, t("auth.login.invalidCredentials"));
                 toast.error(msg, { duration: 6000 });
             }
         } finally {
@@ -94,10 +96,10 @@ export default function LoginPage() {
         try {
             await useAuthStore.getState().loginWithGoogle(credentialResponse.credential);
             await useAuthStore.getState().fetchCurrentUser();
-            toast.success("Google login successful");
+            toast.success(t("auth.login.googleSuccessToast"));
             redirectToPostAuthRoute(useAuthStore.getState().user);
         } catch (error: unknown) {
-            const msg = extractErrorMessage(error, "Google login failed");
+            const msg = extractErrorMessage(error, t("auth.login.googleFailed"));
             toast.error(msg);
         } finally {
             setIsGoogleLoading(false);
@@ -115,7 +117,7 @@ export default function LoginPage() {
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
-                                alt="Logo"
+                                alt={t("auth.common.logoAlt")}
                                 width={48}
                                 height={48}
                                 className="rounded-full bg-[#282906]"
@@ -131,10 +133,10 @@ export default function LoginPage() {
                                 {/* Heading */}
                                 <header className="flex flex-col">
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
-                                        Welcome to Gubaye bet
+                                        {t("auth.login.title")}
                                     </h1>
                                     <p className="font-manrope text-lg font-medium leading-6 tracking-[-0.19px] text-black dark:text-[#a0a597]">
-                                        Sign in to continue your learning journey
+                                        {t("auth.login.subtitle")}
                                     </p>
                                 </header>
 
@@ -151,7 +153,7 @@ export default function LoginPage() {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <h3 className="font-bricolage text-sm font-bold text-red-950">
-                                                    Account Suspended
+                                                    {t("auth.common.suspendedTitle")}
                                                 </h3>
                                                 <p className="mt-1 font-manrope text-xs leading-relaxed text-red-800">
                                                     {suspensionError}
@@ -162,7 +164,7 @@ export default function LoginPage() {
                                                         className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3.5 py-1.5 font-manrope text-xs font-semibold text-white shadow-xs hover:bg-red-700 transition-colors"
                                                     >
                                                         <Mail className="h-3.5 w-3.5" />
-                                                        Contact Support
+                                                        {t("auth.common.contactSupport")}
                                                     </a>
                                                 </div>
                                             </div>
@@ -186,7 +188,7 @@ export default function LoginPage() {
                                                 >
                                                     <div className="flex items-center justify-between gap-2 h-[18px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
-                                                            Email
+                                                            {t("auth.common.email")}
                                                         </span>
                                                         {errors.email?.message && (
                                                             <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
@@ -198,7 +200,7 @@ export default function LoginPage() {
                                                         id="email"
                                                         type="email"
                                                         autoComplete="email"
-                                                        placeholder="Enter your email"
+                                                        placeholder={t("auth.login.emailPlaceholder")}
                                                         disabled={isLoading}
                                                         className="h-auto border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                         {...register("email", {
@@ -220,7 +222,7 @@ export default function LoginPage() {
                                                 >
                                                     <div className="flex items-center justify-between gap-2 h-[18px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-4.25 tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
-                                                            Password
+                                                            {t("auth.common.password")}
                                                         </span>
                                                         {errors.password?.message && (
                                                             <span className="truncate text-right font-manrope text-[11px] font-medium text-red-500">
@@ -233,7 +235,7 @@ export default function LoginPage() {
                                                             id="password"
                                                             type={showPassword ? "text" : "password"}
                                                             autoComplete="current-password"
-                                                            placeholder="Enter your password"
+                                                            placeholder={t("auth.login.passwordPlaceholder")}
                                                             disabled={isLoading}
                                                             className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                             {...register("password", {
@@ -246,7 +248,7 @@ export default function LoginPage() {
                                                             type="button"
                                                             onClick={() => setShowPassword(!showPassword)}
                                                             className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
-                                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                                            aria-label={showPassword ? t("auth.common.hidePassword") : t("auth.common.showPassword")}
                                                         >
                                                             {showPassword ? (
                                                                 <Eye className="w-5 h-5" />
@@ -263,7 +265,7 @@ export default function LoginPage() {
                                                 href="/forgot-password"
                                                 className={`font-manrope text-[14.9px] font-medium leading-[21.3px] tracking-[-0.17px] text-[#d9a441] self-start hover:underline ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                                             >
-                                                forget password ?
+                                                {t("auth.login.forgotPassword")}
                                             </Link>
                                         </div>
 
@@ -274,11 +276,11 @@ export default function LoginPage() {
                                                 disabled={isLoading}
                                                 className="h-auto min-h-11 w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
                                             >
-                                                {localLoading ? <Spinner className="mr-2" /> : "LOG IN"}
+                                                {localLoading ? <Spinner className="mr-2" /> : t("auth.login.submit")}
                                             </Button>
 
                                             <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] dark:text-[#a0a597] mt-2">
-                                                OR
+                                                {t("auth.common.or")}
                                             </div>
 
                                             <Link
@@ -286,7 +288,7 @@ export default function LoginPage() {
                                                 className={`flex items-center justify-center gap-2 w-full h-11 rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors mt-2 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                                             >
                                                 <Phone className="h-5 w-5" />
-                                                Continue with Phone
+                                                {t("auth.common.continueWithPhone")}
                                             </Link>
 
                                             <div className="relative mt-2 w-full">
@@ -301,18 +303,18 @@ export default function LoginPage() {
                                                     ) : (
                                                         <Image
                                                             src="/icons/google.svg"
-                                                            alt="Google"
+                                                            alt={t("auth.common.googleAlt")}
                                                             width={20}
                                                             height={20}
                                                             className="h-5 w-5"
                                                         />
                                                     )}
-                                                    Continue with Google
+                                                    {t("auth.common.continueWithGoogle")}
                                                 </button>
                                                 <div ref={googleBtnRef} className="absolute inset-0 opacity-0 pointer-events-none overflow-hidden">
                                                     <GoogleLogin
                                                         onSuccess={handleGoogleSuccess}
-                                                        onError={() => toast.error("Google login failed")}
+                                                        onError={() => toast.error(t("auth.login.googleFailed"))}
                                                         theme="outline"
                                                         size="large"
                                                         shape="pill"
@@ -326,13 +328,13 @@ export default function LoginPage() {
                                     {/* Sign Up Link */}
                                     <div className="inline-flex flex-wrap items-center gap-1">
                                         <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
-                                            New to Gubaye bet?
+                                            {t("auth.common.newToGubaye")}
                                         </span>
                                         <Link
                                             href="/signup"
                                             className={`font-bricolage text-center text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                                         >
-                                            Create An Account
+                                            {t("auth.common.createAccount")}
                                         </Link>
                                     </div>
                                 </div>
@@ -345,20 +347,20 @@ export default function LoginPage() {
                 <aside className="relative hidden md:block">
                     <Image
                         src="/assets/login-lms-image.png"
-                        alt="Elderly Orthodox monk studying by candlelight"
+                        alt={t("auth.login.heroAlt")}
                         fill
                         className="object-cover"
                         priority
                     />
                     <button
                         type="button"
-                        aria-label="Close"
+                        aria-label={t("auth.common.close")}
                         onClick={() => router.push("/")}
                         className="absolute right-5.5 top-6 flex h-10.75 w-10.75 items-center justify-center rounded-full bg-[#faf8f2] dark:bg-[#252e20] transition-transform hover:scale-105"
                     >
                         <Image
                             src="/icons/close.svg"
-                            alt="Close"
+                            alt={t("auth.common.close")}
                             width={20}
                             height={20}
                         />

@@ -9,6 +9,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Loader2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/i18n";
 
 import { useCourseStore } from "@/stores/useCourseStore";
 
@@ -16,6 +17,7 @@ type VerifyState = "verifying" | "success" | "error";
 
 export default function PaymentSuccessPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const verifyPayment = useCourseStore((s) => s.verifyPayment);
   const { width, height } = useWindowSize();
   const [state, setState] = useState<VerifyState>("verifying");
@@ -28,7 +30,7 @@ export default function PaymentSuccessPage() {
       const paymentId = params.get("payment_id");
       const txRef = params.get("tx_ref");
       if (!paymentId && !txRef) {
-        setErrorMessage("No payment reference was found in the URL.");
+        setErrorMessage(t("payments.errorNoReference"));
         setState("error");
         return;
       }
@@ -36,14 +38,14 @@ export default function PaymentSuccessPage() {
       if (res.success) {
         setState("success");
       } else {
-        setErrorMessage(res.error || "Your payment could not be confirmed yet. Please try again.");
+        setErrorMessage(res.error || t("payments.errorNotConfirmed"));
         setState("error");
       }
     } catch {
-      setErrorMessage("Could not reach the payment service. Please try again.");
+      setErrorMessage(t("payments.errorUnreachable"));
       setState("error");
     }
-  }, [verifyPayment]);
+  }, [verifyPayment, t]);
 
   const handleRetry = () => {
     setState("verifying");
@@ -76,8 +78,8 @@ export default function PaymentSuccessPage() {
           {state === "verifying" && (
             <>
               <Loader2 className="h-12 w-12 animate-spin text-[#30402C] dark:text-[#a8c99e]" />
-              <h1 className="font-bricolage text-xl font-bold text-[#292907] dark:text-[#ece9dd]">Confirming your payment...</h1>
-              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">Please wait while we verify your transaction.</p>
+              <h1 className="font-bricolage text-xl font-bold text-[#292907] dark:text-[#ece9dd]">{t("payments.verifyingTitle")}</h1>
+              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">{t("payments.verifyingBody")}</p>
             </>
           )}
 
@@ -86,30 +88,30 @@ export default function PaymentSuccessPage() {
               <div className="w-24 h-24 flex items-center justify-center">
                 <Image
                   src="/icons/icons8-verified-account.gif"
-                  alt="Payment Verified"
+                  alt={t("payments.verifiedAlt")}
                   width={80}
                   height={80}
                   unoptimized
                   className="object-contain"
                 />
               </div>
-              <h1 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">Payment successful</h1>
+              <h1 className="font-bricolage text-2xl font-bold text-[#292907] dark:text-[#ece9dd]">{t("payments.successTitle")}</h1>
               <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">
-                Your enrollment is confirmed. Your course is now available in your dashboard.
+                {t("payments.successBody")}
               </p>
               <div className="flex w-full flex-col gap-3">
                 <Button
                   onClick={() => router.push("/dashboard")}
                   className="h-12 w-full rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white hover:bg-[#40572D] cursor-pointer"
                 >
-                  GO TO MY DASHBOARD
+                  {t("payments.goToDashboard")}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => router.push("/courses")}
                   className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white dark:border-[#d9a441] dark:text-[#ece9dd] dark:hover:bg-[#d9a441] dark:hover:text-[#14180f] cursor-pointer"
                 >
-                  BROWSE MORE COURSES
+                  {t("payments.browseMoreCourses")}
                 </Button>
               </div>
             </>
@@ -118,21 +120,21 @@ export default function PaymentSuccessPage() {
           {state === "error" && (
             <>
               <XCircle className="h-12 w-12 text-[#B45309]" />
-              <h1 className="font-bricolage text-xl font-bold text-[#292907] dark:text-[#ece9dd]">Could not confirm payment</h1>
-              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">{errorMessage || "If you were charged, your access will be granted shortly."}</p>
+              <h1 className="font-bricolage text-xl font-bold text-[#292907] dark:text-[#ece9dd]">{t("payments.errorTitle")}</h1>
+              <p className="font-sans text-sm text-[#575757] dark:text-[#c9ccbb]">{errorMessage || t("payments.errorFallback")}</p>
               <div className="flex w-full flex-col gap-3">
                 <Button
                   onClick={handleRetry}
                   className="h-12 w-full rounded-[40px] bg-[#30402C] font-sans text-sm font-semibold tracking-wide text-white hover:bg-[#40572D] cursor-pointer"
                 >
-                  TRY AGAIN
+                  {t("payments.tryAgain")}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => router.push("/dashboard")}
                   className="h-12 w-full rounded-[40px] border-[#292907] font-sans text-sm font-semibold text-[#292907] hover:bg-[#292907] hover:text-white dark:border-[#d9a441] dark:text-[#ece9dd] dark:hover:bg-[#d9a441] dark:hover:text-[#14180f] cursor-pointer"
                 >
-                  GO TO MY DASHBOARD
+                  {t("payments.goToDashboard")}
                 </Button>
               </div>
             </>

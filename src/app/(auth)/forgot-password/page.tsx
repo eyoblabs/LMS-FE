@@ -13,9 +13,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordFormSchema, type ForgotPasswordFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/i18n";
 
 export default function ForgotPasswordPage() {
     const router = useRouter();
+    const { t } = useI18n();
     const { requestPasswordReset, isLoading: globalLoading } = useAuthStore();
     const [localLoading, setLocalLoading] = useState(false);
     const isLoading = globalLoading || localLoading;
@@ -36,10 +38,10 @@ export default function ForgotPasswordPage() {
         setLocalLoading(true);
         try {
             await requestPasswordReset(data.email);
-            toast.success("Reset code sent! Check your email.");
+            toast.success(t("auth.forgotPassword.sentToast"));
             router.push(`/reset-password?email=${encodeURIComponent(data.email)}`);
         } catch (error: unknown) {
-            const msg = error instanceof Error ? error.message : "Failed to send reset code";
+            const msg = error instanceof Error ? error.message : t("auth.forgotPassword.failedToast");
             toast.error(msg);
         } finally {
             setLocalLoading(false);
@@ -56,7 +58,7 @@ export default function ForgotPasswordPage() {
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
-                                alt="Logo"
+                                alt={t("auth.common.logoAlt")}
                                 width={48}
                                 height={48}
                                 className="rounded-full bg-[#282906]"
@@ -75,16 +77,16 @@ export default function ForgotPasswordPage() {
                                     className="inline-flex items-center gap-2 font-manrope text-sm font-medium text-[#575757] dark:text-[#a0a597] transition-colors hover:text-[#292907] dark:hover:text-[#ece9dd]"
                                 >
                                     <ArrowLeft className="w-4 h-4" />
-                                    Back to login
+                                    {t("auth.forgotPassword.backToLogin")}
                                 </Link>
 
                                 {/* Heading */}
                                 <header className="flex flex-col gap-2">
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
-                                        Forgot password?
+                                        {t("auth.forgotPassword.title")}
                                     </h1>
                                     <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757] dark:text-[#a0a597]">
-                                        No worries! Enter your email and we&apos;ll send you a reset code.
+                                        {t("auth.forgotPassword.subtitle")}
                                     </p>
                                 </header>
 

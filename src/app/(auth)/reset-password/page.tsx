@@ -10,9 +10,11 @@ import { useAuthStore } from "@/stores/authStore";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { Eye, EyeClosedIcon } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 function ResetPasswordContent() {
     const router = useRouter();
+    const { t } = useI18n();
     const searchParams = useSearchParams();
     const emailFromParams = searchParams.get("email") ?? "";
 
@@ -64,9 +66,9 @@ function ResetPasswordContent() {
 
     const validateEmailStep = (): boolean => {
         const newErrors: Record<string, string> = {};
-        if (!email) newErrors.email = "Email is required";
+        if (!email) newErrors.email = t("auth.resetPassword.emailRequired");
         const otpCode = otp.join("");
-        if (otpCode.length !== 6) newErrors.otp = "Enter the full 6-digit code";
+        if (otpCode.length !== 6) newErrors.otp = t("auth.resetPassword.otpIncomplete");
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -74,10 +76,10 @@ function ResetPasswordContent() {
     const validatePasswordStep = (): boolean => {
         const newErrors: Record<string, string> = {};
         if (!hasMinLength || !hasUppercase || !hasNumber || !hasSpecial) {
-            newErrors.password = "Password does not meet requirements";
+            newErrors.password = t("auth.resetPassword.passwordRequirements");
         }
         if (password !== confirmPassword) {
-            newErrors.confirmPassword = "Passwords don't match";
+            newErrors.confirmPassword = t("auth.resetPassword.passwordsDontMatch");
         }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -94,9 +96,9 @@ function ResetPasswordContent() {
             });
             setResetToken(token);
             setStep(2);
-            toast.success("Code verified. Set a new password.");
+            toast.success(t("auth.resetPassword.verifiedToast"));
         } catch (error: unknown) {
-            const msg = error instanceof Error ? error.message : "Invalid or expired code";
+            const msg = error instanceof Error ? error.message : t("auth.resetPassword.invalidCodeToast");
             toast.error(msg);
         } finally {
             setLocalLoading(false);
@@ -113,10 +115,10 @@ function ResetPasswordContent() {
                 password,
                 confirmPassword,
             });
-            toast.success("Password reset successfully! Please log in.");
+            toast.success(t("auth.resetPassword.resetSuccessToast"));
             router.push("/login");
         } catch (error: unknown) {
-            const msg = error instanceof Error ? error.message : "Password reset failed";
+            const msg = error instanceof Error ? error.message : t("auth.resetPassword.resetFailedToast");
             toast.error(msg);
         } finally {
             setLocalLoading(false);
@@ -132,7 +134,7 @@ function ResetPasswordContent() {
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
-                                alt="Logo"
+                                alt={t("auth.common.logoAlt")}
                                 width={48}
                                 height={48}
                                 className="rounded-full bg-[#282906]"
@@ -158,16 +160,16 @@ function ResetPasswordContent() {
                                         </span>
                                     </div>
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
-                                        {step === 1 ? "Verify your code" : "Set a new password"}
+                                        {step === 1 ? t("auth.resetPassword.verifyTitle") : t("auth.resetPassword.setTitle")}
                                     </h1>
                                     <p className="font-manrope text-base font-medium leading-6 tracking-[-0.19px] text-[#575757] dark:text-[#a0a597]">
                                         {step === 1 ? (
                                             <>
-                                                Enter the code we sent to{" "}
-                                                <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{email || "your email"}</span>.
+                                                {t("auth.resetPassword.verifySubtitlePrefix")}{" "}
+                                                <span className="font-semibold text-[#292907] dark:text-[#ece9dd]">{email || t("auth.resetPassword.emailFallback")}</span>{t("auth.resetPassword.verifySubtitleSuffix")}
                                             </>
                                         ) : (
-                                            "Choose a strong password for your account."
+                                            t("auth.resetPassword.setSubtitle")
                                         )}
                                     </p>
                                 </header>
@@ -184,7 +186,7 @@ function ResetPasswordContent() {
                                                         id="reset-email"
                                                         type="email"
                                                         autoComplete="email"
-                                                        placeholder="Enter your email"
+                                                        placeholder={t("auth.resetPassword.emailPlaceholder")}
                                                         disabled={isLoading}
                                                         value={email}
                                                         onChange={(e) => setEmail(e.target.value)}
@@ -196,7 +198,7 @@ function ResetPasswordContent() {
                                         )}
 
                                         <div className="flex flex-col gap-3">
-                                            <span className="font-manrope text-sm font-medium text-[#292907] dark:text-[#ece9dd]">Reset Code</span>
+                                            <span className="font-manrope text-sm font-medium text-[#292907] dark:text-[#ece9dd]">{t("auth.resetPassword.resetCodeLabel")}</span>
                                             <div className="flex items-center justify-between gap-2" onPaste={handlePaste}>
                                                 {otp.map((digit, index) => (
                                                     <input
@@ -210,7 +212,7 @@ function ResetPasswordContent() {
                                                         onChange={(e) => handleOtpChange(index, e.target.value)}
                                                         onKeyDown={(e) => handleKeyDown(index, e)}
                                                         className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#babab4] dark:border-[#333a2e] bg-transparent text-center font-bricolage text-2xl font-semibold text-[#292907] dark:text-[#ece9dd] outline-none transition-colors focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/20 disabled:opacity-50"
-                                                        aria-label={`Digit ${index + 1}`}
+                                                        aria-label={t("auth.common.digitLabel", { n: index + 1 })}
                                                     />
                                                 ))}
                                             </div>
@@ -355,8 +357,9 @@ function ResetPasswordContent() {
 }
 
 export default function ResetPasswordPage() {
+    const { t } = useI18n();
     return (
-        <Suspense fallback={<div className="flex h-screen items-center justify-center">Loading...</div>}>
+        <Suspense fallback={<div className="flex h-screen items-center justify-center">{t("auth.common.loading")}</div>}>
             <ResetPasswordContent />
         </Suspense>
     );

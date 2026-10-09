@@ -15,9 +15,11 @@ import { signupFormSchema, type SignupFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
 import { GoogleLogin } from "@react-oauth/google";
 import { extractErrorMessage, normalizeEthiopianPhone } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export default function SignUpPage() {
     const router = useRouter();
+    const { t } = useI18n();
     const { register: registerUser, isLoading: globalLoading } = useAuthStore();
     const [localLoading, setLocalLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -67,10 +69,10 @@ export default function SignUpPage() {
                 phone: data.phone ? normalizeEthiopianPhone(data.phone) : undefined,
                 password: data.password,
             });
-            toast.success("Account created! We've sent a verification code to your email.");
+            toast.success(t("auth.signup.createdToast"));
             router.push(`/verify-email?email=${encodeURIComponent(data.email)}`);
         } catch (error: unknown) {
-            const msg = extractErrorMessage(error, "Registration failed. Please try again.");
+            const msg = extractErrorMessage(error, t("auth.signup.failedToast"));
             toast.error(msg, { duration: 6000 });
         } finally {
             setLocalLoading(false);
@@ -83,12 +85,12 @@ export default function SignUpPage() {
         try {
             await useAuthStore.getState().loginWithGoogle(credentialResponse.credential);
             await useAuthStore.getState().fetchCurrentUser();
-            toast.success("Google signup successful");
+            toast.success(t("auth.signup.googleSuccessToast"));
             const currentUser = useAuthStore.getState().user;
             const onboardingComplete = currentUser?.isOnboardingComplete ?? false;
             router.push(onboardingComplete ? "/dashboard" : "/onboarding");
         } catch (error: unknown) {
-            const msg = extractErrorMessage(error, "Google signup failed");
+            const msg = extractErrorMessage(error, t("auth.signup.googleFailed"));
             toast.error(msg);
         } finally {
             setIsGoogleLoading(false);
@@ -106,7 +108,7 @@ export default function SignUpPage() {
                         <Link href="/">
                             <Image
                                 src="/assets/logo.png"
-                                alt="Logo"
+                                alt={t("auth.common.logoAlt")}
                                 width={48}
                                 height={48}
                                 className="rounded-full bg-[#282906]"
@@ -122,10 +124,10 @@ export default function SignUpPage() {
                                 {/* Heading */}
                                 <header className="flex flex-col">
                                     <h1 className="font-bricolage text-[32px] font-semibold leading-10 tracking-[-0.21px] text-black dark:text-[#ece9dd]">
-                                        Create your account
+                                        {t("auth.signup.title")}
                                     </h1>
                                     <p className="font-manrope text-lg font-medium leading-6 tracking-[-0.19px] text-black dark:text-[#a0a597]">
-                                        Join Gubaye bet and start your learning journey
+                                        {t("auth.signup.subtitle")}
                                     </p>
                                 </header>
 
@@ -145,11 +147,11 @@ export default function SignUpPage() {
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
-                                                            Full Name
+                                                            {t("auth.common.fullName")}
                                                         </span>
                                                         {errors.fullName?.message && (
                                                             <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
-                                                                Required
+                                                                {t("auth.common.required")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -177,11 +179,11 @@ export default function SignUpPage() {
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
-                                                            Email
+                                                            {t("auth.common.email")}
                                                         </span>
                                                         {errors.email?.message && (
                                                             <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
-                                                                Invalid email
+                                                                {t("auth.common.invalidEmail")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -209,11 +211,11 @@ export default function SignUpPage() {
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
-                                                            Password
+                                                            {t("auth.common.password")}
                                                         </span>
                                                         {errors.password?.message && (
                                                             <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
-                                                                Invalid
+                                                                {t("auth.common.invalid")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -222,7 +224,7 @@ export default function SignUpPage() {
                                                             id="password"
                                                             type={showPassword ? "text" : "password"}
                                                             autoComplete="new-password"
-                                                            placeholder="*******"
+                                                            placeholder={t("auth.signup.passwordPlaceholder")}
                                                             disabled={isLoading}
                                                             className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                             {...register("password")}
@@ -231,7 +233,7 @@ export default function SignUpPage() {
                                                             type="button"
                                                             onClick={() => setShowPassword(!showPassword)}
                                                             className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
-                                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                                            aria-label={showPassword ? t("auth.common.hidePassword") : t("auth.common.showPassword")}
                                                         >
                                                             {showPassword ? (
                                                                 <Eye className="w-5 h-5" />
@@ -255,11 +257,11 @@ export default function SignUpPage() {
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
-                                                            Confirm Password
+                                                            {t("auth.common.confirmPassword")}
                                                         </span>
                                                         {(errors.confirmPassword?.message || showPasswordMismatch) && (
                                                             <span className="truncate text-right font-manrope text-[10px] text-red-500 font-medium">
-                                                                Mismatch
+                                                                {t("auth.common.mismatch")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -268,7 +270,7 @@ export default function SignUpPage() {
                                                             id="confirmPassword"
                                                             type={showConfirmPassword ? "text" : "password"}
                                                             autoComplete="new-password"
-                                                            placeholder="*******"
+                                                            placeholder={t("auth.signup.passwordPlaceholder")}
                                                             disabled={isLoading}
                                                             className="h-auto flex-1 min-w-0 border-0 bg-transparent p-0 font-manrope text-base font-normal leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#ece9dd] placeholder:text-[#babab4] dark:placeholder:text-[#666d60] outline-none disabled:opacity-50"
                                                             {...register("confirmPassword")}
@@ -277,7 +279,7 @@ export default function SignUpPage() {
                                                             type="button"
                                                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                                             className="shrink-0 text-[#babab4] dark:text-[#666d60] hover:text-[#292907] dark:hover:text-[#ece9dd] transition-colors flex items-center justify-center p-1"
-                                                            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                                            aria-label={showConfirmPassword ? t("auth.common.hidePassword") : t("auth.common.showPassword")}
                                                         >
                                                             {showConfirmPassword ? (
                                                                 <Eye className="w-5 h-5" />
@@ -292,10 +294,10 @@ export default function SignUpPage() {
 
                                         {/* Password Criteria */}
                                         <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a] dark:text-[#a0a597]">
-                                            <span className={`transition-colors ${hasUppercase ? 'text-green-600 dark:text-green-400' : ''}`}>• At least 1 uppercase letter</span>
-                                            <span className={`transition-colors ${hasNumber ? 'text-green-600 dark:text-green-400' : ''}`}>• At least 1 number</span>
-                                            <span className={`transition-colors ${hasSpecial ? 'text-green-600 dark:text-green-400' : ''}`}>• At least 1 special character</span>
-                                            <span className={`transition-colors ${hasMinLength ? 'text-green-600 dark:text-green-400' : ''}`}>• Minimum 8 characters</span>
+                                            <span className={`transition-colors ${hasUppercase ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementUppercase")}</span>
+                                            <span className={`transition-colors ${hasNumber ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementNumber")}</span>
+                                            <span className={`transition-colors ${hasSpecial ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementSpecial")}</span>
+                                            <span className={`transition-colors ${hasMinLength ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementLength")}</span>
                                         </div>
 
                                         {/* Terms & Conditions */}
@@ -414,20 +416,20 @@ export default function SignUpPage() {
                 <aside className="relative hidden md:block">
                     <Image
                         src="/assets/signup-lms-image.png"
-                        alt="Ethiopian Orthodox LMS Signup"
+                        alt={t("auth.signup.heroAlt")}
                         fill
                         className="object-cover"
                         priority
                     />
                     <button
                         type="button"
-                        aria-label="Close"
+                        aria-label={t("auth.common.close")}
                         onClick={() => router.push("/")}
                         className="absolute right-[22px] top-6 flex h-[43px] w-[43px] items-center justify-center rounded-full bg-[#faf8f2] dark:bg-[#252e20] transition-transform hover:scale-105"
                     >
                         <Image
                             src="/icons/close.svg"
-                            alt="Close"
+                            alt={t("auth.common.close")}
                             width={20}
                             height={20}
                         />

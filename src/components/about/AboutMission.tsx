@@ -2,24 +2,26 @@
 
 import Image from "next/image";
 import { CheckCircle2 } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export function AboutMission() {
+  const { t } = useI18n();
   const pillars = [
     {
-      title: "Centuries of Sacred Tradition",
-      desc: "Direct access to Zema, Qene, Metshaf, and Quter Bet cathedral curriculum.",
+      title: t("about.pillar1Title"),
+      desc: t("about.pillar1Desc"),
     },
     {
-      title: "Monastic & Seminary Faculty",
-      desc: "Learn from recognized priests, debteras, and theological educators.",
+      title: t("about.pillar2Title"),
+      desc: t("about.pillar2Desc"),
     },
     {
-      title: "Bilingual Ge'ez & Amharic Learning",
-      desc: "Accessible readings, audio pronunciations, and translated study resources.",
+      title: t("about.pillar3Title"),
+      desc: t("about.pillar3Desc"),
     },
     {
-      title: "Verified Course Certificates",
-      desc: "Record your academic achievement and personal spiritual dedication.",
+      title: t("about.pillar4Title"),
+      desc: t("about.pillar4Desc"),
     },
   ];
 
@@ -30,31 +32,29 @@ export function AboutMission() {
         <div className="relative mx-auto aspect-4/3 w-full max-w-[500px] overflow-hidden rounded-2xl border-2 border-[#d9a441]/40 shadow-md lg:col-span-6 lg:max-w-none">
           <Image
             src="/assets/orthodox-welcome-hero.jpg"
-            alt="Orthodox liturgical masters and students"
+            alt={t("about.missionImageAlt")}
             fill
             className="object-cover"
             sizes="(max-width: 1024px) 100vw, 50vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
           <span className="absolute bottom-4 left-4 rounded-full bg-[#242e1f]/90 px-3.5 py-1 text-xs font-semibold text-[#d9a441] backdrop-blur-xs">
-            Rooted in Antiquity · Built for Today
+            {t("about.missionBadge")}
           </span>
         </div>
 
         {/* Right: Mission & Pillars */}
         <div className="flex flex-col items-start lg:col-span-6">
           <span className="mb-2 text-xs font-bold tracking-wider text-[#d9a441] uppercase">
-            Our Purpose & Heritage
+            {t("about.purposeLabel")}
           </span>
 
           <h2 className="mb-4 font-bricolage text-2xl font-bold leading-tight text-[#292907] sm:text-3xl dark:text-[#f7f5ee]">
-            Bridging Ancient Cathedral Schools with Modern Digital Learning
+            {t("about.missionTitle")}
           </h2>
 
           <p className="mb-6 font-manrope text-sm leading-relaxed text-[#5D5F4D] dark:text-[#a8ad97]">
-            Gubaye was founded to bring the depth of Ethiopian Orthodox ecclesiastical scholarship
-            to learners across the world. We combine authentic liturgical wisdom with structured
-            courses, trusted teachers, and interactive community.
+            {t("about.missionBody")}
           </p>
 
           <div className="grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2">

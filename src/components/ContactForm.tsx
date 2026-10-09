@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -17,15 +16,32 @@ import { Spinner } from "@/components/ui/spinner";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { useI18n, type TranslationKey } from "@/i18n";
+import { useContactStore } from "@/stores";
+
+const CONTACT_FIELD_KEYS: Record<string, { label: TranslationKey; placeholder: TranslationKey }> = {
+  fullName: {
+    label: "contact.fieldFullName",
+    placeholder: "contact.fieldFullNamePlaceholder",
+  },
+  email: {
+    label: "contact.fieldEmail",
+    placeholder: "contact.fieldEmailPlaceholder",
+  },
+};
+
+const CONTACT_INFO_TITLE_KEYS: TranslationKey[] = ["contact.emailTitle", "contact.visitTitle"];
 
 const World = dynamic(
   () => import("@/components/ui/globe").then((mod) => mod.World),
-  { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-[#292907]/50" /> }
+  { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-[#30402C]/10 dark:bg-[#151C12]" /> }
 );
 
 
 export function ContactForm() {
-  const [isLoading, setIsLoading] = useState(false);
+  const { t, language } = useI18n();
+  const { isSubmitting, submitContactForm } = useContactStore();
+  const isLoading = isSubmitting;
 
   const {
     register,
@@ -44,17 +60,22 @@ export function ContactForm() {
   });
 
   const onSubmit = async (data: ContactFormSchema) => {
-    setIsLoading(true);
-    try {
-      // TODO: Replace with actual API submission
-      console.log("Contact form submitted:", data);
-      await new Promise((resolve) => setTimeout(resolve, 1500)); // Mock network delay
-      toast.success("Your message has been sent successfully!");
+    const res = await submitContactForm(data);
+    if (res.success) {
+      const deliveredMsg =
+        res.message ||
+        (language === "am"
+          ? "መልእክትዎ በተሳካ ሁኔታ ደርሷል!"
+          : "Your message has been delivered successfully!");
+      toast.success(deliveredMsg);
       reset();
-    } catch {
-      toast.error("Failed to send message. Please try again.");
-    } finally {
-      setIsLoading(false);
+    } else {
+      toast.error(
+        res.error ||
+        (language === "am"
+          ? "መልእክት መላክ አልተሳካም። እባክዎ እንደገና ይሞክሩ።"
+          : "Failed to send message. Please try again.")
+      );
     }
   };
 
@@ -65,7 +86,7 @@ export function ContactForm() {
         <CardContent className="flex flex-col gap-10 p-8">
           <header>
             <h2 className="font-bricolage text-[32px] font-semibold leading-10 text-[#292907] dark:text-[#ece9dd]">
-              Get in touch
+              {t("contact.formTitle")}
             </h2>
           </header>
 
@@ -77,12 +98,12 @@ export function ContactForm() {
                     htmlFor={field.id}
                     className="font-manrope text-lg font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]"
                   >
-                    {field.label}
+                    {t(CONTACT_FIELD_KEYS[field.id].label)}
                   </Label>
                   <Input
                     id={field.id}
                     type={field.type}
-                    placeholder={field.placeholder}
+                    placeholder={t(CONTACT_FIELD_KEYS[field.id].placeholder)}
                     disabled={isLoading}
                     className="h-auto rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7b7b] shadow-none disabled:opacity-50 dark:border-[#2a3624] dark:bg-[#151c12] dark:text-[#ece9dd]"
                     {...register(field.id as keyof ContactFormSchema)}
@@ -101,12 +122,12 @@ export function ContactForm() {
                 htmlFor="subject"
                 className="font-manrope text-lg font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]"
               >
-                Subject
+                {t("contact.subject")}
               </Label>
               <Input
                 id="subject"
                 type="text"
-                placeholder="Subject.."
+                placeholder={t("contact.subjectPlaceholder")}
                 disabled={isLoading}
                 className="h-auto rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7a7a] shadow-none disabled:opacity-50 dark:border-[#2a3624] dark:bg-[#151c12] dark:text-[#ece9dd]"
                 {...register("subject")}
@@ -121,11 +142,11 @@ export function ContactForm() {
                 htmlFor="message"
                 className="font-manrope text-lg font-normal leading-[26px] text-[#292907] dark:text-[#ece9dd]"
               >
-                Message
+                {t("contact.message")}
               </Label>
               <Textarea
                 id="message"
-                placeholder="Write Something"
+                placeholder={t("contact.messagePlaceholder")}
                 disabled={isLoading}
                 className="min-h-[140px] resize-y rounded-[10px] border-[#e7e7e7] px-4 py-3 font-sans text-base text-[#292907] placeholder:text-[#7e7b7b] shadow-none disabled:opacity-50 dark:border-[#2a3624] dark:bg-[#151c12] dark:text-[#ece9dd]"
                 {...register("message")}
@@ -147,9 +168,9 @@ export function ContactForm() {
                   {...register("consent")}
                 />
                 <span className="font-manrope text-xs sm:text-sm leading-snug text-[#40423A]">
-                  I consent to having Gubaye Bet process my submitted personal information to respond to my inquiry in accordance with the{" "}
+                  {t("contact.consentPrefix")}{" "}
                   <Link href="/privacy" className="font-semibold underline text-[#292907] hover:text-[#40572D] focus-visible:ring-1 focus-visible:ring-[#292907]">
-                    Privacy Policy
+                    {t("contact.privacyPolicy")}
                   </Link>.
                 </span>
               </label>
@@ -168,10 +189,10 @@ export function ContactForm() {
               >
                 <span className="pointer-events-none absolute inset-y-[3px] right-[3px] w-[42px] rounded-full bg-[#FCFAF5] transition-all duration-700 ease-in-out group-hover:w-[calc(100%-6px)]" />
                 <span className="relative z-10 flex items-center">
-                  {isLoading ? <Spinner className="mr-2" /> : "SUBMIT"}
+                  {isLoading ? <Spinner className="mr-2" /> : t("contact.submit")}
                 </span>
                 <div className="absolute right-[4px] top-[3px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full">
-                  <Image src="/icons/icon-14.svg" alt="Arrow" width={40} height={40} />
+                  <Image src="/icons/icon-14.svg" alt={t("contact.arrowAlt")} width={40} height={40} />
                 </div>
               </Button>
             </div>
@@ -180,50 +201,50 @@ export function ContactForm() {
       </Card>
 
       {/* Side Info Cards */}
-      <div className="flex w-full lg:w-[570px] flex-col rounded-2xl overflow-hidden shadow-sm shrink-0">
+      <div className="flex w-full lg:w-[570px] flex-col rounded-2xl overflow-hidden shadow-sm shrink-0 bg-white dark:bg-[#1E2318] border border-[#EAE6E6] dark:border-[#2A3624]">
         {/* Interactive Globe */}
-        <div className="h-[400px] w-full rounded-t-2xl flex items-center justify-center overflow-hidden">
+        <div className="h-[400px] w-full flex items-center justify-center overflow-hidden bg-[#FAF8F2] dark:bg-[#151C12] border-b border-[#EAE6E6] dark:border-[#2A3624]">
           <World
             globeConfig={{
               pointSize: 4,
-              globeColor: "#062056",
+              globeColor: "#1A2617",
               showAtmosphere: true,
-              atmosphereColor: "#FFFFFF",
-              atmosphereAltitude: 0.1,
-              emissive: "#062056",
-              emissiveIntensity: 0.1,
+              atmosphereColor: "#D9A441",
+              atmosphereAltitude: 0.16,
+              emissive: "#20301D",
+              emissiveIntensity: 0.22,
               shininess: 0.9,
-              polygonColor: "rgba(255,255,255,0.7)",
-              ambientLight: "#38bdf8",
+              polygonColor: "rgba(240, 235, 220, 0.75)",
+              ambientLight: "#faeed3",
               directionalLeftLight: "#ffffff",
-              directionalTopLight: "#ffffff",
-              pointLight: "#ffffff",
-              arcTime: 1000,
+              directionalTopLight: "#fbe7b5",
+              pointLight: "#D9A441",
+              arcTime: 1200,
               arcLength: 0.9,
-              rings: 1,
+              rings: 2,
               maxRings: 3,
-              initialPosition: { lat: 22.3193, lng: 114.1694 },
+              initialPosition: { lat: 9.0222, lng: 38.7468 },
               autoRotate: true,
-              autoRotateSpeed: 1,
+              autoRotateSpeed: 0.8,
             }}
             data={globeArcs}
           />
         </div>
-        <Card className="w-full rounded-none border-0 bg-transparent shadow-none">
-          <CardContent className="flex flex-col gap-1 p-1">
+        <Card className="w-full rounded-none border-0 bg-transparent shadow-none p-6">
+          <CardContent className="flex flex-col gap-3 p-0">
             {contactInfo.map(({ title, value }, index) => (
               <article
                 key={title}
-                className={`flex flex-col items-start gap-2 pl-3 pb-4 ${index < contactInfo.length - 1
+                className={`flex flex-col items-start gap-1 pb-4 ${index < contactInfo.length - 1
                   ? "border-b border-[#eae6e6] dark:border-[#2a3624]"
                   : ""
                   }`}
               >
-                <h3 className="font-bricolage text-2xl font-semibold leading-8 text-[#292907] dark:text-[#ece9dd]">
-                  {title}
+                <h3 className="font-bricolage text-xl font-semibold leading-7 text-[#292907] dark:text-[#ece9dd]">
+                  {t(CONTACT_INFO_TITLE_KEYS[index])}
                 </h3>
-                <p className="font-manrope text-lg font-normal leading-[26px] text-[#292907]/80 dark:text-[#c9ccbb]">
-                  {value}
+                <p className="font-manrope text-base font-normal leading-relaxed text-[#292907]/80 dark:text-[#c9ccbb]">
+                  {index === 1 ? t("contact.visitValue") : value}
                 </p>
               </article>
             ))}

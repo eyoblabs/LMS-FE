@@ -300,7 +300,7 @@ export const contactInfo = [
     value: "Debre Berhan & Addis Ababa, Ethiopia",
   },
 ];
-const colors = ["#06b6d4", "#3b82f6", "#6366f1"];
+const colors = ["#D9A441", "#556B3A", "#C28728"];
 export const globeArcs = [
   // Washington D.C., USA
   {

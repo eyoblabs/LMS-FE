@@ -1,12 +1,14 @@
 "use client";
 
 import { Sparkles, BookOpen, Users, Award } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export function AboutHero() {
+  const { t } = useI18n();
   const highlights = [
-    { icon: BookOpen, label: "Traditional Curriculum", desc: "Zema, Qene, & Scripture" },
-    { icon: Users, label: "30k+ Students", desc: "Worldwide Orthodox learners" },
-    { icon: Award, label: "Certified Tracks", desc: "Recognized achievement" },
+    { icon: BookOpen, label: t("about.highlight1Label"), desc: t("about.highlight1Desc") },
+    { icon: Users, label: t("about.highlight2Label"), desc: t("about.highlight2Desc") },
+    { icon: Award, label: t("about.highlight3Label"), desc: t("about.highlight3Desc") },
   ];
 
   return (
@@ -14,17 +16,16 @@ export function AboutHero() {
       <div className="mx-auto max-w-4xl">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#d9a441]/30 bg-[#d9a441]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#8a6519] dark:text-[#e5b85e]">
           <Sparkles className="h-3.5 w-3.5" />
-          <span>About Gubaye Orthodox LMS</span>
+          <span>{t("about.badge")}</span>
         </div>
 
         <h1 className="mb-5 font-bricolage text-3xl font-bold leading-tight text-[#292907] sm:text-4xl md:text-[50px] md:leading-[60px] dark:text-[#ece9dd]">
-          Deepen your understanding of{" "}
-          <span className="text-[#d9a441]">Orthodox teachings</span> with courses.
+          {t("about.titleLead")}{" "}
+          <span className="text-[#d9a441]">{t("about.titleHighlight")}</span> {t("about.titleTrail")}
         </h1>
 
         <p className="mx-auto max-w-2xl font-manrope text-base leading-relaxed text-[#5D5F4D] sm:text-lg dark:text-[#c9ccbb]">
-          Flexible and practical courses designed to help learners deepen their knowledge
-          and strengthen their understanding of Orthodox teachings.
+          {t("about.subtitle")}
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
