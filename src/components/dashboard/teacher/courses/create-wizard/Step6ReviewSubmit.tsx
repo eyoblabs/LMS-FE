@@ -7,6 +7,8 @@ import { useI18n } from "@/i18n";
 interface Step6ReviewSubmitProps {
   method: "self-service" | "assisted";
   programType: "long-term" | "short";
+  title?: string;
+  thumbnail?: File | null;
   confirmed: boolean;
   onConfirmChange: (checked: boolean) => void;
 }
@@ -14,10 +16,25 @@ interface Step6ReviewSubmitProps {
 export function Step6ReviewSubmit({
   method,
   programType,
+  title,
+  thumbnail,
   confirmed,
   onConfirmChange,
 }: Step6ReviewSubmitProps) {
   const { t } = useI18n();
+
+  const previewUrl = React.useMemo(() => {
+    if (!thumbnail) return null;
+    return URL.createObjectURL(thumbnail);
+  }, [thumbnail]);
+
+  React.useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const miniWorkflow = [
     { key: "draft", label: t("lifecycle.draft"), isCurrent: true },
@@ -49,6 +66,21 @@ export function Step6ReviewSubmit({
             </b>
           </div>
         </div>
+
+        {thumbnail && previewUrl && (
+          <div className="pt-3 border-t border-[#E8E6DC] dark:border-[#2A3624] flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewUrl}
+              alt="Course thumbnail"
+              className="w-16 h-10 object-cover rounded-lg border border-[#D8D8CC] dark:border-[#2A3624] shrink-0"
+            />
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] text-[#77796E] dark:text-[#9CA3AF] block">{t("courseCreation.thumbnailLabel")}</span>
+              <p className="text-xs font-bold text-[#292907] dark:text-[#F8F7F0] truncate">{title || thumbnail.name}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       <p className="text-xs text-[#77796E] dark:text-[#9CA3AF] font-medium leading-relaxed">

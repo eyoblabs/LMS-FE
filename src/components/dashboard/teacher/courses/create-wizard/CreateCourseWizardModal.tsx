@@ -36,6 +36,7 @@ export function CreateCourseWizardModal({
   const [error, setError] = useState<string | null>(null);
   const [materials, setMaterials] = useState<CourseMaterialItem[]>([]);
   const [assistedDone, setAssistedDone] = useState(false);
+  const [thumbnail, setThumbnail] = useState<File | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -58,7 +59,7 @@ export function CreateCourseWizardModal({
     seoDescription: "",
   });
 
-  const { createCourse, uploadCourseMaterial, submitCourseForReview } =
+  const { createCourse, uploadCourseMaterial, submitCourseForReview, uploadThumbnail } =
     useTeacherCoursesStore();
 
   const isAssisted = formData.method === "assisted";
@@ -73,8 +74,18 @@ export function CreateCourseWizardModal({
       if (current === 2 && !formData.title.trim()) {
         return t("courseCreation.titleRequired");
       }
-    } else if (current === 3 && !formData.title.trim()) {
-      return t("courseCreation.titleRequired");
+    } else {
+      if (current === 3) {
+        if (!formData.title.trim()) {
+          return t("courseCreation.titleRequired");
+        }
+        if (!formData.fullDescription.trim()) {
+          return t("courseCreation.descriptionRequired");
+        }
+      }
+      if (current === 5 && !thumbnail) {
+        return t("courseCreation.thumbnailRequired");
+      }
     }
     return null;
   };
@@ -117,9 +128,21 @@ export function CreateCourseWizardModal({
   const handleSelfServiceSubmit = async () => {
     if (!formData.title.trim()) {
       setError(t("courseCreation.titleRequired"));
+      setStep(3);
+      return;
+    }
+    if (!formData.fullDescription.trim()) {
+      setError(t("courseCreation.descriptionRequired"));
+      setStep(3);
+      return;
+    }
+    if (!thumbnail) {
+      setError(t("courseCreation.thumbnailRequired"));
+      setStep(5);
       return;
     }
     setSubmitting(true);
+    setError(null);
     const priceAmount =
       formData.pricingType === "free"
         ? 0
@@ -128,6 +151,8 @@ export function CreateCourseWizardModal({
     const newCourse = await createCourse({
       title: formData.title.trim(),
       title_amharic: formData.titleAmharic.trim() || undefined,
+      description: formData.fullDescription.trim(),
+      short_description: formData.shortDescription.trim() || undefined,
       course_type:
         formData.programType === "long-term" ? "long_term" : "short_term",
       is_free: formData.pricingType === "free",
@@ -135,11 +160,18 @@ export function CreateCourseWizardModal({
       currency: formData.currency,
     });
 
-    setSubmitting(false);
-    if (newCourse) {
-      onClose();
-      onSuccess(newCourse.id);
+    if (!newCourse) {
+      setSubmitting(false);
+      return;
     }
+
+    if (thumbnail) {
+      await uploadThumbnail(newCourse.id, thumbnail);
+    }
+
+    setSubmitting(false);
+    onClose();
+    onSuccess(newCourse.id);
   };
 
   const handleAssistedSubmit = async () => {
@@ -278,6 +310,7 @@ export function CreateCourseWizardModal({
                   prerequisites={formData.prerequisites}
                   targetAudience={formData.targetAudience}
                   onChange={handleFieldChange}
+                  errorMessage={error}
                 />
               )}
 
@@ -295,10 +328,16 @@ export function CreateCourseWizardModal({
 
               {step === 5 && (
                 <Step5MediaSeo
+                  thumbnail={thumbnail}
+                  onThumbnailChange={(f) => {
+                    setThumbnail(f);
+                    if (f) setError(null);
+                  }}
                   seoTitle={formData.seoTitle}
                   seoKeywords={formData.seoKeywords}
                   seoDescription={formData.seoDescription}
                   onChange={handleFieldChange}
+                  errorMessage={error}
                 />
               )}
 
@@ -306,6 +345,8 @@ export function CreateCourseWizardModal({
                 <Step6ReviewSubmit
                   method={formData.method}
                   programType={formData.programType}
+                  title={formData.title}
+                  thumbnail={thumbnail}
                   confirmed={confirmed}
                   onConfirmChange={setConfirmed}
                 />
@@ -341,7 +382,7 @@ export function CreateCourseWizardModal({
           ) : (
             <button
               type="button"
-              disabled={submitting || !confirmed}
+              disabled={submitting || !confirmed || (!isAssisted && !thumbnail)}
               className="px-6 py-2.5 bg-[#30402C] hover:bg-[#42563A] dark:bg-[#3D5237] dark:hover:bg-[#4E6847] text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shadow-xs"
               onClick={handleSubmit}
             >

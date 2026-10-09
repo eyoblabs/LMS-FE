@@ -14,6 +14,7 @@ interface Step3BasicInfoProps {
   prerequisites: string;
   targetAudience: string;
   onChange: (key: string, value: string) => void;
+  errorMessage?: string | null;
 }
 
 export function Step3BasicInfo({
@@ -24,19 +25,29 @@ export function Step3BasicInfo({
   prerequisites,
   targetAudience,
   onChange,
+  errorMessage,
 }: Step3BasicInfoProps) {
   const { t } = useI18n();
+
+  const isTitleMissing = Boolean(errorMessage && !title.trim());
+  const isDescMissing = Boolean(errorMessage && !fullDescription.trim());
+
   return (
     <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-1">
       {/* Row 1: English & Amharic Title */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">{t("courseCreation.titleEnLabel")}</Label>
+          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8] flex items-center gap-1">
+            <span>{t("courseCreation.titleEnLabel")}</span>
+            <span className="text-[#B3261E] dark:text-[#F87171]">*</span>
+          </Label>
           <Input
             value={title}
             onChange={(e) => onChange("title", e.target.value)}
             placeholder="e.g. Foundations of Qene Composition"
-            className="h-10 bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C]"
+            className={`h-10 bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C] ${
+              isTitleMissing ? "border-[#B3261E] dark:border-[#B3261E] ring-1 ring-[#B3261E]" : ""
+            }`}
           />
         </div>
         <div className="space-y-1.5">
@@ -64,13 +75,23 @@ export function Step3BasicInfo({
 
       {/* Full description */}
       <div className="space-y-1.5">
-        <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">{t("courseCreation.fullDescLabel")}</Label>
+        <div className="flex items-center justify-between">
+          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8] flex items-center gap-1">
+            <span>{t("courseCreation.fullDescLabel")}</span>
+            <span className="text-[#B3261E] dark:text-[#F87171]">*</span>
+          </Label>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#B3261E]/10 dark:bg-[#B3261E]/20 text-[#B3261E] dark:text-[#F87171] uppercase tracking-wider">
+            {t("courseCreation.thumbnailBadgeRequired")}
+          </span>
+        </div>
         <Textarea
           rows={3}
           value={fullDescription}
           onChange={(e) => onChange("fullDescription", e.target.value)}
           placeholder="Detailed description of what students will learn"
-          className="bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C] resize-none"
+          className={`bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C] resize-none ${
+            isDescMissing ? "border-[#B3261E] dark:border-[#B3261E] ring-1 ring-[#B3261E]" : ""
+          }`}
         />
       </div>
 

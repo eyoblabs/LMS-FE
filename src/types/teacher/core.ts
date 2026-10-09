@@ -82,6 +82,8 @@ export interface TeacherCourseDetail extends Course {
 export interface CoursePayload {
   title: string;
   title_amharic?: string;
+  description?: string;
+  short_description?: string;
   course_type?: "short_term" | "long_term";
   is_free?: boolean;
   price?: number;
