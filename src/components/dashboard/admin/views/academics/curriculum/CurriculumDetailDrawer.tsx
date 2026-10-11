@@ -28,8 +28,7 @@ export function CurriculumDetailDrawer({ module, isOpen, onClose }: CurriculumDe
   return (
     <div className="fixed inset-0 z-50 overflow-hidden font-manrope">
       <div
-        className="absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
         onClick={onClose}
       />
 

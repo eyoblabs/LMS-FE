@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordFormSchema, type ForgotPasswordFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 export default function ForgotPasswordPage() {
     const router = useRouter();
@@ -95,11 +96,12 @@ export default function ForgotPasswordPage() {
                                     {/* Email Field */}
                                     <label
                                         htmlFor="forgot-email"
-                                        className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                        className={cn(
+                                            "flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors",
                                             errors.email
                                                 ? "border-red-500/80 focus-within:border-red-500"
                                                 : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                        }`}
+                                        )}
                                     >
                                         <div className="flex items-center justify-between gap-2 h-[18px]">
                                             <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">

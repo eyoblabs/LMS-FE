@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Eye, EyeClosedIcon, Phone } from "lucide-react";
@@ -14,8 +14,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signupFormSchema, type SignupFormSchema } from "@/lib/form-validation";
 import { Spinner } from "@/components/ui/spinner";
 import { GoogleLogin } from "@react-oauth/google";
-import { extractErrorMessage, normalizeEthiopianPhone } from "@/lib/utils";
+import { cn, extractErrorMessage, normalizeEthiopianPhone } from "@/lib/utils";
 import { useI18n } from "@/i18n";
+import { useLastAuth } from "@/lib/auth/lastAuthMethod";
+import { LastUsedBadge } from "@/components/auth/LastUsedBadge";
 
 export default function SignUpPage() {
     const router = useRouter();
@@ -28,9 +30,13 @@ export default function SignUpPage() {
     const isLoading = globalLoading || localLoading || isGoogleLoading;
     const googleBtnRef = useRef<HTMLDivElement>(null);
 
+    const { method: lastMethod, identifier: lastIdentifier } = useLastAuth();
+
     const {
         register,
         handleSubmit,
+        setValue,
+        getValues,
         watch,
         formState: { errors },
     } = useForm<SignupFormSchema>({
@@ -46,6 +52,14 @@ export default function SignUpPage() {
             agreedToTerms: false,
         },
     });
+
+    useEffect(() => {
+        if (lastMethod === "email" && lastIdentifier && !getValues("email")) {
+            setValue("email", lastIdentifier, { shouldValidate: false });
+        } else if (lastMethod === "phone" && lastIdentifier && !getValues("phone")) {
+            setValue("phone", lastIdentifier, { shouldValidate: false });
+        }
+    }, [lastMethod, lastIdentifier, setValue, getValues]);
 
     const passwordValue = watch("password") || "";
     const confirmPasswordValue = watch("confirmPassword") || "";
@@ -139,11 +153,12 @@ export default function SignUpPage() {
                                             <div className="flex flex-col">
                                                 <label
                                                     htmlFor="fullName"
-                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                    className={cn(
+                                                        "flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors",
                                                         errors.fullName
                                                             ? "border-red-500/80 focus-within:border-red-500"
                                                             : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                                    }`}
+                                                    )}
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
@@ -171,11 +186,14 @@ export default function SignUpPage() {
                                             <div className="flex flex-col">
                                                 <label
                                                     htmlFor="email"
-                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                    className={cn(
+                                                        "flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-all",
                                                         errors.email
                                                             ? "border-red-500/80 focus-within:border-red-500"
+                                                            : lastMethod === "email"
+                                                            ? "border-[#d9a441] ring-1 ring-[#d9a441]/25 bg-[#d9a441]/[0.02] dark:bg-[#d9a441]/[0.04] focus-within:border-[#d9a441]"
                                                             : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                                    }`}
+                                                    )}
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
@@ -203,11 +221,12 @@ export default function SignUpPage() {
                                             <div className="flex flex-col">
                                                 <label
                                                     htmlFor="password"
-                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                    className={cn(
+                                                        "flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors",
                                                         errors.password
                                                             ? "border-red-500/80 focus-within:border-red-500"
                                                             : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                                    }`}
+                                                    )}
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
@@ -249,11 +268,12 @@ export default function SignUpPage() {
                                             <div className="flex flex-col">
                                                 <label
                                                     htmlFor="confirmPassword"
-                                                    className={`flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors ${
+                                                    className={cn(
+                                                        "flex flex-col justify-between min-h-[58px] rounded-lg border px-3 pb-2 pt-1.5 bg-transparent transition-colors",
                                                         (errors.confirmPassword || showPasswordMismatch)
                                                             ? "border-red-500/80 focus-within:border-red-500"
                                                             : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                                    }`}
+                                                    )}
                                                 >
                                                     <div className="flex items-center justify-between gap-1 h-[17px]">
                                                         <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
@@ -294,14 +314,14 @@ export default function SignUpPage() {
 
                                         {/* Password Criteria */}
                                         <div className="flex flex-wrap gap-x-4 gap-y-1 font-manrope text-[11px] font-medium text-[#7a7a7a] dark:text-[#a0a597]">
-                                            <span className={`transition-colors ${hasUppercase ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementUppercase")}</span>
-                                            <span className={`transition-colors ${hasNumber ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementNumber")}</span>
-                                            <span className={`transition-colors ${hasSpecial ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementSpecial")}</span>
-                                            <span className={`transition-colors ${hasMinLength ? 'text-green-600 dark:text-green-400' : ''}`}>{t("auth.common.passwordRequirementLength")}</span>
+                                            <span className={cn("transition-colors", hasUppercase && "text-green-600 dark:text-green-400")}>{t("auth.common.passwordRequirementUppercase")}</span>
+                                            <span className={cn("transition-colors", hasNumber && "text-green-600 dark:text-green-400")}>{t("auth.common.passwordRequirementNumber")}</span>
+                                            <span className={cn("transition-colors", hasSpecial && "text-green-600 dark:text-green-400")}>{t("auth.common.passwordRequirementSpecial")}</span>
+                                            <span className={cn("transition-colors", hasMinLength && "text-green-600 dark:text-green-400")}>{t("auth.common.passwordRequirementLength")}</span>
                                         </div>
 
                                         {/* Terms & Conditions */}
-                                        <label className={`flex items-start gap-3 cursor-pointer mt-4 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}>
+                                        <label className={cn("flex items-start gap-3 cursor-pointer mt-4", isLoading && "pointer-events-none opacity-50")}>
                                             <div className="relative flex items-center justify-center mt-0.5">
                                                 <input
                                                     type="checkbox"
@@ -340,50 +360,74 @@ export default function SignUpPage() {
 
                                         {/* Buttons */}
                                         <div className="flex flex-col items-center gap-1 mt-4">
-                                            <Button
-                                                type="submit"
-                                                disabled={isLoading}
-                                                className="h-auto min-h-[44px] w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
-                                            >
-                                                {localLoading ? <Spinner className="mr-2" /> : "CREATE ACCOUNT"}
-                                            </Button>
-
-                                            <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] dark:text-[#a0a597] mt-2">
-                                                OR
+                                            <div className="relative w-full">
+                                                <Button
+                                                    type="submit"
+                                                    disabled={isLoading}
+                                                    className="h-auto min-h-[44px] w-full rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] hover:bg-[#d9a441]/90 disabled:opacity-50 cursor-pointer"
+                                                >
+                                                    {localLoading ? <Spinner className="mr-2" /> : t("auth.common.createAccount").toUpperCase()}
+                                                </Button>
+                                                {lastMethod === "email" && (
+                                                    <LastUsedBadge className="absolute -top-2.5 right-4 z-10" />
+                                                )}
                                             </div>
 
-                                            <Link
-                                                href="/login/phone?from=signup"
-                                                className={`flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors mt-2 ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
-                                            >
-                                                <Phone className="h-5 w-5" />
-                                                Continue with Phone
-                                            </Link>
+                                            <div className="font-manrope text-center text-xs font-bold leading-normal tracking-[-0.17px] text-[#292907] dark:text-[#a0a597] mt-2">
+                                                {t("auth.common.or")}
+                                            </div>
+
+                                            <div className="relative mt-2 w-full">
+                                                <Link
+                                                    href="/login/phone?from=signup"
+                                                    className={cn(
+                                                        "flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border px-4 font-manrope text-sm font-medium leading-5 transition-all",
+                                                        lastMethod === "phone"
+                                                            ? "border-[#d9a441] bg-[#d9a441]/[0.06] text-[#292907] dark:text-[#ece9dd] ring-1 ring-[#d9a441]/30 hover:bg-[#d9a441]/10"
+                                                            : "border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624]",
+                                                        isLoading && "pointer-events-none opacity-50"
+                                                    )}
+                                                >
+                                                    <Phone className="h-5 w-5" />
+                                                    <span>{t("auth.common.continueWithPhone")}</span>
+                                                </Link>
+                                                {lastMethod === "phone" && (
+                                                    <LastUsedBadge className="absolute -top-2.5 right-4 z-10" />
+                                                )}
+                                            </div>
 
                                             <div className="relative mt-2 w-full">
                                                 <button
                                                     type="button"
                                                     disabled={isLoading}
                                                     onClick={() => googleBtnRef.current?.querySelector<HTMLElement>('[role="button"]')?.click()}
-                                                    className="flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] px-4 font-manrope text-sm font-medium leading-5 text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624] transition-colors disabled:opacity-50 cursor-pointer"
+                                                    className={cn(
+                                                        "flex items-center justify-center gap-2 w-full h-[44px] rounded-[42px] border px-4 font-manrope text-sm font-medium leading-5 transition-all disabled:opacity-50 cursor-pointer",
+                                                        lastMethod === "google"
+                                                            ? "border-[#d9a441] bg-[#d9a441]/[0.06] text-[#292907] dark:text-[#ece9dd] ring-1 ring-[#d9a441]/30 hover:bg-[#d9a441]/10"
+                                                            : "border-[#d1d5db] dark:border-[#333a2e] bg-white dark:bg-[#252e20] text-[#292907] dark:text-[#ece9dd] hover:bg-gray-50 dark:hover:bg-[#2a3624]"
+                                                    )}
                                                 >
                                                     {isGoogleLoading ? (
                                                         <Spinner className="mr-2" />
                                                     ) : (
                                                         <Image
                                                             src="/icons/google.svg"
-                                                            alt="Google"
+                                                            alt={t("auth.common.googleAlt")}
                                                             width={20}
                                                             height={20}
                                                             className="h-5 w-5"
                                                         />
                                                     )}
-                                                    Continue with Google
+                                                    <span>{t("auth.common.continueWithGoogle")}</span>
                                                 </button>
+                                                {lastMethod === "google" && (
+                                                    <LastUsedBadge className="absolute -top-2.5 right-4 z-10" />
+                                                )}
                                                 <div ref={googleBtnRef} className="absolute inset-0 opacity-0 pointer-events-none overflow-hidden">
                                                     <GoogleLogin
                                                         onSuccess={handleGoogleSuccess}
-                                                        onError={() => toast.error("Google signup failed")}
+                                                        onError={() => toast.error(t("auth.login.googleFailed"))}
                                                         theme="outline"
                                                         size="large"
                                                         shape="pill"
@@ -397,13 +441,16 @@ export default function SignUpPage() {
                                     {/* Login Link */}
                                     <div className="inline-flex flex-wrap items-center gap-1">
                                         <span className="font-manrope text-center text-sm font-bold leading-5 tracking-[-0.17px] text-[#292907] dark:text-[#a0a597]">
-                                            Already have an account?
+                                            {t("auth.common.alreadyHaveAccount")}
                                         </span>
                                         <Link
                                             href="/login"
-                                            className={`font-bricolage text-center text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
+                                            className={cn(
+                                                "font-bricolage text-center text-sm font-normal leading-5 tracking-[-0.17px] text-[#d9a441] underline",
+                                                isLoading && "pointer-events-none opacity-50"
+                                            )}
                                         >
-                                            Sign In
+                                            {t("auth.common.signIn")}
                                         </Link>
                                     </div>
                                 </div>
@@ -415,9 +462,10 @@ export default function SignUpPage() {
                 {/* Right Side — Image */}
                 <aside className="relative hidden md:block">
                     <Image
-                        src="/assets/signup-lms-image.png"
+                        src="/assets/signup-lms-image.jpg"
                         alt={t("auth.signup.heroAlt")}
                         fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover"
                         priority
                     />

@@ -6,6 +6,7 @@ import { X, CheckCircle2, RotateCcw, Copy } from "lucide-react";
 import { PaymentRecord, PaymentStatus } from "@/types/admin/payments";
 import { useI18n } from "@/i18n";
 import { GATEWAY_ICON_PATHS, PAYMENT_PROVIDER_KEY } from "./paymentKeys";
+import { cn } from "@/lib/utils";
 
 interface PaymentDetailDrawerProps {
   payment: PaymentRecord | null;
@@ -43,8 +44,7 @@ export function PaymentDetailDrawer({ payment, isOpen, onClose, onStatusChange }
       <div
         role="presentation"
         onClick={onClose}
-        className="fixed inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("fixed inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">

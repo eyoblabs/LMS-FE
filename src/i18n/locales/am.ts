@@ -3513,6 +3513,7 @@ export const am: Translations = {
       continueWithPhone: "በስልክ ይቀጥሉ",
       continueWithGoogle: "በGoogle ይቀጥሉ",
       continueWithEmail: "በኢሜይል ይቀጥሉ",
+      lastUsed: "መጨረሻ የተጠቀሙበት",
       showPassword: "የመግቢያ ቃሉን አሳይ",
       hidePassword: "የመግቢያ ቃሉን ደብቅ",
       logoAlt: "አርማ",

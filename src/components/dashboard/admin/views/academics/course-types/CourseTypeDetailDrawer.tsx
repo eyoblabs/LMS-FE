@@ -5,6 +5,7 @@ import { X, BookOpen, Users, Calendar, Hash, Edit3, Award, Clock } from "lucide-
 import { AcademicCourseType } from "@/types/admin/courseType";
 import { useI18n, formatNumber, formatStudentDate } from "@/i18n";
 import { DELIVERY_MODE_LABEL_KEY } from "./courseTypeKeys";
+import { cn } from "@/lib/utils";
 
 interface CourseTypeDetailDrawerProps {
   courseType: AcademicCourseType | null;
@@ -21,8 +22,7 @@ export function CourseTypeDetailDrawer({ courseType, isOpen, onClose, onEdit }: 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden font-manrope">
       <div
-        className="absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
         onClick={onClose}
       />
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">

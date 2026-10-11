@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { SearchKind, SearchRecord } from "@/lib/search/studentSearch";
 import { HighlightedText } from "@/components/dashboard/teacher/search/SearchHighlight";
+import { cn } from "@/lib/utils";
 
 const KIND_ICONS: Record<SearchKind, React.ReactNode> = {
   course: <BookOpen className="w-3.5 h-3.5 text-[#30402C] dark:text-[#A7DB98]" />,
@@ -50,12 +51,12 @@ export function StudentSearchResultItem({
       aria-selected={isActive}
       onMouseEnter={onMouseEnter}
       onClick={onSelect}
-      className={`w-full text-left px-3.5 py-2 mx-1 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+      className={cn(
+        "w-[calc(100%-8px)] text-left px-3.5 py-2 mx-1 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer",
         isActive
           ? "bg-[#F3EFE6] dark:bg-[#283222] text-[#1F241A] dark:text-[#E8ECE2]"
           : "hover:bg-[#FAF8F2] dark:hover:bg-[#222A1E] text-[#292907] dark:text-[#ECE9DD]"
-      }`}
-      style={{ width: "calc(100% - 8px)" }}
+      )}
     >
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-7 h-7 rounded-lg bg-[#F5F2E9] dark:bg-[#2D3627] flex items-center justify-center shrink-0">

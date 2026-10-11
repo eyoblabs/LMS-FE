@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Phone, Mail, User as UserIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -8,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { phoneSignupSchema, type PhoneSignupSchema } from "@/lib/form-validation";
 import { useI18n } from "@/i18n";
+import { useLastAuth } from "@/lib/auth/lastAuthMethod";
+import { LastUsedBadge } from "@/components/auth/LastUsedBadge";
+import { cn } from "@/lib/utils";
 
 interface PhoneSignupFormProps {
   isLoading: boolean;
@@ -16,15 +20,26 @@ interface PhoneSignupFormProps {
 
 export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
   const { t } = useI18n();
+  const { method: lastMethod, identifier: lastIdentifier } = useLastAuth();
+
   const {
     register,
     handleSubmit,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<PhoneSignupSchema>({
     resolver: zodResolver(phoneSignupSchema),
     mode: "onBlur",
     defaultValues: { fullName: "", phone: "" },
   });
+
+  useEffect(() => {
+    if (lastMethod === "phone" && lastIdentifier && !getValues("phone")) {
+      const localPhone = lastIdentifier.replace(/^\+?251/, "");
+      setValue("phone", localPhone, { shouldValidate: false });
+    }
+  }, [lastMethod, lastIdentifier, setValue, getValues]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,19 +100,29 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
               autoComplete="tel"
               placeholder={t("auth.common.phonePlaceholder")}
               disabled={isLoading}
-              className="h-12 w-full rounded-xl border border-[#babab4]/80 bg-[#faf8f2]/60 pl-24 pr-4 font-manrope text-sm text-[#292907] placeholder:text-[#babab4] transition-all focus:border-[#D9A441] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9A441]/20 dark:border-[#333a2e] dark:bg-[#1e2318] dark:text-[#ece9dd] dark:placeholder:text-[#666d60] dark:focus:border-[#D9A441] dark:focus:bg-[#151910] disabled:opacity-50"
+              className={cn(
+                "h-12 w-full rounded-xl border bg-[#faf8f2]/60 pl-24 pr-4 font-manrope text-sm text-[#292907] placeholder:text-[#babab4] transition-all focus:border-[#D9A441] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D9A441]/20 dark:bg-[#1e2318] dark:text-[#ece9dd] dark:placeholder:text-[#666d60] dark:focus:border-[#D9A441] dark:focus:bg-[#151910] disabled:opacity-50",
+                lastMethod === "phone"
+                  ? "border-[#d9a441] ring-1 ring-[#d9a441]/25"
+                  : "border-[#babab4]/80 dark:border-[#333a2e]"
+              )}
               {...register("phone")}
             />
           </div>
         </div>
 
-        <Button
-          type="submit"
-          disabled={isLoading}
-          className="mt-1 h-auto min-h-11 w-full cursor-pointer rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] shadow-xs transition-colors hover:bg-[#d9a441]/90 disabled:opacity-50"
-        >
-          {isLoading ? <Spinner className="mr-2" /> : t("auth.phone.sendVerificationCode")}
-        </Button>
+        <div className="relative w-full mt-1">
+          <Button
+            type="submit"
+            disabled={isLoading}
+            className="h-auto min-h-11 w-full cursor-pointer rounded-[42px] bg-[#d9a441] px-4 py-2 font-sans text-sm font-medium leading-5 text-[#292907] shadow-xs transition-colors hover:bg-[#d9a441]/90 disabled:opacity-50"
+          >
+            {isLoading ? <Spinner className="mr-2" /> : t("auth.phone.sendVerificationCode")}
+          </Button>
+          {lastMethod === "phone" && (
+            <LastUsedBadge className="absolute -top-2.5 right-4 z-10" />
+          )}
+        </div>
       </form>
 
       {/* Alternative Signup Divider */}
@@ -105,13 +130,23 @@ export function PhoneSignupForm({ isLoading, onSubmit }: PhoneSignupFormProps) {
         {t("auth.common.or")}
       </div>
 
-      <Link
-        href="/signup"
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-[42px] border border-[#d1d5db] bg-white px-4 font-manrope text-sm font-medium leading-5 text-[#292907] transition-colors hover:bg-gray-50 dark:border-[#333a2e] dark:bg-[#252e20] dark:text-[#ece9dd] dark:hover:bg-[#2a3624]"
-      >
-        <Mail className="h-5 w-5" />
-        <span>{t("auth.common.continueWithEmail")}</span>
-      </Link>
+      <div className="relative w-full">
+        <Link
+          href="/signup"
+          className={cn(
+            "flex h-11 w-full items-center justify-center gap-2 rounded-[42px] border px-4 font-manrope text-sm font-medium leading-5 transition-all",
+            lastMethod === "email"
+              ? "border-[#d9a441] bg-[#d9a441]/[0.06] text-[#292907] dark:text-[#ece9dd] ring-1 ring-[#d9a441]/30 hover:bg-[#d9a441]/10"
+              : "border-[#d1d5db] bg-white text-[#292907] hover:bg-gray-50 dark:border-[#333a2e] dark:bg-[#252e20] dark:text-[#ece9dd] dark:hover:bg-[#2a3624]"
+          )}
+        >
+          <Mail className="h-5 w-5" />
+          <span>{t("auth.common.continueWithEmail")}</span>
+        </Link>
+        {lastMethod === "email" && (
+          <LastUsedBadge className="absolute -top-2.5 right-4 z-10" />
+        )}
+      </div>
 
       {/* Footer Switcher */}
       <div className="pt-2 text-center inline-flex flex-wrap items-center justify-center gap-1">

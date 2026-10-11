@@ -3,6 +3,7 @@
 import React from "react";
 import { X } from "lucide-react";
 import { NotificationRecord } from "@/types/admin/notifications";
+import { cn } from "@/lib/utils";
 
 interface NotificationDetailDrawerProps {
   notification: NotificationRecord | null;
@@ -19,8 +20,7 @@ export function NotificationDetailDrawer({ notification, isOpen, onClose }: Noti
       <div
         role="presentation"
         onClick={onClose}
-        className="fixed inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("fixed inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">

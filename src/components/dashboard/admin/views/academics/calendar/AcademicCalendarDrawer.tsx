@@ -10,6 +10,7 @@ import {
   ADMIN_CALENDAR_SCOPE_KEY,
   ADMIN_CALENDAR_SEMESTER_KEY,
 } from "./calendarEventKeys";
+import { cn } from "@/lib/utils";
 
 interface AcademicCalendarDrawerProps {
   event: AcademicCalendarEvent | null;
@@ -26,8 +27,7 @@ export function AcademicCalendarDrawer({ event, isOpen, onClose, onEdit }: Acade
   return (
     <div className="fixed inset-0 z-50 overflow-hidden font-manrope">
       <div
-        className="absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
         onClick={onClose}
       />
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">

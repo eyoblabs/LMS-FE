@@ -4,6 +4,7 @@ import React from "react";
 import { X, BookOpen, Users, Calendar, Hash, Edit3 } from "lucide-react";
 import { AcademicCategory } from "@/types/admin/category";
 import { useI18n, statusKey, CATEGORY_STATUS_KEY } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 interface CategoryDetailDrawerProps {
   category: AcademicCategory | null;
@@ -20,8 +21,7 @@ export function CategoryDetailDrawer({ category, isOpen, onClose, onEdit }: Cate
   return (
     <div className="fixed inset-0 z-50 overflow-hidden font-manrope">
       <div
-        className="absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
         onClick={onClose}
       />
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">

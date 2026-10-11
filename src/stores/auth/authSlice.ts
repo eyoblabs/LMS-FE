@@ -2,6 +2,7 @@ import axiosInstance from '@/lib/axios'
 import { extractErrorMessage, normalizeEthiopianPhone } from '@/lib/utils'
 import type { AuthSliceSet, AuthSliceGet } from './types'
 import { normalizeUser } from './userNormalizer'
+import { setLastAuth } from '@/lib/auth/lastAuthMethod'
 
 export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
   register: async ({
@@ -20,6 +21,8 @@ export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
       const nameParts = name.trim().split(' ')
       const firstName = nameParts[0] || ''
       const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : ''
+      const activeLang =
+        (typeof window !== 'undefined' ? window.localStorage.getItem('gubaye_lang') : null) || 'en'
 
       await axiosInstance.post('/api/auth/signup', {
         email,
@@ -29,8 +32,10 @@ export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
         password,
         password_confirm: password,
         role: 'student',
-        language_preference: 'am',
+        language_preference: activeLang === 'am' ? 'am' : 'en',
       })
+
+      setLastAuth('email', email)
 
       set({
         success: 'Registration successful, please verify your email.',
@@ -49,6 +54,7 @@ export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
     set({ isLoading: true, error: null, success: null })
     try {
       await axiosInstance.post('/api/auth/login', { email, password })
+      setLastAuth('email', email)
       await get().fetchCurrentUser()
     } catch (err) {
       set({ error: extractErrorMessage(err, 'Invalid credentials') })
@@ -74,6 +80,7 @@ export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
           : googleUser,
       }))
       await get().fetchCurrentUser()
+      setLastAuth('google')
     } catch (err) {
       set({ error: extractErrorMessage(err, 'Google login failed') })
       throw err
@@ -106,6 +113,7 @@ export const createAuthSlice = (set: AuthSliceSet, get: AuthSliceGet) => ({
     try {
       const normalizedPhone = normalizeEthiopianPhone(phone)
       await axiosInstance.post('/api/auth/phone/verify', { phone: normalizedPhone, otp_code: otp })
+      setLastAuth('phone', normalizedPhone)
       await get().fetchCurrentUser()
     } catch (err) {
       set({ error: extractErrorMessage(err, 'OTP verification failed') })

@@ -3542,6 +3542,7 @@ export const en = {
       continueWithPhone: "Continue with Phone",
       continueWithGoogle: "Continue with Google",
       continueWithEmail: "Continue with Email",
+      lastUsed: "Last used",
       showPassword: "Show password",
       hidePassword: "Hide password",
       logoAlt: "Logo",

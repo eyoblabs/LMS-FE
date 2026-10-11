@@ -8,6 +8,7 @@ import { AdminStudentDrawerTabs } from "./AdminStudentDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 import { Switch } from "@/components/ui/switch";
 import { useI18n, type TranslationKey } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 interface AdminStudentDetailDrawerProps {
   student: AdminStudentUser | null;
@@ -65,8 +66,7 @@ export function AdminStudentDetailDrawer({
     >
       {/* Blurred Backdrop matching Teacher portal */}
       <div
-        className="absolute inset-0 bg-black/20 backdrop-blur-md"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("absolute inset-0 bg-black/20 backdrop-blur-md")}
       />
 
       {/* Slide-in Drawer from Right */}

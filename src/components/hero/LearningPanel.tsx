@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Play, Users } from "lucide-react";
 import { useI18n } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 interface PanelProps {
   onExplore: () => void;
@@ -53,8 +54,12 @@ export function LearningPanel({ onExplore, shouldReduceMotion }: PanelProps) {
               alt=""
               width={24}
               height={24}
-              className="h-6 w-6 rounded-full border-2 border-[#fcfaf5] object-cover dark:border-[#1a1a06]"
-              style={{ zIndex: 3 - index }}
+              className={cn(
+                "h-6 w-6 rounded-full border-2 border-[#fcfaf5] object-cover dark:border-[#1a1a06]",
+                index === 0 && "z-30",
+                index === 1 && "z-20",
+                index === 2 && "z-10"
+              )}
             />
           ))}
           <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#fcfaf5] bg-[#d9a441] font-manrope text-[8px] font-bold text-[#292907] dark:border-[#1a1a06]">

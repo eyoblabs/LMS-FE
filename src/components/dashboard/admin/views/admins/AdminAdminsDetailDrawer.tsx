@@ -11,6 +11,7 @@ import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 /** Tab identifiers stay stable; only their labels are translated. */
 const DRAWER_TAB_LABEL_KEY: Record<AdminDrawerTab, TranslationKey> = {
@@ -79,7 +80,7 @@ export function AdminAdminsDetailDrawer({
 
   return createPortal(
     <div className="overlay-scope fixed inset-0 z-[99999] flex justify-end transition-all duration-300" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/20 backdrop-blur-md" style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }} />
+      <div className={cn("absolute inset-0 bg-black/20 backdrop-blur-md")} />
 
       <div className="relative w-full max-w-sm sm:max-w-md bg-white dark:bg-[#182016] text-[#292907] dark:text-[#ECE9DD] shadow-2xl flex flex-col h-full z-10 border-l border-[#EFEEE7] dark:border-[#2C3826]" onClick={(e) => e.stopPropagation()}>
         {/* Header */}

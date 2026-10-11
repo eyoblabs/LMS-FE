@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { Eye, EyeClosedIcon } from "lucide-react";
 import { useI18n } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 function ResetPasswordContent() {
     const router = useRouter();
@@ -149,12 +150,18 @@ function ResetPasswordContent() {
                                 <header className="flex flex-col gap-2">
                                     <div className="flex items-center gap-2">
                                         <span
-                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 1 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] dark:bg-[#2a3624] text-[#7a7a7a] dark:text-[#a0a597]"}`}
+                                            className={cn(
+                                                "flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold",
+                                                step === 1 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] dark:bg-[#2a3624] text-[#7a7a7a] dark:text-[#a0a597]"
+                                            )}
                                         >
                                             1
                                         </span>
                                         <span
-                                            className={`flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold ${step === 2 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] dark:bg-[#2a3624] text-[#7a7a7a] dark:text-[#a0a597]"}`}
+                                            className={cn(
+                                                "flex h-7 w-7 items-center justify-center rounded-full font-bricolage text-xs font-semibold",
+                                                step === 2 ? "bg-[#d9a441] text-[#292907]" : "bg-[#e9e9e0] dark:bg-[#2a3624] text-[#7a7a7a] dark:text-[#a0a597]"
+                                            )}
                                         >
                                             2
                                         </span>
@@ -232,11 +239,12 @@ function ResetPasswordContent() {
                                         <div className="flex flex-col gap-4">
                                             <label
                                                 htmlFor="new-password"
-                                                className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                                className={cn(
+                                                    "flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors",
                                                     errors.password
                                                         ? "border-red-500/80 focus-within:border-red-500"
                                                         : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                                }`}
+                                                )}
                                             >
                                                 <div className="flex items-center justify-between gap-2 h-[18px]">
                                                     <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">
@@ -276,11 +284,12 @@ function ResetPasswordContent() {
 
                                             <label
                                                 htmlFor="confirm-password"
-                                                className={`flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors ${
+                                                className={cn(
+                                                    "flex flex-col justify-between min-h-[64px] rounded-lg border px-3 pb-2.5 pt-2 bg-transparent transition-colors",
                                                     (errors.confirmPassword || showPasswordMismatch)
                                                         ? "border-red-500/80 focus-within:border-red-500"
                                                         : "border-[#babab4] dark:border-[#333a2e] focus-within:border-[#d9a441]"
-                                                }`}
+                                                )}
                                             >
                                                 <div className="flex items-center justify-between gap-2 h-[18px]">
                                                     <span className="shrink-0 font-manrope text-[12.8px] font-medium leading-[17px] tracking-[-0.13px] text-[#292907] dark:text-[#ece9dd]">

@@ -10,6 +10,7 @@ import { CourseDrawerOverviewTab } from "./CourseDrawerOverviewTab";
 import { CourseDrawerLessonsTab } from "./CourseDrawerLessonsTab";
 import { CourseDrawerGovernanceTab } from "./CourseDrawerGovernanceTab";
 import { useI18n, formatStudentDate, type TranslationKey } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 type CourseDrawerTab = "overview" | "lessons" | "governance";
 
@@ -57,8 +58,7 @@ export function CourseDetailDrawer({
   return createPortal(
     <div className="fixed inset-0 z-[99999] overflow-hidden font-manrope">
       <div
-        className="fixed inset-0 bg-black/20 backdrop-blur-md transition-opacity"
-        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        className={cn("fixed inset-0 bg-black/20 backdrop-blur-md transition-opacity")}
         onClick={onClose}
       />
 
