@@ -3,6 +3,8 @@
 import React from "react";
 import { FileText, ScrollText, Video, Layers, Check, ExternalLink } from "lucide-react";
 import { useGemgamiReviewStore, ReviewTabKey } from "@/stores/gemgami/useGemgamiReviewStore";
+import { AssistedMaterialUploader } from "./AssistedMaterialUploader";
+import { AssistedCurriculumBuilder } from "./AssistedCurriculumBuilder";
 import { useI18n, TranslationKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -112,6 +114,11 @@ export function ContentInspector() {
               </span>
             )}
           </div>
+
+          {/* Assisted Ingestion */}
+          {item.objectId && (
+            <AssistedMaterialUploader courseId={item.objectId} />
+          )}
         </div>
       )}
 
@@ -158,6 +165,11 @@ export function ContentInspector() {
               </div>
             ))}
           </div>
+
+          {/* Assisted Lesson Structuring */}
+          {item.objectId && (
+            <AssistedCurriculumBuilder courseId={item.objectId} />
+          )}
         </div>
       )}
     </div>

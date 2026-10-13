@@ -22,30 +22,30 @@ export function GemgamiMetricCards({
     {
       label: t("gemgamiDashboard.kpiPending"),
       value: stats.pendingCount,
-      subtext: `${stats.pendingCount} ${t("gemgamiDashboard.submittedToday")}`,
+      subtext: `${stats.submittedToday} ${t("gemgamiDashboard.submittedToday")}`,
       dotColor: "bg-[#E08736]",
       href: "/dashboard/gemgami/queue",
     },
     {
       label: t("gemgamiDashboard.kpiUnderReview"),
       value: stats.underReviewCount,
-      subtext: t("gemgamiDashboard.currentlyBeingReviewed"),
+      subtext: `${stats.underReviewCount} ${t("gemgamiDashboard.kpiUnderReviewSub")}`,
       dotColor: "bg-[#2563EB]",
       href: "/dashboard/gemgami/workflow",
     },
     {
       label: t("gemgamiDashboard.kpiLiveClasses"),
       value: liveClassCount,
-      subtext: t("gemgamiDashboard.awaitingApproval"),
+      subtext: `${liveClassCount} ${t("gemgamiDashboard.awaitingApproval")}`,
       dotColor: "bg-[#D9A441]",
       href: "/dashboard/gemgami/live-classes",
     },
     {
       label: t("gemgamiDashboard.teacherRequests"),
-      value: stats.urgentCount,
-      subtext: t("gemgamiDashboard.pendingVerification"),
+      value: stats.teacherRequests,
+      subtext: `${stats.teacherRequests} ${t("gemgamiDashboard.pendingVerification")}`,
       dotColor: "bg-[#30402C]",
-      href: "/dashboard/gemgami/queue?type=teacher",
+      href: "/dashboard/gemgami/teachers",
     },
   ];
 

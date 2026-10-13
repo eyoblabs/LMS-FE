@@ -40,7 +40,7 @@ export function UpcomingLiveClassesWidget({
           href="/dashboard/gemgami/live-classes"
           className="text-xs font-semibold text-[#8C6D1F] dark:text-[#D9A441] hover:underline transition-all"
         >
-          View all →
+          {t("gemgamiDashboard.viewAllQueue")} →
         </Link>
       </div>
 

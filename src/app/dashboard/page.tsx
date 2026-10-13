@@ -17,7 +17,7 @@ import {
 import { useStudentDashboardStore } from "@/stores/student/useStudentDashboardStore";
 import { useI18n } from "@/i18n";
 
-const STUDENT_DASHBOARD_ROLES = ["student", "committee", "admission"] as const;
+const STUDENT_DASHBOARD_ROLES = ["student", "admission"] as const;
 
 function DashboardError({ onRetry }: { onRetry: () => void }) {
   const { t } = useI18n();

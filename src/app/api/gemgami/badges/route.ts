@@ -16,6 +16,7 @@ export async function GET() {
         reviewQueue: 0,
         liveClasses: 0,
         discussions: 0,
+        teacherVerification: 0,
         notifications: 0,
       });
     }
@@ -30,6 +31,7 @@ export async function GET() {
         reviewQueue: 0,
         liveClasses: 0,
         discussions: 0,
+        teacherVerification: 0,
         notifications: 0,
       });
     }
@@ -42,6 +44,7 @@ export async function GET() {
       reviewQueue: 0,
       liveClasses: 0,
       discussions: 0,
+      teacherVerification: 0,
       notifications: 0,
     });
   }

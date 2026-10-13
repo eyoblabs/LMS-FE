@@ -88,15 +88,6 @@ export const GEMGAMI_DEFAULT_SEARCH_RECORDS: GemgamiSearchRecord[] = [
     keywords: ["interface", "rubric", "annotation", "evaluate"],
   },
   {
-    id: "nav-publishing",
-    kind: "navigation",
-    title: "Publishing Registry",
-    subtitle: "Authorized ecclesiastical materials and clearance",
-    href: "/dashboard/gemgami/publishing",
-    tag: "Publishing",
-    keywords: ["publishing", "release", "library", "clearance"],
-  },
-  {
     id: "nav-live",
     kind: "moderation",
     title: "Live Classes Moderation",

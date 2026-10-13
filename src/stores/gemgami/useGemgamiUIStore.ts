@@ -13,6 +13,7 @@ interface GemgamiUIState {
   toggleSidebarCollapsed: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setMobileSidebarOpen: (open: boolean) => void;
+  setNotificationsBadge: (count: number) => void;
   fetchBadges: () => Promise<void>;
 }
 
@@ -20,6 +21,7 @@ const DEFAULT_BADGES: GemgamiBadgeCounts = {
   reviewQueue: 0,
   liveClasses: 0,
   discussions: 0,
+  teacherVerification: 0,
   notifications: 0,
 };
 
@@ -39,6 +41,14 @@ export const useGemgamiUIStore = create<GemgamiUIState>()(
 
       setMobileSidebarOpen: (isMobileSidebarOpen) =>
         set({ isMobileSidebarOpen }),
+
+      setNotificationsBadge: (count) =>
+        set((state) => ({
+          badges: {
+            ...state.badges,
+            notifications: Math.max(0, count),
+          },
+        })),
 
       fetchBadges: async () => {
         set({ isLoadingBadges: true });

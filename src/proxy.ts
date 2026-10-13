@@ -8,7 +8,7 @@ import {
 } from '@/lib/auth/roleRouting';
 
 // Add the routes you want to protect here
-const protectedRoutes = ['/dashboard', '/profile', '/settings', '/onboarding', '/teacher'];
+const protectedRoutes = ['/dashboard', '/profile', '/settings', '/onboarding', '/teacher', '/gemgami', '/admin'];
 // Add auth routes that logged-in users shouldn't access
 const authRoutes = ['/login', '/signup', '/register', '/forgot-password', '/reset-password', '/verify-email'];
 
@@ -43,7 +43,16 @@ export const proxy = (request: NextRequest) => {
     return NextResponse.redirect(new URL(getHomePathForRole(role), request.url));
   }
 
-  // 2. Server-side role enforcement: bounce users to their own portal if they try
+  // 2. Canonical redirect for /gemgami -> /dashboard/gemgami (or user's authorized home if not committee)
+  if (pathname === '/gemgami' || pathname.startsWith('/gemgami/')) {
+    if (token && role && !isRoleAllowedForPath(role, '/dashboard/gemgami')) {
+      return NextResponse.redirect(new URL(getHomePathForRole(role), request.url));
+    }
+    const target = pathname.replace(/^\/gemgami/, '/dashboard/gemgami');
+    return NextResponse.redirect(new URL(target || '/dashboard/gemgami', request.url));
+  }
+
+  // 3. Server-side role enforcement: bounce users to their own portal if they try
   //    to hit a dashboard path they're not allowed to render. Only enforced when
   //    the token actually carries a role claim (tokens minted before this feature
   //    lack one) — otherwise the client-side guard handles it and we avoid loops.
@@ -54,7 +63,7 @@ export const proxy = (request: NextRequest) => {
     }
   }
 
-  // 3. If user is NOT logged in and tries to access a protected route, redirect to login
+  // 4. If user is NOT logged in and tries to access a protected route, redirect to login
   //    carrying the original URL so we can return them there after login.
   if (!token && protectedRoutes.some(route => pathname.startsWith(route))) {
     const loginUrl = new URL('/login', request.url);

@@ -52,6 +52,14 @@ export interface RawQueueItem {
   authorAvatar?: string | null;
   reviewer_name?: string | null;
   reviewerName?: string | null;
+  digital_signature?: string;
+  digitalSignature?: string;
+  review_notes?: string;
+  reviewNotes?: string;
+  reviewed_at?: string;
+  reviewedAt?: string;
+  updated_at?: string;
+  updatedAt?: string;
   created_at?: string;
   createdAt?: string;
 }

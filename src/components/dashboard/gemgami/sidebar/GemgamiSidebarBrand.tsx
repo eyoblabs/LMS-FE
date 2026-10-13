@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, X } from "lucide-react";
+import { useAuthStore } from "@/stores/authStore";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,8 @@ export function GemgamiSidebarBrand({
   onToggleCollapse,
 }: GemgamiSidebarBrandProps) {
   const { t } = useI18n();
+  const user = useAuthStore((s) => s.user);
+  const userName = user?.name || (user?.email ? user.email.split("@")[0] : "Reviewer");
 
   return (
     <div
@@ -39,7 +42,7 @@ export function GemgamiSidebarBrand({
         <div className="relative w-9 h-9 rounded-full bg-[#282906] shrink-0 flex items-center justify-center border border-[#D9A441]/40 overflow-hidden shadow-xs">
           <Image
             src="/assets/logo.png"
-            alt={t("gemgamiSidebar.portalName")}
+            alt="Gubae LMS"
             width={36}
             height={36}
             className="object-cover"
@@ -51,8 +54,8 @@ export function GemgamiSidebarBrand({
             <b className="font-bricolage text-sm text-[#292907] dark:text-[#ECE9DD] block leading-tight tracking-tight">
               Gubae LMS
             </b>
-            <span className="text-[10px] text-[#D9A441] block font-semibold truncate tracking-wider uppercase">
-              {t("gemgamiSidebar.portalName")}
+            <span className="text-[10px] text-[#8C6D1F] dark:text-[#D9A441] block font-semibold truncate tracking-normal">
+              {userName}
             </span>
           </div>
         )}

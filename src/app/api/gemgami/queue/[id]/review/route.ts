@@ -30,6 +30,22 @@ export async function POST(
     );
 
     if (res.status >= 200 && res.status < 300) {
+      // If approved and content is a course, trigger course approval pipeline
+      if (body.status === "approved" && res.data?.object_id) {
+        const typeName = res.data?.content_type_name?.toLowerCase();
+        if (typeName === "course") {
+          try {
+            await serverAxiosInstance.post(
+              `/courses/${res.data.object_id}/approve/`,
+              {},
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+          } catch {
+            // Course approval endpoint may have already been triggered by signal
+          }
+        }
+      }
+
       return NextResponse.json(res.data ?? { success: true });
     }
 

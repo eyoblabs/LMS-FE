@@ -28,9 +28,9 @@ export const ROLE_HOME_PATHS: Record<AppRole, string> = {
 
 /** Roles allowed to render each dashboard path. Anything else bounces. */
 export const DASHBOARD_ALLOWED_ROLES: Record<string, readonly AppRole[]> = {
-  "/dashboard": ["student", "committee", "gemgami", "admission"],
-  "/dashboard/gemgami": ["committee", "gemgami", "admin"],
-  "/dashboard/teacher": ["teacher", "admin"],
+  "/dashboard": ["student", "admission"],
+  "/dashboard/gemgami": ["committee", "gemgami"],
+  "/dashboard/teacher": ["teacher"],
   "/dashboard/admin": ["admin"],
 };
 
@@ -42,17 +42,17 @@ export function getHomePathForRole(role?: string): string {
 /** True when `role` is permitted to render `pathname`. */
 export function isRoleAllowedForPath(role: string | undefined, pathname: string): boolean {
   if (!role) return false;
-  if (pathname.startsWith("/dashboard/gemgami")) {
-    return ["committee", "gemgami", "admin"].includes(role as AppRole);
+  if (pathname.startsWith("/dashboard/gemgami") || pathname === "/gemgami" || pathname.startsWith("/gemgami/")) {
+    return ["committee", "gemgami"].includes(role as AppRole);
   }
-  if (pathname.startsWith("/dashboard/teacher")) {
-    return ["teacher", "admin"].includes(role as AppRole);
+  if (pathname.startsWith("/dashboard/teacher") || pathname === "/teacher" || pathname.startsWith("/teacher/")) {
+    return role === "teacher";
   }
-  if (pathname.startsWith("/dashboard/admin")) {
+  if (pathname.startsWith("/dashboard/admin") || pathname === "/admin" || pathname.startsWith("/admin/")) {
     return role === "admin";
   }
   if (pathname.startsWith("/dashboard")) {
-    return ["student", "committee", "gemgami", "admission"].includes(role as AppRole);
+    return ["student", "admission"].includes(role as AppRole);
   }
   return true;
 }

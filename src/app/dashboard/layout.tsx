@@ -9,7 +9,7 @@ import {
   StudentDashboardSkeleton,
 } from "@/components/dashboard/student";
 
-const STUDENT_SHELL_ROLES = ["student", "committee", "gemgami", "admission"] as const;
+const STUDENT_SHELL_ROLES = ["student", "admission"] as const;
 
 export default function DashboardLayout({
   children,

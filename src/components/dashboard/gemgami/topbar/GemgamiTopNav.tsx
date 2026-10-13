@@ -3,19 +3,18 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, Bell, HelpCircle } from "lucide-react";
+import { Menu, Search, Bell } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useGemgamiUIStore } from "@/stores/gemgami/useGemgamiUIStore";
 import { useI18n } from "@/i18n";
 import { GemgamiGlobalSearch } from "./GemgamiGlobalSearch";
 import { GemgamiProfileDropdown } from "./GemgamiProfileDropdown";
-import { TeacherHelpCenter } from "@/components/dashboard/teacher/help/TeacherHelpCenter";
+
 
 export function GemgamiTopNav() {
   const { t } = useI18n();
   const pathname = usePathname();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const setMobileSidebarOpen = useGemgamiUIStore((s) => s.setMobileSidebarOpen);
   const badges = useGemgamiUIStore((s) => s.badges);
 
@@ -26,8 +25,10 @@ export function GemgamiTopNav() {
     if (pathname.includes("/publishing")) return t("gemgamiNav.publishing");
     if (pathname.includes("/live-classes")) return t("gemgamiNav.liveClasses");
     if (pathname.includes("/discussions")) return t("gemgamiNav.discussions");
+    if (pathname.includes("/teachers")) return t("gemgamiNav.teacherVerification");
     if (pathname.includes("/analytics")) return t("gemgamiNav.analytics");
     if (pathname.includes("/audit")) return t("gemgamiNav.auditTrail");
+    if (pathname.includes("/notifications")) return t("gemgamiNav.notifications");
     if (pathname.includes("/settings")) return t("gemgamiNav.settings");
     return t("gemgamiNav.dashboard");
   };
@@ -84,28 +85,18 @@ export function GemgamiTopNav() {
           >
             <Bell className="w-3.5 h-3.5" />
             {badges.notifications > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#E08736] text-[9px] font-bold text-white flex items-center justify-center shadow-xs">
+                {badges.notifications > 99 ? "99+" : badges.notifications}
+              </span>
             )}
           </Link>
 
-          {/* Help Center Button */}
-          <button
-            type="button"
-            className="w-8 h-8 rounded-full bg-white dark:bg-[#242B1F] border border-[#E8E6DC] dark:border-[#333A2E] flex items-center justify-center text-gray-600 dark:text-[#C9CCBB] hover:bg-gray-50 dark:hover:bg-[#2B3325] transition-colors cursor-pointer"
-            onClick={() => setIsHelpOpen(true)}
-            title={t("help.title")}
-            aria-label={t("help.title")}
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-          </button>
+
 
           {/* User Profile Avatar Dropdown */}
           <GemgamiProfileDropdown />
         </div>
       </header>
-
-      {/* Help Center Drawer */}
-      <TeacherHelpCenter open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
 
       {/* MOBILE EXPANDED SEARCH BAR */}
       {isMobileSearchOpen && (

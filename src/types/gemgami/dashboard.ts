@@ -5,6 +5,14 @@ export interface GemgamiDashboardStats {
   rejectedToday: number;
   urgentCount: number;
   totalReviewed: number;
+  teacherRequests: number;
+  submittedToday: number;
+}
+
+export interface ActivityPoint {
+  day: string;
+  approved: number;
+  inReview: number;
 }
 
 export interface GemgamiSubmissionItem {
@@ -32,13 +40,16 @@ export interface GemgamiDashboardData {
   urgentItems: GemgamiSubmissionItem[];
   todaySubmissions: GemgamiSubmissionItem[];
   liveClassRequests: GemgamiLiveClassRequest[];
+  activity: ActivityPoint[];
 }
 
 export interface RawDashboardStats {
   pending_count?: number;
   pendingCount?: number;
+  pendingReviews?: number;
   under_review_count?: number;
   underReviewCount?: number;
+  underReview?: number;
   approved_today?: number;
   approvedToday?: number;
   rejected_today?: number;
@@ -47,6 +58,10 @@ export interface RawDashboardStats {
   urgentCount?: number;
   total_reviewed?: number;
   totalReviewed?: number;
+  teacherRequests?: number;
+  teacher_requests?: number;
+  submittedToday?: number;
+  submitted_today?: number;
 }
 
 export interface RawSubmissionItem {
@@ -72,8 +87,10 @@ export interface RawLiveClassRequest {
   id: string;
   title?: string;
   instructor?: string;
+  teacherName?: string;
   scheduled_at?: string;
   scheduledAt?: string;
+  scheduledDate?: string;
   scheduled_time?: string;
   status?: string;
 }
@@ -110,31 +127,43 @@ export function parseLiveClassRequest(raw: RawLiveClassRequest): GemgamiLiveClas
   return {
     id: raw.id,
     title: raw.title || "Live Seminar",
-    instructor: raw.instructor || "Instructor",
+    instructor: raw.instructor || raw.teacherName || "Instructor",
     scheduledAt:
-      raw.scheduled_at || raw.scheduledAt || raw.scheduled_time || new Date().toISOString(),
+      raw.scheduled_at || raw.scheduledAt || raw.scheduledDate || raw.scheduled_time || new Date().toISOString(),
     status: raw.status || "pending",
   };
 }
 
 export function parseDashboardData(raw: RawDashboardResponse): GemgamiDashboardData {
   const stats = raw.stats || {};
-  const urgentRaw = raw.urgent_items || raw.urgentItems || raw.requires_input || [];
   const todayRaw = raw.today_submissions || raw.todaySubmissions || [];
+  const parsedSubmissions = todayRaw.map(parseSubmissionItem);
+
+  const urgentRaw = raw.urgent_items || raw.urgentItems || raw.requires_input || [];
+  const parsedUrgent =
+    urgentRaw.length > 0
+      ? urgentRaw.map(parseSubmissionItem)
+      : parsedSubmissions.filter((item) => item.isUrgent || item.status === "pending");
+
   const liveRaw =
     raw.live_class_requests || raw.liveClassRequests || raw.upcoming_live_classes || [];
 
+  const activityRaw = (raw as Record<string, unknown>).activity as ActivityPoint[] | undefined;
+
   return {
     stats: {
-      pendingCount: Number(stats.pending_count ?? stats.pendingCount ?? 0),
-      underReviewCount: Number(stats.under_review_count ?? stats.underReviewCount ?? 0),
+      pendingCount: Number(stats.pendingReviews ?? stats.pending_count ?? stats.pendingCount ?? 0),
+      underReviewCount: Number(stats.underReview ?? stats.under_review_count ?? stats.underReviewCount ?? 0),
       approvedToday: Number(stats.approved_today ?? stats.approvedToday ?? 0),
       rejectedToday: Number(stats.rejected_today ?? stats.rejectedToday ?? 0),
-      urgentCount: Number(stats.urgent_count ?? stats.urgentCount ?? urgentRaw.length),
+      urgentCount: Number(stats.urgent_count ?? stats.urgentCount ?? parsedUrgent.length),
       totalReviewed: Number(stats.total_reviewed ?? stats.totalReviewed ?? 0),
+      teacherRequests: Number(stats.teacherRequests ?? stats.teacher_requests ?? 0),
+      submittedToday: Number(stats.submittedToday ?? stats.submitted_today ?? 0),
     },
-    urgentItems: urgentRaw.map(parseSubmissionItem),
-    todaySubmissions: todayRaw.map(parseSubmissionItem),
+    urgentItems: parsedUrgent,
+    todaySubmissions: parsedSubmissions,
     liveClassRequests: liveRaw.map(parseLiveClassRequest),
+    activity: activityRaw || [],
   };
 }

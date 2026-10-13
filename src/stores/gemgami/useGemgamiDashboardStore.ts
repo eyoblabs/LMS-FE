@@ -18,10 +18,13 @@ const DEFAULT_DASHBOARD: GemgamiDashboardData = {
     rejectedToday: 0,
     urgentCount: 0,
     totalReviewed: 0,
+    teacherRequests: 0,
+    submittedToday: 0,
   },
   urgentItems: [],
   todaySubmissions: [],
   liveClassRequests: [],
+  activity: [],
 };
 
 export const useGemgamiDashboardStore = create<GemgamiDashboardState>((set) => ({

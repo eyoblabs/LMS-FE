@@ -17,13 +17,13 @@ interface ActivityPoint {
 }
 
 const DEFAULT_ACTIVITY: ActivityPoint[] = [
-  { day: "Mon", approved: 3, inReview: 2 },
-  { day: "Tue", approved: 5, inReview: 3 },
-  { day: "Wed", approved: 4, inReview: 1 },
-  { day: "Thu", approved: 6, inReview: 4 },
-  { day: "Fri", approved: 7, inReview: 2 },
-  { day: "Sat", approved: 2, inReview: 1 },
-  { day: "Sun", approved: 1, inReview: 1 },
+  { day: "Mon", approved: 0, inReview: 0 },
+  { day: "Tue", approved: 0, inReview: 0 },
+  { day: "Wed", approved: 0, inReview: 0 },
+  { day: "Thu", approved: 0, inReview: 0 },
+  { day: "Fri", approved: 0, inReview: 0 },
+  { day: "Sat", approved: 0, inReview: 0 },
+  { day: "Sun", approved: 0, inReview: 0 },
 ];
 
 interface GemgamiActivityChartProps {

@@ -7,7 +7,7 @@ import {
   Inbox,
   GitBranch,
   FileCheck,
-  Globe,
+  UserCheck,
   Video,
   MessageSquare,
   BarChart3,
@@ -29,7 +29,7 @@ interface NavItem {
   labelKey: TranslationKey;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  badgeKey?: "reviewQueue" | "liveClasses" | "discussions" | "notifications";
+  badgeKey?: "reviewQueue" | "liveClasses" | "discussions" | "teacherVerification" | "notifications";
 }
 
 interface NavGroup {
@@ -48,7 +48,7 @@ const GROUPS: NavGroup[] = [
       { labelKey: "gemgamiNav.reviewQueue", href: "/dashboard/gemgami/queue", icon: Inbox, badgeKey: "reviewQueue" },
       { labelKey: "gemgamiNav.approvalWorkflow", href: "/dashboard/gemgami/workflow", icon: GitBranch },
       { labelKey: "gemgamiNav.reviewInterface", href: "/dashboard/gemgami/review", icon: FileCheck },
-      { labelKey: "gemgamiNav.publishing", href: "/dashboard/gemgami/publishing", icon: Globe },
+      { labelKey: "gemgamiNav.teacherVerification", href: "/dashboard/gemgami/teachers", icon: UserCheck, badgeKey: "teacherVerification" },
     ],
   },
   {

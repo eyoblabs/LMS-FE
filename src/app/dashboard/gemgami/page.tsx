@@ -30,6 +30,8 @@ export default function GemgamiDashboardPage() {
     rejectedToday: 0,
     urgentCount: 0,
     totalReviewed: 0,
+    teacherRequests: 0,
+    submittedToday: 0,
   };
 
   const todaySubmissions = data?.todaySubmissions || [];
@@ -73,7 +75,7 @@ export default function GemgamiDashboardPage() {
             items={todaySubmissions}
             isLoading={isLoading}
           />
-          <GemgamiActivityChart isLoading={isLoading} />
+          <GemgamiActivityChart data={data?.activity} isLoading={isLoading} />
         </div>
 
         {/* Right: Requires Your Input Callout + Live Class Requests */}
