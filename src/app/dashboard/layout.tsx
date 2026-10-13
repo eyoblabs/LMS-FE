@@ -19,12 +19,13 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const isTeacherPortal = pathname?.startsWith("/dashboard/teacher");
   const isAdminPortal = pathname?.startsWith("/dashboard/admin");
+  const isGemgamiPortal = pathname?.startsWith("/dashboard/gemgami");
 
   // Guard runs unconditionally (rules of hooks) but only gates the student shell.
   const { ready, allowed } = useRoleGuard(STUDENT_SHELL_ROLES);
 
-  // Teacher & Admin portals render their own shell; the page-level guard handles access.
-  if (isTeacherPortal || isAdminPortal) {
+  // Teacher, Admin & Gemgami portals render their own shell; the page-level guard handles access.
+  if (isTeacherPortal || isAdminPortal || isGemgamiPortal) {
     return <>{children}</>;
   }
 
