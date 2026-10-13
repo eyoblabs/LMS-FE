@@ -73,7 +73,7 @@ export default function GemgamiDashboardPage() {
             items={todaySubmissions}
             isLoading={isLoading}
           />
-          <GemgamiActivityChart />
+          <GemgamiActivityChart isLoading={isLoading} />
         </div>
 
         {/* Right: Requires Your Input Callout + Live Class Requests */}

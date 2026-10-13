@@ -26,12 +26,34 @@ const DEFAULT_ACTIVITY: ActivityPoint[] = [
   { day: "Sun", approved: 1, inReview: 1 },
 ];
 
+interface GemgamiActivityChartProps {
+  data?: ActivityPoint[];
+  isLoading?: boolean;
+}
+
 export function GemgamiActivityChart({
   data = DEFAULT_ACTIVITY,
-}: {
-  data?: ActivityPoint[];
-}) {
+  isLoading = false,
+}: GemgamiActivityChartProps) {
   const { t } = useI18n();
+
+  if (isLoading) {
+    return (
+      <div className="p-6 rounded-2xl bg-white dark:bg-[#1A2318] border border-[#E8E6DC] dark:border-[#2A2F22] shadow-2xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <div className="h-4 w-36 rounded shimmer-strong" />
+            <div className="h-3 w-28 rounded shimmer" />
+          </div>
+          <div className="flex gap-3">
+            <div className="h-3 w-20 rounded shimmer" />
+            <div className="h-3 w-20 rounded shimmer" />
+          </div>
+        </div>
+        <div className="h-48 w-full rounded-xl shimmer-medium" />
+      </div>
+    );
+  }
 
   const chartConfig: ChartConfig = {
     approved: {
