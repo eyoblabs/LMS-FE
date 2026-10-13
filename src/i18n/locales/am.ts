@@ -3942,4 +3942,18 @@ export const am: Translations = {
     submittedLabel: "የቀረበበት ቀን",
     statusLabel: "የግምገማ ሁኔታ",
   },
+  gemgamiWorkflow: {
+    pageTitle: "የፍቃድ ሂደት",
+    pageSubtitle: "የትምህርት ይዘቶችን በግምገማ፣ በነገረ መለኮት ፍቃድ እና ይፋዊ ህትመት ደረጃዎች ይከታተሉ",
+    colPending: "በመጠባበቅ ላይ",
+    colUnderReview: "በግምገማ ላይ",
+    colNeedsRevision: "ማስተካከያ የሚሻ",
+    colApproved: "የጸደቀ",
+    colRejected: "ውድቅ የተደረገ",
+    colScheduled: "ቀጠሮ የተያዘለት",
+    colPublished: "የታተመ",
+    emptyColumn: "በዚህ ደረጃ ምንም የለም",
+    itemCount: "{count} ጉዳዮች",
+    moveTo: "ወደዚህ ውሰድ",
+  },
 };

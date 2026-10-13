@@ -3971,6 +3971,20 @@ export const en = {
     submittedLabel: "Submitted",
     statusLabel: "Review Status",
   },
+  gemgamiWorkflow: {
+    pageTitle: "Approval Workflow",
+    pageSubtitle: "Multi-stage pipeline tracking submissions across review, theological clearance, and go-live stages",
+    colPending: "Pending",
+    colUnderReview: "Under Review",
+    colNeedsRevision: "Needs Revision",
+    colApproved: "Approved",
+    colRejected: "Rejected",
+    colScheduled: "Scheduled",
+    colPublished: "Published",
+    emptyColumn: "No items in this stage",
+    itemCount: "{count} items",
+    moveTo: "Move to",
+  },
 };
 
 export type Translations = typeof en;
