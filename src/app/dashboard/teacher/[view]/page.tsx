@@ -21,6 +21,10 @@ import {
   TeacherFeesView,
   TeacherMessagingView,
   TeacherForumsView,
+  TeacherCoursesHubView,
+  TeacherWorkHubView,
+  TeacherStudentsHubView,
+  TeacherCommunicationHubView,
   TeacherCourseBuilder,
 } from "@/components/dashboard/teacher";
 import { TeacherView } from "@/data/data";
@@ -30,7 +34,7 @@ export default function TeacherSectionPage() {
   const params = useParams();
   const rawView = typeof params.view === "string" ? params.view : Array.isArray(params.view) ? params.view[0] : "";
   const router = useRouter();
-  const { setModal } = useTeacherUIStore();
+  const { setModal, isSimpleMode } = useTeacherUIStore();
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderCourseId, setBuilderCourseId] = useState<string | undefined>(undefined);
@@ -60,39 +64,99 @@ export default function TeacherSectionPage() {
 
   const currentView = viewMap[rawView] || "courses";
 
+  const handleOpenBuilder = (courseId?: string) => {
+    if (courseId) {
+      router.push(`/dashboard/teacher/courses/${courseId}`);
+    } else {
+      setBuilderCourseId(undefined);
+      setBuilderOpen(true);
+    }
+  };
+
+  const handleNavigateTab = (tabView: TeacherView) => {
+    const slug = tabView === "profile" ? "settings" : tabView;
+    router.push(`/dashboard/teacher/${slug}`);
+  };
+
+  const isCoursesHub = currentView === "courses" || currentView === "cohorts" || currentView === "fees";
+  const isWorkHub =
+    currentView === "audio-feedback" ||
+    currentView === "assignments" ||
+    currentView === "quizzes" ||
+    currentView === "certificates" ||
+    currentView === "moderation";
+  const isStudentsHub =
+    currentView === "students" ||
+    currentView === "progress-insights" ||
+    currentView === "analytics" ||
+    currentView === "reports";
+  const isCommHub =
+    currentView === "messages" || currentView === "notifications" || currentView === "forums";
+
   return (
     <>
-      {currentView === "courses" && (
-        <TeacherCoursesView
-          onOpenModal={setModal}
-          onOpenCreateWizard={() => setCreateWizardOpen(true)}
-          onOpenBuilder={(courseId) => {
-            if (courseId) {
-              router.push(`/dashboard/teacher/courses/${courseId}`);
-            } else {
-              setBuilderCourseId(undefined);
-              setBuilderOpen(true);
-            }
-          }}
-        />
-      )}
+      {isSimpleMode ? (
+        <>
+          {isCoursesHub && (
+            <TeacherCoursesHubView
+              activeView={currentView}
+              onSelectTab={handleNavigateTab}
+              onOpenModal={setModal}
+              onOpenCreateWizard={() => setCreateWizardOpen(true)}
+              onOpenBuilder={handleOpenBuilder}
+            />
+          )}
+          {isWorkHub && (
+            <TeacherWorkHubView
+              activeView={currentView}
+              onSelectTab={handleNavigateTab}
+              onOpenModal={setModal}
+            />
+          )}
+          {isStudentsHub && (
+            <TeacherStudentsHubView
+              activeView={currentView}
+              onSelectTab={handleNavigateTab}
+            />
+          )}
+          {isCommHub && (
+            <TeacherCommunicationHubView
+              activeView={currentView}
+              onSelectTab={handleNavigateTab}
+              onOpenModal={setModal}
+            />
+          )}
+          {currentView === "live-classes" && <TeacherLiveClassesView onOpenModal={setModal} />}
+          {currentView === "profile" && <TeacherSettingsView />}
+        </>
+      ) : (
+        <>
+          {currentView === "courses" && (
+            <TeacherCoursesView
+              onOpenModal={setModal}
+              onOpenCreateWizard={() => setCreateWizardOpen(true)}
+              onOpenBuilder={handleOpenBuilder}
+            />
+          )}
 
-      {currentView === "analytics" && <TeacherAnalyticsView />}
-      {currentView === "live-classes" && <TeacherLiveClassesView onOpenModal={setModal} />}
-      {currentView === "assignments" && <TeacherAssignmentsView onOpenModal={setModal} />}
-      {currentView === "quizzes" && <TeacherQuizzesView onOpenModal={setModal} />}
-      {currentView === "notifications" && <TeacherNotificationsView onOpenModal={setModal} />}
-      {currentView === "reports" && <TeacherReportsView />}
-      {currentView === "students" && <TeacherStudentManagementView />}
-      {currentView === "profile" && <TeacherSettingsView />}
-      {currentView === "progress-insights" && <TeacherProgressInsightsView />}
-      {currentView === "cohorts" && <TeacherCohortsView />}
-      {currentView === "certificates" && <TeacherCertificatesView />}
-      {currentView === "moderation" && <TeacherModerationView />}
-      {currentView === "audio-feedback" && <TeacherAudioFeedbackView />}
-      {currentView === "fees" && <TeacherFeesView />}
-      {currentView === "messages" && <TeacherMessagingView />}
-      {currentView === "forums" && <TeacherForumsView />}
+          {currentView === "analytics" && <TeacherAnalyticsView />}
+          {currentView === "live-classes" && <TeacherLiveClassesView onOpenModal={setModal} />}
+          {currentView === "assignments" && <TeacherAssignmentsView onOpenModal={setModal} />}
+          {currentView === "quizzes" && <TeacherQuizzesView onOpenModal={setModal} />}
+          {currentView === "notifications" && <TeacherNotificationsView onOpenModal={setModal} />}
+          {currentView === "reports" && <TeacherReportsView />}
+          {currentView === "students" && <TeacherStudentManagementView />}
+          {currentView === "profile" && <TeacherSettingsView />}
+          {currentView === "progress-insights" && <TeacherProgressInsightsView />}
+          {currentView === "cohorts" && <TeacherCohortsView />}
+          {currentView === "certificates" && <TeacherCertificatesView />}
+          {currentView === "moderation" && <TeacherModerationView />}
+          {currentView === "audio-feedback" && <TeacherAudioFeedbackView />}
+          {currentView === "fees" && <TeacherFeesView />}
+          {currentView === "messages" && <TeacherMessagingView />}
+          {currentView === "forums" && <TeacherForumsView />}
+        </>
+      )}
 
       {/* SHARED CREATE COURSE WIZARD */}
       {createWizardOpen && (
