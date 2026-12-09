@@ -5,6 +5,7 @@ import { Users, LineChart, FileSpreadsheet, BarChart3 } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { TeacherView } from "@/data/data";
 import { PortalHubTabs, type PortalHubTab } from "@/components/shared/PortalHubTabs";
+import { PortalQuickGuide } from "@/components/shared/PortalQuickGuide";
 import { TeacherStudentManagementView } from "./TeacherStudentManagementView";
 import { TeacherProgressInsightsView } from "./TeacherProgressInsightsView";
 import { TeacherReportsView } from "./TeacherReportsView";
@@ -44,13 +45,18 @@ export function TeacherStudentsHubView({
 
   return (
     <div>
-      <div className="px-4 sm:px-6 pt-4 sm:pt-6">
+      <div className="px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
         <PortalHubTabs
           title={t("simpleTeacherNav.studentsHubTitle")}
           subtitle={t("simpleTeacherNav.studentsHubSubtitle")}
           tabs={tabs}
           activeTab={activeTab}
           onSelectTab={(tabId) => onSelectTab(tabId as TeacherView)}
+        />
+        <PortalQuickGuide
+          guideId="teacher-students"
+          title={t("quickGuides.teacherStudentsTitle")}
+          body={t("quickGuides.teacherStudentsBody")}
         />
       </div>
 

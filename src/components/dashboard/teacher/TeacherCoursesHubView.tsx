@@ -5,6 +5,7 @@ import { BookOpen, CalendarRange, Wallet } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { TeacherModal, TeacherView } from "@/data/data";
 import { PortalHubTabs, type PortalHubTab } from "@/components/shared/PortalHubTabs";
+import { PortalQuickGuide } from "@/components/shared/PortalQuickGuide";
 import { TeacherCoursesView } from "./TeacherCoursesView";
 import { TeacherCohortsView } from "./TeacherCohortsView";
 import { TeacherFeesView } from "./TeacherFeesView";
@@ -40,13 +41,18 @@ export function TeacherCoursesHubView({
 
   return (
     <div>
-      <div className="px-4 sm:px-6 pt-4 sm:pt-6">
+      <div className="px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
         <PortalHubTabs
           title={t("simpleTeacherNav.coursesHubTitle")}
           subtitle={t("simpleTeacherNav.coursesHubSubtitle")}
           tabs={tabs}
           activeTab={activeTab}
           onSelectTab={(tabId) => onSelectTab(tabId as TeacherView)}
+        />
+        <PortalQuickGuide
+          guideId="teacher-courses"
+          title={t("quickGuides.teacherCoursesTitle")}
+          body={t("quickGuides.teacherCoursesBody")}
         />
       </div>
 

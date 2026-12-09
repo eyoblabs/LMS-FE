@@ -5,6 +5,7 @@ import { Mic, FileText, HelpCircle, Award, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { TeacherModal, TeacherView } from "@/data/data";
 import { PortalHubTabs, type PortalHubTab } from "@/components/shared/PortalHubTabs";
+import { PortalQuickGuide } from "@/components/shared/PortalQuickGuide";
 import { TeacherAudioFeedbackView } from "./TeacherAudioFeedbackView";
 import { TeacherAssignmentsView } from "./TeacherAssignmentsView";
 import { TeacherQuizzesView } from "./TeacherQuizzesView";
@@ -47,13 +48,18 @@ export function TeacherWorkHubView({
 
   return (
     <div>
-      <div className="px-4 sm:px-6 pt-4 sm:pt-6">
+      <div className="px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
         <PortalHubTabs
           title={t("simpleTeacherNav.workHubTitle")}
           subtitle={t("simpleTeacherNav.workHubSubtitle")}
           tabs={tabs}
           activeTab={activeTab}
           onSelectTab={(tabId) => onSelectTab(tabId as TeacherView)}
+        />
+        <PortalQuickGuide
+          guideId="teacher-work"
+          title={t("quickGuides.teacherWorkTitle")}
+          body={t("quickGuides.teacherWorkBody")}
         />
       </div>
 

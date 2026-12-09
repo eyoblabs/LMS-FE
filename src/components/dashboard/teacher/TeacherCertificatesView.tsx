@@ -14,6 +14,7 @@ import { RevokeCertificateModal } from "./certificates/RevokeCertificateModal";
 import { CertificateRowItem } from "./certificates/CertificateRowItem";
 import { CertificatePreviewModal } from "./certificates/CertificatePreviewModal";
 import { useI18n } from "@/i18n";
+import { PortalPrintButton } from "@/components/shared/PortalPrintButton";
 
 interface TeacherCertificatesViewProps {
   onOpenModal?: (modal: TeacherModal) => void;
@@ -70,12 +71,15 @@ export function TeacherCertificatesView({ onOpenModal }: TeacherCertificatesView
             {t("certificates.subtitle")}
           </p>
         </div>
-        <button
-          onClick={() => (onOpenModal ? onOpenModal("create") : setGenerateOpen(true))}
-          className="px-4 py-2.5 bg-[#30402C] hover:bg-[#42563A] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" /> {t("certificates.issueCta")}
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <PortalPrintButton label={t("simplePrint.printBtn")} />
+          <button
+            onClick={() => (onOpenModal ? onOpenModal("create") : setGenerateOpen(true))}
+            className="no-print px-4 py-2.5 bg-[#30402C] hover:bg-[#42563A] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> {t("certificates.issueCta")}
+          </button>
+        </div>
       </div>
 
       {/* Error alert */}

@@ -19,7 +19,7 @@ export function SidebarFooterProfile({
   onToggleCollapse,
 }: SidebarFooterProfileProps) {
   const { t } = useI18n();
-  const { isSimpleMode, toggleSimpleMode } = useTeacherUIStore();
+  const { isSimpleMode, toggleSimpleMode, isLargeText, toggleLargeText } = useTeacherUIStore();
 
   return (
     <div className="side-bottom p-2 border-t border-[#F2F1EA] dark:border-[#2A2F22] mt-auto space-y-2 transition-all">
@@ -32,6 +32,8 @@ export function SidebarFooterProfile({
             ? t("simplePortal.teacherModeHintSimple")
             : t("simplePortal.teacherModeHintFull")
         }
+        isLargeText={isLargeText}
+        onToggleLargeText={toggleLargeText}
       />
 
       {onToggleCollapse &&

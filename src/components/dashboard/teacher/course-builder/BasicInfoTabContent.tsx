@@ -28,6 +28,7 @@ interface BasicInfoTabContentProps {
   onTargetAudienceChange: (val: string) => void;
   onSeoTitleChange: (val: string) => void;
   onSeoKeywordsChange: (val: string) => void;
+  hideSeo?: boolean;
 }
 
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
@@ -50,6 +51,7 @@ export const BasicInfoTabContent = ({
   onTargetAudienceChange,
   onSeoTitleChange,
   onSeoKeywordsChange,
+  hideSeo = false,
 }: BasicInfoTabContentProps) => {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -197,25 +199,29 @@ export const BasicInfoTabContent = ({
             <p className="text-[10px] text-[#A1A397]">{t("courseBuilder.basicInfoImageHint")}</p>
           </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoSeoTitle")}</Label>
-            <Input
-              value={seoTitle}
-              onChange={(e) => onSeoTitleChange(e.target.value)}
-              placeholder="Qene Composition Course | Gubae LMS"
-              className="h-10 bg-[#FCFCFA] border-[#C9D1B9] text-xs font-medium focus-visible:ring-[#30402C]"
-            />
-          </div>
+          {!hideSeo && (
+            <>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoSeoTitle")}</Label>
+                <Input
+                  value={seoTitle}
+                  onChange={(e) => onSeoTitleChange(e.target.value)}
+                  placeholder="Qene Composition Course | Gubae LMS"
+                  className="h-10 bg-[#FCFCFA] border-[#C9D1B9] text-xs font-medium focus-visible:ring-[#30402C]"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoSeoKeywords")}</Label>
-            <Input
-              value={seoKeywords}
-              onChange={(e) => onSeoKeywordsChange(e.target.value)}
-              placeholder="qene, orthodox poetry, ge'ez"
-              className="h-10 bg-[#FCFCFA] border-[#C9D1B9] text-xs font-medium focus-visible:ring-[#30402C]"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-[#38452E]">{t("courseBuilder.basicInfoSeoKeywords")}</Label>
+                <Input
+                  value={seoKeywords}
+                  onChange={(e) => onSeoKeywordsChange(e.target.value)}
+                  placeholder="qene, orthodox poetry, ge'ez"
+                  className="h-10 bg-[#FCFCFA] border-[#C9D1B9] text-xs font-medium focus-visible:ring-[#30402C]"
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

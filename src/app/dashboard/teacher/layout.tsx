@@ -39,6 +39,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     setModal,
     isSidebarCollapsed,
     isSidebarHoverOpen,
+    isLargeText,
     toggleSidebar,
     setSidebarCollapsed,
     setSidebarHoverOpen,
@@ -206,7 +207,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
   return (
     <LanguageProvider>
-      <div className="portal-shell">
+      <div className={cn("portal-shell", isLargeText && "elder-large-text")}>
         {/* OFFLINE / ONLINE INDICATOR */}
         <ConnectionStatusBanner />
 

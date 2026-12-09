@@ -8,9 +8,15 @@ interface WizardStepperHeaderProps {
   currentStep: number;
   method: "self-service" | "assisted";
   onClose: () => void;
+  isSimpleMode?: boolean;
 }
 
-export function WizardStepperHeader({ currentStep, method, onClose }: WizardStepperHeaderProps) {
+export function WizardStepperHeader({
+  currentStep,
+  method,
+  onClose,
+  isSimpleMode = false,
+}: WizardStepperHeaderProps) {
   const { t } = useI18n();
 
   const steps =
@@ -25,7 +31,12 @@ export function WizardStepperHeader({ currentStep, method, onClose }: WizardStep
           { step: 2, label: t("courseCreation.stepProgramType") },
           { step: 3, label: t("courseCreation.stepBasicInfo") },
           { step: 4, label: t("courseCreation.stepPricingCategory") },
-          { step: 5, label: t("courseCreation.stepMediaSeo") },
+          {
+            step: 5,
+            label: isSimpleMode
+              ? t("simpleTeacherToday.simpleCoverStepLabel")
+              : t("courseCreation.stepMediaSeo"),
+          },
         ];
 
   return (

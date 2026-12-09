@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n";
 import { useTeacherSettingsStore, useTeacherMessagingStore } from "@/stores/teacher";
 import { TeacherModal, TeacherView } from "@/data/data";
 import { PortalHubTabs, type PortalHubTab } from "@/components/shared/PortalHubTabs";
+import { PortalQuickGuide } from "@/components/shared/PortalQuickGuide";
 import { TeacherMessagingView } from "./TeacherMessagingView";
 import { TeacherNotificationsView } from "./TeacherNotificationsView";
 import { TeacherForumsView } from "./TeacherForumsView";
@@ -55,13 +56,18 @@ export function TeacherCommunicationHubView({
 
   return (
     <div>
-      <div className="px-4 sm:px-6 pt-4 sm:pt-6">
+      <div className="px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
         <PortalHubTabs
           title={t("simpleTeacherNav.commHubTitle")}
           subtitle={t("simpleTeacherNav.commHubSubtitle")}
           tabs={tabs}
           activeTab={activeTab}
           onSelectTab={(tabId) => onSelectTab(tabId as TeacherView)}
+        />
+        <PortalQuickGuide
+          guideId="teacher-comm"
+          title={t("quickGuides.teacherCommTitle")}
+          body={t("quickGuides.teacherCommBody")}
         />
       </div>
 

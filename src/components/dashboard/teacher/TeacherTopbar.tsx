@@ -10,6 +10,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useTeacherSettingsStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PortalLanguageToggle } from "@/components/shared/PortalLanguageToggle";
 
 interface TeacherTopbarProps {
   currentView: TeacherView;
@@ -140,6 +141,9 @@ export function TeacherTopbar({
 
           {/* THEME TOGGLE — shadcn (light / dark / system) */}
           <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
+
+          {/* QUICK LANGUAGE SWITCH (አማርኛ / EN) */}
+          <PortalLanguageToggle />
 
           {/* NOTIFICATIONS BELL */}
           <button

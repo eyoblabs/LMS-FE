@@ -6,6 +6,7 @@ import { StudentDetailPanel, StudentRow } from "./students/StudentDetailPanel";
 import { StudentTableView } from "./students/StudentTableView";
 import type { TeacherStudentDetail } from "@/types/teacher";
 import { useI18n } from "@/i18n";
+import { PortalPrintButton } from "@/components/shared/PortalPrintButton";
 
 const AVATAR_COLORS = [
   "bg-[#293728] text-white",
@@ -114,6 +115,7 @@ export function TeacherStudentManagementView() {
             {t("students.subtitle")}
           </p>
         </div>
+        <PortalPrintButton label={t("simplePrint.printRoster")} />
       </section>
 
       {/* Main Student Table with filters, tabs, sorting, selection & skeleton */}

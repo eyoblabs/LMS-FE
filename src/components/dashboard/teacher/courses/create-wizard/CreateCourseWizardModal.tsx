@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { ModalPortal } from "@/components/ui/modal";
-import { useTeacherCoursesStore } from "@/stores/teacher";
+import { useTeacherCoursesStore, useTeacherUIStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
 import { WizardStepperHeader } from "./WizardStepperHeader";
 import { Step1Method } from "./Step1Method";
@@ -30,6 +30,7 @@ export function CreateCourseWizardModal({
   onSuccess,
 }: CreateCourseWizardModalProps) {
   const { t } = useI18n();
+  const isSimpleMode = useTeacherUIStore((s) => s.isSimpleMode);
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(true);
@@ -40,7 +41,7 @@ export function CreateCourseWizardModal({
 
   // Form State
   const [formData, setFormData] = useState({
-    method: "self-service" as "self-service" | "assisted",
+    method: (isSimpleMode ? "assisted" : "self-service") as "self-service" | "assisted",
     programType: "long-term" as "long-term" | "short",
     title: "",
     titleAmharic: "",
@@ -254,6 +255,7 @@ export function CreateCourseWizardModal({
           currentStep={Math.min(step, isAssisted ? 3 : 5)}
           method={formData.method}
           onClose={onClose}
+          isSimpleMode={isSimpleMode}
         />
 
         {/* Wizard Step Body */}
@@ -262,6 +264,7 @@ export function CreateCourseWizardModal({
             <Step1Method
               value={formData.method}
               onChange={(m) => setFormData((prev) => ({ ...prev, method: m }))}
+              isSimpleMode={isSimpleMode}
             />
           )}
 
@@ -338,6 +341,7 @@ export function CreateCourseWizardModal({
                   seoDescription={formData.seoDescription}
                   onChange={handleFieldChange}
                   errorMessage={error}
+                  hideSeo={isSimpleMode}
                 />
               )}
 

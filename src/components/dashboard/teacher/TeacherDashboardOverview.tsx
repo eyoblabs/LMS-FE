@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Mic, Video, FileText, MessageSquare, BookPlus } from "lucide-react";
 import { TeacherView, TeacherModal } from "@/data/data";
 import { useAuthStore } from "@/stores/authStore";
-import { useTeacherAnalyticsStore } from "@/stores/teacher";
+import { useTeacherAnalyticsStore, useTeacherUIStore } from "@/stores/teacher";
 import { useI18n } from "@/i18n";
+import { PortalQuickActions, type QuickActionItem } from "@/components/shared/PortalQuickActions";
 import { TeacherDashboardSkeleton } from "./TeacherDashboardSkeleton";
 import { TeacherKpiGrid } from "./TeacherKpiGrid";
 import { LiturgicalTodayCard } from "./LiturgicalTodayCard";
@@ -23,25 +23,61 @@ export const TeacherDashboardOverview = ({
   onSelectView,
   onOpenCreateWizard,
 }: TeacherDashboardOverviewProps) => {
-  const [isShimmering, setIsShimmering] = useState(true);
   const { user } = useAuthStore();
   const { analytics, isLoading: analyticsLoading } = useTeacherAnalyticsStore();
+  const isSimpleMode = useTeacherUIStore((s) => s.isSimpleMode);
   const { t } = useI18n();
   const teacherName = user?.name || (user?.email ? user.email.split("@")[0] : t("common.teacher"));
   const hour = new Date().getHours();
   const greetingKey =
     hour < 12 ? "dashboard.heroGreetingMorning" : hour < 17 ? "dashboard.heroGreetingAfternoon" : "dashboard.heroGreetingEvening";
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsShimmering(false);
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (isShimmering || (analyticsLoading && !analytics)) {
+  if (analyticsLoading && !analytics) {
     return <TeacherDashboardSkeleton />;
   }
+
+  const quickActions: QuickActionItem[] = [
+    {
+      id: "audio",
+      label: t("simpleTeacherToday.listenChants"),
+      hint: t("simpleTeacherToday.listenChantsHint"),
+      icon: Mic,
+      onClick: () => onSelectView("audio-feedback"),
+      accent: "gold",
+    },
+    {
+      id: "live",
+      label: t("simpleTeacherToday.startLiveGubae"),
+      hint: t("simpleTeacherToday.startLiveGubaeHint"),
+      icon: Video,
+      onClick: () => onSelectView("live-classes"),
+      accent: "green",
+    },
+    {
+      id: "assignments",
+      label: t("simpleTeacherToday.gradeWrittenWork"),
+      hint: t("simpleTeacherToday.gradeWrittenWorkHint"),
+      icon: FileText,
+      onClick: () => onSelectView("assignments"),
+      accent: "gold",
+    },
+    {
+      id: "messages",
+      label: t("simpleTeacherToday.messageStudents"),
+      hint: t("simpleTeacherToday.messageStudentsHint"),
+      icon: MessageSquare,
+      onClick: () => onSelectView("messages"),
+      accent: "green",
+    },
+    {
+      id: "new-course",
+      label: t("simpleTeacherToday.newCourse"),
+      hint: t("simpleTeacherToday.newCourseHint"),
+      icon: BookPlus,
+      onClick: onOpenCreateWizard,
+      accent: "gold",
+    },
+  ];
 
   return (
     <div className="content p-4 sm:p-6 space-y-6">
@@ -67,6 +103,16 @@ export const TeacherDashboardOverview = ({
           </button>
         </div>
       </section>
+
+      {/* ONE-CLICK TODAY TASKS (Simple Mode) */}
+      {isSimpleMode && (
+        <PortalQuickActions
+          title={t("simpleTeacherToday.todayTasksTitle")}
+          subtitle={t("simpleTeacherToday.todayTasksSubtitle")}
+          actions={quickActions}
+          columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5"
+        />
+      )}
 
       {/* TODAY IN THE LITURGICAL CALENDAR */}
       <LiturgicalTodayCard onSelectView={onSelectView} />
