@@ -18,7 +18,7 @@ import { CreditCard, ArrowUpRight, Zap, FileText, RotateCcw } from "lucide-react
 import { useI18n, type TranslationKey } from "@/i18n";
 
 export function AdminPaymentsManagementView() {
-  const { currentSubItem, setSubItem } = useAdminUIStore();
+  const { currentSubItem, setSubItem, isSimpleMode } = useAdminUIStore();
   const { t } = useI18n();
   const {
     payments,
@@ -46,13 +46,17 @@ export function AdminPaymentsManagementView() {
     fetchPayments();
   }, [fetchPayments]);
 
-  const tabs: { id: string; labelKey: TranslationKey; icon: typeof CreditCard }[] = [
+  const allTabs: { id: string; labelKey: TranslationKey; icon: typeof CreditCard; technical?: boolean }[] = [
     { id: "transactions", labelKey: "adminPayments.tabTransactions", icon: CreditCard },
     { id: "payouts", labelKey: "adminPayments.tabPayouts", icon: ArrowUpRight },
-    { id: "gateways", labelKey: "adminPayments.tabGateways", icon: Zap },
+    { id: "gateways", labelKey: "adminPayments.tabGateways", icon: Zap, technical: true },
     { id: "invoices", labelKey: "adminPayments.tabInvoices", icon: FileText },
     { id: "refunds", labelKey: "adminPayments.tabRefunds", icon: RotateCcw },
   ];
+
+  const tabs = allTabs.filter(
+    (tab) => !isSimpleMode || !tab.technical || activeTab === tab.id
+  );
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">

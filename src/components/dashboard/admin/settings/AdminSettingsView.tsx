@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { Sparkles, SlidersHorizontal } from "lucide-react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
+import { useI18n } from "@/i18n";
 import { AdminSettingsTab } from "@/types/admin";
 import { SettingsTabsNav } from "./SettingsTabsNav";
 import { SettingsSubViewSkeleton } from "./SettingsSubViewSkeleton";
@@ -15,7 +17,9 @@ import { CertificatesSettingsForm } from "./CertificatesSettingsForm";
 import { LanguagesSettingsForm } from "./LanguagesSettingsForm";
 
 export function AdminSettingsView() {
-  const { currentSettingsTab, currentSubItem, setSettingsTab } = useAdminUIStore();
+  const { t } = useI18n();
+  const { currentSettingsTab, currentSubItem, setSettingsTab, isSimpleMode, toggleSimpleMode } =
+    useAdminUIStore();
   const { settings, isLoading, fetchSettings } = useAdminSettingsStore();
 
   useEffect(() => {
@@ -55,16 +59,42 @@ export function AdminSettingsView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[11px] font-bold tracking-wider text-[#798574] uppercase font-manrope">
-          SUPER ADMIN / {title.toUpperCase()}
-        </p>
-        <h1 className="text-2xl font-bold text-[#1B281B] dark:text-[#ECE9DD] font-bricolage mt-1">
-          {title}
-        </h1>
-        <p className="text-xs text-[#6A7565] dark:text-[#A6A89B] font-manrope mt-0.5">
-          Manage and govern your platform&apos;s {title.toLowerCase()}.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold tracking-wider text-[#798574] uppercase font-manrope">
+            SUPER ADMIN / {title.toUpperCase()}
+          </p>
+          <h1 className="text-2xl font-bold text-[#1B281B] dark:text-[#ECE9DD] font-bricolage mt-1">
+            {title}
+          </h1>
+          <p className="text-xs text-[#6A7565] dark:text-[#A6A89B] font-manrope mt-0.5">
+            Manage and govern your platform&apos;s {title.toLowerCase()}.
+          </p>
+        </div>
+      </div>
+
+      {/* Portal Display Mode Switcher */}
+      <div className="rounded-2xl border border-[#E8E6DC] dark:border-[#2A2F22] bg-white dark:bg-[#1C2318] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="flex items-start gap-3">
+          <div className="p-2 rounded-xl bg-[#EFF2E5] dark:bg-[#242F1E] text-[#30402C] dark:text-[#D9A441] shrink-0">
+            {isSimpleMode ? <Sparkles className="w-4 h-4" /> : <SlidersHorizontal className="w-4 h-4" />}
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-[#1B281B] dark:text-[#ECE9DD]">
+              {t("simplePortal.settingsModeCardTitle")}
+            </h2>
+            <p className="text-xs text-[#6A7565] dark:text-[#A6A89B] mt-0.5">
+              {t("simplePortal.settingsModeCardDesc")}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={toggleSimpleMode}
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#283C25] text-white hover:bg-[#354E31] transition-colors shrink-0 cursor-pointer"
+        >
+          {isSimpleMode ? t("simplePortal.openFullModeBtn") : t("simplePortal.switchToSimple")}
+        </button>
       </div>
 
       <div className="flex flex-col md:flex-row gap-6 items-start">

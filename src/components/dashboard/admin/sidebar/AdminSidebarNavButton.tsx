@@ -11,6 +11,8 @@ interface AdminSidebarNavButtonProps {
   iconEl: React.ReactNode;
   badge?: number | string;
   effectiveCollapsed: boolean;
+  isActiveOverride?: boolean;
+  defaultSubItem?: string;
 }
 
 export function AdminSidebarNavButton({
@@ -19,14 +21,16 @@ export function AdminSidebarNavButton({
   iconEl,
   badge,
   effectiveCollapsed,
+  isActiveOverride,
+  defaultSubItem = "",
 }: AdminSidebarNavButtonProps) {
   const { currentSection, setSection } = useAdminUIStore();
-  const isActive = currentSection === id;
+  const isActive = isActiveOverride ?? currentSection === id;
 
   /** Navigate without a full Next.js route transition — just update Zustand +
    *  push the URL so it stays bookmarkable. */
   const handleClick = () => {
-    setSection(id);
+    setSection(id, defaultSubItem);
     const href = id === "dashboard" ? "/dashboard/admin" : `/dashboard/admin/${id}`;
     window.history.pushState(null, "", href);
   };
