@@ -8,6 +8,7 @@ interface AdminUIState {
   currentSettingsTab: AdminSettingsTab;
   isSidebarCollapsed: boolean;
   isSimpleMode: boolean;
+  isLargeText: boolean;
   searchQuery: string;
   expandedAccordions: string[];
   setSection: (section: AdminSection, subItem?: string) => void;
@@ -18,6 +19,8 @@ interface AdminUIState {
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSimpleMode: () => void;
   setSimpleMode: (simple: boolean) => void;
+  toggleLargeText: () => void;
+  setLargeText: (large: boolean) => void;
   setSearchQuery: (query: string) => void;
   toggleAccordion: (accordionId: string) => void;
 }
@@ -30,6 +33,7 @@ export const useAdminUIStore = create<AdminUIState>()(
       currentSettingsTab: "organization",
       isSidebarCollapsed: false,
       isSimpleMode: true,
+      isLargeText: false,
       searchQuery: "",
       expandedAccordions: ["users"],
 
@@ -80,6 +84,9 @@ export const useAdminUIStore = create<AdminUIState>()(
       toggleSimpleMode: () =>
         set((state) => ({ isSimpleMode: !state.isSimpleMode })),
       setSimpleMode: (isSimpleMode) => set({ isSimpleMode }),
+      toggleLargeText: () =>
+        set((state) => ({ isLargeText: !state.isLargeText })),
+      setLargeText: (isLargeText) => set({ isLargeText }),
       setSearchQuery: (searchQuery) => set({ searchQuery }),
 
       toggleAccordion: (accordionId) =>
@@ -92,7 +99,10 @@ export const useAdminUIStore = create<AdminUIState>()(
     {
       name: "admin-ui-storage",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ isSimpleMode: state.isSimpleMode }),
+      partialize: (state) => ({
+        isSimpleMode: state.isSimpleMode,
+        isLargeText: state.isLargeText,
+      }),
     }
   )
 );

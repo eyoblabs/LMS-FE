@@ -8,6 +8,7 @@ interface TeacherUIState {
   isSidebarCollapsed: boolean;
   isSidebarHoverOpen: boolean;
   isSimpleMode: boolean;
+  isLargeText: boolean;
   setView: (view: TeacherView) => void;
   setModal: (modal: TeacherModal) => void;
   toggleSidebar: () => void;
@@ -15,6 +16,8 @@ interface TeacherUIState {
   setSidebarHoverOpen: (enabled: boolean) => void;
   toggleSimpleMode: () => void;
   setSimpleMode: (simple: boolean) => void;
+  toggleLargeText: () => void;
+  setLargeText: (large: boolean) => void;
 }
 
 export const useTeacherUIStore = create<TeacherUIState>()(
@@ -25,6 +28,7 @@ export const useTeacherUIStore = create<TeacherUIState>()(
       isSidebarCollapsed: false,
       isSidebarHoverOpen: true,
       isSimpleMode: true,
+      isLargeText: false,
 
       setView: (view) => set({ currentView: view }),
       setModal: (modal) => set({ currentModal: modal }),
@@ -33,11 +37,16 @@ export const useTeacherUIStore = create<TeacherUIState>()(
       setSidebarHoverOpen: (enabled) => set({ isSidebarHoverOpen: enabled }),
       toggleSimpleMode: () => set((state) => ({ isSimpleMode: !state.isSimpleMode })),
       setSimpleMode: (isSimpleMode) => set({ isSimpleMode }),
+      toggleLargeText: () => set((state) => ({ isLargeText: !state.isLargeText })),
+      setLargeText: (isLargeText) => set({ isLargeText }),
     }),
     {
       name: 'teacher-ui-storage',
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ isSimpleMode: state.isSimpleMode }),
+      partialize: (state) => ({
+        isSimpleMode: state.isSimpleMode,
+        isLargeText: state.isLargeText,
+      }),
     }
   )
 );
