@@ -5,6 +5,7 @@ import { Search, Bell, Menu } from "lucide-react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useI18n } from "@/i18n";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PortalLanguageToggle } from "@/components/shared/PortalLanguageToggle";
 import { AdminGlobalSearch } from "./AdminGlobalSearch";
 import { AdminProfileDropdown } from "./AdminProfileDropdown";
 import { AdminHelpCenter } from "../help/AdminHelpCenter";
@@ -78,6 +79,9 @@ export function AdminTopbar({ onToggleMobileSidebar }: AdminTopbarProps) {
           <div data-tour="theme-toggle">
             <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
           </div>
+
+          {/* QUICK LANGUAGE SWITCH (አማርኛ / EN) */}
+          <PortalLanguageToggle />
 
           {/* NOTIFICATIONS BELL */}
           <button

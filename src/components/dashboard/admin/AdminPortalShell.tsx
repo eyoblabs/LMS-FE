@@ -9,11 +9,18 @@ import { AdminTopbar } from "./topbar/AdminTopbar";
 import { AdminSectionRouter } from "./AdminSectionRouter";
 import { AdminProductTour } from "./onboarding/AdminProductTour";
 import { AdminNotificationsSocketBridge } from "./notifications/AdminNotificationsSocketBridge";
+import { ConnectionStatusBanner } from "@/components/shared/ConnectionStatusBanner";
 import { cn } from "@/lib/utils";
 
 export function AdminPortalShell() {
-  const { currentSection, currentSubItem, isSidebarCollapsed, setSidebarCollapsed, setSection } =
-    useAdminUIStore();
+  const {
+    currentSection,
+    currentSubItem,
+    isSidebarCollapsed,
+    isLargeText,
+    setSidebarCollapsed,
+    setSection,
+  } = useAdminUIStore();
   const [isMobile, setIsMobile] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const pathname = usePathname();
@@ -44,8 +51,14 @@ export function AdminPortalShell() {
   const effectiveCollapsed = isSidebarCollapsed && !isHovered;
 
   return (
-    <div className="portal-shell bg-[#F8F7F0] dark:bg-[#121610] min-h-screen text-[#1E231B] dark:text-[#ECE9DD] transition-colors">
+    <div
+      className={cn(
+        "portal-shell bg-[#F8F7F0] dark:bg-[#121610] min-h-screen text-[#1E231B] dark:text-[#ECE9DD] transition-colors",
+        isLargeText && "elder-large-text"
+      )}
+    >
       <AdminSidebar isMobile={isMobile} onHoverChange={setIsHovered} />
+      <ConnectionStatusBanner />
       <AdminProductTour />
       <AdminNotificationsSocketBridge />
 

@@ -16,7 +16,7 @@ export function AdminSidebarFooter({
   onToggleCollapse,
 }: AdminSidebarFooterProps) {
   const { t } = useI18n();
-  const { isSimpleMode, toggleSimpleMode } = useAdminUIStore();
+  const { isSimpleMode, toggleSimpleMode, isLargeText, toggleLargeText } = useAdminUIStore();
   if (!onToggleCollapse) return null;
 
   return (
@@ -26,6 +26,8 @@ export function AdminSidebarFooter({
         onToggle={toggleSimpleMode}
         collapsed={effectiveCollapsed}
         hint={isSimpleMode ? t("simplePortal.modeHintSimple") : t("simplePortal.modeHintFull")}
+        isLargeText={isLargeText}
+        onToggleLargeText={toggleLargeText}
       />
 
       {effectiveCollapsed ? (

@@ -3,6 +3,7 @@
 import React from "react";
 import { AdminTourStep } from "./adminTourSteps";
 import { Rect } from "./AdminTourSpotlight";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface AdminTourCardProps {
@@ -26,6 +27,7 @@ export function AdminTourCard({
   onSkip,
   onGoTo,
 }: AdminTourCardProps) {
+  const { t } = useI18n();
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === totalSteps - 1;
   const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
@@ -138,26 +140,28 @@ export function AdminTourCard({
       </div>
 
       <div className="flex items-center justify-between mb-1.5 text-[11px] text-[#7A8272] dark:text-[#A8AB9D]">
-        <span className="font-semibold uppercase tracking-wider">Step {stepIndex + 1} of {totalSteps}</span>
+        <span className="font-semibold uppercase tracking-wider">
+          {t("adminTour.stepLabel", { current: stepIndex + 1, total: totalSteps })}
+        </span>
         <button
           type="button"
           onClick={onSkip}
           className="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors cursor-pointer"
         >
-          Skip tour
+          {t("adminTour.skipTour")}
         </button>
       </div>
 
       <h3 className="text-sm font-bold text-[#1E281C] dark:text-white font-bricolage">
-        {step.title}
+        {t(step.titleKey)}
       </h3>
       <p className="mt-1.5 text-xs text-[#525E4C] dark:text-[#CBD5E1] leading-relaxed">
-        {step.body}
+        {t(step.bodyKey)}
       </p>
 
       {/* FOOTER ACTIONS */}
       <div className="mt-4 pt-3 border-t border-[#F0EFEA] dark:border-[#2A3624] flex items-center justify-between">
-        <span className="text-[10px] text-gray-400">Esc to exit · Arrows to move</span>
+        <span className="text-[10px] text-gray-400">{t("adminTour.escHint")}</span>
         <div className="flex items-center gap-2">
           {!isFirst && (
             <button
@@ -165,7 +169,7 @@ export function AdminTourCard({
               onClick={onBack}
               className="px-3 py-1.5 text-xs font-semibold text-[#304831] dark:text-[#C5D6C1] hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
             >
-              Back
+              {t("adminTour.back")}
             </button>
           )}
           <button
@@ -173,7 +177,7 @@ export function AdminTourCard({
             onClick={onNext}
             className="px-4 py-1.5 text-xs font-bold bg-[#243722] hover:bg-[#1A2A19] dark:bg-[#D9A441] dark:hover:bg-[#C29135] text-white dark:text-[#182014] rounded-lg transition-colors cursor-pointer shadow-xs"
           >
-            {isLast ? "Get Started" : "Next"}
+            {isLast ? t("adminTour.getStarted") : t("adminTour.next")}
           </button>
         </div>
       </div>

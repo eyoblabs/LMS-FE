@@ -5,6 +5,7 @@ import { BookOpen, Layers, Tags, Calendar, ListTree, Sliders } from "lucide-reac
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useI18n } from "@/i18n";
 import { PortalHubTabs, type PortalHubTab } from "@/components/shared/PortalHubTabs";
+import { PortalQuickGuide } from "@/components/shared/PortalQuickGuide";
 import { AdminCoursesManagementView } from "./AdminCoursesManagementView";
 import { AdminProgramsManagementView } from "../academics/programs/AdminProgramsManagementView";
 import { AdminCategoriesManagementView } from "../academics/categories/AdminCategoriesManagementView";
@@ -65,6 +66,12 @@ export function AdminSchoolCoursesHubView() {
         tabs={tabs}
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
+      />
+
+      <PortalQuickGuide
+        guideId="admin-courses"
+        title={t("quickGuides.adminCoursesTitle")}
+        body={t("quickGuides.adminCoursesBody")}
       />
 
       {activeTab === "courses" && (

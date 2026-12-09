@@ -5,6 +5,7 @@ import { Users, GraduationCap, ShieldCheck, UserCog } from "lucide-react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useI18n } from "@/i18n";
 import { PortalHubTabs, type PortalHubTab } from "@/components/shared/PortalHubTabs";
+import { PortalQuickGuide } from "@/components/shared/PortalQuickGuide";
 import { AdminStudentManagementView } from "./AdminStudentManagementView";
 import { AdminTeacherManagementView } from "../teachers/AdminTeacherManagementView";
 import { AdminGemgamiManagementView } from "../gemgami/AdminGemgamiManagementView";
@@ -40,6 +41,12 @@ export function AdminPeopleHubView() {
         tabs={tabs}
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
+      />
+
+      <PortalQuickGuide
+        guideId="admin-people"
+        title={t("quickGuides.adminPeopleTitle")}
+        body={t("quickGuides.adminPeopleBody")}
       />
 
       {activeTab === "teachers" && <AdminTeacherManagementView />}
