@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, Bell } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PortalLanguageToggle } from "@/components/shared/PortalLanguageToggle";
 import { useGemgamiUIStore } from "@/stores/gemgami/useGemgamiUIStore";
 import { useI18n } from "@/i18n";
 import { GemgamiGlobalSearch } from "./GemgamiGlobalSearch";
@@ -76,6 +77,9 @@ export function GemgamiTopNav() {
 
           {/* Theme Toggle */}
           <ThemeToggle className="w-8 h-8 rounded-full border border-[#E8E6DC] dark:border-[#333A2E] bg-white dark:bg-[#242B1F]" />
+
+          {/* Quick Language Toggle (አማርኛ / EN) */}
+          <PortalLanguageToggle />
 
           {/* Notifications Bell */}
           <Link

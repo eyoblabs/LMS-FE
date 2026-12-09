@@ -2,11 +2,11 @@ import { Language } from "./types";
 
 /**
  * BCP-47 tag used for `Intl` when rendering dates, times and numbers.
- * Amharic resolves to Ethiopian month/day names and `ከሰዓት` time markers.
+ * Amharic uses the Ethiopian calendar (`am-ET-u-ca-ethiopic`) and `ከሰዓት` time markers.
  */
 export const INTL_LOCALE: Record<Language, string> = {
   en: "en-US",
-  am: "am-ET",
+  am: "am-ET-u-ca-ethiopic",
 };
 
 const cache = new Map<string, Intl.DateTimeFormat>();

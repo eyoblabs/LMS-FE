@@ -3,6 +3,8 @@
 import React from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useI18n } from "@/i18n";
+import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
+import { PortalSimpleModeToggle } from "@/components/shared/PortalSimpleModeToggle";
 
 interface AdminSidebarFooterProps {
   effectiveCollapsed: boolean;
@@ -14,10 +16,20 @@ export function AdminSidebarFooter({
   onToggleCollapse,
 }: AdminSidebarFooterProps) {
   const { t } = useI18n();
+  const { isSimpleMode, toggleSimpleMode, isLargeText, toggleLargeText } = useAdminUIStore();
   if (!onToggleCollapse) return null;
 
   return (
-    <div className="side-bottom p-2 border-t border-[#F2F1EA] dark:border-[#2A2F22] mt-auto transition-all">
+    <div className="side-bottom p-2 border-t border-[#F2F1EA] dark:border-[#2A2F22] mt-auto transition-all space-y-2">
+      <PortalSimpleModeToggle
+        isSimpleMode={isSimpleMode}
+        onToggle={toggleSimpleMode}
+        collapsed={effectiveCollapsed}
+        hint={isSimpleMode ? t("simplePortal.modeHintSimple") : t("simplePortal.modeHintFull")}
+        isLargeText={isLargeText}
+        onToggleLargeText={toggleLargeText}
+      />
+
       {effectiveCollapsed ? (
         <button
           type="button"

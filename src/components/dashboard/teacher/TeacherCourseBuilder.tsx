@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Plus, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { useTeacherCoursesStore } from "@/stores/teacher";
+import { useTeacherCoursesStore, useTeacherUIStore } from "@/stores/teacher";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n } from "@/i18n";
@@ -26,6 +26,7 @@ export function TeacherCourseBuilder({
   onNotFound,
 }: TeacherCourseBuilderProps) {
   const { t } = useI18n();
+  const isSimpleMode = useTeacherUIStore((s) => s.isSimpleMode);
   const [activeTab, setActiveTab] = useState<BuilderTabKey>("Basic Information");
   const [lessonDrawer, setLessonDrawer] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -271,6 +272,7 @@ export function TeacherCourseBuilder({
           onTargetAudienceChange={(v) => updateField("targetAudience", v)}
           onSeoTitleChange={(v) => updateField("seoTitle", v)}
           onSeoKeywordsChange={(v) => updateField("seoKeywords", v)}
+          hideSeo={isSimpleMode}
         />
       )}
 

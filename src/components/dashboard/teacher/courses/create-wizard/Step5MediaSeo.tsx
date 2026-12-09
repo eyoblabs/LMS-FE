@@ -15,6 +15,7 @@ interface Step5MediaSeoProps {
   seoDescription: string;
   onChange: (key: string, value: string) => void;
   errorMessage?: string | null;
+  hideSeo?: boolean;
 }
 
 export function Step5MediaSeo({
@@ -25,6 +26,7 @@ export function Step5MediaSeo({
   seoDescription,
   onChange,
   errorMessage,
+  hideSeo = false,
 }: Step5MediaSeoProps) {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -214,46 +216,50 @@ export function Step5MediaSeo({
         )}
       </div>
 
-      {/* SEO Title & Keywords */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">
-            {t("courseCreation.seoTitleLabel")}
-          </Label>
-          <Input
-            value={seoTitle}
-            onChange={(e) => onChange("seoTitle", e.target.value)}
-            placeholder={t("courseCreation.seoTitlePlaceholder")}
-            className="h-10 bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C]"
-          />
-        </div>
+      {!hideSeo && (
+        <>
+          {/* SEO Title & Keywords */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">
+                {t("courseCreation.seoTitleLabel")}
+              </Label>
+              <Input
+                value={seoTitle}
+                onChange={(e) => onChange("seoTitle", e.target.value)}
+                placeholder={t("courseCreation.seoTitlePlaceholder")}
+                className="h-10 bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C]"
+              />
+            </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">
-            {t("courseCreation.seoKeywordsLabel")}
-          </Label>
-          <Input
-            value={seoKeywords}
-            onChange={(e) => onChange("seoKeywords", e.target.value)}
-            placeholder={t("courseCreation.seoKeywordsPlaceholder")}
-            className="h-10 bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C]"
-          />
-        </div>
-      </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">
+                {t("courseCreation.seoKeywordsLabel")}
+              </Label>
+              <Input
+                value={seoKeywords}
+                onChange={(e) => onChange("seoKeywords", e.target.value)}
+                placeholder={t("courseCreation.seoKeywordsPlaceholder")}
+                className="h-10 bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C]"
+              />
+            </div>
+          </div>
 
-      {/* SEO meta description */}
-      <div className="space-y-1.5">
-        <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">
-          {t("courseCreation.seoDescLabel")}
-        </Label>
-        <Textarea
-          rows={3}
-          value={seoDescription}
-          onChange={(e) => onChange("seoDescription", e.target.value)}
-          placeholder={t("courseCreation.seoDescPlaceholder")}
-          className="bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C] resize-none"
-        />
-      </div>
+          {/* SEO meta description */}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-[#38452E] dark:text-[#C5CEB8]">
+              {t("courseCreation.seoDescLabel")}
+            </Label>
+            <Textarea
+              rows={3}
+              value={seoDescription}
+              onChange={(e) => onChange("seoDescription", e.target.value)}
+              placeholder={t("courseCreation.seoDescPlaceholder")}
+              className="bg-[#FCFCFA] dark:bg-[#1E261B] border-[#C9D1B9] dark:border-[#2A3624] text-[#292907] dark:text-[#F8F7F0] placeholder-[#A1A397] dark:placeholder-[#6B7280] text-xs font-medium focus-visible:ring-[#30402C] resize-none"
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

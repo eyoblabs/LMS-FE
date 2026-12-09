@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useTeacherSettingsStore } from "@/stores/teacher";
+import { useTeacherSettingsStore, useTeacherUIStore } from "@/stores/teacher";
 import { ProfileTabContent } from "./settings/ProfileTabContent";
 import { SettingsTabContent } from "./settings/SettingsTabContent";
 import { useI18n } from "@/i18n";
+import { PortalDisplaySettingsCard } from "@/components/shared/PortalDisplaySettingsCard";
 
 export function TeacherSettingsView() {
   const { t } = useI18n();
+  const { isSimpleMode, toggleSimpleMode, isLargeText, toggleLargeText } = useTeacherUIStore();
   const [mainTab, setMainTab] = useState<"Profile" | "Settings">("Profile");
 
   const { settings, fetchSettings, updateSettings } = useTeacherSettingsStore();
@@ -111,12 +113,22 @@ export function TeacherSettingsView() {
       {mainTab === "Profile" ? (
         <ProfileTabContent onSaveRef={profileSaveRef} />
       ) : (
-        <SettingsTabContent
-          notifications={notifications}
-          toggleNotif={toggleNotif}
-          lang={lang}
-          setLang={setLang}
-        />
+        <div className="space-y-6">
+          <PortalDisplaySettingsCard
+            isSimpleMode={isSimpleMode}
+            onToggleSimpleMode={toggleSimpleMode}
+            isLargeText={isLargeText}
+            onToggleLargeText={toggleLargeText}
+            description={t("simplePortal.teacherSettingsModeCardDesc")}
+          />
+
+          <SettingsTabContent
+            notifications={notifications}
+            toggleNotif={toggleNotif}
+            lang={lang}
+            setLang={setLang}
+          />
+        </div>
       )}
     </div>
   );

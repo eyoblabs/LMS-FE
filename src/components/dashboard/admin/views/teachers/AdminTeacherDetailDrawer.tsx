@@ -7,6 +7,7 @@ import { AdminTeacherUser } from "@/types/admin/teacher";
 import { AdminTeacherDrawerTabs, TeacherDrawerTab } from "./AdminTeacherDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 import { Switch } from "@/components/ui/switch";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ export function AdminTeacherDetailDrawer({
 }: AdminTeacherDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState<TeacherDrawerTab>("Overview");
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
   const [isUpdatingApproval, setIsUpdatingApproval] = useState(false);
   const [isUpdatingAi, setIsUpdatingAi] = useState(false);
   const { t } = useI18n();
@@ -58,10 +60,19 @@ export function AdminTeacherDetailDrawer({
   const fullName = teacher.name?.trim() || `${teacher.firstName} ${teacher.lastName}`.trim() || teacher.email.split("@")[0];
   const initials = fullName.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "TR";
 
-  const handleToggleStatus = async () => {
+  const executeToggleStatus = async () => {
     setIsUpdatingStatus(true);
     await onToggleStatus(teacher.id, !teacher.isActive);
     setIsUpdatingStatus(false);
+    setConfirmSuspendOpen(false);
+  };
+
+  const handleToggleStatus = () => {
+    if (teacher.isActive) {
+      setConfirmSuspendOpen(true);
+      return;
+    }
+    void executeToggleStatus();
   };
 
   const handleToggleApproval = async () => {
@@ -77,7 +88,8 @@ export function AdminTeacherDetailDrawer({
   };
 
   return createPortal(
-    <div className="overlay-scope fixed inset-0 z-[99999] flex justify-end transition-all duration-300" onClick={onClose}>
+    <>
+      <div className="overlay-scope fixed inset-0 z-[99990] flex justify-end transition-all duration-300" onClick={onClose}>
       <div className={cn("absolute inset-0 bg-black/20 backdrop-blur-md")} />
 
       <div className="relative w-full max-w-sm sm:max-w-md bg-white dark:bg-[#182016] text-[#292907] dark:text-[#ECE9DD] shadow-2xl flex flex-col h-full z-10 border-l border-[#EFEEE7] dark:border-[#2C3826]" onClick={(e) => e.stopPropagation()}>
@@ -194,12 +206,25 @@ export function AdminTeacherDetailDrawer({
             <Switch
               checked={teacher.isActive}
               onCheckedChange={handleToggleStatus}
+              disabled={isUpdatingStatus}
               aria-label={t("adminTeachers.account.accountStatus")}
             />
           </div>
         </div>
       </div>
-    </div>,
+    </div>
+    <ConfirmDialog
+      open={confirmSuspendOpen}
+      title={t("confirmSuspend.teacherTitle")}
+      highlightText={fullName}
+      message={t("confirmSuspend.teacherMessage")}
+      confirmLabel={t("confirmSuspend.confirmBtn")}
+      cancelLabel={t("confirmSuspend.cancelBtn")}
+      isPending={isUpdatingStatus}
+      onConfirm={() => void executeToggleStatus()}
+      onCancel={() => setConfirmSuspendOpen(false)}
+    />
+    </>,
     document.body
   );
 }

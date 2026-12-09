@@ -6,9 +6,10 @@ import { useI18n } from "@/i18n";
 interface Step1MethodProps {
   value: "self-service" | "assisted";
   onChange: (val: "self-service" | "assisted") => void;
+  isSimpleMode?: boolean;
 }
 
-export function Step1Method({ value, onChange }: Step1MethodProps) {
+export function Step1Method({ value, onChange, isSimpleMode = false }: Step1MethodProps) {
   const { t } = useI18n();
   return (
     <div className="space-y-4">
@@ -46,8 +47,15 @@ export function Step1Method({ value, onChange }: Step1MethodProps) {
               : "border-[#E8E6DC] dark:border-[#2A3624] bg-white dark:bg-[#182015] hover:border-[#C9D1B9] dark:hover:border-[#3D5237]"
             }`}
         >
-          <div className="w-10 h-10 rounded-xl bg-[#FDF6E2] dark:bg-[#2A2312] text-[#D9A441] border border-[#F5E4B3] dark:border-[#423416] flex items-center justify-center">
-            <Users className="w-5 h-5" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF6E2] dark:bg-[#2A2312] text-[#D9A441] border border-[#F5E4B3] dark:border-[#423416] flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5" />
+            </div>
+            {isSimpleMode && (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#30402C] text-white">
+                {t("simpleTeacherToday.recommendedSimpleBadge")}
+              </span>
+            )}
           </div>
           <div>
             <h3 className="font-bold text-sm font-bricolage text-[#292907] dark:text-[#F8F7F0]">

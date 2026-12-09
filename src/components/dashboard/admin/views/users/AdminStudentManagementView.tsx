@@ -6,6 +6,7 @@ import { useAdminStudentsStore } from "@/stores/admin/useAdminStudentsStore";
 import { useI18n, formatNumber, type TranslationKey } from "@/i18n";
 import { AdminStudentTable } from "./AdminStudentTable";
 import { AdminStudentDetailDrawer } from "./AdminStudentDetailDrawer";
+import { PortalPrintButton } from "@/components/shared/PortalPrintButton";
 
 /** Tab ids stay stable so filtering never depends on translated text. */
 const STATUS_TABS = ["all", "active", "inactive"] as const;
@@ -91,10 +92,11 @@ export function AdminStudentManagementView() {
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
+          <PortalPrintButton label={t("simplePrint.printRoster")} />
           <button
             type="button"
             onClick={handleExportCsv}
-            className="px-3.5 py-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="no-print px-3.5 py-2 bg-white dark:bg-[#1E271B] border border-[#E0DED4] dark:border-[#2D3A27] text-[#292907] dark:text-[#ECE9DD] rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5 text-[#7B8272]" />
             {t("adminCommon.exportCsv")}

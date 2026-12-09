@@ -3,6 +3,7 @@
 import React from "react";
 import { RefreshCw, Users, BookOpen, Clock } from "lucide-react";
 import { useAdminAnalyticsStore } from "@/stores/admin/useAdminAnalyticsStore";
+import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useI18n, formatCompactAmount, formatNumber } from "@/i18n";
 
 function MetricCard({
@@ -49,6 +50,7 @@ function SkeletonCard() {
 export function AdminMetricCards() {
   const { t, language } = useI18n();
   const { data, isLoading } = useAdminAnalyticsStore();
+  const isSimpleMode = useAdminUIStore((s) => s.isSimpleMode);
 
   const deltaText = (delta: number) =>
     `${delta >= 0 ? "↗" : "↘"} ${Math.abs(delta)}% ${t("adminDashboard.vsLastMonth")}`;
@@ -58,14 +60,14 @@ export function AdminMetricCards() {
         {
           label: t("adminDashboard.metricRevenue"),
           value: `ETB ${formatCompactAmount(data.totalRevenue, language)}`,
-          subtext: deltaText(data.revenueDelta),
+          subtext: isSimpleMode ? t("simpleAdminToday.calmRevenueNote") : deltaText(data.revenueDelta),
           icon: RefreshCw as React.ComponentType<{ className?: string }>,
           iconBg: "bg-[#F5EEDB] text-[#9E731C] dark:bg-[#2C3322] dark:text-[#D9A441]",
         },
         {
           label: t("adminDashboard.metricActiveUsers"),
           value: formatNumber(data.totalUsers, language),
-          subtext: deltaText(data.usersDelta),
+          subtext: isSimpleMode ? t("simpleAdminToday.calmUsersNote") : deltaText(data.usersDelta),
           icon: Users,
           iconBg: "bg-[#F1ECE1] text-[#7A6436] dark:bg-[#2A3120] dark:text-[#CBB588]",
         },

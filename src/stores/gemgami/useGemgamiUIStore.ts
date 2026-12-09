@@ -8,10 +8,13 @@ import { GemgamiBadgeCounts } from "@/types/gemgami/badges";
 interface GemgamiUIState {
   isSidebarCollapsed: boolean;
   isMobileSidebarOpen: boolean;
+  isLargeText: boolean;
   badges: GemgamiBadgeCounts;
   isLoadingBadges: boolean;
   toggleSidebarCollapsed: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleLargeText: () => void;
+  setLargeText: (large: boolean) => void;
   setMobileSidebarOpen: (open: boolean) => void;
   setNotificationsBadge: (count: number) => void;
   fetchBadges: () => Promise<void>;
@@ -30,6 +33,7 @@ export const useGemgamiUIStore = create<GemgamiUIState>()(
     (set) => ({
       isSidebarCollapsed: false,
       isMobileSidebarOpen: false,
+      isLargeText: false,
       badges: DEFAULT_BADGES,
       isLoadingBadges: false,
 
@@ -38,6 +42,11 @@ export const useGemgamiUIStore = create<GemgamiUIState>()(
 
       setSidebarCollapsed: (isSidebarCollapsed) =>
         set({ isSidebarCollapsed }),
+
+      toggleLargeText: () =>
+        set((state) => ({ isLargeText: !state.isLargeText })),
+
+      setLargeText: (isLargeText) => set({ isLargeText }),
 
       setMobileSidebarOpen: (isMobileSidebarOpen) =>
         set({ isMobileSidebarOpen }),
@@ -67,7 +76,10 @@ export const useGemgamiUIStore = create<GemgamiUIState>()(
     {
       name: "gemgami-ui-storage",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ isSidebarCollapsed: state.isSidebarCollapsed }),
+      partialize: (state) => ({
+        isSidebarCollapsed: state.isSidebarCollapsed,
+        isLargeText: state.isLargeText,
+      }),
     }
   )
 );

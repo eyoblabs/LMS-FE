@@ -7,6 +7,7 @@ import { AdminStudentUser } from "@/types/admin/student";
 import { AdminStudentDrawerTabs } from "./AdminStudentDrawerTabs";
 import { AdminUserAvatar } from "../../ui/AdminUserAvatar";
 import { Switch } from "@/components/ui/switch";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n, type TranslationKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +38,7 @@ export function AdminStudentDetailDrawer({
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<(typeof DRAWER_TABS)[number]>("Progress");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
@@ -53,17 +55,27 @@ export function AdminStudentDetailDrawer({
   const fullName = student.name?.trim() || `${student.firstName} ${student.lastName}`.trim() || student.email.split("@")[0];
   const initials = fullName.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "ST";
 
-  const handleToggle = async () => {
+  const executeToggle = async () => {
     setIsUpdating(true);
     await onToggleStatus(student.id, !student.isActive);
     setIsUpdating(false);
+    setConfirmSuspendOpen(false);
+  };
+
+  const handleToggle = () => {
+    if (student.isActive) {
+      setConfirmSuspendOpen(true);
+      return;
+    }
+    void executeToggle();
   };
 
   return createPortal(
-    <div
-      className="overlay-scope fixed inset-0 z-[99999] flex justify-end transition-all duration-300"
-      onClick={onClose}
-    >
+    <>
+      <div
+        className="overlay-scope fixed inset-0 z-[99990] flex justify-end transition-all duration-300"
+        onClick={onClose}
+      >
       {/* Blurred Backdrop matching Teacher portal */}
       <div
         className={cn("absolute inset-0 bg-black/20 backdrop-blur-md")}
@@ -155,12 +167,25 @@ export function AdminStudentDetailDrawer({
             <Switch
               checked={student.isActive}
               onCheckedChange={handleToggle}
+              disabled={isUpdating}
               aria-label={t("adminTeachers.account.accountStatus")}
             />
           </div>
         </div>
       </div>
-    </div>,
+      </div>
+      <ConfirmDialog
+        open={confirmSuspendOpen}
+        title={t("confirmSuspend.studentTitle")}
+        highlightText={fullName}
+        message={t("confirmSuspend.studentMessage")}
+        confirmLabel={t("confirmSuspend.confirmBtn")}
+        cancelLabel={t("confirmSuspend.cancelBtn")}
+        isPending={isUpdating}
+        onConfirm={() => void executeToggle()}
+        onCancel={() => setConfirmSuspendOpen(false)}
+      />
+    </>,
     document.body
   );
 }

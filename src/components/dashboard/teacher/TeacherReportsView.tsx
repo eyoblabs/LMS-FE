@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { Users, TrendingUp, ClipboardList, BookOpen, Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n, type TranslationKey } from "@/i18n";
+import { PortalPrintButton } from "@/components/shared/PortalPrintButton";
 import {
   generateAttendanceCsv,
   generateProgressCsv,
@@ -69,9 +70,12 @@ export function TeacherReportsView() {
 
   return (
     <div className="content p-4 sm:p-6 space-y-6 animate-fadeIn">
-      <section>
-        <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">{t("reports.title")}</h1>
-        <p className="text-xs text-[#77796E] mt-1.5">{t("reports.subtitle")}</p>
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold font-bricolage text-[#292907] tracking-tight">{t("reports.title")}</h1>
+          <p className="text-xs text-[#77796E] mt-1.5">{t("reports.subtitle")}</p>
+        </div>
+        <PortalPrintButton label={t("simplePrint.printSummary")} />
       </section>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {reportsMeta.map((rep) => <ReportCard rep={rep} s={status[rep.id]} t={t} onGenerate={generate} key={rep.id} />)}

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Users, TrendingUp, ClipboardList, Video, Clock, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
-import { useTeacherAnalyticsStore, useTeacherLiveClassesStore } from "@/stores/teacher";
+import { useTeacherAnalyticsStore, useTeacherLiveClassesStore, useTeacherUIStore } from "@/stores/teacher";
 import { LiveClass } from "@/types/teacher";
 import { useI18n } from "@/i18n";
 
@@ -33,6 +33,7 @@ function computeNextSession(
 export function TeacherKpiGrid() {
   const { analytics, fetchAnalytics } = useTeacherAnalyticsStore();
   const { liveClasses, fetchLiveClasses } = useTeacherLiveClassesStore();
+  const isSimpleMode = useTeacherUIStore((s) => s.isSimpleMode);
   const { t, language } = useI18n();
   const [nextSessionLabel, setNextSessionLabel] = useState("");
 
@@ -73,8 +74,8 @@ export function TeacherKpiGrid() {
       id: "active-learners",
       label: t("dash.activeLearners"),
       value: analytics ? analytics.activeLearners.toString() : "—",
-      delta: active ? t("dash.thisMonth", { v: active.label }) : "",
-      deltaType: active?.type,
+      delta: !isSimpleMode && active ? t("dash.thisMonth", { v: active.label }) : "",
+      deltaType: isSimpleMode ? undefined : active?.type,
       icon: <Users className="w-4 h-4 text-[#3E5C38]" />,
       iconBg: "bg-[#E3EBE1]",
     },
@@ -82,8 +83,8 @@ export function TeacherKpiGrid() {
       id: "course-completion",
       label: t("dash.courseCompletion"),
       value: analytics ? `${analytics.courseCompletion}%` : "—",
-      delta: completion ? t("dash.thisMonth", { v: completion.label }) : "",
-      deltaType: completion?.type,
+      delta: !isSimpleMode && completion ? t("dash.thisMonth", { v: completion.label }) : "",
+      deltaType: isSimpleMode ? undefined : completion?.type,
       icon: <TrendingUp className="w-4 h-4 text-[#B58127]" />,
       iconBg: "bg-[#F8EFCF]",
     },

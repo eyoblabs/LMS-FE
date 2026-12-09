@@ -3,6 +3,8 @@
 import React, { useEffect } from "react";
 import { useAdminUIStore } from "@/stores/admin/useAdminUIStore";
 import { useAdminSettingsStore } from "@/stores/admin/useAdminSettingsStore";
+import { useI18n } from "@/i18n";
+import { PortalDisplaySettingsCard } from "@/components/shared/PortalDisplaySettingsCard";
 import { AdminSettingsTab } from "@/types/admin";
 import { SettingsTabsNav } from "./SettingsTabsNav";
 import { SettingsSubViewSkeleton } from "./SettingsSubViewSkeleton";
@@ -15,7 +17,16 @@ import { CertificatesSettingsForm } from "./CertificatesSettingsForm";
 import { LanguagesSettingsForm } from "./LanguagesSettingsForm";
 
 export function AdminSettingsView() {
-  const { currentSettingsTab, currentSubItem, setSettingsTab } = useAdminUIStore();
+  const { t } = useI18n();
+  const {
+    currentSettingsTab,
+    currentSubItem,
+    setSettingsTab,
+    isSimpleMode,
+    toggleSimpleMode,
+    isLargeText,
+    toggleLargeText,
+  } = useAdminUIStore();
   const { settings, isLoading, fetchSettings } = useAdminSettingsStore();
 
   useEffect(() => {
@@ -55,17 +66,28 @@ export function AdminSettingsView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[11px] font-bold tracking-wider text-[#798574] uppercase font-manrope">
-          SUPER ADMIN / {title.toUpperCase()}
-        </p>
-        <h1 className="text-2xl font-bold text-[#1B281B] dark:text-[#ECE9DD] font-bricolage mt-1">
-          {title}
-        </h1>
-        <p className="text-xs text-[#6A7565] dark:text-[#A6A89B] font-manrope mt-0.5">
-          Manage and govern your platform&apos;s {title.toLowerCase()}.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold tracking-wider text-[#798574] uppercase font-manrope">
+            SUPER ADMIN / {title.toUpperCase()}
+          </p>
+          <h1 className="text-2xl font-bold text-[#1B281B] dark:text-[#ECE9DD] font-bricolage mt-1">
+            {title}
+          </h1>
+          <p className="text-xs text-[#6A7565] dark:text-[#A6A89B] font-manrope mt-0.5">
+            Manage and govern your platform&apos;s {title.toLowerCase()}.
+          </p>
+        </div>
       </div>
+
+      {/* Portal Display Mode Switcher */}
+      <PortalDisplaySettingsCard
+        isSimpleMode={isSimpleMode}
+        onToggleSimpleMode={toggleSimpleMode}
+        isLargeText={isLargeText}
+        onToggleLargeText={toggleLargeText}
+        description={t("simplePortal.settingsModeCardDesc")}
+      />
 
       <div className="flex flex-col md:flex-row gap-6 items-start">
         <SettingsTabsNav />

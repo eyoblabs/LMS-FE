@@ -3043,3 +3043,51 @@
   min-height: 0;
 }
 
+/* ---- Elder-friendly Large Text reading mode ---- */
+.portal-shell.elder-large-text [class~="text-[10px]"],
+.portal-shell.elder-large-text [class~="text-[11px]"],
+.portal-shell.elder-large-text [class~="text-xs"] {
+  font-size: 0.9375rem !important;
+  line-height: 1.45 !important;
+}
+
+.portal-shell.elder-large-text [class~="text-sm"] {
+  font-size: 1.0625rem !important;
+  line-height: 1.5 !important;
+}
+
+.portal-shell.elder-large-text [class~="text-base"] {
+  font-size: 1.125rem !important;
+  line-height: 1.5 !important;
+}
+
+.portal-shell.elder-large-text input,
+.portal-shell.elder-large-text select,
+.portal-shell.elder-large-text textarea {
+  font-size: 1rem !important;
+  min-height: 2.75rem;
+}
+
+.portal-shell.elder-large-text main button:not(.h-8):not(.w-8):not(.w-7),
+.portal-shell.elder-large-text aside button:not(.w-10):not(.h-8) {
+  min-height: 2.5rem;
+}
+
+/* ---- Clean Printable School Records ---- */
+@media print {
+  .portal-shell aside,
+  .portal-shell header,
+  .no-print {
+    display: none !important;
+  }
+
+  .portal-shell,
+  .portal-shell main {
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
