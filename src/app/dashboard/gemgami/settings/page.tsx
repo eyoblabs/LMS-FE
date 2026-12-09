@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { useI18n } from "@/i18n";
-import { Settings, Globe, Bell, ShieldCheck, Save } from "lucide-react";
+import { Settings, Globe, Bell, ShieldCheck, Save, Type } from "lucide-react";
 import { toast } from "sonner";
-
+import { useGemgamiUIStore } from "@/stores/gemgami/useGemgamiUIStore";
 import { GemgamiAvatarCard } from "@/components/dashboard/gemgami/settings/GemgamiAvatarCard";
 
 export default function GemgamiSettingsPage() {
   const { t, language, setLanguage } = useI18n();
+  const { isLargeText, toggleLargeText } = useGemgamiUIStore();
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [liveAlerts, setLiveAlerts] = useState(true);
   const [forumAlerts, setForumAlerts] = useState(false);
@@ -39,6 +40,40 @@ export default function GemgamiSettingsPage() {
 
       {/* Profile Picture Card */}
       <GemgamiAvatarCard />
+
+      {/* Comfortable Reading Size (Large Text) */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#1A2318] border border-[#E8E6DC] dark:border-[#2A2F22] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-[#FAF9F5] dark:bg-[#202B1E] border border-[#E8E6DC] dark:border-[#2A2F22] text-[#30402C] dark:text-[#D9A441] shrink-0">
+            <Type className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#292907] dark:text-[#ECE9DD]">
+                {t("simplePortal.largeTextSettingsTitle")}
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF9F5] dark:bg-[#202B1E] text-[#5A6B52] dark:text-[#A8AB9D] border border-[#E8E6DC] dark:border-[#2A2F22]">
+                {isLargeText ? t("simplePortal.largeText") : t("simplePortal.normalText")}
+              </span>
+            </div>
+            <p className="text-xs text-[#77796E] dark:text-[#A8AB9D] mt-0.5">
+              {t("simplePortal.largeTextSettingsDesc")}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={toggleLargeText}
+          aria-pressed={isLargeText}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
+            isLargeText
+              ? "bg-[#30402C] text-white border-[#30402C]"
+              : "bg-[#FAF9F5] dark:bg-[#202B1E] border-[#E8E6DC] dark:border-[#2A2F22] text-[#292907] dark:text-[#ECE9DD] hover:bg-[#EFF2E5]"
+          }`}
+        >
+          {isLargeText ? t("simplePortal.largeTextToggleOff") : t("simplePortal.largeTextToggleOn")}
+        </button>
+      </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Language Selection */}

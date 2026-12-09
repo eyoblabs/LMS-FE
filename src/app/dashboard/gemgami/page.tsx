@@ -2,10 +2,13 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
-import { PlusCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { PlusCircle, Inbox, UserCheck, Video, GitBranch } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useGemgamiDashboardStore } from "@/stores/gemgami/useGemgamiDashboardStore";
 import { useI18n } from "@/i18n";
+import { PortalQuickActions, type QuickActionItem } from "@/components/shared/PortalQuickActions";
+import { PortalLiturgicalTodayCard } from "@/components/shared/PortalLiturgicalTodayCard";
 import { GemgamiMetricCards } from "@/components/dashboard/gemgami/dashboard/GemgamiMetricCards";
 import { TodaySubmissionsList } from "@/components/dashboard/gemgami/dashboard/TodaySubmissionsList";
 import { RequiresInputWidget } from "@/components/dashboard/gemgami/dashboard/RequiresInputWidget";
@@ -14,6 +17,7 @@ import { GemgamiActivityChart } from "@/components/dashboard/gemgami/dashboard/G
 
 export default function GemgamiDashboardPage() {
   const { t } = useI18n();
+  const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const reviewerName = user?.name?.split(" ")[0] || "Reviewer";
 
@@ -22,6 +26,41 @@ export default function GemgamiDashboardPage() {
   useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
+
+  const quickActions: QuickActionItem[] = [
+    {
+      id: "queue",
+      label: t("simpleGemgamiToday.reviewQueue"),
+      hint: t("simpleGemgamiToday.reviewQueueHint"),
+      icon: Inbox,
+      onClick: () => router.push("/dashboard/gemgami/queue"),
+      accent: "gold",
+    },
+    {
+      id: "teachers",
+      label: t("simpleGemgamiToday.verifyTeachers"),
+      hint: t("simpleGemgamiToday.verifyTeachersHint"),
+      icon: UserCheck,
+      onClick: () => router.push("/dashboard/gemgami/teachers"),
+      accent: "green",
+    },
+    {
+      id: "live",
+      label: t("simpleGemgamiToday.liveClearance"),
+      hint: t("simpleGemgamiToday.liveClearanceHint"),
+      icon: Video,
+      onClick: () => router.push("/dashboard/gemgami/live-classes"),
+      accent: "gold",
+    },
+    {
+      id: "workflow",
+      label: t("simpleGemgamiToday.workflowBoard"),
+      hint: t("simpleGemgamiToday.workflowBoardHint"),
+      icon: GitBranch,
+      onClick: () => router.push("/dashboard/gemgami/workflow"),
+      accent: "green",
+    },
+  ];
 
   const stats = data?.stats || {
     pendingCount: 0,
@@ -59,6 +98,16 @@ export default function GemgamiDashboardPage() {
           <span>{t("gemgamiDashboard.startReviewing")}</span>
         </Link>
       </div>
+
+      {/* 1.5 Liturgical Calendar Today & Committee Quick Actions */}
+      <PortalLiturgicalTodayCard onSpotlightClick={() => router.push("/dashboard/gemgami/queue")} />
+
+      <PortalQuickActions
+        title={t("simpleGemgamiToday.quickActionsTitle")}
+        subtitle={t("simpleGemgamiToday.quickActionsSubtitle")}
+        actions={quickActions}
+        columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+      />
 
       {/* 2. Key Performance Metric Cards (4 Cards) */}
       <GemgamiMetricCards
